@@ -1,8 +1,9 @@
 # 001 · Movement in a Stage
 
-Status: v3 draft, waiting for the user's approval.
+Status: v4 draft, waiting for the user's approval.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
+Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
 Framing: [docs/framing.md](../framing.md), definition of done items 1 and 3. Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
@@ -16,7 +17,7 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 3. The camera sits behind and above the **Character** (third person) and follows it.
 4. The player moves the **Character** with the keyboard. Direction is relative to where the camera faces.
 5. The player turns the camera with the mouse.
-6. The base movement is a very fast run. The player should feel free and strong, not slow or heavy.
+6. The base movement is a run, a bit faster than a regular survivor in Risk of Rain 2. This is the lowest speed; each **Character** gets faster later in its own way.
 7. The **Character** speeds up and slows down over a short time instead of starting and stopping instantly.
 8. The **Character** can jump, including while running, and lands back on the ground.
 9. The **Character** can dash: a short, very fast burst in the direction it is moving. Dashes come in a few charges that refill over time.
@@ -32,7 +33,7 @@ Each one must be checkable and able to fail.
 4. Walking into an edge or an obstacle for several seconds leaves the **Character** inside the **Stage** and outside the obstacle.
 5. The movement rules (speed-up, slow-down, direction from camera, staying inside edges) are plain logic with automated tests that run without a browser.
 6. Smoothness: the game shows a frame-rate readout, and a recorded check shows it holding the target below while moving.
-7. Speed: running straight across the **Stage** from edge to edge takes no longer than the target below.
+7. Speed: at full run, the **Character** covers the target number of body lengths per second below, within 10%.
 8. Pressing jump lifts the **Character** off the ground, and it lands again. Pressing jump in mid-air does not start a second jump.
 9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills.
 10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
@@ -44,14 +45,14 @@ Each one must be checkable and able to fail.
 | Smoothness target | average 60 frames per second over 10 seconds of movement, in desktop Chrome |
 | Keys | W A S D to move, mouse to turn the camera, Space to jump, Shift to dash |
 | Time to full speed / to a stop | about 0.15 seconds each |
-| Run speed | crossing the **Stage** edge to edge in about 5 seconds |
+| Run speed | about 6 body lengths per second (a regular Risk of Rain 2 survivor sprints at roughly 10 m/s, about 5.5 body lengths) |
 | Dash | about 3x run speed for about 0.2 seconds |
 | Dash charges | 2 charges, each refills after about 2 seconds |
 | Jumps | one jump, no double jump |
 
 ## Open questions
 
-Settled: v2, the base run is very fast and has no separate sprint. v3, jump and dash are part of the base movement.
+Settled: v2, the base run is fast and has no separate sprint. v3, jump and dash are part of the base movement. v4, the run speed is a starting speed, a bit faster than a regular Risk of Rain 2 survivor.
 
 
 - **Engine / 3D library:** not chosen yet (see the framing). This spec does not depend on the choice, but building it does.
@@ -61,5 +62,6 @@ Settled: v2, the base run is very fast and has no separate sprint. v3, jump and 
 - **Enemies**, combat and health.
 - **Character** select (only one placeholder **Character** here).
 - **Run Tree**, **Mastery Tree**, **Summon**, **Exit**, **Boss**.
+- Getting faster: each **Character**'s own way of growing its speed comes in a later spec.
 - Art, animation, sound.
 - Gamepad and touch controls.
