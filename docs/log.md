@@ -284,4 +284,5 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** a message from the audit session listing the gaps: a missing tester verdict, no decision record for the raw mouse input fix, and stale context files.
 - **Produced:**
   - Gap 1: [evidence/001-tester-verdict-run3.md](evidence/001-tester-verdict-run3.md), a copy of the tester's report for spec 001 verify run 3 (commit 3dac4e1, spec v5). Verdict: FAIL (camera framing with a wall or obstacle behind, dash refill timing, no test for the in-view rule). Correction to run 15: run 15 says "no verdict", but the tester did write this report, partly from the session the user stopped. Run 15 is left as written at the time.
+  - Gap 3: [adr/0003-raw-mouse-input.md](adr/0003-raw-mouse-input.md) records the raw mouse input choice from run 34. A decision record, not a spec change, so no approved spec was edited. The builder opened Chromium issue 40547981 itself: it was closed as fixed in 2018, and comments from 2022-2023 report the jumps again with 1000 Hz mice, with one commenter saying raw input fixed it. The record says this, instead of calling it the proven cause.
 - **Accepted / rejected:** (in progress)
