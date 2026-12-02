@@ -9,6 +9,9 @@ const GROUND_JUMP = 2.5;
 const TOLERANCE = 0.1;
 /** The first obstacle sits straight ahead (-z) of the start: 6 x 6 m, 3 m tall, centred at z = -12. */
 const BOX = OBSTACLES[0];
+/** Spec 002 v2: a press up to 0.1 s after running off an edge still counts as a ground jump. */
+const INSIDE_GRACE = 0.05;
+const PAST_GRACE = 0.2;
 const BOX_TOP_CENTRE_Y = BOX.height + BODY_HEIGHT / 2;
 
 function feetHeight(sim: Simulation): number {
@@ -154,11 +157,26 @@ describe("superhuman jump (spec 002)", () => {
     expect(onTopOfBox(sim)).toBe(true);
     for (let i = 0; i < Math.round(3 / FIXED_DT) && sim.state.grounded; i++) sim.step(input({ forward: true }), FIXED_DT);
     expect(sim.state.grounded).toBe(false);
+    run(sim, PAST_GRACE); // spec 002 v2: after the grace window, a press is the air jump
     press(sim);
     expect(sim.state.velocity.y).toBeGreaterThan(0);
     stepToApex(sim);
     run(sim, 0.1);
     press(sim);
     expect(sim.state.velocity.y).toBeLessThan(0);
+  });
+
+  it("still gives a ground jump and the double jump when jump is pressed just after running off the box", async () => {
+    const sim = await standingSim();
+    doubleJumpOntoBox(sim);
+    expect(onTopOfBox(sim)).toBe(true);
+    for (let i = 0; i < Math.round(3 / FIXED_DT) && sim.state.grounded; i++) sim.step(input({ forward: true }), FIXED_DT);
+    expect(sim.state.grounded).toBe(false);
+    run(sim, INSIDE_GRACE, input({ forward: true }));
+    press(sim, { forward: true });
+    expect(sim.state.velocity.y).toBeGreaterThan(0);
+    stepToApex(sim, { forward: true });
+    press(sim, { forward: true });
+    expect(sim.state.velocity.y).toBeGreaterThan(0); // the double jump was kept
   });
 });
