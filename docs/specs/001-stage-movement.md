@@ -1,7 +1,8 @@
 # 001 · Movement in a Stage
 
-Status: v2 draft, waiting for the user's approval.
+Status: v3 draft, waiting for the user's approval.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
+Changed in v3: the user decided that jump and dash are both part of the base movement.
 Framing: [docs/framing.md](../framing.md), definition of done items 1 and 3. Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
@@ -17,7 +18,9 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 5. The player turns the camera with the mouse.
 6. The base movement is a very fast run. The player should feel free and strong, not slow or heavy.
 7. The **Character** speeds up and slows down over a short time instead of starting and stopping instantly.
-8. The **Character** cannot walk through obstacles and cannot leave the **Stage** edges.
+8. The **Character** can jump, including while running, and lands back on the ground.
+9. The **Character** can dash: a short, very fast burst in the direction it is moving. Dashes come in a few charges that refill over time.
+10. The **Character** cannot walk, jump or dash through obstacles and cannot leave the **Stage** edges.
 
 ## Acceptance criteria
 
@@ -30,19 +33,27 @@ Each one must be checkable and able to fail.
 5. The movement rules (speed-up, slow-down, direction from camera, staying inside edges) are plain logic with automated tests that run without a browser.
 6. Smoothness: the game shows a frame-rate readout, and a recorded check shows it holding the target below while moving.
 7. Speed: running straight across the **Stage** from edge to edge takes no longer than the target below.
+8. Pressing jump lifts the **Character** off the ground, and it lands again. Pressing jump in mid-air does not start a second jump.
+9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills.
+10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
 
 ## Proposed numbers (need the user's OK)
 
 | What | Proposal |
 |---|---|
 | Smoothness target | average 60 frames per second over 10 seconds of movement, in desktop Chrome |
-| Keys | W A S D to move, mouse to turn the camera |
+| Keys | W A S D to move, mouse to turn the camera, Space to jump, Shift to dash |
 | Time to full speed / to a stop | about 0.15 seconds each |
 | Run speed | crossing the **Stage** edge to edge in about 5 seconds |
+| Dash | about 3x run speed for about 0.2 seconds |
+| Dash charges | 2 charges, each refills after about 2 seconds |
+| Jumps | one jump, no double jump |
 
 ## Open questions
 
-- **Jump and dash:** part of the base movement, or later as **Techniques**? (Settled in v2: the base run is already very fast, so there is no separate sprint.)
+Settled: v2, the base run is very fast and has no separate sprint. v3, jump and dash are part of the base movement.
+
+
 - **Engine / 3D library:** not chosen yet (see the framing). This spec does not depend on the choice, but building it does.
 
 ## Out of scope
