@@ -193,3 +193,17 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user played the build, found it good and asked to push and open the pull request.
 - **Produced:** a final `/code-review` of the whole branch: 4 small findings, none blocking (an unhandled promise when the mouse lock is refused, latched jump/dash surviving a window blur, the debug panel showing feet height 0.01 while standing, no guard against errors repeating every frame). They are left for a later pass. Pushed the branch and opened [pull request #1](https://github.com/elaiwolf11-hub/agentic-course-project/pull/1) with the tester evidence. Not merged.
 - **Accepted / rejected:** the pull request waits for the user's review and merge.
+
+## 2026-12-02 · Run 26 · Spec 002 (superhuman jump and double jump)
+
+- **Goal:** turn the user's request into a spec: a double jump, and a starting Character that already feels superhuman, like the hero at the start of a shonen series.
+- **Prompt / spec:** the user's words: add a double jump to get a feel; the starter Character should be "kinda superhuman". Two questions, one at a time: first jump height (2.5 m chosen over 2 m and 3.5 m) and double jump strength (same as the first, chosen over about 60%).
+- **Produced:** [docs/specs/002-superhuman-jump.md](specs/002-superhuman-jump.md) v1 and its `feature_list.json` entry, on a new branch so pull request #1 for spec 001 stays as the tester passed it. Defaults the agent chose and the user accepted with the spec: walking off a box still allows one air jump, dash does not use up the double jump, no on-screen jump counter.
+- **Accepted / rejected:** spec 002 v1 approved by the user.
+
+## 2026-12-02 · Run 27 · Tester write-checks for spec 002
+
+- **Goal:** the blind tester writes its hidden checks for spec 002 while the builder builds.
+- **Prompt / spec:** write-checks mode for 002-superhuman-jump against spec v1.
+- **Produced:** (pending)
+- **Accepted / rejected:** (pending)
