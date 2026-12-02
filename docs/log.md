@@ -149,5 +149,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** blind verdict on spec 001 v6.
 - **Prompt / spec:** verify mode for 001-stage-movement against spec v6, with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run5.md](evidence/001-tester-verdict-run5.md). Fixed and passing: the camera at all four edges, and the v6 dash refill. Still failing: with an obstacle right behind, the camera climbs over the box but the box still hides the Character. The project's in-view test checked angles only, not whether something blocks the line of sight. The tester also noted that at an edge the camera now looks straight down.
+- **Accepted / rejected:** accepted as a real failure. This is the fourth failed verify round for spec 001, so per the executor rule the report goes to the user before another fix.
