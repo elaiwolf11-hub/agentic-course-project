@@ -1,6 +1,6 @@
 # Browser roguelike (work in progress)
 
-A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has three features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), and a timed Test Course in one corner of the stage (spec 003, in progress).
+A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has three features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), and a timed Test Course in one corner of the stage (spec 003).
 
 ## Requirements
 
@@ -28,6 +28,18 @@ Open the URL that Vite prints (usually http://localhost:5173). Click the page to
 | Esc | Release the mouse |
 
 The frame-rate readout (frames per second, refreshed about every half second) is always visible in the top-left corner.
+
+## Test Course
+
+A parkour course of 10 platforms stands in one corner of the stage, with three coloured pads (Pressure Plates) on it. Step onto a pad to use it:
+
+| Pad | Where | What it does |
+|---|---|---|
+| Green | On the ground next to the first platform | Starts the timer from 0.00. Stepping onto it again restarts the run. |
+| Yellow | On top of the last, highest platform | Stops the timer. A faster time than your best becomes the new best. |
+| Red | On the ground, a few metres from the green pad | Clears your saved best time. A running timer keeps counting. |
+
+The timer is at the top centre of the screen, with your best time below it. The best time is saved in the browser, so it is still there after a reload. Shortcuts are allowed.
 
 ## Tests and checks
 
