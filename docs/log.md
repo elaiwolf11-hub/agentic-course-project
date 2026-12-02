@@ -242,3 +242,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's playtest report, spec 002 v2 item 5. No spec change: the grace rule already makes a press inside the window a full ground jump with the air jump kept (to be confirmed with the user).
 - **Produced:** 360 walk-off-and-jump cases found nothing, but a random fuzz did: with run 31's 45-degree rule, the Character could rest on a box's top edge with its middle 0.2 m past the side, which looks like hanging. A failing test reproduced it (feet 3.00 m, centre at z -8.82, outside the box). The first fix (a centre ray plus sliding on any contact tilted over 5 degrees) had its own gap, found while reviewing it: resting 0-2 cm past the edge counted as airborne, so the next jump would spend the air jump. A second failing test (creeping to the edge with short taps) showed it at z -9.000 and was checked to fail on the old code. Final fix: footing is a 5 cm column cast down from the centre, a little wider than the strip too flat to slide off. Fuzz of 300 random 10 s runs: no perching (the only hit was a dash off the edge, not a rest); flat ground grounded 600 of 600 steps; standing feet height 0.013 m as before. Review: 1 nit fixed (a named margin). 50/50 tests and `init.ps1` pass.
 - **Accepted / rejected:** accepted; waits for the user to play it, then a tester verify run.
+
+## 2026-12-02 · Run 33 · Tester verify run 2 for spec 002 v2
+
+- **Goal:** blind verdict on spec 002 v2 after the box-side fixes (runs 31-32).
+- **Prompt / spec:** the user played the build ("feels nice") and asked for the tester. The user also confirmed the grace rule stays: a press inside the 0.1 s window is a full ground jump and keeps the double jump. `init.ps1` passed (50/50 tests). Verify mode on commit b5f8b57 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. Its checks from run 30 are reused; the spec did not change.
+- **Produced:** (pending)
+- **Accepted / rejected:** (pending)
