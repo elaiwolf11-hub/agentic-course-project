@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeSim, run, input, YAW_PLUS_X } from "./helpers";
-import { placeCamera, CAMERA_DISTANCE } from "../src/sim/camera";
-import { BODY_HEIGHT, OBSTACLES, STAGE_HALF_SIZE } from "../src/sim/config";
+import { placeCamera, CAMERA_DISTANCE, type Vec3 } from "../src/sim/camera";
+import { BODY_HEIGHT, FIXED_DT, OBSTACLES, STAGE_HALF_SIZE } from "../src/sim/config";
 import type { Simulation } from "../src/sim/simulation";
 
 const START_PITCH = 0.35;
@@ -21,7 +21,19 @@ const VIEW_HALF_ANGLE = (30 * Math.PI) / 180;
 /** Closest the camera may be to the Character's centre and still show the whole body. */
 const MIN_BODY_DISTANCE = 1.5;
 
-/** True when the Character's feet, centre and head are all inside the camera's view, not too close. */
+/** True when nothing (a wall or an obstacle) blocks the straight line from the camera to `point`. */
+function clearLineOfSight(sim: Simulation, from: Vec3, point: Vec3): boolean {
+  const to = { x: point.x - from.x, y: point.y - from.y, z: point.z - from.z };
+  const length = Math.hypot(to.x, to.y, to.z);
+  if (length < 1e-6) return true;
+  const direction = { x: to.x / length, y: to.y / length, z: to.z / length };
+  return sim.freeDistance(from, direction, length) >= length - 1e-3;
+}
+
+/**
+ * True when the Character's feet, centre and head are all inside the camera's view, not too close,
+ * and not hidden behind a wall or obstacle.
+ */
 function characterInView(sim: Simulation, cam: ReturnType<typeof placeCamera>): boolean {
   const c = sim.state.position;
   const view = { x: cam.lookAt.x - cam.position.x, y: cam.lookAt.y - cam.position.y, z: cam.lookAt.z - cam.position.z };
@@ -31,7 +43,8 @@ function characterInView(sim: Simulation, cam: ReturnType<typeof placeCamera>): 
   return [-BODY_HEIGHT / 2, 0, BODY_HEIGHT / 2].every((dy) => {
     const to = { x: c.x - cam.position.x, y: c.y + dy - cam.position.y, z: c.z - cam.position.z };
     const cos = (to.x * view.x + to.y * view.y + to.z * view.z) / (Math.hypot(to.x, to.y, to.z) * viewLength);
-    return Math.acos(Math.min(1, cos)) <= VIEW_HALF_ANGLE;
+    const point = { x: c.x, y: c.y + dy, z: c.z };
+    return Math.acos(Math.min(1, cos)) <= VIEW_HALF_ANGLE && clearLineOfSight(sim, cam.position, point);
   });
 }
 
@@ -92,6 +105,18 @@ describe("third-person camera placement", () => {
       const cam = placeCamera(sim, Math.PI, pitch);
       expect(insideAnyObstacle(cam.position)).toBe(false);
       expect(characterInView(sim, cam), `pitch ${pitch}`).toBe(true);
+    }
+  });
+
+  it("keeps the whole Character in view while it jumps with an obstacle right behind it", async () => {
+    const sim = await makeSim();
+    run(sim, 3, input({ forward: true }));
+    sim.step(input({ jump: true }), FIXED_DT);
+    for (let sample = 0; sample < 8; sample++) {
+      run(sim, 0.1);
+      const cam = placeCamera(sim, Math.PI, START_PITCH);
+      expect(insideAnyObstacle(cam.position)).toBe(false);
+      expect(characterInView(sim, cam), `${(sample + 1) * 0.1} s after takeoff`).toBe(true);
     }
   });
 });
