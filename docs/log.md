@@ -95,3 +95,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the agent proposed a debug panel toggled with F3 (speed, height, dash charges, position); the user answered "yes, add it".
 - **Produced:** spec 001 v5: behaviour item 11 (F3 debug panel: speed, height, on ground, dash charges, position, camera direction) and acceptance checks 11-12; jump height listed as an open question.
 - **Accepted / rejected:** waiting for the user's review of spec v5.
+
+## 2026-12-02 · Run 12 · Tester verify run 2 (real held keys)
+
+- **Goal:** the tester's second verify of `001-stage-movement`, run in its own session with real held keys in Playwright, while spec v5 was waiting for the user.
+- **Prompt / spec:** started in the tester session (not by the builder), same verify line as run 10.
+- **Produced:** verdict FAIL, copied to `docs/evidence/001-tester-verdict-run2.md`. Reported failure: holding S (back) for about 4.7 s makes the Character and the ground disappear, leaving only grey; releasing S does not bring them back. Passed: load, W and release, mouse camera, jump and land, mashing, resize, focus loss, unit tests, frame rate.
+- **Accepted / rejected:** accepted the failure as real, but not its cause. The builder reproduced the run in the simulation: holding back for 14 s, the Character stops at z = 49.59 (edge at 50) and never leaves the Stage. The real cause: the camera stays about 5.6 m behind the Character, so at the far edge it ends up outside the grey edge wall and the wall's outer face fills the view. Next: a failing test, then a fix that keeps the camera inside the Stage and out of obstacles.
