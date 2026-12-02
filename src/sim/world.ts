@@ -1,0 +1,65 @@
+import RAPIER from "@dimforge/rapier3d-compat";
+import {
+  CAPSULE_HALF_SEGMENT,
+  CHARACTER_RADIUS,
+  CONTROLLER_OFFSET,
+  OBSTACLES,
+  STAGE_HALF_SIZE,
+  WALL_HEIGHT,
+  WALL_THICKNESS,
+} from "./config";
+
+let rapierReady: Promise<void> | undefined;
+
+/** Rapier's WebAssembly must be initialised once before any world is created. */
+export function initPhysics(): Promise<void> {
+  rapierReady ??= RAPIER.init();
+  return rapierReady;
+}
+
+export interface StageWorld {
+  readonly world: RAPIER.World;
+  readonly body: RAPIER.RigidBody;
+  readonly characterCollider: RAPIER.Collider;
+  readonly controller: RAPIER.KinematicCharacterController;
+}
+
+function addBox(
+  world: RAPIER.World,
+  centre: { x: number; y: number; z: number },
+  half: { x: number; y: number; z: number },
+): void {
+  const desc = RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(centre.x, centre.y, centre.z);
+  world.createCollider(desc);
+}
+
+/** Flat ground, four solid edge walls, the box obstacles, and the Character's capsule at the given spot. */
+export function createStageWorld(start: { x: number; y: number; z: number }): StageWorld {
+  const world = new RAPIER.World({ x: 0, y: 0, z: 0 }); // gravity is applied by the simulation itself
+  const edge = STAGE_HALF_SIZE + WALL_THICKNESS;
+
+  addBox(world, { x: 0, y: -0.5, z: 0 }, { x: edge, y: 0.5, z: edge }); // ground, top at y = 0
+  const wallY = WALL_HEIGHT / 2;
+  const wallHalf = WALL_THICKNESS / 2;
+  const wallCentre = STAGE_HALF_SIZE + wallHalf;
+  addBox(world, { x: wallCentre, y: wallY, z: 0 }, { x: wallHalf, y: wallY, z: edge });
+  addBox(world, { x: -wallCentre, y: wallY, z: 0 }, { x: wallHalf, y: wallY, z: edge });
+  addBox(world, { x: 0, y: wallY, z: wallCentre }, { x: edge, y: wallY, z: wallHalf });
+  addBox(world, { x: 0, y: wallY, z: -wallCentre }, { x: edge, y: wallY, z: wallHalf });
+
+  for (const o of OBSTACLES) {
+    addBox(world, { x: o.x, y: o.height / 2, z: o.z }, { x: o.width / 2, y: o.height / 2, z: o.depth / 2 });
+  }
+
+  const body = world.createRigidBody(
+    RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(start.x, start.y, start.z),
+  );
+  const characterCollider = world.createCollider(RAPIER.ColliderDesc.capsule(CAPSULE_HALF_SEGMENT, CHARACTER_RADIUS), body);
+
+  const controller = world.createCharacterController(CONTROLLER_OFFSET);
+  controller.setUp({ x: 0, y: 1, z: 0 });
+  controller.setSlideEnabled(true);
+
+  world.step(); // build the collision structures so the first movement query sees every collider
+  return { world, body, characterCollider, controller };
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "001-stage-movement",
+    "description": "One placeholder Character runs a bit faster than a regular survivor, jumps and dashes through one bounded 3D Stage with a third-person camera.",
+    "spec": "docs/specs/001-stage-movement.md",
+    "steps": [
+      "Open the game in a desktop browser and see the Stage and the Character",
+      "Hold forward and see the Character move away from the camera, then stop on release",
+      "Turn the camera with the mouse and see forward follow the new direction",
+      "Walk into an edge and an obstacle and stay inside the Stage, outside the obstacle",
+      "Run at full speed and check body lengths per second against the approved target",
+      "Jump, then try to jump again in mid-air",
+      "Dash until the charges run out, then wait for a refill",
+      "Run the movement logic tests without a browser",
+      "Check the frame-rate readout against the approved target while moving",
+      "Press F3 and check the debug panel values while standing, running, jumping, dashing and at an edge"
+    ]
+  }
+]

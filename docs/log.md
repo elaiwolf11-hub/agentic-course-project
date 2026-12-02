@@ -1,0 +1,195 @@
+# Agent run log
+
+One entry per agent run, written as it happens.
+
+## 2026-12-02 · Run 1 · Framing interview
+
+- **Goal:** find the game idea and write `docs/framing.md`, `GLOSSARY.md` and `docs/adr/` in one interview.
+- **Prompt / spec:** the user asked for an interview to find a "crazy" game, one question at a time, with options and a recommended one, and said not to invent answers for them. Method: domain-modeling (grill-with-docs style).
+- **Produced:** `docs/framing.md`, `GLOSSARY.md` (12 terms), `docs/adr/0001-third-person-3d-in-the-browser.md`.
+- **Accepted / rejected:**
+  - Rejected: the agent's first question offered kinds of "crazy" game ideas. The user already had the concept, so the agent switched to asking the user to describe it.
+  - Accepted from the agent's recommended options: Stage as a bounded open area, Exit then Boss to clear a Stage, Mastered = used enough times, Summon rewards Run Points, staying after the Boss to keep Summoning.
+  - Decided by the user against the agent's recommendation: 3D third-person instead of 2D top-down (ADR 0001).
+  - Decided by the user beyond the offered options: two trees (Mastery Tree and Run Tree) instead of one Progression Tree; MVP with 2 Characters.
+  - Framing approved by the user as drafted.
+
+## 2026-12-02 · Run 2 · Spec 001 (movement in a Stage)
+
+- **Goal:** write the first spec, `docs/specs/001-stage-movement.md`, for the slice the user picked: one Character moving in one Stage.
+- **Prompt / spec:** the user picked the "movement in a Stage" option the agent offered for spec 001. The agent drafted v1 from the approved framing and left numbers as proposals for the user to approve.
+- **Produced:** `docs/specs/001-stage-movement.md` v1 and its `feature_list.json` entry. The spec leaves three numbers as proposals and two open questions (jump/sprint/dash, engine).
+- **Accepted / rejected:** the user did not pick any of the three jump/sprint/dash options. They answered with their vision instead: a very fast run, a lot of freedom, the player feels strong. That answer drives spec v2 (run 3).
+
+## 2026-12-02 · Run 3 · Spec 001 v2 (fast base run)
+
+- **Goal:** update spec 001 from the user's answer to the open movement question.
+- **Prompt / spec:** the user's answer: a very fast run is part of their vision, the player has a lot of freedom and feels strong.
+- **Produced:** spec 001 v2: the base movement is a very fast run (no separate sprint), a new speed acceptance check, and a proposed run speed. Jump and dash stay open.
+- **Accepted / rejected:** the user accepted v2 and decided the jump/dash question: both are part of the base movement, against the agent's recommendation (jump in the base, dash as a later Technique). That drives v3 (run 4).
+
+## 2026-12-02 · Run 4 · Spec 001 v3 (jump and dash)
+
+- **Goal:** update spec 001 from the user's decision on jump and dash.
+- **Prompt / spec:** the user's answer: both jump and dash are part of the base movement.
+- **Produced:** spec 001 v3: jump and dash behaviour, three new acceptance checks, and proposed numbers for dash speed, dash charges and jumps.
+- **Accepted / rejected:** the user rejected the proposed run speed ("5 seconds per Stage") as too fast and shared a video of a Risk of Rain 2 mod as a reference for one Character's growth. The agent could not watch the video (Gemini watcher closed; the page gave only the title). The user then decided: the lowest speed is a bit faster than a regular survivor, and each Character gets faster in its own way. That drives v4 (run 5).
+
+## 2026-12-02 · Run 5 · Spec 001 v4 (starting speed)
+
+- **Goal:** fix the run speed in spec 001 after the user rejected the first number.
+- **Prompt / spec:** the user's words: each Character has its own way of getting faster; at the lowest level it should be a bit faster than a regular survivor.
+- **Produced:** spec 001 v4: run speed is a starting speed, measured in body lengths per second instead of time to cross the Stage (the Stage has no fixed size yet); per-Character speed growth moved out of scope to a later spec.
+- **Accepted / rejected:** the user approved spec 001 v4 with all its numbers. Still open: the engine choice, which blocks building but not the spec.
+
+## 2026-12-02 · Run 6 · Engine decision (ADR 0002)
+
+- **Goal:** close the framing's open engine decision from the research agent's recommendation.
+- **Prompt / spec:** the user forwarded the research agent's answer (Three.js + Rapier first, Babylon.js second) and asked for it to be recorded.
+- **Produced:** `docs/research/001-engine-choice.md` (summary of the research), `docs/adr/0002-threejs-and-rapier.md`, and the framing's open decision and spec 001's open question closed with a link to the ADR.
+- **Accepted / rejected:** accepted the research agent's first pick, Three.js + Rapier. Babylon.js recorded as the rejected close second.
+
+## 2026-12-02 · Run 7 · Tester writes hidden checks for spec 001
+
+- **Goal:** a separate, blind tester agent reads spec 001 v4 and writes its own hidden checks before any code exists, so the builder cannot tune the code to them.
+- **Prompt / spec:** headless tester run in write-checks mode for feature `001-stage-movement`, given only `docs/specs/001-stage-movement.md` and this repo.
+- **Produced:** the tester reports 32 hidden checks for `001-stage-movement` (2 of them runnable browser tests), kept outside this repo so the builder cannot see them. Tester status: PENDING, run 0. No file in this repo changed.
+- **Accepted / rejected:** accepted as the blind gate for spec 001. The verdict will be copied into `docs/` after the build.
+
+## 2026-12-02 · Run 8 · Build spec 001 (movement in a Stage)
+
+- **Goal:** build spec 001 v4 test-first on branch `feat/001-stage-movement`: Vite + TypeScript + Three.js + Rapier (ADR 0002), movement logic tested in Vitest without a browser, a README and an init script.
+- **Prompt / spec:** `docs/specs/001-stage-movement.md` v4. The builder (main agent) handed the implementation to a Sonnet subagent with the spec, the ADRs and the glossary, and checks its work before the tester runs.
+- **Produced:** on `feat/001-stage-movement`: Vite + TypeScript project, simulation in `src/sim/` (Rapier kinematic character controller, fixed 1/60 s step), drawing and input in `src/render/`, 23 Vitest tests in `tests/` (committed failing first, then the code), README, `init.ps1` / `init.sh` (install, test, build, preview smoke test), `progress.md` pointing here.
+- **Accepted / rejected:**
+  - Builder check by the main agent: `npm test` 23/23 passed, `npm run build` green, no personal data in tracked files.
+  - Accepted one test change: the "stop within 0.15 s" test first ran into an obstacle, so it was moved to run along +x; its assertions did not change.
+  - Accepted subagent choices not fixed by the spec: capsule radius 0.4 m, gravity 25, jump height 1.6 m, Stage 100 x 100 m, five 3 m tall obstacles, speed capped back to run speed after a dash.
+  - Not done in this run: the recorded 60 FPS check in Chrome (acceptance check 6).
+  - Process note: the subagent tried a command that would have stopped every Node process on the machine; the permission classifier blocked it and it stopped only its own server instead.
+  - Added by the main agent: `.gitattributes` so `init.sh` keeps LF line endings.
+
+## 2026-12-02 · Run 9 · Tester verifies spec 001
+
+- **Goal:** the blind tester runs its hidden checks against branch `feat/001-stage-movement` and gives a PASS or FAIL verdict.
+- **Prompt / spec:** headless tester run in verify mode for feature `001-stage-movement`, given the spec and this repo.
+- **Produced:** no verdict. The headless tester read the repo but was not allowed to run `init.ps1` / `init.sh` or npm commands (its run mode does not approve shell commands), so it stopped before testing. Tester status stays PENDING, run 0.
+- **Accepted / rejected:** run rejected as incomplete. Next: rerun the verify in a tester session where the user can approve its commands.
+
+## 2026-12-02 · Manual check of spec 001 by the user
+
+- **Goal:** the user played the build and ran a 5-item check list the agent proposed, covering acceptance items not yet checked by anyone (above all the frame-rate check).
+- **Produced:** `docs/evidence/001-manual-playtest.md`. All 5 checks passed; the frame-rate readout stayed at 165 fps (target 60).
+- **Accepted / rejected:** accepted as evidence for acceptance item 6. The user's feedback that the jump is too low is noted for a later spec revision (the spec sets no jump height). The blind tester's verdict is still pending.
+
+## 2026-12-02 · Run 10 · Tester verifies spec 001 (with user approvals)
+
+- **Goal:** rerun the blind tester's verify of `001-stage-movement`, this time in a desktop session where the user approves its commands (run 9 was blocked).
+- **Prompt / spec:** tester session started in its own folder with the verify-mode line for feature `001-stage-movement`, the spec and this repo.
+- **Produced:** verdict FAIL (not proven), copied to `docs/evidence/001-tester-verdict-run1.md`. Passed: page loads with no console errors, Stage look, follow camera, 23 unit tests, frame rate (165 fps, target 60), key mashing. Not proven: speed, ramp time, jump, dash, mouse camera, edges. The tester could only send synthetic key events (no held keys, no pointer lock) and the game shows no position or speed, so it had no black-box way to measure them.
+- **Accepted / rejected:** accepted as a real gap, not a tester mistake: the spec asks for checks that can fail, but gives an outside observer nothing to measure movement with. Next: a spec revision that makes movement observable. Side effect: the tester's `npm ci` failed in the repo because a running dev server locked `node_modules`; `npm install` must be rerun once that server is stopped.
+
+## 2026-12-02 · Run 11 · Spec 001 v5 (debug panel)
+
+- **Goal:** close the gap the tester found in run 10: make movement measurable from outside the game.
+- **Prompt / spec:** the agent proposed a debug panel toggled with F3 (speed, height, dash charges, position); the user answered "yes, add it".
+- **Produced:** spec 001 v5: behaviour item 11 (F3 debug panel: speed, height, on ground, dash charges, position, camera direction) and acceptance checks 11-12; jump height listed as an open question.
+- **Accepted / rejected:** the user approved v5 (with the camera rule added in run 13) and asked to build it.
+
+## 2026-12-02 · Run 12 · Tester verify run 2 (real held keys)
+
+- **Goal:** the tester's second verify of `001-stage-movement`, run in its own session with real held keys in Playwright, while spec v5 was waiting for the user.
+- **Prompt / spec:** started in the tester session (not by the builder), same verify line as run 10.
+- **Produced:** verdict FAIL, copied to `docs/evidence/001-tester-verdict-run2.md`. Reported failure: holding S (back) for about 4.7 s makes the Character and the ground disappear, leaving only grey; releasing S does not bring them back. Passed: load, W and release, mouse camera, jump and land, mashing, resize, focus loss, unit tests, frame rate.
+- **Accepted / rejected:** accepted the failure as real, but not its cause. The builder reproduced the run in the simulation: holding back for 14 s, the Character stops at z = 49.59 (edge at 50) and never leaves the Stage. The real cause: the camera stays about 5.6 m behind the Character, so at the far edge it ends up outside the grey edge wall and the wall's outer face fills the view. Next: a failing test, then a fix that keeps the camera inside the Stage and out of obstacles.
+
+## 2026-12-02 · Run 13 · Fix: camera goes outside the Stage (bug from tester run 2)
+
+- **Goal:** fix the cause of tester run 2's failure, test-first, on `feat/001-stage-movement`.
+- **Prompt / spec:** the tester's bug report (holding S hides the Character and the ground) and the root cause found in run 12.
+- **Produced:** `tests/camera.test.ts` (4 tests) committed failing first, with camera placement moved out of the three.js rig into `src/sim/camera.ts` so it runs in Node. Fix: the camera casts a ray back from the Character and stops 0.3 m short of the first wall or obstacle. Spec 001 v5 draft now states where the camera may not go (behaviour 3, acceptance check 12).
+- **Accepted / rejected:** the first fix attempt kept a 0.5 m minimum camera distance and still failed the edge tests (the minimum pushed the camera back through the wall); it was dropped before committing. Final: 27/27 tests pass, build green. The tester has not rechecked yet.
+
+## 2026-12-02 · Run 14 · Build the F3 debug panel (spec 001 v5)
+
+- **Goal:** build behaviour item 11 and acceptance checks 11 and 13 of spec 001 v5, test-first.
+- **Prompt / spec:** the user: "approved, build". Also asked that the tester's checks stop taking over their mouse; the next tester run will be told to use a headless browser only.
+- **Produced:** failing tests first (`tests/debug-readout.test.ts`), then `src/sim/debugReadout.ts` (values computed from the simulation state, no three.js) and `src/render/debugPanel.ts` (page text, F3 toggles it, starts hidden, refreshes 20 times per second). README controls list F3. One of the new tests first ran straight into the obstacle in front of the start; it now runs along +x. 33/33 tests pass, the build is green and `init.ps1` passed.
+- **Accepted / rejected:** self-check passed; the verdict is the tester's (run 15).
+
+## 2026-12-02 · Run 15 · Tester verify run 3 for spec 001
+
+- **Goal:** blind verdict on spec 001 v5, now that the debug panel lets the tester measure movement.
+- **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. At the user's request the tester was told to use a headless browser only and never take over the mouse or keyboard; the mouse-camera check rests on the user's manual playtest.
+- **Produced:** no verdict. The first attempt ran inside the user's own Chrome and the user stopped it. The second used a separate headless Chromium, but clicking the game asked for mouse lock, and on Windows that trapped the user's real mouse in a rectangle. All test runs were stopped and the mouse was released.
+- **Accepted / rejected:** rejected by the user (it blocked their computer). Lesson: "headless" is not enough; the next run must fake mouse lock inside the test browser so the real mouse is never touched.
+
+## 2026-12-02 · Run 16 · Tester verify run 4 for spec 001 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v5 without touching the user's computer.
+- **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. Rules from run 15: Playwright's own headless Chromium only, and mouse lock replaced by a fake inside the test browser so the real mouse is never confined.
+- **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run4.md](evidence/001-tester-verdict-run4.md). Mouse lock was faked; the user's computer was not touched. Passed: speed, jump, dash, edges, obstacles, panel, 60 fps headless. Failed: (1) with a wall or obstacle behind, the camera moves so close that only the top of the head shows; (2) dash charges refill one after another, so the second takes about 3 s (the spec wording allows both readings); (3) no automated test checks that the Character stays in view.
+- **Accepted / rejected:** accepted as a real failure for (1) and (3); (2) waits for the user's decision on the spec wording.
+
+## 2026-12-02 · Run 17 · Spec 001 v6 (dash refill rule)
+
+- **Goal:** settle the dash refill wording that verify run 4 flagged.
+- **Prompt / spec:** the user played the current build and chose that each dash charge refills on its own. They also asked for an on-screen dash display, then withdrew it: they plan to show it to the player in their own way later.
+- **Produced:** spec 001 v6 draft with the refill rule and a dash display; the display was removed before approval.
+- **Accepted / rejected:** v6 approved by the user without the dash display.
+
+## 2026-12-02 · Run 18 · Fix verify run 4 failures (camera framing, dash refill)
+
+- **Goal:** fix what verify run 4 found and build the v6 refill rule.
+- **Prompt / spec:** the tester's run 4 report and spec 001 v6.
+- **Produced:** failing tests first, then fixes. The camera climbs higher when the space behind is short, so the whole Character stays in view (new automated test for check 12). Each dash charge now refills on its own. Two old dash tests encoded the v5 refill rule; one was replaced and one now checks at 2.1 s instead of 3.1 s. 36/36 tests pass, the build is green and `init.ps1` passed.
+- **Accepted / rejected:** self-check passed; the verdict is the tester's (run 19).
+
+## 2026-12-02 · Run 19 · Tester verify run 5 for spec 001 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v6.
+- **Prompt / spec:** verify mode for 001-stage-movement against spec v6, with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run5.md](evidence/001-tester-verdict-run5.md). Fixed and passing: the camera at all four edges, and the v6 dash refill. Still failing: with an obstacle right behind, the camera climbs over the box but the box still hides the Character. The project's in-view test checked angles only, not whether something blocks the line of sight. The tester also noted that at an edge the camera now looks straight down.
+- **Accepted / rejected:** accepted as a real failure. This is the fourth failed verify round for spec 001, so per the executor rule the report goes to the user before another fix.
+
+## 2026-12-02 · Run 20 · Fix the camera hiding the Character behind an obstacle (verify run 5)
+
+- **Goal:** fix the one failure from verify run 5: with the 3 m box right behind, the box hides the Character (also while jumping and turning the camera).
+- **Prompt / spec:** the tester's run 5 report and spec 001 v6, item 3 / criterion 12. The user approved the fix after a plain-words explanation.
+- **Produced:** cause: the camera climbed only until one ray from a point above the head was clear, but the lines from the camera to the feet, centre and head could still pass through the box. The project's in-view test checked angles only. First, the test now also requires a clear line of sight to feet, centre and head, plus a jumping case; it failed on the old camera (3 tests). Then `placeCamera` picks the lowest pitch with enough room and a clear view of all three points. Pre-tester gate: a player-side test that sweeps the camera around the box at three pitches (it fails on the old camera, passes now), and `/code-review` at high. Review findings: a stray comment (fixed); possible camera pop between pitches near the box, and the edge "looking straight down" view, left for the user to judge by playing. 38/38 tests, the build and `init.ps1` pass.
+- **Accepted / rejected:** self-check passed; the verdict is the tester's. Not called yet: this is past the 3-round limit, so the user decides.
+
+## 2026-12-02 · Run 21 · Tester verify run 6 for spec 001 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v6 after the run 20 camera fix.
+- **Prompt / spec:** verify mode for 001-stage-movement against spec v6, with the run 16 rules: Playwright's headless Chromium only, fake mouse lock, nothing left running. The user approved this fifth round.
+- **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run6.md](evidence/001-tester-verdict-run6.md). Much better than run 5, but at all 5 boxes the box edge still cuts across the Character and only its upper half shows. The camera now looks down from high above, so the side of the body facing the camera is the part pressed against the box. Seeing the centre line of the body is not enough. Everything else passed; edge and obstacle collision was not rerun (only the camera changed). The edge view still looks straight down (note for the user).
+- **Accepted / rejected:** accepted as a real finding. The spec says the Character stays "in view" and the tester reads that as the whole body. With the Character flush against a 3 m box and the camera behind the box, no camera spot behind the box can show its lower body, so this needs a decision from the user (fifth failed round).
+
+## 2026-12-02 · Run 22 · Fix: a jump against a box stops midway (user report)
+
+- **Goal:** fix the user's report: running into a box and jumping stops the jump halfway up.
+- **Prompt / spec:** the user's bug report while playing; spec 001 v6 items on jumping and obstacles (the jump height must not depend on touching a wall).
+- **Produced:** reproduced it in a test: pressed against the box, the jump peaked at 0.76 m instead of about 1.6 m. Cause: the "bumped a ceiling" check zeroed upward speed whenever the physics move came back larger than asked, which float32 rounding causes while pressing into a wall (a real ceiling makes the move smaller, so the check also pointed the wrong way). Failing test committed first, then the fix: the check now triggers only when most of the upward move is blocked. 39/39 tests pass and the type check is clean. `init.ps1` first failed with EPERM because the user's dev server was running; after the user stopped it, `init.ps1` passed (install, 39/39 tests, build, smoke test).
+- **Accepted / rejected:** self-check in progress; the user plays to confirm, and the tester checks it in the next verify round.
+
+## 2026-12-02 · Run 23 · Spec 001 v7 and the camera that never climbs
+
+- **Goal:** build the user's camera decision after verify run 6: no auto-raise, the standard pull-in camera, at obstacles and at edges.
+- **Prompt / spec:** the user's words, relayed by the tester session: the auto-raise "feels annoying like a glitch"; use the standard method, even if that means not seeing the Character. The user confirmed it covers the Stage edges too. Spec 001 v7 written and approved (also adds criterion 14 for the run 22 jump bug).
+- **Produced:** failing tests first: at every edge, while turning the camera near the box, and while jumping by the box, the camera keeps the player's yaw and pitch and only moves closer. Then `placeCamera` lost the climbing search and its line-of-sight checks (43 lines removed). Pre-tester gate: `/code-review` at high. It found that the angle check passed when the camera collapsed onto the look-at point (fixed: it now also needs a real distance). It also found that at edges and flush against a box, the camera comes within 0.14 m of the look-at point above the head, so the Character leaves the view completely. v7 allows an obstacle to hide it but does not say this for edges, so this is left for the user to judge by playing. 38/38 tests, the build and `init.ps1` pass.
+- **Accepted / rejected:** self-check passed; waiting for the user to play before the tester is called.
+
+## 2026-12-02 · Run 24 · Tester verify run 7 for spec 001 v7 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v7 (camera never climbs; jump against an obstacle).
+- **Prompt / spec:** the user played the run 23 build and found the camera fine, including the Character leaving the view when the camera is pulled in at an edge or a box. v7 now says so in one added sentence. The tester first updates its checks for v7, then runs verify mode with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** verdict PASS (45 checks), copied to [docs/evidence/001-tester-verdict-run7.md](evidence/001-tester-verdict-run7.md). The camera keeps the player's angle at edges, corners and all 5 boxes and never climbs; the straight-down view is gone. A jump against a box or edge reaches the same height as in open space. Limits: mouse lock was faked, and the frame rate was measured headless, not in desktop Chrome.
+- **Accepted / rejected:** accepted. Spec 001 passes after 7 verify rounds; next is closing out with a pull request.
+
+## 2026-12-02 · Run 25 · Close out spec 001: final review and pull request
+
+- **Goal:** close spec 001 after the tester's PASS (verify run 7).
+- **Prompt / spec:** the user played the build, found it good and asked to push and open the pull request.
+- **Produced:** a final `/code-review` of the whole branch: 4 small findings, none blocking (an unhandled promise when the mouse lock is refused, latched jump/dash surviving a window blur, the debug panel showing feet height 0.01 while standing, no guard against errors repeating every frame). They are left for a later pass. Pushed the branch and opened [pull request #1](https://github.com/elaiwolf11-hub/agentic-course-project/pull/1) with the tester evidence. Not merged.
+- **Accepted / rejected:** the pull request waits for the user's review and merge.
