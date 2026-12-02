@@ -21,6 +21,8 @@ export const GRAVITY = 25;
 export const JUMP_HEIGHT = 2.5;
 /** Jumps allowed in the air before landing again (spec 002: one double jump). */
 export const AIR_JUMPS = 1;
+/** Seconds after running off an edge in which a jump press still counts as a ground jump (spec 002 v2). */
+export const EDGE_GRACE_TIME = 0.1;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export const DASH_MULTIPLIER = 3;

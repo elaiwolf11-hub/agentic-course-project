@@ -1,5 +1,5 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { AIR_JUMPS, BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
+import { AIR_JUMPS, BODY_HEIGHT, EDGE_GRACE_TIME, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
 import {
@@ -45,6 +45,9 @@ export class Simulation {
   private horizontal: Vec2 = { x: 0, z: 0 };
   private verticalSpeed = 0;
   private airJumpsLeft = AIR_JUMPS;
+  /** Seconds since the Character last stood on something, and whether it jumped since then. */
+  private airTime = 0;
+  private jumpedSinceGrounded = false;
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
   private current: CharacterState;
@@ -106,17 +109,32 @@ export class Simulation {
   }
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
-    if (wasGrounded) this.airJumpsLeft = AIR_JUMPS;
+    this.trackAirTime(wasGrounded, dt);
     if (input.jump) this.tryJump(wasGrounded);
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
   }
 
-  /** A ground jump, or one of the air jumps (spec 002): each is a fresh kick of the same strength. */
-  private tryJump(wasGrounded: boolean): void {
+  private trackAirTime(wasGrounded: boolean, dt: number): void {
     if (wasGrounded) {
+      this.airJumpsLeft = AIR_JUMPS;
+      this.airTime = 0;
+      this.jumpedSinceGrounded = false;
+    } else {
+      this.airTime += dt;
+    }
+  }
+
+  /**
+   * A ground jump, or one of the air jumps (spec 002): each is a fresh kick of the same strength.
+   * Just after running off an edge (the grace window, spec 002 v2) a press still counts as a ground jump.
+   */
+  private tryJump(wasGrounded: boolean): void {
+    const inGraceWindow = !this.jumpedSinceGrounded && this.airTime <= EDGE_GRACE_TIME;
+    if (wasGrounded || inGraceWindow) {
       this.verticalSpeed = JUMP_SPEED;
+      this.jumpedSinceGrounded = true;
     } else if (this.airJumpsLeft > 0) {
       this.verticalSpeed = JUMP_SPEED;
       this.airJumpsLeft -= 1;
