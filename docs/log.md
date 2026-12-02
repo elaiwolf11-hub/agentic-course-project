@@ -226,5 +226,12 @@ One entry per agent run, written as it happens.
 
 - **Goal:** blind verdict on spec 002 v2 (2.5 m jump, one double jump, 0.1 s grace window after an edge).
 - **Prompt / spec:** `init.ps1` now passes with the dev server stopped (install, 47/47 tests, build, smoke test), which closes the open point from run 29. The tester first updates its hidden checks for v2 (behaviour 4, criteria 7 and 10), then verifies commit 1b05213 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict FAIL, copied to [docs/evidence/002-tester-verdict-run1.md](evidence/002-tester-verdict-run1.md). One failure: holding forward into a box, jumping, then double jumping late left the Character hanging on the side of the box about 0.3 m below its top, marked "on ground", and it could jump again from there. Everything else passed, including the grace window (presses 1-64 ms after leaving gave both jumps; 153 ms and later gave one). Not tested: escaping over the Stage wall from a box top.
+- **Accepted / rejected:** accepted; fixed test-first in run 31.
+
+## 2026-12-02 · Run 31 · Fix: hanging on the side of a box
+
+- **Goal:** fix the failure from tester verify run 1 for spec 002.
+- **Prompt / spec:** the tester's report; spec 002 v2 item 5 (stand on top of obstacles, never inside) and the out-of-scope ledge grabs.
+- **Produced:** reproduced in the simulation first: one press timing left the feet at 2.74 m, the same height the tester saw. A failing test now double jumps at 60 different moments against the box and checks the Character never ends between the ground and the top. Cause: Rapier's controller counts any contact with a slightly upward normal as ground, including the box's top edge pressing on the side of the capsule (about 70 degrees from flat). The simulation then switched gravity off, so the Character never slid down. Fix: grounded now also needs a ball cast under the feet to find a surface no steeper than 45 degrees. A probe of 420 runs (6 angles, 70 timings) found no hang; running on flat ground stays grounded for 600 of 600 steps. Pre-tester review: 3 nits, one fixed (a doc comment above the wrong function). 48/48 tests and `init.ps1` pass.
+- **Accepted / rejected:** accepted for a second tester verify run, which waits for the user's OK.
