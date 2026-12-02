@@ -1,0 +1,119 @@
+/** Spec 004: what the Brute decides each step, as plain logic with no physics. */
+import { BODY_HEIGHT, CHARACTER_RADIUS } from "../config";
+import type { Vec2 } from "../movement";
+import type { Vec3 } from "../attacks";
+import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
+
+export type BruteMode = "chasing" | "windingUp" | "recovering" | "leaving";
+
+export interface BrainState {
+  readonly mode: BruteMode;
+  /** Seconds left in the wind-up or the recovery. */
+  readonly timer: number;
+  /** Seconds it has been unable to reach the Character. */
+  readonly unreachable: number;
+}
+
+/** What the Brute knows this step. Positions are body centres. */
+export interface Perception {
+  readonly self: Vec3;
+  readonly grounded: boolean;
+  /** Its straight-line move was blocked last step (it walked into something). */
+  readonly blocked: boolean;
+  readonly player: Vec3;
+  readonly playerGrounded: boolean;
+  readonly spawnPoint: Vec2;
+}
+
+export interface Intent {
+  /** Unit direction to walk in, or zero to stand still. */
+  readonly move: Vec2;
+  readonly jump: boolean;
+  /** The wind-up ended this step: the strike lands now (it hurts only if the Character is still in reach). */
+  readonly strike: boolean;
+}
+
+/** Feet higher than this above the Brute's feet count as "above it". */
+const ABOVE_MARGIN = 1;
+/** It jumps at a Character above it once this close, in metres. */
+const JUMP_AT_DISTANCE = 4;
+/** While trying to reach a Character above it, it counts as unable to reach it within this distance. */
+const TRYING_DISTANCE = 6;
+/** Close enough to its spawn spot to stop walking, in metres. */
+const HOME_RADIUS = 1;
+const TIMER_EPSILON = 1e-9;
+
+const STAND_STILL: Vec2 = { x: 0, z: 0 };
+const IDLE: Intent = { move: STAND_STILL, jump: false, strike: false };
+
+export function initialBrain(): BrainState {
+  return { mode: "chasing", timer: 0, unreachable: 0 };
+}
+
+function towards(from: Vec3, to: { x: number; z: number }): { dir: Vec2; distance: number } {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const distance = Math.hypot(dx, dz);
+  return { dir: distance === 0 ? STAND_STILL : { x: dx / distance, z: dz / distance }, distance };
+}
+
+/** How far the Character's feet are above the Brute's feet. */
+function heightAbove(self: Vec3, player: Vec3): number {
+  return player.y - BODY_HEIGHT / 2 - (self.y - BRUTE.height / 2);
+}
+
+/** The Character is close enough, and at the same level, for a strike to land. */
+export function inStrikeReach(self: Vec3, player: Vec3): boolean {
+  const gap = Math.hypot(player.x - self.x, player.z - self.z) - BRUTE.radius - CHARACTER_RADIUS;
+  return gap <= BRUTE_TUNING.strikeReach && Math.abs(heightAbove(self, player)) <= ABOVE_MARGIN;
+}
+
+function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
+  if (p.grounded && inStrikeReach(p.self, p.player)) {
+    return { brain: { mode: "windingUp", timer: BRUTE_TUNING.windUp, unreachable: 0 }, intent: IDLE };
+  }
+  const { dir, distance } = towards(p.self, p.player);
+  const above = heightAbove(p.self, p.player) > ABOVE_MARGIN;
+  // Once it has started trying, it keeps counting while the Character stays above it, even if it drifts away.
+  const trying = p.blocked || (above && (distance < TRYING_DISTANCE || brain.unreachable > 0));
+  const unreachable = trying ? brain.unreachable + dt : above ? brain.unreachable : 0;
+  if (unreachable >= BRUTE_TUNING.giveUpAfter) {
+    return { brain: { mode: "leaving", timer: 0, unreachable: 0 }, intent: IDLE };
+  }
+  const jump = p.grounded && (p.blocked || (above && distance < JUMP_AT_DISTANCE));
+  return { brain: { ...brain, unreachable }, intent: { move: dir, jump, strike: false } };
+}
+
+function leave(brain: BrainState, p: Perception): { brain: BrainState; intent: Intent } {
+  if (p.playerGrounded && heightAbove(p.self, p.player) <= ABOVE_MARGIN) return { brain: initialBrain(), intent: IDLE };
+  const { dir, distance } = towards(p.self, p.spawnPoint);
+  return { brain, intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: false, strike: false } };
+}
+
+function windUp(brain: BrainState, dt: number): { brain: BrainState; intent: Intent } {
+  const timer = brain.timer - dt;
+  if (timer > TIMER_EPSILON) return { brain: { ...brain, timer }, intent: IDLE };
+  return { brain: { mode: "recovering", timer: BRUTE_TUNING.strikeRecover, unreachable: 0 }, intent: { ...IDLE, strike: true } };
+}
+
+/** After a strike it can walk after the Character but cannot strike again until the recovery ends. */
+function recover(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
+  const timer = brain.timer - dt;
+  const next = timer > TIMER_EPSILON ? { ...brain, timer } : initialBrain();
+  const move = inStrikeReach(p.self, p.player) ? STAND_STILL : towards(p.self, p.player).dir;
+  return { brain: next, intent: { move, jump: false, strike: false } };
+}
+
+/** One step of the Brute's decisions. */
+export function stepBrain(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
+  switch (brain.mode) {
+    case "windingUp":
+      return windUp(brain, dt);
+    case "recovering":
+      return recover(brain, p, dt);
+    case "leaving":
+      return leave(brain, p);
+    default:
+      return chase(brain, p, dt);
+  }
+}

@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import { BODY_HEIGHT, RUN_SPEED } from "../src/sim/config";
+import { BRUTE, BRUTE_TUNING } from "../src/sim/enemies/bruteTuning";
+import { initialBrain, stepBrain, type Perception } from "../src/sim/enemies/brain";
+import {
+  ENEMY_SLOTS,
+  defeatRunPoints,
+  reactToShadow,
+  reactToView,
+  scaledNumbers,
+} from "../src/sim/enemies/enemy";
+
+const BRUTE_CENTRE_Y = BRUTE.height / 2;
+const PLAYER_CENTRE_Y = BODY_HEIGHT / 2;
+
+function perception(overrides: Partial<Perception> = {}): Perception {
+  return {
+    self: { x: 0, y: BRUTE_CENTRE_Y, z: 0 },
+    grounded: true,
+    blocked: false,
+    player: { x: 0, y: PLAYER_CENTRE_Y, z: -20 },
+    playerGrounded: true,
+    spawnPoint: { x: 0, z: 0 },
+    ...overrides,
+  };
+}
+
+const DT = 1 / 60;
+
+function runBrain(seconds: number, p: Perception, start = initialBrain()) {
+  let brain = start;
+  const intents = [];
+  for (let t = 0; t < seconds - 1e-9; t += DT) {
+    const r = stepBrain(brain, p, DT);
+    brain = r.brain;
+    intents.push(r.intent);
+  }
+  return { brain, intents };
+}
+
+describe("the Brute's fixed numbers (spec 004 numbers table)", () => {
+  it("has 300 HP, is about 1.6 times the Character's height and runs at about 80% of its speed", () => {
+    expect(BRUTE.maxHp).toBe(300);
+    expect(BRUTE.height / BODY_HEIGHT).toBeCloseTo(1.6, 5);
+    expect(BRUTE.speed / RUN_SPEED).toBeCloseTo(0.8, 5);
+    expect(BRUTE.numbers).toBe("fixed");
+    expect(BRUTE_TUNING.strikeDamage).toBe(25);
+    expect(BRUTE_TUNING.windUp).toBe(0.6);
+    expect(BRUTE_TUNING.strikeRecover).toBeGreaterThanOrEqual(1.5);
+    expect(BRUTE_TUNING.jumpHeight).toBe(4);
+    expect(BRUTE_TUNING.shockwaveDamage).toBe(10);
+    expect(BRUTE_TUNING.shockwaveRadius).toBe(3);
+    expect(BRUTE_TUNING.giveUpAfter).toBe(4);
+  });
+});
+
+describe("pride: head-on chase (spec 004 item 13)", () => {
+  it("walks straight at the Character, whatever is in between", () => {
+    const { intents } = runBrain(0.1, perception({ player: { x: 10, y: PLAYER_CENTRE_Y, z: -10 } }));
+    const dir = intents[intents.length - 1].move;
+    expect(dir.x).toBeCloseTo(Math.SQRT1_2, 5);
+    expect(dir.z).toBeCloseTo(-Math.SQRT1_2, 5);
+  });
+
+  it("jumps when a box blocks its straight line", () => {
+    const { intents } = runBrain(0.05, perception({ blocked: true }));
+    expect(intents.some((i) => i.jump)).toBe(true);
+  });
+
+  it("jumps straight up at a Character standing above it nearby", () => {
+    const { intents } = runBrain(0.05, perception({ player: { x: 0, y: 3 + PLAYER_CENTRE_Y, z: -2.5 } }));
+    expect(intents.some((i) => i.jump)).toBe(true);
+  });
+});
+
+describe("strike with a visible wind-up (spec 004 item 14, criterion 8)", () => {
+  const close = perception({ player: { x: 0, y: PLAYER_CENTRE_Y, z: -1.5 } });
+
+  it("winds up for 0.6 s standing still, then strikes once", () => {
+    const { intents, brain } = runBrain(0.55, close);
+    expect(intents.every((i) => !i.strike)).toBe(true);
+    expect(intents.every((i) => i.move.x === 0 && i.move.z === 0)).toBe(true);
+    expect(brain.mode).toBe("windingUp");
+    const after = runBrain(0.1, close, brain);
+    expect(after.intents.filter((i) => i.strike)).toHaveLength(1);
+  });
+
+  it("strikes are at least 1.5 s apart", () => {
+    const { intents } = runBrain(6, close);
+    const strikeSteps = intents.flatMap((i, n) => (i.strike ? [n] : []));
+    expect(strikeSteps.length).toBeGreaterThanOrEqual(2);
+    for (let k = 1; k < strikeSteps.length; k++) {
+      expect((strikeSteps[k] - strikeSteps[k - 1]) * DT).toBeGreaterThanOrEqual(1.5);
+    }
+  });
+});
+
+describe("leaving when it cannot reach the Character (spec 004 item 16, criterion 10)", () => {
+  const unreachable = perception({ player: { x: 0, y: 8 + PLAYER_CENTRE_Y, z: -2 }, blocked: false });
+
+  it("keeps trying for about 4 s, then walks back toward its spawn spot", () => {
+    const trying = runBrain(3.8, unreachable);
+    expect(trying.brain.mode).toBe("chasing");
+    const away = { ...unreachable, self: { x: 5, y: BRUTE_CENTRE_Y, z: 5 } };
+    const gaveUp = runBrain(0.4, away, trying.brain);
+    expect(gaveUp.brain.mode).toBe("leaving");
+    const dir = gaveUp.intents[gaveUp.intents.length - 1].move;
+    expect(dir.x).toBeCloseTo(-Math.SQRT1_2, 5);
+    expect(dir.z).toBeCloseTo(-Math.SQRT1_2, 5);
+  });
+
+  it("comes again once the Character is back on reachable ground", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    expect(gaveUp.mode).toBe("leaving");
+    const back = runBrain(0.05, perception({ player: { x: 0, y: PLAYER_CENTRE_Y, z: -10 } }), gaveUp);
+    expect(back.brain.mode).toBe("chasing");
+  });
+});
+
+describe("every Enemy: empty slots for later specs (spec 004 item 11, criterion 14)", () => {
+  it("has a place for the view reaction, the shadow reaction, scaled numbers and Run Points, all empty", () => {
+    expect(ENEMY_SLOTS).toEqual(["reactToView", "reactToShadow", "scaledNumbers", "defeatRunPoints"]);
+    expect(reactToView(BRUTE)).toBeNull();
+    expect(reactToShadow(BRUTE)).toBeNull();
+    expect(scaledNumbers(BRUTE, 7)).toBe(BRUTE);
+    expect(defeatRunPoints(BRUTE)).toBe(0);
+  });
+});
