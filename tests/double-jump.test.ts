@@ -197,4 +197,21 @@ describe("superhuman jump (spec 002)", () => {
     }
     expect(stuck).toEqual([]);
   });
+
+  it("never rests on a box's top edge with its middle past the side (user playtest after run 31)", async () => {
+    // Player's view: stand on the box, walk toward the near side, let go at many moments, wait.
+    // The Character either stays on top with its middle over the box, or slides off to the ground.
+    const perched: string[] = [];
+    for (let walk = 0; walk < 90; walk += 2) {
+      const sim = await standingSim();
+      doubleJumpOntoBox(sim);
+      run(sim, walk * FIXED_DT, input({ back: true }));
+      run(sim, 2);
+      const { z } = sim.state.position;
+      const feet = feetHeight(sim);
+      const middleOverBox = Math.abs(z - BOX.z) <= BOX.depth / 2;
+      if (feet > 0.1 && !middleOverBox) perched.push(`walk ${walk}: feet ${feet.toFixed(2)} m, z ${z.toFixed(2)}`);
+    }
+    expect(perched).toEqual([]);
+  });
 });
