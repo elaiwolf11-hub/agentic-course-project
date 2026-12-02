@@ -60,5 +60,11 @@ One entry per agent run, written as it happens.
 
 - **Goal:** build spec 001 v4 test-first on branch `feat/001-stage-movement`: Vite + TypeScript + Three.js + Rapier (ADR 0002), movement logic tested in Vitest without a browser, a README and an init script.
 - **Prompt / spec:** `docs/specs/001-stage-movement.md` v4. The builder (main agent) handed the implementation to a Sonnet subagent with the spec, the ADRs and the glossary, and checks its work before the tester runs.
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** on `feat/001-stage-movement`: Vite + TypeScript project, simulation in `src/sim/` (Rapier kinematic character controller, fixed 1/60 s step), drawing and input in `src/render/`, 23 Vitest tests in `tests/` (committed failing first, then the code), README, `init.ps1` / `init.sh` (install, test, build, preview smoke test), `progress.md` pointing here.
+- **Accepted / rejected:**
+  - Builder check by the main agent: `npm test` 23/23 passed, `npm run build` green, no personal data in tracked files.
+  - Accepted one test change: the "stop within 0.15 s" test first ran into an obstacle, so it was moved to run along +x; its assertions did not change.
+  - Accepted subagent choices not fixed by the spec: capsule radius 0.4 m, gravity 25, jump height 1.6 m, Stage 100 x 100 m, five 3 m tall obstacles, speed capped back to run speed after a dash.
+  - Not done in this run: the recorded 60 FPS check in Chrome (acceptance check 6).
+  - Process note: the subagent tried a command that would have stopped every Node process on the machine; the permission classifier blocked it and it stopped only its own server instead.
+  - Added by the main agent: `.gitattributes` so `init.sh` keeps LF line endings.
