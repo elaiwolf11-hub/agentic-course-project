@@ -15,5 +15,20 @@
       "Check the frame-rate readout against the approved target while moving",
       "Press F3 and check the debug panel values while standing, running, jumping, dashing and at an edge"
     ]
+  },
+  {
+    "id": "002-superhuman-jump",
+    "description": "The Character jumps about 2.5 m and has one double jump of the same strength, refreshed on landing; it can land on top of obstacles.",
+    "spec": "docs/specs/002-superhuman-jump.md",
+    "steps": [
+      "Jump standing and running, and read the feet height in the F3 panel",
+      "Double jump at the top of a jump and read the peak height",
+      "Press jump a third time in the air and see nothing happen",
+      "Land, then jump and double jump again",
+      "Double jump onto a box and stand on top; try the same with a single jump",
+      "Walk off a box top and jump once in the air, then try a second time",
+      "Jump and double jump into edges and obstacles",
+      "Run the jump logic tests without a browser"
+    ]
   }
 ]
