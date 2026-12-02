@@ -53,5 +53,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** a separate, blind tester agent reads spec 001 v4 and writes its own hidden checks before any code exists, so the builder cannot tune the code to them.
 - **Prompt / spec:** headless tester run in write-checks mode for feature `001-stage-movement`, given only `docs/specs/001-stage-movement.md` and this repo.
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** the tester reports 32 hidden checks for `001-stage-movement` (2 of them runnable browser tests), kept outside this repo so the builder cannot see them. Tester status: PENDING, run 0. No file in this repo changed.
+- **Accepted / rejected:** accepted as the blind gate for spec 001. The verdict will be copied into `docs/` after the build.
