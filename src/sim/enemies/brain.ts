@@ -96,10 +96,15 @@ function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainStat
     const gaveUpAt = { x: p.player.x, z: p.player.z, wasAbove: above };
     return { brain: { ...initialBrain(), mode: "leaving", gaveUpAt }, intent: IDLE };
   }
-  const jump = p.grounded && (p.blocked || (above && distance < JUMP_AT_DISTANCE));
+  const jump = jumpsWhatBlocks(p) || (p.grounded && above && distance < JUMP_AT_DISTANCE);
   // In the air it stops drifting once it is beside the Character, so it comes down next to it, not on its head.
   const move = !p.grounded && closeSideways(p.self, p.player) ? STAND_STILL : dir;
   return { brain: { ...brain, unreachable }, intent: { move, jump, strike: false } };
+}
+
+/** Head-on everywhere: whatever blocks its way, it jumps straight up at it (it never walks round). */
+function jumpsWhatBlocks(p: Perception): boolean {
+  return p.grounded && p.blocked;
 }
 
 /** The Character did something that makes it worth another try: came down from above, or moved away from that spot. */
@@ -112,7 +117,7 @@ function worthAnotherTry(spot: GiveUpSpot | null, p: Perception): boolean {
 function leave(brain: BrainState, p: Perception): { brain: BrainState; intent: Intent } {
   if (worthAnotherTry(brain.gaveUpAt, p)) return { brain: initialBrain(), intent: IDLE };
   const { dir, distance } = towards(p.self, p.spawnPoint);
-  return { brain, intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: false, strike: false } };
+  return { brain, intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: jumpsWhatBlocks(p), strike: false } };
 }
 
 function windUp(brain: BrainState, dt: number): { brain: BrainState; intent: Intent } {
@@ -126,7 +131,7 @@ function recover(brain: BrainState, p: Perception, dt: number): { brain: BrainSt
   const timer = brain.timer - dt;
   const next = timer > TIMER_EPSILON ? { ...brain, timer } : initialBrain();
   const move = inStrikeReach(p.self, p.player) ? STAND_STILL : towards(p.self, p.player).dir;
-  return { brain: next, intent: { move, jump: false, strike: false } };
+  return { brain: next, intent: { move, jump: jumpsWhatBlocks(p), strike: false } };
 }
 
 /** One step of the Brute's decisions. */

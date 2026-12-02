@@ -93,6 +93,14 @@ describe("strike with a visible wind-up (spec 004 item 14, criterion 8)", () => 
       expect((strikeSteps[k] - strikeSteps[k - 1]) * DT).toBeGreaterThanOrEqual(1.5);
     }
   });
+
+  it("while recovering after a strike it follows the Character and jumps at whatever blocks it", () => {
+    const struck = runBrain(0.65, close).brain;
+    expect(struck.mode).toBe("recovering");
+    const behindBox = perception({ player: { x: 0, y: PLAYER_CENTRE_Y, z: -6 } });
+    expect(stepBrain(struck, { ...behindBox, blocked: true }, DT).intent.jump).toBe(true);
+    expect(stepBrain(struck, { ...behindBox, blocked: false }, DT).intent.jump).toBe(false);
+  });
 });
 
 describe("leaving when it cannot reach the Character (spec 004 item 16, criterion 10)", () => {
@@ -119,6 +127,14 @@ describe("leaving when it cannot reach the Character (spec 004 item 16, criterio
     const dir = walking.intents[walking.intents.length - 1].move;
     expect(dir.x).toBeCloseTo(-Math.SQRT1_2, 5);
     expect(dir.z).toBeCloseTo(-Math.SQRT1_2, 5);
+  });
+
+  it("on its way home it jumps straight up at whatever blocks it (it never walks round)", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    expect(gaveUp.mode).toBe("leaving");
+    const home = { ...unreachable, self: { x: 5, y: BRUTE_CENTRE_Y, z: 5 } };
+    expect(stepBrain(gaveUp, { ...home, blocked: true }, DT).intent.jump).toBe(true);
+    expect(stepBrain(gaveUp, { ...home, blocked: false }, DT).intent.jump).toBe(false);
   });
 
   it("comes again once the Character is back on reachable ground", () => {
