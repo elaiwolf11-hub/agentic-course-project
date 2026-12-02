@@ -76,8 +76,7 @@ export class BruteBody {
 
   /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump. */
   step(intent: BodyIntent, dt: number): { landed: boolean } {
-    // Only a Brute walking on the ground can walk into something; a landing step cuts the move short too.
-    const walking = this.grounded && !intent.jump;
+    const wasGrounded = this.grounded;
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
     const desired = { x: intent.move.x * speed * dt, y: this.verticalSpeed * dt, z: intent.move.z * speed * dt };
@@ -85,7 +84,10 @@ export class BruteBody {
     const blockedAhead = this.blockedAlongLine(desired, this.computeMove(desired, false));
     // Never a detour: rather than slide sideways along what blocks it, it only goes straight up or down this step.
     const move = this.moveBody(blockedAhead ? { x: 0, y: desired.y, z: 0 } : desired);
-    this.blockedNow = walking && blockedAhead;
+    // The step it comes down on cuts its move short too, so that step tells nothing new: it stays blocked only if
+    // it was pressed against something in the air (then it jumps again at once), not after clearing a box top.
+    const landing = !wasGrounded && this.grounded;
+    this.blockedNow = landing ? this.blockedNow : blockedAhead;
     // Bumped something above: stop going up.
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     return { landed: this.trackLanding(dt) };

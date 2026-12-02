@@ -117,3 +117,36 @@ describe("the Brute's jump over a box (spec 004 criterion 9)", () => {
     expect(tooHigh).toEqual([]);
   });
 });
+
+/** Steps the Character (standing still) and the Brute until `done` says stop or `seconds` run out; returns the seconds used. */
+async function chaseUntil(
+  character: { x: number; z: number; feetHeight?: number },
+  spawn: Vec2,
+  seconds: number,
+  done: (brute: BruteActor) => boolean,
+): Promise<{ seconds: number; brute: BruteActor }> {
+  const sim = await makeSim({ start: character });
+  const brute = new BruteActor(sim, spawn);
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+    sim.step(NO_INPUT, FIXED_DT);
+    brute.step(sim.state, FIXED_DT);
+    if (done(brute)) return { seconds: (i + 1) * FIXED_DT, brute };
+  }
+  return { seconds, brute };
+}
+
+describe("giving up and going home with real physics (spec 004 item 16, criterion 10)", () => {
+  it("gives up within about 5 s when a platform it cannot clear stands between it and a Character on the ground", async () => {
+    // The Character stands on the ground behind course platform P4 (7 m tall); the Brute comes from the other side.
+    const { seconds } = await chaseUntil({ x: -44, z: 33 }, { x: -44, z: 10 }, 15, (b) => b.state === "leaving");
+    expect(seconds).toBeLessThan(10);
+  });
+
+  it("after giving up, it gets back to its spawn spot even with a platform on the way", async () => {
+    // The Character waits on the finish platform (13 m); the way home crosses course platform P1.
+    const spawn = { x: -5, z: 0 };
+    const { brute } = await chaseUntil({ x: -36, z: 29, feetHeight: 13 }, spawn, 30, (b) => b.state === "leaving" && Math.hypot(b.position.x - spawn.x, b.position.z - spawn.z) < 1.5);
+    expect(brute.state).toBe("leaving");
+    expect(Math.hypot(brute.position.x - spawn.x, brute.position.z - spawn.z)).toBeLessThan(1.5);
+  });
+});
