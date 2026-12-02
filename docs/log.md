@@ -205,5 +205,12 @@ One entry per agent run, written as it happens.
 
 - **Goal:** the blind tester writes its hidden checks for spec 002 while the builder builds.
 - **Prompt / spec:** write-checks mode for 002-superhuman-jump against spec v1.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** the tester's status file now lists `002-superhuman-jump` as PENDING (run 0). The checks themselves stay hidden from the builder.
+- **Accepted / rejected:** accepted; the checks are ready for a verify run.
+
+## 2026-12-02 · Run 28 · Build spec 002 test-first, pre-tester review
+
+- **Goal:** build spec 002 v1: a 2.5 m ground jump and one double jump of the same strength.
+- **Prompt / spec:** [docs/specs/002-superhuman-jump.md](specs/002-superhuman-jump.md) v1, test-first, then the pre-tester `/code-review` at high.
+- **Produced:** 9 failing tests first (`tests/double-jump.test.ts`: heights standing and running, double jump to about 5 m, a third press ignored, refresh after landing, dash keeps the double jump, double jump onto the 3 m box, single jump cannot, one jump after walking off a box). The old 001 test "no double jump" was removed because spec 002 replaces that rule. Then `JUMP_HEIGHT` 1.6 to 2.5 m and an `AIR_JUMPS = 1` counter that refills on landing. Two tests were wrong, not the code: the third-press test measured one step later than its comparison, and the box test kept holding forward and flew over the 6 m box, so it now lets go above the box like a player would. The 001 test "jump into an obstacle" assumed the box always blocks; with the double jump the Character may land on top (spec 002 item 5), so it now checks every step that the Character is never inside the box. A probe spamming jump against an edge wall peaked at 3.39 m, so there is no wall climb. Review: 5 findings. Fixed: the README still said "no double jump"; the single-jump box test could pass without reaching the box. No change: a feared extra jump after walking off an edge (the grounded flag is already from the end of the last step, and the test for it passes); the obstacle test change sat in the feature commit (explained here); this log entry. 46/46 tests, build and `init.ps1` pass.
+- **Accepted / rejected:** accepted for a blind tester verify run, which waits for the user's OK.
