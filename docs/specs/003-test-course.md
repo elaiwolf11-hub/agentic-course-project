@@ -2,7 +2,7 @@
 
 Status: v1 approved by the user on 2026-12-02. Includes the Reset Record plate the user asked for while reviewing the draft.
 Changed in v1.1 (2026-12-02): the clean-run time now matches what was measured. The user played the course, found shortcuts (best 4.77 s) and said shortcuts are what they asked for, so the course stays and only the number changes.
-Changed in v2 (2026-12-02, the user's decision): the run time is a description, not a target or a pass/fail check. Shortcuts are intended, including routes that skip the dash gap.
+Changed in v2 (2026-12-02, approved by the user): the run time is a description, not a target or a pass/fail check. Shortcuts are intended, including routes that skip the dash gap.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7 and [002 · Superhuman jump](002-superhuman-jump.md) v2. Nothing in 001 or 002 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
