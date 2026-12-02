@@ -48,6 +48,18 @@ function characterInView(sim: Simulation, cam: ReturnType<typeof placeCamera>): 
   });
 }
 
+/**
+ * The camera sits on the line the player chose (yaw and pitch): it may move closer, but its angle
+ * stays the same. Skipped when the camera is pulled right onto the look-at point (no line left).
+ */
+function expectPlayerAngle(cam: ReturnType<typeof placeCamera>, yaw: number, pitch: number, label: string): void {
+  const back = { x: cam.position.x - cam.lookAt.x, y: cam.position.y - cam.lookAt.y, z: cam.position.z - cam.lookAt.z };
+  const length = Math.hypot(back.x, back.y, back.z);
+  if (length < 1e-3) return;
+  expect(Math.asin(back.y / length), `pitch, ${label}`).toBeCloseTo(pitch, 3);
+  expect(Math.atan2(back.x, back.z), `yaw, ${label}`).toBeCloseTo(Math.atan2(Math.sin(yaw), Math.cos(yaw)), 3);
+}
+
 describe("third-person camera placement", () => {
   it("keeps its full distance behind the Character in open space", async () => {
     const sim = await makeSim();
@@ -88,41 +100,31 @@ describe("third-person camera placement", () => {
     expect(characterInView(sim, placeCamera(sim, 0, START_PITCH))).toBe(true);
   });
 
-  it("keeps the whole Character in view when it backs into any edge", async () => {
+  it("keeps the player's angle at every edge: it only moves closer, never climbs", async () => {
     for (const yaw of [0, Math.PI / 2, Math.PI, YAW_PLUS_X]) {
       const sim = await makeSim();
       run(sim, 14, input({ back: true, yaw }));
       const cam = placeCamera(sim, yaw, START_PITCH);
       expect(insideStage(cam.position)).toBe(true);
-      expect(characterInView(sim, cam), `yaw ${yaw}`).toBe(true);
+      expectPlayerAngle(cam, yaw, START_PITCH, `yaw ${yaw}`);
     }
   });
 
-  it("keeps the whole Character in view with an obstacle right behind it", async () => {
-    for (const pitch of [0, START_PITCH]) {
-      const sim = await makeSim();
-      run(sim, 3, input({ forward: true }));
-      const cam = placeCamera(sim, Math.PI, pitch);
-      expect(insideAnyObstacle(cam.position)).toBe(false);
-      expect(characterInView(sim, cam), `pitch ${pitch}`).toBe(true);
-    }
-  });
-
-  it("keeps the whole Character in view while the player turns the camera around near an obstacle", async () => {
+  it("keeps the player's angle while the player turns the camera around near an obstacle", async () => {
     // Player's view: walk up to the box, then swing the mouse so the camera sweeps past the box
-    // at low, starting and high pitch. The Character must never vanish behind it.
+    // at low, starting and high pitch. The camera may come close, but it never climbs or enters the box.
     const sim = await makeSim();
     run(sim, 3, input({ forward: true }));
     for (const pitch of [-0.15, START_PITCH, 1.0]) {
       for (let yaw = Math.PI / 2; yaw <= (3 * Math.PI) / 2 + 1e-9; yaw += Math.PI / 12) {
         const cam = placeCamera(sim, yaw, pitch);
         expect(insideAnyObstacle(cam.position)).toBe(false);
-        expect(characterInView(sim, cam), `yaw ${yaw.toFixed(2)}, pitch ${pitch}`).toBe(true);
+        expectPlayerAngle(cam, yaw, pitch, `yaw ${yaw.toFixed(2)}, pitch ${pitch}`);
       }
     }
   });
 
-  it("keeps the whole Character in view while it jumps with an obstacle right behind it", async () => {
+  it("keeps the player's angle while the Character jumps with an obstacle right behind it", async () => {
     const sim = await makeSim();
     run(sim, 3, input({ forward: true }));
     sim.step(input({ jump: true }), FIXED_DT);
@@ -130,7 +132,7 @@ describe("third-person camera placement", () => {
       run(sim, 0.1);
       const cam = placeCamera(sim, Math.PI, START_PITCH);
       expect(insideAnyObstacle(cam.position)).toBe(false);
-      expect(characterInView(sim, cam), `${(sample + 1) * 0.1} s after takeoff`).toBe(true);
+      expectPlayerAngle(cam, Math.PI, START_PITCH, `${(sample + 1) * 0.1} s after takeoff`);
     }
   });
 });
