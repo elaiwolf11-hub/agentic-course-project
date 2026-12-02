@@ -1,6 +1,6 @@
 # Browser roguelike (work in progress)
 
-A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now only the first feature exists: moving one placeholder character around a bounded stage (spec 001).
+A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has three features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), and a timed Test Course in one corner of the stage (spec 003, in progress).
 
 ## Requirements
 

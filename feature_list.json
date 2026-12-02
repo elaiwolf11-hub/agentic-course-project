@@ -9,7 +9,7 @@
       "Turn the camera with the mouse and see forward follow the new direction",
       "Walk into an edge and an obstacle and stay inside the Stage, outside the obstacle",
       "Run at full speed and check body lengths per second against the approved target",
-      "Jump, then try to jump again in mid-air",
+      "Jump and land (the mid-air jump rules are in 002-superhuman-jump)",
       "Dash until the charges run out, then wait for a refill",
       "Run the movement logic tests without a browser",
       "Check the frame-rate readout against the approved target while moving",
