@@ -3,6 +3,7 @@ import { CameraRig } from "./render/cameraRig";
 import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
 import { KeyboardInput } from "./render/keyboardInput";
+import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { FIXED_DT } from "./sim/config";
 import { createSimulation } from "./sim/simulation";
@@ -37,7 +38,7 @@ async function main(): Promise<void> {
   window.addEventListener("resize", resize);
   resize();
 
-  canvas.addEventListener("click", () => void canvas.requestPointerLock());
+  canvas.addEventListener("click", () => void lockMouse(canvas));
   document.addEventListener("mousemove", (event) => {
     if (document.pointerLockElement === canvas) rig.look(event.movementX, event.movementY);
   });

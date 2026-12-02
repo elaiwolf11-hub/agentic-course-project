@@ -193,3 +193,73 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user played the build, found it good and asked to push and open the pull request.
 - **Produced:** a final `/code-review` of the whole branch: 4 small findings, none blocking (an unhandled promise when the mouse lock is refused, latched jump/dash surviving a window blur, the debug panel showing feet height 0.01 while standing, no guard against errors repeating every frame). They are left for a later pass. Pushed the branch and opened [pull request #1](https://github.com/elaiwolf11-hub/agentic-course-project/pull/1) with the tester evidence. Not merged.
 - **Accepted / rejected:** the pull request waits for the user's review and merge.
+
+## 2026-12-02 · Run 26 · Spec 002 (superhuman jump and double jump)
+
+- **Goal:** turn the user's request into a spec: a double jump, and a starting Character that already feels superhuman, like the hero at the start of a shonen series.
+- **Prompt / spec:** the user's words: add a double jump to get a feel; the starter Character should be "kinda superhuman". Two questions, one at a time: first jump height (2.5 m chosen over 2 m and 3.5 m) and double jump strength (same as the first, chosen over about 60%).
+- **Produced:** [docs/specs/002-superhuman-jump.md](specs/002-superhuman-jump.md) v1 and its `feature_list.json` entry, on a new branch so pull request #1 for spec 001 stays as the tester passed it. Defaults the agent chose and the user accepted with the spec: walking off a box still allows one air jump, dash does not use up the double jump, no on-screen jump counter.
+- **Accepted / rejected:** spec 002 v1 approved by the user.
+
+## 2026-12-02 · Run 27 · Tester write-checks for spec 002
+
+- **Goal:** the blind tester writes its hidden checks for spec 002 while the builder builds.
+- **Prompt / spec:** write-checks mode for 002-superhuman-jump against spec v1.
+- **Produced:** the tester's status file now lists `002-superhuman-jump` as PENDING (run 0). The checks themselves stay hidden from the builder.
+- **Accepted / rejected:** accepted; the checks are ready for a verify run.
+
+## 2026-12-02 · Run 28 · Build spec 002 test-first, pre-tester review
+
+- **Goal:** build spec 002 v1: a 2.5 m ground jump and one double jump of the same strength.
+- **Prompt / spec:** [docs/specs/002-superhuman-jump.md](specs/002-superhuman-jump.md) v1, test-first, then the pre-tester `/code-review` at high.
+- **Produced:** 9 failing tests first (`tests/double-jump.test.ts`: heights standing and running, double jump to about 5 m, a third press ignored, refresh after landing, dash keeps the double jump, double jump onto the 3 m box, single jump cannot, one jump after walking off a box). The old 001 test "no double jump" was removed because spec 002 replaces that rule. Then `JUMP_HEIGHT` 1.6 to 2.5 m and an `AIR_JUMPS = 1` counter that refills on landing. Two tests were wrong, not the code: the third-press test measured one step later than its comparison, and the box test kept holding forward and flew over the 6 m box, so it now lets go above the box like a player would. The 001 test "jump into an obstacle" assumed the box always blocks; with the double jump the Character may land on top (spec 002 item 5), so it now checks every step that the Character is never inside the box. A probe spamming jump against an edge wall peaked at 3.39 m, so there is no wall climb. Review: 5 findings. Fixed: the README still said "no double jump"; the single-jump box test could pass without reaching the box. No change: a feared extra jump after walking off an edge (the grounded flag is already from the end of the last step, and the test for it passes); the obstacle test change sat in the feature commit (explained here); this log entry. 46/46 tests, build and `init.ps1` pass.
+- **Accepted / rejected:** accepted for a blind tester verify run, which waits for the user's OK.
+
+## 2026-12-02 · Run 29 · Spec 002 v2: grace window after an edge
+
+- **Goal:** fix a bug the user found while playing: a jump pressed right at the edge of a box used up the double jump.
+- **Prompt / spec:** the user's report ("happened when I jumped off a ledge really close"). Probes showed the simulation was right by spec v1: standing on a box is steadily grounded, and the Character counts as airborne from the first step past the edge, so a late press was the air jump. The user approved spec 002 v2: a 0.1 s grace window after running off an edge (behaviour 4, criterion 7 changed, criterion 10 added).
+- **Produced:** a failing test first (press 0.05 s after running off the box, then double jump). The walk-off test now presses after the window, as the changed criterion 7 says. Fix: the simulation tracks time in the air and whether the Character jumped since it last stood on something; inside the window a press is a ground jump. 47/47 tests and the type check pass. `init.ps1` could not run: `npm ci` failed with EPERM (-4048) because the user's dev server was still running; it is rerun before the tester is called.
+- **Accepted / rejected:** accepted; waits for the user to play it, then a tester verify run.
+
+## 2026-12-02 · Run 30 · Tester: update checks for spec 002 v2, then verify
+
+- **Goal:** blind verdict on spec 002 v2 (2.5 m jump, one double jump, 0.1 s grace window after an edge).
+- **Prompt / spec:** `init.ps1` now passes with the dev server stopped (install, 47/47 tests, build, smoke test), which closes the open point from run 29. The tester first updates its hidden checks for v2 (behaviour 4, criteria 7 and 10), then verifies commit 1b05213 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** verdict FAIL, copied to [docs/evidence/002-tester-verdict-run1.md](evidence/002-tester-verdict-run1.md). One failure: holding forward into a box, jumping, then double jumping late left the Character hanging on the side of the box about 0.3 m below its top, marked "on ground", and it could jump again from there. Everything else passed, including the grace window (presses 1-64 ms after leaving gave both jumps; 153 ms and later gave one). Not tested: escaping over the Stage wall from a box top.
+- **Accepted / rejected:** accepted; fixed test-first in run 31.
+
+## 2026-12-02 · Run 31 · Fix: hanging on the side of a box
+
+- **Goal:** fix the failure from tester verify run 1 for spec 002.
+- **Prompt / spec:** the tester's report; spec 002 v2 item 5 (stand on top of obstacles, never inside) and the out-of-scope ledge grabs.
+- **Produced:** reproduced in the simulation first: one press timing left the feet at 2.74 m, the same height the tester saw. A failing test now double jumps at 60 different moments against the box and checks the Character never ends between the ground and the top. Cause: Rapier's controller counts any contact with a slightly upward normal as ground, including the box's top edge pressing on the side of the capsule (about 70 degrees from flat). The simulation then switched gravity off, so the Character never slid down. Fix: grounded now also needs a ball cast under the feet to find a surface no steeper than 45 degrees. A probe of 420 runs (6 angles, 70 timings) found no hang; running on flat ground stays grounded for 600 of 600 steps. Pre-tester review: 3 nits, one fixed (a doc comment above the wrong function). 48/48 tests and `init.ps1` pass.
+- **Accepted / rejected:** accepted for a second tester verify run, which waits for the user's OK.
+
+## 2026-12-02 · Run 32 · Fix: perching on a box edge (user playtest)
+
+- **Goal:** fix what the user still saw after run 31, in their words: "Still happens but way more rarely it happens when I jump off after the grace of supposed to fall".
+- **Prompt / spec:** the user's playtest report, spec 002 v2 item 5. No spec change: the grace rule already makes a press inside the window a full ground jump with the air jump kept (to be confirmed with the user).
+- **Produced:** 360 walk-off-and-jump cases found nothing, but a random fuzz did: with run 31's 45-degree rule, the Character could rest on a box's top edge with its middle 0.2 m past the side, which looks like hanging. A failing test reproduced it (feet 3.00 m, centre at z -8.82, outside the box). The first fix (a centre ray plus sliding on any contact tilted over 5 degrees) had its own gap, found while reviewing it: resting 0-2 cm past the edge counted as airborne, so the next jump would spend the air jump. A second failing test (creeping to the edge with short taps) showed it at z -9.000 and was checked to fail on the old code. Final fix: footing is a 5 cm column cast down from the centre, a little wider than the strip too flat to slide off. Fuzz of 300 random 10 s runs: no perching (the only hit was a dash off the edge, not a rest); flat ground grounded 600 of 600 steps; standing feet height 0.013 m as before. Review: 1 nit fixed (a named margin). 50/50 tests and `init.ps1` pass.
+- **Accepted / rejected:** accepted; waits for the user to play it, then a tester verify run.
+
+## 2026-12-02 · Run 33 · Tester verify run 2 for spec 002 v2
+
+- **Goal:** blind verdict on spec 002 v2 after the box-side fixes (runs 31-32).
+- **Prompt / spec:** the user played the build ("feels nice") and asked for the tester. The user also confirmed the grace rule stays: a press inside the 0.1 s window is a full ground jump and keeps the double jump. `init.ps1` passed (50/50 tests). Verify mode on commit b5f8b57 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. Its checks from run 30 are reused; the spec did not change.
+- **Produced:** verdict **PASS** on commit f600af7 (same code as b5f8b57; f600af7 only opened this log entry). Report copied to [docs/evidence/002-tester-verdict-run2.md](evidence/002-tester-verdict-run2.md). The box-side stick from run 1 is gone; every check in the report passed. Partial: escaping over a wall at peak height (no box close enough to a wall), 3 of 5 camera orbit sheets viewed, real mouse capture left to the user's playtest.
+- **Accepted / rejected:** accepted. Spec 002 v2 is done; next is close-out (code review, PR) and then spec 003.
+
+## 2026-12-02 · Run 34 · Camera snap fix from the user's 002 playtest
+
+- **Goal:** fix the "TP glitch" the user saw after jumping off a ledge while spinning the camera.
+- **Prompt / spec:** bug report relayed with a screen recording (last 15 s). The user added: "It seems to be triggered by a spin but also feels like a rollback glitch". Builder (Opus) with systematic debugging; a haiku web-research subagent checked the browser bug because the Gemini watcher was not running.
+- **Produced:** frame-by-frame reading of the recording's F3 panel: at about 2:00.6 the camera turned 14 to 246 degrees in one frame with no turn before or after, while the Character's position did not change. The user's real fast turns spread over several frames. Running direction follows the camera, so the snap felt like a teleport or rollback. Cause: Chrome on Windows can send one fake mouse movement of hundreds of pixels with the mouse locked (Chromium issue 40547981). Fix in commit 74fbc0f: lock the mouse with raw input (`unadjustedMovement`) first, fall back to a plain lock, never leave a refused lock unhandled (also closes the 001 nit). Test first: `tests/mouse-lock.test.ts` (4 tests) failed, then passed; 54/54 tests and `init.ps1` passed. No automated test can make Chrome send the fake movement, and the tester fakes the mouse lock, so the real check is the user's playtest. Raw input also turns off Windows mouse acceleration, so turning may feel slightly different.
+- **Accepted / rejected:** the user skipped the playtest and asked for the tester ("Skip, call tester"), so the fix is not yet checked with a real mouse. Code review (high) on f600af7...HEAD found 5 nits, none blocking: raw input may change turn speed (SENSITIVITY was tuned on accelerated input); browsers without raw input fall back and keep the old bug; the fallback retries on any error, not only NotSupportedError; this log line (now fixed); and no spec records the raw-input choice (this entry records it instead). The tester PASS in run 33 was on f600af7; the branch head has this fix on top.
+
+## 2026-12-02 · Run 35 · Tester verify run 3 for spec 002 v2 (after the camera snap fix)
+
+- **Goal:** blind verdict on spec 002 v2 with the run 34 fix, so the PASS covers the branch head.
+- **Prompt / spec:** the user: "Skip, call tester". Verify mode on the branch head with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. The spec did not change.
+- **Produced:** verdict **PASS** on commit ef58842. Report copied to [docs/evidence/002-tester-verdict-run3.md](evidence/002-tester-verdict-run3.md). The new mouse lock asks for raw input, falls back to a plain lock, and survives refused or missing locks with no errors. All jump checks from runs 1-2 passed again. Not tested: whether the camera snap is gone in Chrome on Windows, and how look speed feels without Windows mouse acceleration; both need the user's playtest with a real mouse. The tester could not list processes, so leftover headless browsers were not checked.
+- **Accepted / rejected:** accepted. Spec 002 v2 passes at the branch head. The user then played with a real mouse (turn speed and hard spins near box edges): "Feels good, push and open the PR".

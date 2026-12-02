@@ -1,5 +1,17 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
+import {
+  AIR_JUMPS,
+  BODY_HEIGHT,
+  CHARACTER_RADIUS,
+  CONTROLLER_OFFSET,
+  EDGE_GRACE_TIME,
+  GRAVITY,
+  MIN_SLIDE_ANGLE,
+  JUMP_SPEED,
+  DASH_MULTIPLIER,
+  RUN_SPEED,
+  START_POSITION,
+} from "./config";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
 import {
@@ -39,11 +51,27 @@ const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
 const SETTLE_LIFT = 0.02;
 /** If the controller allowed less than this share of the wanted move on an axis, that axis counts as blocked. */
 const BLOCKED_FRACTION = 0.5;
+/** How far below the capsule to look for footing: the controller's gap plus a little slack. */
+const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
+const DOWN = { x: 0, y: -1, z: 0 } as const;
+const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
+/**
+ * Radius of the footing column: wider than the strip of a box edge where the contact is flatter than
+ * MIN_SLIDE_ANGLE (radius x sin of that angle, 3.5 cm), so resting there still counts as standing.
+ */
+/** Extra width of the footing column beyond the no-slide strip, in metres. */
+const FOOTING_MARGIN = 0.015;
+const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MARGIN;
 
 export class Simulation {
   private readonly stage: StageWorld;
   private horizontal: Vec2 = { x: 0, z: 0 };
   private verticalSpeed = 0;
+  private airJumpsLeft = AIR_JUMPS;
+  /** Seconds since the Character last stood on something, and whether it jumped since then. */
+  private airTime = 0;
+  private jumpedSinceGrounded = false;
+  private readonly footingColumn = new RAPIER.Ball(FOOTING_RADIUS);
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
   private current: CharacterState;
@@ -105,10 +133,36 @@ export class Simulation {
   }
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
-    if (input.jump && wasGrounded) this.verticalSpeed = JUMP_SPEED;
+    this.trackAirTime(wasGrounded, dt);
+    if (input.jump) this.tryJump(wasGrounded);
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
+  }
+
+  private trackAirTime(wasGrounded: boolean, dt: number): void {
+    if (wasGrounded) {
+      this.airJumpsLeft = AIR_JUMPS;
+      this.airTime = 0;
+      this.jumpedSinceGrounded = false;
+    } else {
+      this.airTime += dt;
+    }
+  }
+
+  /**
+   * A ground jump, or one of the air jumps (spec 002): each is a fresh kick of the same strength.
+   * Just after running off an edge (the grace window, spec 002 v2) a press still counts as a ground jump.
+   */
+  private tryJump(wasGrounded: boolean): void {
+    const inGraceWindow = !this.jumpedSinceGrounded && this.airTime <= EDGE_GRACE_TIME;
+    if (wasGrounded || inGraceWindow) {
+      this.verticalSpeed = JUMP_SPEED;
+      this.jumpedSinceGrounded = true;
+    } else if (this.airJumpsLeft > 0) {
+      this.verticalSpeed = JUMP_SPEED;
+      this.airJumpsLeft -= 1;
+    }
   }
 
   private moveCharacter(dt: number): void {
@@ -116,12 +170,14 @@ export class Simulation {
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
     controller.computeColliderMovement(characterCollider, desired);
     const move = controller.computedMovement();
-    const grounded = controller.computedGrounded();
 
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
     this.stage.body.setTranslation(next, true);
     this.stage.world.propagateModifiedBodyPositionsToColliders();
+    // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom
+    // rests on it from the side; only count it when the middle of the Character is (about) over the surface.
+    const grounded = controller.computedGrounded() && this.hasFooting();
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
@@ -129,6 +185,28 @@ export class Simulation {
     // so a tiny difference must not count; that used to stop jumps against a wall.)
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     this.groundedNow = grounded;
+  }
+
+  /**
+   * Whether the Character's middle is over something to stand on: a thin column cast straight down
+   * from the centre. Resting on an edge with the middle past it does not count, so the Character
+   * slides off. The column is a little wider than the strip of edge too flat to slide off.
+   */
+  private hasFooting(): boolean {
+    const centre = this.stage.body.translation();
+    const hit = this.stage.world.castShape(
+      centre,
+      NO_ROTATION,
+      DOWN,
+      this.footingColumn,
+      0,
+      BODY_HEIGHT / 2 - FOOTING_RADIUS + FOOTING_PROBE,
+      true,
+      undefined,
+      undefined,
+      this.stage.characterCollider,
+    );
+    return hit !== null;
   }
 
   /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */

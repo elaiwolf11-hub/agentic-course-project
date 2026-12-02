@@ -17,8 +17,12 @@ export const ACCEL_TIME = 0.15;
 export const ACCELERATION = RUN_SPEED / ACCEL_TIME;
 
 export const GRAVITY = 25;
-/** Peak jump height in metres; a single jump only, no double jump. */
-export const JUMP_HEIGHT = 1.6;
+/** Peak height of a ground jump in metres (spec 002: about 1.4 body heights). */
+export const JUMP_HEIGHT = 2.5;
+/** Jumps allowed in the air before landing again (spec 002: one double jump). */
+export const AIR_JUMPS = 1;
+/** Seconds after running off an edge in which a jump press still counts as a ground jump (spec 002 v2). */
+export const EDGE_GRACE_TIME = 0.1;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export const DASH_MULTIPLIER = 3;
@@ -55,5 +59,7 @@ export const START_POSITION = { x: 0, z: 0 } as const;
 
 /** Skin offset of Rapier's kinematic character controller, in metres. */
 export const CONTROLLER_OFFSET = 0.01;
+/** Surfaces tilted more than this (radians, about 5 degrees) make the Character slide down; only flat tops hold it. */
+export const MIN_SLIDE_ANGLE = (5 * Math.PI) / 180;
 /** Smallest horizontal speed that counts as "moving". */
 export const MOVING_EPSILON = 0.01;
