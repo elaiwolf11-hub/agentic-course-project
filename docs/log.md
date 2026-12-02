@@ -123,3 +123,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. At the user's request the tester was told to use a headless browser only and never take over the mouse or keyboard; the mouse-camera check rests on the user's manual playtest.
 - **Produced:** no verdict. The first attempt ran inside the user's own Chrome and the user stopped it. The second used a separate headless Chromium, but clicking the game asked for mouse lock, and on Windows that trapped the user's real mouse in a rectangle. All test runs were stopped and the mouse was released.
 - **Accepted / rejected:** rejected by the user (it blocked their computer). Lesson: "headless" is not enough; the next run must fake mouse lock inside the test browser so the real mouse is never touched.
+
+## 2026-12-02 · Run 16 · Tester verify run 4 for spec 001 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v5 without touching the user's computer.
+- **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. Rules from run 15: Playwright's own headless Chromium only, and mouse lock replaced by a fake inside the test browser so the real mouse is never confined.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
