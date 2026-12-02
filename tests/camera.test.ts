@@ -108,6 +108,20 @@ describe("third-person camera placement", () => {
     }
   });
 
+  it("keeps the whole Character in view while the player turns the camera around near an obstacle", async () => {
+    // Player's view: walk up to the box, then swing the mouse so the camera sweeps past the box
+    // at low, starting and high pitch. The Character must never vanish behind it.
+    const sim = await makeSim();
+    run(sim, 3, input({ forward: true }));
+    for (const pitch of [-0.15, START_PITCH, 1.0]) {
+      for (let yaw = Math.PI / 2; yaw <= (3 * Math.PI) / 2 + 1e-9; yaw += Math.PI / 12) {
+        const cam = placeCamera(sim, yaw, pitch);
+        expect(insideAnyObstacle(cam.position)).toBe(false);
+        expect(characterInView(sim, cam), `yaw ${yaw.toFixed(2)}, pitch ${pitch}`).toBe(true);
+      }
+    }
+  });
+
   it("keeps the whole Character in view while it jumps with an obstacle right behind it", async () => {
     const sim = await makeSim();
     run(sim, 3, input({ forward: true }));
