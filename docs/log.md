@@ -277,3 +277,11 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user: "start building while the tester writes checks". [Spec 003 v1](specs/003-test-course.md). Builder on Opus (course layout and gap design are game-feel work). The tester's write-checks run is a fresh Opus session: the user stopped a Sonnet one part-way and asked for Opus, and asked for a fresh tester session for every verify round.
 - **Produced:** the course timer and plate rules as plain logic (`courseTimer.ts`, `bestTime.ts`); the Test Course as a list of 10 platforms and 3 Pressure Plates (`course.ts`), with colliders, meshes, a timer HUD and the best time in local storage. Tests: layout rules (corner, walls, obstacles, start, no overlaps), plate detection in the real simulation, a scripted run from the start plate to the finish (timer 12.95 s), and AC9 sweeps: P3 to P4 fails with one jump at every timing; P6 to P7 fails without a dash at 70 jump timings (2.86 m short at best) and lands with one dash. P5 moved from z 38 to 37 so the spec 001 edge-walk test along z = 40 stays clear. 85 tests pass, `init.ps1` passes, headless screenshots in `evidence/003-builder-*.png` show the course, the plates and the timer counting.
 - **Accepted / rejected:** (in progress) Open question for the user: the spec says a clean run takes about 30-45 s, the scripted run takes about 13 s.
+
+## 2026-12-02 · Run 38 · Course-rule gaps found by an audit (on the 003 branch)
+
+- **Goal:** fix three gaps an audit session found when it checked the repo against the course rules. The user approved sending them to this builder ("Yes, send them").
+- **Prompt / spec:** a message from the audit session listing the gaps: a missing tester verdict, no decision record for the raw mouse input fix, and stale context files.
+- **Produced:**
+  - Gap 1: [evidence/001-tester-verdict-run3.md](evidence/001-tester-verdict-run3.md), a copy of the tester's report for spec 001 verify run 3 (commit 3dac4e1, spec v5). Verdict: FAIL (camera framing with a wall or obstacle behind, dash refill timing, no test for the in-view rule). Correction to run 15: run 15 says "no verdict", but the tester did write this report, partly from the session the user stopped. Run 15 is left as written at the time.
+- **Accepted / rejected:** (in progress)
