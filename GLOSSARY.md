@@ -1,0 +1,53 @@
+# Glossary
+
+A browser roguelike where the player picks a **Character**, grows it with two trees, and chooses how much extra danger to face.
+
+## Language
+
+**Run**:
+One attempt from picking a **Character** until it dies, or until the player leaves after clearing the **Stage**.
+_Avoid_: Game, session, playthrough
+
+**Character**:
+A playable figure the player picks from the roster. Each one has its own **Mastery Tree** and **Run Tree**.
+_Avoid_: Hero, class, avatar
+
+**Technique**:
+A move that changes how a **Character** fights, not just how strong it is.
+_Avoid_: Skill, ability, move, power
+
+**Mastery Tree**:
+A **Character**'s tree that lives outside any **Run**. It holds the **Techniques** the player keeps forever.
+_Avoid_: Meta tree, skill tree, Progression Tree
+
+**Run Tree**:
+A **Character**'s tree that exists only inside one **Run**. It gives power-ups and sometimes a **Technique** on loan for that **Run**.
+_Avoid_: Level-up tree, in-run upgrades, Progression Tree
+
+**Run Point**:
+What the player spends on the **Run Tree**. Defeating **Enemies** earns them, and **Summoned** **Enemies** are the way to earn more, faster.
+_Avoid_: XP, experience, gold
+
+**Mastered**:
+A **Technique** used enough times. A **Mastered** **Technique** moves into the **Mastery Tree** and stays after the **Run** ends.
+_Avoid_: Unlocked, learned
+
+**Enemy**:
+A hostile figure the **Character** fights.
+_Avoid_: Monster, mob, creep
+
+**Stage**:
+A bounded open area the **Character** moves through freely. It feels open but has edges.
+_Avoid_: Level, map, room, wave
+
+**Exit**:
+A point inside a **Stage** that the player finds and activates. Activating it brings the **Boss**.
+_Avoid_: Portal, teleporter, door
+
+**Boss**:
+A single strong **Enemy** that appears when the **Exit** is activated. Defeating it clears the **Stage**. The player may stay afterwards and keep **Summoning**.
+_Avoid_: Elite, guardian
+
+**Summon**:
+The player's choice to add extra **Enemies** of their own pick to a **Stage**, either while playing it or after clearing it.
+_Avoid_: Spawn, call, invite
