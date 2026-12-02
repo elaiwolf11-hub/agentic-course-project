@@ -1,6 +1,6 @@
 # 002 · Superhuman jump and double jump
 
-Status: v1 approved by the user on 2026-12-02.
+Status: v2 approved by the user on 2026-12-02 (v1 approved the same day). v2 adds a short grace window after running off an edge.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7. This spec replaces 001's jump height and its "no double jump" rule; everything else in 001 stays.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -13,7 +13,7 @@ The user played 001 and found the 1.6 m jump too low. The starting **Character**
 1. Pressing jump on the ground lifts the **Character** about 2.5 m (about 1.4 body heights), while standing or running.
 2. In the air, the **Character** can jump once more (a double jump). It gives a fresh upward kick of the same strength as a ground jump, from wherever the **Character** is, whether it is still rising or already falling.
 3. A third press in the air does nothing. Landing on the ground or on top of an obstacle gives the double jump back.
-4. Leaving a surface without jumping (walking off the top of an obstacle) still allows exactly one jump in the air.
+4. Leaving a surface without jumping (walking off the top of an obstacle) still allows exactly one jump in the air. For a short moment after leaving (the grace window), a jump press still counts as a ground jump, so the double jump stays available. This stops a jump pressed right at the edge from being lost.
 5. The **Character** can land and stand on top of obstacles. It still cannot pass through them or leave the **Stage** edges (001 item 10).
 6. Dash works as in 001, in the air too, and does not use up the double jump.
 
@@ -27,9 +27,10 @@ Each one must be checkable and able to fail.
 4. Pressing jump a third time in the air changes nothing: the peak is the same as with two presses.
 5. After landing, the next ground jump and double jump work again.
 6. With a 3 m obstacle ahead, a double jump while moving toward it lands the **Character** on top, and it can stand there. A single 2.5 m jump does not.
-7. Walking off the top of an obstacle and pressing jump once in the air gives one jump; a second press in that same fall does nothing.
+7. Walking off the top of an obstacle and pressing jump once after the grace window gives one jump; a second press in that same fall does nothing.
 8. Jumping and double jumping into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
 9. The jump rules (height, one air jump, refresh on landing) are plain logic with automated tests that run without a browser.
+10. Running off the top of an obstacle and pressing jump within the grace window gives a full ground jump, and a double jump after it still works.
 
 ## Numbers
 
@@ -38,10 +39,11 @@ Each one must be checkable and able to fail.
 | Ground jump height | about 2.5 m (about 1.4 body heights) |
 | Double jump | 1, the same strength as a ground jump |
 | Air jumps refresh | on landing, on the ground or on top of an obstacle |
+| Grace window after leaving an edge | 0.1 s |
 
 ## Open questions
 
-None. Settled with the user on 2026-12-02: first jump 2.5 m (chosen over 2 m and 3.5 m), double jump the same strength as the first (chosen over about 60%).
+None. v2: the user found that a jump pressed right at a box edge used up the double jump; the grace window fixes it. Settled with the user on 2026-12-02: first jump 2.5 m (chosen over 2 m and 3.5 m), double jump the same strength as the first (chosen over about 60%).
 
 ## Out of scope
 
