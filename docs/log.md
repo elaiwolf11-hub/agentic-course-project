@@ -294,3 +294,15 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's playtest. They first reported a double jump that "did nothing", then said "The glitch is probably my fault I probably jumped in the air and thought I scored a good jump". Later: "I broke the parkuor even further and its a good thing, I specifically asked for a parkuor that has possible shortcuts to make it more fun for me".
 - **Produced:** the user's best times: 7.73 s, then 4.77 s with shortcuts (the scripted intended route takes 12.95 s). Double jump check: in the simulation, a jump pressed 100 ms or more after running off an edge uses up the air jump, so the next press does nothing. That is spec 002's walk-off rule, so no code was changed. The effective grace window is about 83 ms, against "about 0.1 s" in spec 002, which was noted and left alone. Spec 003 v1.1: the clean-run number changed from "about 30-45 s" to "about 13 s on the intended route; shortcuts can be much faster".
 - **Accepted / rejected:** the user accepted the course with its shortcuts. The tester's 003 checks were written from v1, so the next verify run may need to know the number changed.
+
+## 2026-12-02 · Run 40 · Pre-tester gate for spec 003: code review and fixes
+
+- **Goal:** the pre-tester gate from the executor rules: a code review at high effort on the 003 branch, then fix the real findings before the tester's verify run.
+- **Prompt / spec:** `/code-review high` on `feat/003-test-course` against main. [Spec 003 v1.1](specs/003-test-course.md).
+- **Produced:** four findings, three fixed, each in its own commit:
+  - Reset Record plate on the walk back (important). It sat at (-22, 30), straight between P7/P8 and the start plate, so falling off P8 and walking back to restart cleared the best time. Spec 003 item 7 says it must not be stepped on by accident. Moved to (-28, 15). A new layout test checks that a straight walk from the spawn point or any platform to the start plate, plus 6 m past it, stays 2 m clear of it (it failed on the old spot first). Commit f19b3ad.
+  - No test for saving a new best. The save-on-change check lived only in `main.ts`. It is now `saveBestIfChanged` in `bestTimeStore.ts`, with tests for a faster finish, Reset Record and an unchanged best. Commit b92f6b4.
+  - The course autopilot (test helper) divided by zero on the target centre. Fixed. Commit 6929772.
+  - Run 37's "Accepted / rejected" line still says "(in progress)". Closed here instead of rewriting run 37: the course and the timer from run 37 were accepted by the user in the run 39 playtest, with the clean-run number changed in spec v1.1.
+  - 90 tests pass, `tsc` is clean, the build passes. The headless reload check (`scripts/check-003-reload.py`, fake pointer lock) passes 6 of 6 with the plate in its new place; `evidence/003-builder-reset-record.png` is updated.
+- **Accepted / rejected:** waiting for the tester's verify run. Nothing pushed.
