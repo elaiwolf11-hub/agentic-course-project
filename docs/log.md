@@ -368,3 +368,26 @@ One entry per agent run, written as it happens.
   - The shockwave's 3 m is measured sideways from where the **Brute** landed, with feet within 1.5 m in height.
   - F3 shows "chasing" while the **Brute** recovers after a strike.
 - **Accepted / rejected:** the builder's self-check passed. Waiting for the tester's blind verdict (verify run 1). Cost from `/usage` is not available to the builder session.
+
+## 2026-12-02 · Run 47 · Tester verify run 1 for spec 004: FAIL
+
+- **Goal:** the tester's blind verdict on spec 004 v1 at commit 0b9bc35.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute` with the full rules list (one check script at a time). It ran for about 79 minutes (17:58 to 19:17).
+- **Produced:** FAIL ([report](evidence/004-tester-verdict-run1.md); the garbled first line of the tester's file is left out). 42 of 45 checks passed. Failures:
+  1. The **Brute**'s jump reached 5.2 to 6.6 m in 9 of 13 jumps (spec: about 4 m, within 10%).
+  2. In 2 of 60 approaches it slid along a box face and round its corner without jumping. The tester named two readings of "no detour" and noted the verdict does not depend on it.
+  3. The README did not list the combat controls or health rules.
+- **Observations without a verdict:** a hit lands at 1.78 m between centres (the reading from Run 46); at the default camera angle the crosshair lies on the ground short of a far **Brute**; the **Brute** attacks while the mouse is not captured; F3 shows "jumping" for about 0.2 s when it walks off a ledge; its wind-up glow is close to the **Character**'s red.
+- **Accepted / rejected:** all three failures accepted as real. Fixed in Run 48.
+
+## 2026-12-02 · Run 48 · Fix spec 004 after verify run 1
+
+- **Goal:** fix the causes of verify run 1's three failures.
+- **Prompt / spec:** the build loop's FAIL step: "read the evidence, fix the cause (not the symptom)". [Spec 004 v1](specs/004-combat-brute.md) unchanged.
+- **Produced (test-first, a real-physics test red before each fix):**
+  1. Jump height. Rising against a box face, the physics briefly reported ground contact and the **Brute** jumped again in mid-air (6.65 m reproduced). A rising **Brute** no longer counts as on the ground. A landing on a box top also counted as "blocked" and set off an instant second jump (7.2 m reproduced); the landing step no longer changes "blocked".
+  2. Sliding. "Blocked" measured any movement, so a slide along a slanted face counted as progress. It now measures progress along the line to the **Character**, and a blocked **Brute** moves only straight up or down instead of sliding, on the ground and in the air. In a sweep of 300 chases from the game's own spawn spots, none strayed more than 1 m from its line (13 of 150 did before), and none gave up.
+  3. README: combat controls, health rules and the **Brute**.
+- **Code review (pre-tester gate, `/code-review` high):** found two regressions from fix 2, both reproduced and fixed with a red test first: the **Brute** never gave up behind the 7 m platform P4 (its give-up count reset every jump), and after giving up it stood still against platform P1 on its way home. A blocked **Brute** now jumps in every mode, and "blocked" also counts in the air. Commit 79565a9 bundled three behaviour changes in one commit; noted, history not rewritten.
+- **Checks:** 169 tests pass, `tsc` is clean, `init.ps1` passed, and `scripts/check-004-combat.py` passed 13 of 13 again.
+- **Accepted / rejected:** waiting for verify run 2. From here on the tester may run up to 3 check scripts at once (a rule change from the executor's workflow audit); run 2's time is logged for comparison with run 1's 79 minutes.
