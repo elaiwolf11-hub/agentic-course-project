@@ -1,6 +1,6 @@
 # Framing
 
-Status: draft, waiting for approval.
+Status: approved by the user on 2026-12-02.
 Terms in **bold** are defined in [GLOSSARY.md](../GLOSSARY.md). Decisions live in [docs/adr/](adr/).
 
 ## Problem statement
