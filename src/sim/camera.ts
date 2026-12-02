@@ -29,12 +29,7 @@ export interface CameraPlacement {
   readonly lookAt: Vec3;
 }
 
-/**
- * Where the third-person camera goes for a camera yaw and pitch (radians). It sits behind and above
- * the Character, and moves closer when a wall or obstacle is in the way, so it never ends up outside
- * the Stage or inside an obstacle and the Character stays in view. `target` is where the Character is
- * drawn (the render loop passes its smoothed position); it defaults to the simulation's position.
- */
+/** Unit direction from the look-at point back towards the camera for a yaw and pitch (radians). */
 function backDirection(yaw: number, pitch: number): Vec3 {
   return { x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
 }
