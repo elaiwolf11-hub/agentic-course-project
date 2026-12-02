@@ -15,6 +15,8 @@ export class CombatControls {
 
   constructor(canvas: HTMLElement, keys: Window) {
     canvas.addEventListener("mousedown", (event) => {
+      // The click that captures the mouse (at the start, or after Esc) is not an attack.
+      if (document.pointerLockElement !== canvas) return;
       if (event.button === LEFT_BUTTON) this.punch = true;
       if (event.button === RIGHT_BUTTON) this.slash = true;
     });

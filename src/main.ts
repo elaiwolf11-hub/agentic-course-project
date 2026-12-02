@@ -92,6 +92,7 @@ async function main(): Promise<void> {
       sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
+      if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.respawned) {
         previous = sim.state.position;
         course = initialCourseProgress(course.timer.best);

@@ -35,6 +35,12 @@ export class BruteFigure {
     this.figure.group.add(this.bar);
   }
 
+  /** A different Brute from now on: forget the last one's walk and strike. */
+  newBrute(): void {
+    this.lastDrawn = null;
+    this.strikeShow = 0;
+  }
+
   /** The strike landed this step: show the arm thrust. */
   showStrike(): void {
     this.strikeShow = STRIKE_SHOW_SECONDS;
