@@ -46,5 +46,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** close the framing's open engine decision from the research agent's recommendation.
 - **Prompt / spec:** the user forwarded the research agent's answer (Three.js + Rapier first, Babylon.js second) and asked for it to be recorded.
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** `docs/research/001-engine-choice.md` (summary of the research), `docs/adr/0002-threejs-and-rapier.md`, and the framing's open decision and spec 001's open question closed with a link to the ADR.
+- **Accepted / rejected:** accepted the research agent's first pick, Three.js + Rapier. Babylon.js recorded as the rejected close second.
