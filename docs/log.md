@@ -41,3 +41,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's words: each Character has its own way of getting faster; at the lowest level it should be a bit faster than a regular survivor.
 - **Produced:** spec 001 v4: run speed is a starting speed, measured in body lengths per second instead of time to cross the Stage (the Stage has no fixed size yet); per-Character speed growth moved out of scope to a later spec.
 - **Accepted / rejected:** the user approved spec 001 v4 with all its numbers. Still open: the engine choice, which blocks building but not the spec.
+
+## 2026-12-02 · Run 6 · Engine decision (ADR 0002)
+
+- **Goal:** close the framing's open engine decision from the research agent's recommendation.
+- **Prompt / spec:** the user forwarded the research agent's answer (Three.js + Rapier first, Babylon.js second) and asked for it to be recorded.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
