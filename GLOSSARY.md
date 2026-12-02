@@ -57,5 +57,5 @@ A short parkour route of platforms in one corner of the **Stage**, used to test 
 _Avoid_: Obstacle course, parkour map, level
 
 **Pressure Plate**:
-A flat pad on the **Test Course** that reacts when the **Character** steps onto it. One starts the timer, one stops it.
+A flat pad on the **Test Course** that reacts when the **Character** steps onto it. One starts the timer, one stops it, and the Reset Record plate clears the best time.
 _Avoid_: Button, trigger, checkpoint

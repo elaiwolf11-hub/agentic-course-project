@@ -33,7 +33,7 @@
   },
   {
     "id": "003-test-course",
-    "description": "A timed parkour Test Course of about 10 platforms in one corner of the Stage: a start Pressure Plate starts the timer, a finish Pressure Plate stops it, and the best time is saved in the browser.",
+    "description": "A timed parkour Test Course of about 10 platforms in one corner of the Stage: a start Pressure Plate starts the timer, a finish Pressure Plate stops it, the best time is saved in the browser, and a Reset Record plate clears it.",
     "spec": "docs/specs/003-test-course.md",
     "steps": [
       "Find the Test Course in a corner of the Stage and count the platforms and both Pressure Plates",
@@ -42,6 +42,7 @@
       "Step onto the finish plate without starting and see nothing change",
       "Fall off mid-run, see the timer keep running, then restart it on the start plate",
       "Finish a faster and a slower run, then reload and check the best time",
+      "Step onto the Reset Record plate, see the best time clear, reload and check it stays empty",
       "Try a gap with a single jump, then with a double jump; cross the dash gap",
       "Run the plate and timer logic tests without a browser"
     ]
