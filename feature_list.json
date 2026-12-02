@@ -1,0 +1,15 @@
+[
+  {
+    "id": "001-stage-movement",
+    "description": "One placeholder Character moves smoothly through one bounded 3D Stage with a third-person camera.",
+    "spec": "docs/specs/001-stage-movement.md",
+    "steps": [
+      "Open the game in a desktop browser and see the Stage and the Character",
+      "Hold forward and see the Character move away from the camera, then stop on release",
+      "Turn the camera with the mouse and see forward follow the new direction",
+      "Walk into an edge and an obstacle and stay inside the Stage, outside the obstacle",
+      "Run the movement logic tests without a browser",
+      "Check the frame-rate readout against the approved target while moving"
+    ]
+  }
+]
