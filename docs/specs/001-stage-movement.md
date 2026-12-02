@@ -4,7 +4,7 @@ Status: v5 draft, waiting for the user's approval. v4 was approved on 2026-12-02
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
-Changed in v5: the blind tester (verify run 1) could not measure speed, jump, dash or edges from outside the game, because nothing on screen shows them. v5 adds a debug panel so the user and the tester can measure movement.
+Changed in v5: the blind tester (verify run 1) could not measure speed, jump, dash or edges from outside the game, because nothing on screen shows them. v5 adds a debug panel so the user and the tester can measure movement. Verify run 2 then found that backing into an edge put the camera outside the edge wall, hiding everything, so v5 also says where the camera may not go.
 Framing: [docs/framing.md](../framing.md), definition of done items 1 and 3. Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
@@ -15,7 +15,7 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 
 1. Opening the game in a desktop browser shows one 3D **Stage**: flat ground with a few obstacles and clear edges.
 2. One placeholder **Character** stands in the **Stage**. A simple shape is enough; real art is out of scope.
-3. The camera sits behind and above the **Character** (third person) and follows it.
+3. The camera sits behind and above the **Character** (third person) and follows it. When a wall or obstacle is in the way, the camera moves closer instead of going through it, so it never leaves the **Stage** or enters an obstacle, and the **Character** stays in view.
 4. The player moves the **Character** with the keyboard. Direction is relative to where the camera faces.
 5. The player turns the camera with the mouse.
 6. The base movement is a run, a bit faster than a regular survivor in Risk of Rain 2. This is the lowest speed; each **Character** gets faster later in its own way.
@@ -40,7 +40,8 @@ Each one must be checkable and able to fail.
 9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills.
 10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
 11. With the panel open and the **Character** standing still: speed 0, height 0, on the ground, 2 dash charges. Holding forward: speed reaches the run speed within 10%. During a jump: height above 0 and not on the ground, then back to 0. After a dash: charges drop by one, then refill. Running into an edge: position stops changing at the edge.
-12. The panel's values come from the same simulation the game runs, and an automated test checks that they match it.
+12. Backing into any **Stage** edge, or turning the camera so an obstacle is behind the **Character**, keeps the camera inside the **Stage** and outside the obstacle, with the **Character** still in view. An automated test checks this.
+13. The panel's values come from the same simulation the game runs, and an automated test checks that they match it.
 
 ## Numbers (approved)
 
