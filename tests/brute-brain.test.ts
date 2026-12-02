@@ -138,3 +138,18 @@ describe("every Enemy: empty slots for later specs (spec 004 item 11, criterion 
     expect(defeatRunPoints(BRUTE)).toBe(0);
   });
 });
+
+describe("coming down next to the Character (no landing on its head)", () => {
+  it("in the air, once it is within strike reach sideways, it stops drifting toward the Character", () => {
+    // Mid-jump above the Character's box, 1.5 m away centre to centre (surface gap under the 0.8 m strike reach).
+    const p = perception({ self: { x: 0, y: 6, z: 0 }, grounded: false, player: { x: 0, y: 3 + PLAYER_CENTRE_Y, z: -1.5 } });
+    const { intent } = stepBrain(initialBrain(), p, DT);
+    expect(intent.move).toEqual({ x: 0, z: 0 });
+  });
+
+  it("in the air but still far sideways, it keeps drifting toward the Character", () => {
+    const p = perception({ self: { x: 0, y: 6, z: 0 }, grounded: false, player: { x: 0, y: 3 + PLAYER_CENTRE_Y, z: -4 } });
+    const { intent } = stepBrain(initialBrain(), p, DT);
+    expect(intent.move.z).toBeLessThan(-0.9);
+  });
+});

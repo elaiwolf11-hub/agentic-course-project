@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BODY_HEIGHT, FIXED_DT, JUMP_HEIGHT } from "../src/sim/config";
+import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT, JUMP_HEIGHT } from "../src/sim/config";
 import { BruteBody, type BodyIntent } from "../src/sim/enemies/bruteBody";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
 import { input, makeSim, run } from "./helpers";
@@ -100,6 +100,24 @@ describe("the Brute's body in the Stage (spec 004 items 12-15)", () => {
       run(sim, FIXED_DT);
       brute.step({ move: { x: 0, z: 1 }, jump: false }, FIXED_DT);
       expect(brute.blocked).toBe(false);
+    }
+  });
+
+  it("the Brute never ends up inside the Character, walking or coming down from a jump", async () => {
+    const sim = await makeSim();
+    const brute = new BruteBody(sim, { x: 0, z: -3 });
+    stepBody(brute, 0.2);
+    // Both bodies are upright capsules: the nearest points of their centre segments must stay a full radius apart.
+    const touching = BRUTE.radius + CHARACTER_RADIUS - 0.05;
+    const segments = BRUTE.height / 2 - BRUTE.radius + (BODY_HEIGHT / 2 - CHARACTER_RADIUS);
+    for (let i = 0; i < 120; i++) {
+      run(sim, FIXED_DT);
+      brute.step({ move: { x: 0, z: 1 }, jump: i === 30 }, FIXED_DT);
+      const p = sim.state.position;
+      const b = brute.position;
+      const verticalGap = Math.max(0, Math.abs(p.y - b.y) - segments);
+      const overlap = Math.hypot(p.x - b.x, verticalGap, p.z - b.z) < touching;
+      expect(overlap, `step ${i}: Character ${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)} Brute ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)}`).toBe(false);
     }
   });
 

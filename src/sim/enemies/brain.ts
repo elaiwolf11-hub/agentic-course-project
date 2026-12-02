@@ -72,10 +72,15 @@ function heightAbove(self: Vec3, player: Vec3): number {
   return player.y - BODY_HEIGHT / 2 - (self.y - BRUTE.height / 2);
 }
 
+/** Sideways only: the Character is within strike reach of the Brute's body, at any height. */
+function closeSideways(self: Vec3, player: Vec3): boolean {
+  const gap = Math.hypot(player.x - self.x, player.z - self.z) - BRUTE.radius - CHARACTER_RADIUS;
+  return gap <= BRUTE_TUNING.strikeReach;
+}
+
 /** The Character is close enough, and at the same level, for a strike to land. */
 export function inStrikeReach(self: Vec3, player: Vec3): boolean {
-  const gap = Math.hypot(player.x - self.x, player.z - self.z) - BRUTE.radius - CHARACTER_RADIUS;
-  return gap <= BRUTE_TUNING.strikeReach && Math.abs(heightAbove(self, player)) <= ABOVE_MARGIN;
+  return closeSideways(self, player) && Math.abs(heightAbove(self, player)) <= ABOVE_MARGIN;
 }
 
 function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
@@ -92,7 +97,9 @@ function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainStat
     return { brain: { ...initialBrain(), mode: "leaving", gaveUpAt }, intent: IDLE };
   }
   const jump = p.grounded && (p.blocked || (above && distance < JUMP_AT_DISTANCE));
-  return { brain: { ...brain, unreachable }, intent: { move: dir, jump, strike: false } };
+  // In the air it stops drifting once it is beside the Character, so it comes down next to it, not on its head.
+  const move = !p.grounded && closeSideways(p.self, p.player) ? STAND_STILL : dir;
+  return { brain: { ...brain, unreachable }, intent: { move, jump, strike: false } };
 }
 
 /** The Character did something that makes it worth another try: came down from above, or moved away from that spot. */

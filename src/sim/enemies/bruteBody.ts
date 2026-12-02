@@ -1,7 +1,7 @@
 /**
  * Spec 004: the Brute's body in the Stage. A kinematic capsule with its own character controller in the
- * same physics world as the Character. It is solid for the Character, but it ignores the Character when it
- * moves, so walking into the Character never counts as "blocked" (that would make it jump at the player).
+ * same physics world as the Character. The two bodies are solid for each other, but walking into the Character
+ * never counts as "blocked" (that would make it jump at the player).
  */
 import RAPIER from "@dimforge/rapier3d-compat";
 import { CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
@@ -73,10 +73,12 @@ export class BruteBody {
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
     const desired = { x: intent.move.x * speed * dt, y: this.verticalSpeed * dt, z: intent.move.z * speed * dt };
+    // "Blocked" is judged as if the Character were not there, so walking into the Character never makes it jump.
+    const withoutCharacter = this.computeMove(desired, false);
     const move = this.moveBody(desired);
 
     const wanted = Math.hypot(desired.x, desired.z);
-    this.blockedNow = wanted > MOVE_EPSILON && Math.hypot(move.x, move.z) < wanted * BLOCKED_FRACTION;
+    this.blockedNow = wanted > MOVE_EPSILON && Math.hypot(withoutCharacter.x, withoutCharacter.z) < wanted * BLOCKED_FRACTION;
     // Bumped something above: stop going up.
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     return { landed: this.trackLanding(dt) };
@@ -102,21 +104,23 @@ export class BruteBody {
     }
   }
 
-  private moveBody(desired: Vec3): Vec3 {
-    const { world, characterCollider } = this.sim.physics;
-    this.controller.computeColliderMovement(
-      this.collider,
-      desired,
-      undefined,
-      undefined,
-      (other) => other.handle !== characterCollider.handle,
-    );
+  /** The move the controller allows; `characterSolid` false lets it pass through the Character. */
+  private computeMove(desired: Vec3, characterSolid: boolean): Vec3 {
+    const { characterCollider } = this.sim.physics;
+    const filter = characterSolid ? undefined : (other: RAPIER.Collider): boolean => other.handle !== characterCollider.handle;
+    this.controller.computeColliderMovement(this.collider, desired, undefined, undefined, filter);
     const move = this.controller.computedMovement();
+    return { x: move.x, y: move.y, z: move.z };
+  }
+
+  /** Moves the body for real: the Character is solid, so the Brute never ends up inside it. */
+  private moveBody(desired: Vec3): Vec3 {
+    const move = this.computeMove(desired, true);
     const from = this.body.translation();
     this.body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
-    world.propagateModifiedBodyPositionsToColliders();
+    this.sim.physics.world.propagateModifiedBodyPositionsToColliders();
     this.groundedNow = this.controller.computedGrounded();
-    return { x: move.x, y: move.y, z: move.z };
+    return move;
   }
 
   private trackLanding(dt: number): boolean {
