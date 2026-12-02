@@ -264,7 +264,7 @@ export class Combat {
       const result = stepSlash(slash, dt, targets, obstacle);
       if (result.hitId !== null && this.actor) {
         this.hitBrute(SLASH_DAMAGE);
-        hitAt = slash.position;
+        hitAt = result.hitAt;
       }
       if (result.slash) flying.push(result.slash);
     }

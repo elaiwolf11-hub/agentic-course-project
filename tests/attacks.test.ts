@@ -108,6 +108,21 @@ describe("ranged slash (spec 004 item 2, criterion 2)", () => {
     expect(fly([brute(0, -25)])).toBeNull();
   });
 
+  it("reports where it hit: on the Brute's body (grown by the crescent's size), not where the step began", () => {
+    let slash = launchSlash({ x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1 });
+    for (let i = 0; i < 200; i++) {
+      const result = stepSlash(slash, 1 / 60, [brute(0, -12)], NO_OBSTACLE);
+      if (result.hitId !== null) {
+        expect(result.hitAt).not.toBeNull();
+        expect(result.hitAt!.z).toBeCloseTo(-12 + 0.64 + 0.3, 5);
+        return;
+      }
+      expect(result.hitAt).toBeNull();
+      slash = result.slash!;
+    }
+    throw new Error("the slash never hit");
+  });
+
   it("stops at an obstacle in front of the Brute", () => {
     const wallAtMinus5: ObstacleDistance = (from, _dir, max) => Math.min(max, Math.max(0, from.z + 5));
     expect(fly([brute(0, -12)], wallAtMinus5)).toBeNull();

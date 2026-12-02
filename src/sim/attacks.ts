@@ -119,14 +119,14 @@ export type ObstacleDistance = (from: Vec3, direction: Vec3, max: number) => num
 
 /**
  * Flies the crescent for `dt` seconds. It stops at the first target or obstacle on its way (`hitId` is
- * the target hit, if any) or after SLASH_RANGE metres; then `slash` is null.
+ * the target hit and `hitAt` where it touched it, if any) or after SLASH_RANGE metres; then `slash` is null.
  */
 export function stepSlash(
   slash: SlashState,
   dt: number,
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
-): { slash: SlashState | null; hitId: number | null } {
+): { slash: SlashState | null; hitId: number | null; hitAt: Vec3 | null } {
   const stepLength = Math.min(SLASH_SPEED * dt, SLASH_RANGE - slash.traveled);
   const wall = obstacleDistance(slash.position, slash.direction, stepLength);
   let hitId: number | null = null;
@@ -138,10 +138,11 @@ export function stepSlash(
       hitId = target.id;
     }
   }
-  if (hitId !== null || wall < stepLength) return { slash: null, hitId };
   const { position: p, direction: d } = slash;
+  const along = (distance: number): Vec3 => ({ x: p.x + d.x * distance, y: p.y + d.y * distance, z: p.z + d.z * distance });
+  if (hitId !== null) return { slash: null, hitId, hitAt: along(nearest) };
+  if (wall < stepLength) return { slash: null, hitId: null, hitAt: null };
   const traveled = slash.traveled + stepLength;
-  if (traveled >= SLASH_RANGE) return { slash: null, hitId: null };
-  const position = { x: p.x + d.x * stepLength, y: p.y + d.y * stepLength, z: p.z + d.z * stepLength };
-  return { slash: { ...slash, position, traveled }, hitId: null };
+  if (traveled >= SLASH_RANGE) return { slash: null, hitId: null, hitAt: null };
+  return { slash: { ...slash, position: along(stepLength), traveled }, hitId: null, hitAt: null };
 }
