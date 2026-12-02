@@ -9,12 +9,22 @@ import {
   WALL_HEIGHT,
   WALL_THICKNESS,
 } from "../sim/config";
+import { COURSE_PLATES, COURSE_PLATFORMS, PLATE_SIZE } from "../sim/course";
+import type { PlateKind } from "../sim/courseTimer";
 
 const SKY_COLOR = 0x9ec5e8;
 const GROUND_COLOR = 0x5d7a4a;
 const WALL_COLOR = 0x6b6f78;
 const OBSTACLE_COLOR = 0xb08a5a;
 const CHARACTER_COLOR = 0xd9483b;
+const COURSE_COLOR = 0x7f8fa6;
+const PLATE_COLORS: Readonly<Record<PlateKind, number>> = {
+  start: 0x3fbf5f,
+  finish: 0xf2c230,
+  resetRecord: 0xd94848,
+};
+/** Plates are flat pads drawn just above the surface they lie on (they have no collider). */
+const PLATE_THICKNESS = 0.04;
 
 export interface StageScene {
   readonly scene: THREE.Scene;
@@ -42,6 +52,20 @@ function addWalls(scene: THREE.Scene): void {
   }
 }
 
+/** The Test Course (spec 003): its platforms and the three Pressure Plates. */
+function addCourse(scene: THREE.Scene): void {
+  for (const o of COURSE_PLATFORMS) {
+    const mesh = box(o.width, o.height, o.depth, COURSE_COLOR);
+    mesh.position.set(o.x, o.height / 2, o.z);
+    scene.add(mesh);
+  }
+  for (const p of COURSE_PLATES) {
+    const plate = box(PLATE_SIZE, PLATE_THICKNESS, PLATE_SIZE, PLATE_COLORS[p.kind]);
+    plate.position.set(p.x, p.surface + PLATE_THICKNESS / 2, p.z);
+    scene.add(plate);
+  }
+}
+
 function createCharacter(): THREE.Group {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
@@ -54,7 +78,7 @@ function createCharacter(): THREE.Group {
   return group;
 }
 
-/** Draws the Stage (ground, edge walls, obstacles) and a placeholder Character. */
+/** Draws the Stage (ground, edge walls, obstacles, the Test Course) and a placeholder Character. */
 export function createStageScene(): StageScene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY_COLOR);
@@ -72,6 +96,7 @@ export function createStageScene(): StageScene {
     mesh.position.set(o.x, o.height / 2, o.z);
     scene.add(mesh);
   }
+  addCourse(scene);
 
   const character = createCharacter();
   scene.add(character);
