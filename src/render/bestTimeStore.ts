@@ -34,3 +34,8 @@ export function saveBestTime(source: StorageSource, best: number | null): void {
     console.warn("Could not save the best time", error);
   }
 }
+
+/** Call after every step: saves the best time only when it changed (a faster finish, or Reset Record). */
+export function saveBestIfChanged(source: StorageSource, before: number | null, after: number | null): void {
+  if (after !== before) saveBestTime(source, after);
+}

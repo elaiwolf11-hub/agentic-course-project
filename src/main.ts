@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { browserStorage, loadBestTime, saveBestTime } from "./render/bestTimeStore";
+import { browserStorage, loadBestTime, saveBestIfChanged } from "./render/bestTimeStore";
 import { CameraRig } from "./render/cameraRig";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
       previous = sim.state.position;
       sim.step(keyboard.read(rig.yaw), FIXED_DT);
       const next = advanceCourse(course, sim.state, FIXED_DT);
-      if (next.timer.best !== course.timer.best) saveBestTime(browserStorage, next.timer.best);
+      saveBestIfChanged(browserStorage, course.timer.best, next.timer.best);
       course = next;
       accumulator -= FIXED_DT;
     }
