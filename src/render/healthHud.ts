@@ -1,3 +1,5 @@
+import { hpText } from "../sim/combatReadout";
+
 /** Spec 004 item 4: the Character's health bar in the top-left corner: its name above a red bar with a "recent damage" strip. */
 export interface HealthHudElements {
   readonly name: HTMLElement;
@@ -27,6 +29,6 @@ export class HealthHud {
     this.shown = key;
     this.el.fill.style.width = percent(hp, maxHp);
     this.el.trail.style.width = percent(trail, maxHp);
-    this.el.text.textContent = `${Math.ceil(hp)} / ${maxHp}`;
+    this.el.text.textContent = hpText(hp, maxHp);
   }
 }
