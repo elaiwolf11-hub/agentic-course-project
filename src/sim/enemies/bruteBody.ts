@@ -20,7 +20,9 @@ export interface BodyIntent {
 const JUMP_SPEED = Math.sqrt(2 * BRUTE_TUNING.jumpGravity * BRUTE_TUNING.jumpHeight);
 /** A landing only counts after its own jump and at least this long in the air (ground contact flickers at box edges). */
 const MIN_AIR_TIME_FOR_LANDING = 0.15;
-/** If it got less than this share of the wanted horizontal move, it walked into something. */
+/** If it got less than this share of the wanted horizontal move along its line, it walked into something. */
+const BLOCKED_PROGRESS = 0.9;
+/** Its upward move cut to less than this share of the wanted one: it bumped its head. */
 const BLOCKED_FRACTION = 0.5;
 const SETTLE_LIFT = 0.02;
 const MOVE_EPSILON = 1e-6;
@@ -59,8 +61,12 @@ export class BruteBody {
     return { x: p.x, y: p.y, z: p.z };
   }
 
+  /**
+   * Standing on something. While it rises against a box face the controller can report ground contact for a
+   * step; a rising Brute is never on the ground, so it cannot jump again in mid-air.
+   */
   get grounded(): boolean {
-    return this.groundedNow;
+    return this.groundedNow && this.verticalSpeed <= 0;
   }
 
   /** It walked into something on the last step. */
@@ -70,18 +76,27 @@ export class BruteBody {
 
   /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump. */
   step(intent: BodyIntent, dt: number): { landed: boolean } {
+    // Only a Brute walking on the ground can walk into something; a landing step cuts the move short too.
+    const walking = this.grounded && !intent.jump;
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
     const desired = { x: intent.move.x * speed * dt, y: this.verticalSpeed * dt, z: intent.move.z * speed * dt };
     // "Blocked" is judged as if the Character were not there, so walking into the Character never makes it jump.
-    const withoutCharacter = this.computeMove(desired, false);
-    const move = this.moveBody(desired);
-
-    const wanted = Math.hypot(desired.x, desired.z);
-    this.blockedNow = wanted > MOVE_EPSILON && Math.hypot(withoutCharacter.x, withoutCharacter.z) < wanted * BLOCKED_FRACTION;
+    const blockedAhead = this.blockedAlongLine(desired, this.computeMove(desired, false));
+    // Never a detour: rather than slide sideways along what blocks it, it only goes straight up or down this step.
+    const move = this.moveBody(blockedAhead ? { x: 0, y: desired.y, z: 0 } : desired);
+    this.blockedNow = walking && blockedAhead;
     // Bumped something above: stop going up.
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     return { landed: this.trackLanding(dt) };
+  }
+
+  /** It wanted to walk, but the allowed move gets less than a set share of the way along its line. */
+  private blockedAlongLine(desired: Vec3, allowed: Vec3): boolean {
+    const wanted = Math.hypot(desired.x, desired.z);
+    if (wanted <= MOVE_EPSILON) return false;
+    const progress = (allowed.x * desired.x + allowed.z * desired.z) / wanted;
+    return progress < wanted * BLOCKED_PROGRESS;
   }
 
   /** Takes the Brute out of the Stage (defeat, Del, Run over). */
@@ -93,7 +108,7 @@ export class BruteBody {
   }
 
   private updateVerticalSpeed(jump: boolean, dt: number): void {
-    if (jump && this.groundedNow) {
+    if (jump && this.grounded) {
       this.verticalSpeed = JUMP_SPEED;
       this.jumped = true;
       this.airTime = 0;
