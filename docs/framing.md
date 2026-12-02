@@ -35,6 +35,6 @@ Left for the specs to decide: the mastery threshold, the size of each tree, the 
 - An item or loot system (the core of Risk of Rain 2). Growth comes only from the two trees.
 - Names, art, characters or story taken from existing anime or from Risk of Rain. All **Characters** are original and borrow only the feel of their growth.
 
-## Open decisions
+## Decisions made after approval
 
-- **Game engine / 3D library**: not chosen yet. It will be picked with a research step and recorded as an ADR. It blocks building spec 001, not writing it.
+- **Game engine / 3D library** (was the open decision): Three.js for drawing and Rapier for physics, with game logic in TypeScript tested by Vitest. See [ADR 0002](adr/0002-threejs-and-rapier.md).

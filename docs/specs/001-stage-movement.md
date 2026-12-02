@@ -54,8 +54,7 @@ Each one must be checkable and able to fail.
 
 Settled: v2, the base run is fast and has no separate sprint. v3, jump and dash are part of the base movement. v4, the run speed is a starting speed, a bit faster than a regular Risk of Rain 2 survivor.
 
-
-- **Engine / 3D library:** not chosen yet (see the framing). This spec does not depend on the choice, but building it does.
+None. The engine is decided in [ADR 0002](../adr/0002-threejs-and-rapier.md): Three.js + Rapier, so acceptance check 5 runs on the real simulation in Vitest.
 
 ## Out of scope
 
