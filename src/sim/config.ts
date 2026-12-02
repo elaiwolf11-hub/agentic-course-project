@@ -59,5 +59,7 @@ export const START_POSITION = { x: 0, z: 0 } as const;
 
 /** Skin offset of Rapier's kinematic character controller, in metres. */
 export const CONTROLLER_OFFSET = 0.01;
+/** Steepest surface the Character can stand on: 45 degrees (the up part of its normal is at least cos 45). */
+export const MIN_GROUND_NORMAL_Y = Math.SQRT1_2;
 /** Smallest horizontal speed that counts as "moving". */
 export const MOVING_EPSILON = 0.01;

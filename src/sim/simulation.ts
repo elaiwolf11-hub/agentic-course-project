@@ -1,5 +1,18 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { AIR_JUMPS, BODY_HEIGHT, EDGE_GRACE_TIME, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
+import {
+  AIR_JUMPS,
+  BODY_HEIGHT,
+  CAPSULE_HALF_SEGMENT,
+  CHARACTER_RADIUS,
+  CONTROLLER_OFFSET,
+  EDGE_GRACE_TIME,
+  GRAVITY,
+  MIN_GROUND_NORMAL_Y,
+  JUMP_SPEED,
+  DASH_MULTIPLIER,
+  RUN_SPEED,
+  START_POSITION,
+} from "./config";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
 import {
@@ -39,6 +52,8 @@ const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
 const SETTLE_LIFT = 0.02;
 /** If the controller allowed less than this share of the wanted move on an axis, that axis counts as blocked. */
 const BLOCKED_FRACTION = 0.5;
+/** How far below the capsule to look for footing: the controller's gap plus a little slack. */
+const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 
 export class Simulation {
   private readonly stage: StageWorld;
@@ -48,6 +63,7 @@ export class Simulation {
   /** Seconds since the Character last stood on something, and whether it jumped since then. */
   private airTime = 0;
   private jumpedSinceGrounded = false;
+  private readonly footProbe = new RAPIER.Ball(CHARACTER_RADIUS);
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
   private current: CharacterState;
@@ -146,12 +162,14 @@ export class Simulation {
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
     controller.computeColliderMovement(characterCollider, desired);
     const move = controller.computedMovement();
-    const grounded = controller.computedGrounded();
 
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
     this.stage.body.setTranslation(next, true);
     this.stage.world.propagateModifiedBodyPositionsToColliders();
+    // Rapier also calls an almost vertical contact, such as a box's top edge against the side of the
+    // capsule, "grounded"; only count it when the surface under the feet is flat enough to stand on.
+    const grounded = controller.computedGrounded() && this.hasFooting();
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
@@ -162,6 +180,25 @@ export class Simulation {
   }
 
   /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
+  /** Whether the surface just under the capsule's bottom is flat enough to stand on. */
+  private hasFooting(): boolean {
+    const centre = this.stage.body.translation();
+    const feetSphere = { x: centre.x, y: centre.y - CAPSULE_HALF_SEGMENT, z: centre.z };
+    const hit = this.stage.world.castShape(
+      feetSphere,
+      { x: 0, y: 0, z: 0, w: 1 },
+      { x: 0, y: -1, z: 0 },
+      this.footProbe,
+      0,
+      FOOTING_PROBE,
+      false,
+      undefined,
+      undefined,
+      this.stage.characterCollider,
+    );
+    return hit !== null && hit.normal1.y >= MIN_GROUND_NORMAL_Y;
+  }
+
   private dropBlockedVelocity(desired: Vec3, move: Vec3, dt: number): Vec2 {
     const keep = (wanted: number, got: number, speed: number): number =>
       Math.abs(got) < Math.abs(wanted) * BLOCKED_FRACTION ? got / dt : speed;
