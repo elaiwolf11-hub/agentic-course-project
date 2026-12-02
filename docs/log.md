@@ -306,3 +306,10 @@ One entry per agent run, written as it happens.
   - Run 37's "Accepted / rejected" line still says "(in progress)". Closed here instead of rewriting run 37: the course and the timer from run 37 were accepted by the user in the run 39 playtest, with the clean-run number changed in spec v1.1.
   - 90 tests pass, `tsc` is clean, the build passes. The headless reload check (`scripts/check-003-reload.py`, fake pointer lock) passes 6 of 6 with the plate in its new place; `evidence/003-builder-reset-record.png` is updated.
 - **Accepted / rejected:** waiting for the tester's verify run. Nothing pushed.
+
+## 2026-12-02 · Run 41 · Spec 003 v2: run time is a description; shortcuts intended
+
+- **Goal:** settle the run-time question in spec 003 before the tester's checks are updated.
+- **Prompt / spec:** the user's decision, forwarded by the audit session at their request: "My best is 4.77 s with shortcuts. For spec 003 v2: drop "clean run 30-45 s" as a target. Say the full route takes about 13 s and shortcuts are intended and can go under 5 s. Run time is a description, not a pass/fail check."
+- **Produced:** [spec 003 v2](specs/003-test-course.md): a v2 change line; item 5 now says shortcuts are intended, including routes that skip the double-jump or dash gaps, and that criterion 9 is about each gap itself; the "Clean run" row is now "Run time (a description, not a pass/fail check)": about 13 s for the full route, under 5 s with shortcuts. No code changed.
+- **Accepted / rejected:** waiting for the user's OK on the v2 text. After that, a fresh Opus write-checks session updates the tester's checks (the user is asked first).

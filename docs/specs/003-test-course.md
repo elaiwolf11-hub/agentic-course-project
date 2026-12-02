@@ -2,6 +2,7 @@
 
 Status: v1 approved by the user on 2026-12-02. Includes the Reset Record plate the user asked for while reviewing the draft.
 Changed in v1.1 (2026-12-02): the clean-run time now matches what was measured. The user played the course, found shortcuts (best 4.77 s) and said shortcuts are what they asked for, so the course stays and only the number changes.
+Changed in v2 (2026-12-02, the user's decision): the run time is a description, not a target or a pass/fail check. Shortcuts are intended, including routes that skip the dash gap.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7 and [002 · Superhuman jump](002-superhuman-jump.md) v2. Nothing in 001 or 002 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -15,7 +16,7 @@ The user wants a place to test movement: a small parkour course with a timed run
 2. A start **Pressure Plate** sits at the foot of the course. When the **Character** steps onto it, the timer resets to 0 and starts counting.
 3. A finish **Pressure Plate** sits on the last platform. Reaching it while the timer runs stops the timer, and the time stays on screen. Reaching it with no timer running does nothing.
 4. Falling does not stop the timer. Stepping onto the start plate again restarts it from 0.
-5. The course asks for every move from 001 and 002 somewhere: ground jumps, a double jump, a dash across a gap, and a jump from an edge. The layout leaves room for a player who experiments to skip parts. There are no invisible walls.
+5. The course asks for every move from 001 and 002 somewhere: ground jumps, a double jump, a dash across a gap, and a jump from an edge. The layout leaves room for a player who experiments to skip parts. There are no invisible walls. Shortcuts are intended, including routes that skip the double-jump or dash gaps: the gap rules in criterion 9 are about each gap itself, not about every route.
 6. A timer at the top of the screen shows the running time. Below it is the best time. A finished run that beats the best time becomes the new best, which is saved in the browser and is still there after a reload.
 7. A Reset Record **Pressure Plate** sits near the start plate, far enough apart that you don't step on it by accident. Stepping onto it clears the saved best time, which then shows as empty, also after a reload. It does not change a running timer.
 8. The platforms are a list of numbers in the code, so more can be added later without other changes.
@@ -42,7 +43,7 @@ Each one must be checkable and able to fail.
 | What | Value |
 |---|---|
 | Platforms | about 10 |
-| Clean run | about 13 s on the intended route; shortcuts can be much faster (the user's best was 4.77 s) |
+| Run time (a description, not a pass/fail check) | the full route takes about 13 s; shortcuts are intended and can go under 5 s (the user's best is 4.77 s) |
 | Pressure Plates | 3 (start, finish, Reset Record), about 2 x 2 m |
 | Timer format | seconds with 2 decimals (for example 34.27) |
 | Best time | saved in the browser (local storage) |
