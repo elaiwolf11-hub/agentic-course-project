@@ -1,9 +1,10 @@
 # 001 · Movement in a Stage
 
-Status: v4 approved by the user on 2026-12-02, including the numbers below.
+Status: v5 draft, waiting for the user's approval. v4 was approved on 2026-12-02 with the numbers below.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
+Changed in v5: the blind tester (verify run 1) could not measure speed, jump, dash or edges from outside the game, because nothing on screen shows them. v5 adds a debug panel so the user and the tester can measure movement.
 Framing: [docs/framing.md](../framing.md), definition of done items 1 and 3. Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
@@ -22,6 +23,7 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 8. The **Character** can jump, including while running, and lands back on the ground.
 9. The **Character** can dash: a short, very fast burst in the direction it is moving. Dashes come in a few charges that refill over time.
 10. The **Character** cannot walk, jump or dash through obstacles and cannot leave the **Stage** edges.
+11. Pressing F3 shows or hides a debug panel. It is page text over the game (not drawn inside the 3D scene) and updates at least 10 times per second. It shows: current speed in body lengths per second, height of the **Character**'s feet above the ground in body lengths, whether it is on the ground, dash charges left, position on the ground (two numbers, in body lengths) and camera direction in degrees. The panel starts hidden.
 
 ## Acceptance criteria
 
@@ -37,6 +39,8 @@ Each one must be checkable and able to fail.
 8. Pressing jump lifts the **Character** off the ground, and it lands again. Pressing jump in mid-air does not start a second jump.
 9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills.
 10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
+11. With the panel open and the **Character** standing still: speed 0, height 0, on the ground, 2 dash charges. Holding forward: speed reaches the run speed within 10%. During a jump: height above 0 and not on the ground, then back to 0. After a dash: charges drop by one, then refill. Running into an edge: position stops changing at the edge.
+12. The panel's values come from the same simulation the game runs, and an automated test checks that they match it.
 
 ## Numbers (approved)
 
@@ -52,9 +56,11 @@ Each one must be checkable and able to fail.
 
 ## Open questions
 
+Open: jump height. The user said the jump feels too low (build uses 1.6 m); the number is not chosen yet.
+
 Settled: v2, the base run is fast and has no separate sprint. v3, jump and dash are part of the base movement. v4, the run speed is a starting speed, a bit faster than a regular Risk of Rain 2 survivor.
 
-None. The engine is decided in [ADR 0002](../adr/0002-threejs-and-rapier.md): Three.js + Rapier, so acceptance check 5 runs on the real simulation in Vitest.
+The engine is decided in [ADR 0002](../adr/0002-threejs-and-rapier.md): Three.js + Rapier, so acceptance check 5 runs on the real simulation in Vitest.
 
 ## Out of scope
 
