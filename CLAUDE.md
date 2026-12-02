@@ -16,6 +16,16 @@ These rules apply to every task and override any default or personal setting.
 6. **Keep context files current.** Update this file and `docs/` whenever a decision, rule or structure changes.
 7. **Ready to merge.** The final state has passing tests and a README that explains how to run the project.
 
+## Working with other agent setups
+
+If a builder, tester or research agent is used on this project, these rules still apply to its work.
+
+1. **Everything graded lives in this repo.** Tests are written inside the repo. Any external verdict (for example a blind tester's report) is copied into `docs/` as evidence. Research notes that drive a decision are summarized in `docs/`.
+2. **Every agent run is logged**, including headless or automatic runs: commit first, then add an entry to `docs/log.md`.
+3. **One interview, not two.** Use a single interview to produce `docs/framing.md`, a glossary and decision records. Do not run a second one.
+4. **One progress log.** If a `progress.md` is kept, it only points to `docs/log.md`. The course log is the source of truth.
+5. **No personal paths or data** from outside the repo in any committed file.
+
 ## Out of bounds
 
 - No secrets, tokens or personal data in the repository.
