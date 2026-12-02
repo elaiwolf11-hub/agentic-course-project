@@ -29,26 +29,34 @@ class BrokenStorage implements BestTimeStorage {
 describe("spec 003: saving the best time in the browser", () => {
   it("a saved best time comes back after a reload (AC8)", () => {
     const storage = new MemoryStorage();
-    saveBestTime(storage, 31.25);
-    expect(loadBestTime(storage)).toBe(31.25);
+    saveBestTime(() => storage, 31.25);
+    expect(loadBestTime(() => storage)).toBe(31.25);
   });
 
   it("clearing the best time removes it, so it loads as empty (AC11)", () => {
     const storage = new MemoryStorage();
-    saveBestTime(storage, 31.25);
-    saveBestTime(storage, null);
+    saveBestTime(() => storage, 31.25);
+    saveBestTime(() => storage, null);
     expect(storage.items.has(BEST_TIME_KEY)).toBe(false);
-    expect(loadBestTime(storage)).toBeNull();
+    expect(loadBestTime(() => storage)).toBeNull();
   });
 
   it("a damaged saved value loads as empty", () => {
     const storage = new MemoryStorage();
     storage.setItem(BEST_TIME_KEY, "not a time");
-    expect(loadBestTime(storage)).toBeNull();
+    expect(loadBestTime(() => storage)).toBeNull();
   });
 
   it("blocked storage does not break the game: loads as empty, saving is skipped", () => {
-    expect(loadBestTime(new BrokenStorage())).toBeNull();
-    expect(() => saveBestTime(new BrokenStorage(), 12)).not.toThrow();
+    expect(loadBestTime(() => new BrokenStorage())).toBeNull();
+    expect(() => saveBestTime(() => new BrokenStorage(), 12)).not.toThrow();
+  });
+
+  it("storage that cannot even be reached (window.localStorage throws) does not break the game", () => {
+    const unreachable = (): BestTimeStorage => {
+      throw new Error("SecurityError: access denied");
+    };
+    expect(loadBestTime(unreachable)).toBeNull();
+    expect(() => saveBestTime(unreachable, 12)).not.toThrow();
   });
 });

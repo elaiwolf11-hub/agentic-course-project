@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { loadBestTime, saveBestTime } from "./render/bestTimeStore";
+import { browserStorage, loadBestTime, saveBestTime } from "./render/bestTimeStore";
 import { CameraRig } from "./render/cameraRig";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
@@ -32,7 +32,7 @@ async function main(): Promise<void> {
   const debugPanel = new DebugPanel(requireElement("debug"), window);
   const sim = await createSimulation();
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
-  let course = initialCourseProgress(loadBestTime(window.localStorage));
+  let course = initialCourseProgress(loadBestTime(browserStorage));
 
   const resize = (): void => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
       previous = sim.state.position;
       sim.step(keyboard.read(rig.yaw), FIXED_DT);
       const next = advanceCourse(course, sim.state, FIXED_DT);
-      if (next.timer.best !== course.timer.best) saveBestTime(window.localStorage, next.timer.best);
+      if (next.timer.best !== course.timer.best) saveBestTime(browserStorage, next.timer.best);
       course = next;
       accumulator -= FIXED_DT;
     }
