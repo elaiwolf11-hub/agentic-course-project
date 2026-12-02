@@ -1,6 +1,6 @@
 /** Spec 003: the Test Course layout (platforms and Pressure Plates) and plate detection. */
 import { BODY_HEIGHT, type ObstacleSpec } from "./config";
-import type { PlateKind } from "./courseTimer";
+import { enteredPlate, initialCourseTimer, stepCourseTimer, type CourseTimerState, type PlateKind } from "./courseTimer";
 import type { CharacterState } from "./simulation";
 
 /**
@@ -55,4 +55,20 @@ export function plateUnder(state: CharacterState, plates: readonly PressurePlate
       Math.abs(feet - p.surface) < SURFACE_TOLERANCE,
   );
   return plate?.kind ?? null;
+}
+
+/** The timer plus the plate the Character stood on last step (so a plate counts once, on stepping onto it). */
+export interface CourseProgress {
+  readonly timer: CourseTimerState;
+  readonly plate: PlateKind | null;
+}
+
+export function initialCourseProgress(best: number | null): CourseProgress {
+  return { timer: initialCourseTimer(best), plate: null };
+}
+
+/** Call once after every simulation step of `dt` seconds: finds the plate underfoot and advances the timer. */
+export function advanceCourse(progress: CourseProgress, character: CharacterState, dt: number): CourseProgress {
+  const plate = plateUnder(character);
+  return { timer: stepCourseTimer(progress.timer, enteredPlate(progress.plate, plate), dt), plate };
 }
