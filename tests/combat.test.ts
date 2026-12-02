@@ -140,6 +140,17 @@ describe("Run over (criterion 5)", () => {
     expect(brute).not.toBeNull();
     expect(Math.hypot(brute!.position.x, brute!.position.z)).toBeGreaterThanOrEqual(15);
   });
+
+  it("End pressed while Run over shows still pauses spawns: no Brute after the respawn", async () => {
+    const f = await fight({ x: 0, z: -3 });
+    for (let i = 0; i < Math.round(15 / FIXED_DT) && !f.combat.runOver; i++) act(f, input({ forward: true }));
+    expect(f.combat.runOver).toBe(true);
+    act(f, NO_INPUT, { togglePause: true });
+    expect(f.combat.spawnPaused).toBe(true);
+    wait(f, 3);
+    expect(f.combat.runOver).toBe(false);
+    expect(f.combat.brute).toBeNull();
+  });
 });
 
 describe("landing shockwave (criterion 9)", () => {

@@ -168,6 +168,8 @@ export class Combat {
 
   step(input: CombatInput, dt: number): CombatEvents {
     let events: CombatEvents = NO_EVENTS;
+    // The test keys work at any time, also while "Run over" shows.
+    this.handleTestKeys(input);
     if (this.runOver) {
       this.runOverLeft = Math.max(0, this.runOverLeft - dt);
       if (this.runOver) return events;
@@ -177,7 +179,6 @@ export class Combat {
     this.healthNow = tickHealth(this.healthNow, dt);
     this.trail = tickRecentDamage(this.trail, this.healthNow.hp, dt);
     this.cooldowns = tickCooldowns(this.cooldowns, dt);
-    this.handleTestKeys(input);
     events = { ...events, ...this.tickSpawns(dt) };
     events = { ...events, ...this.attack(input) };
     events = { ...events, ...this.flySlashes(dt) };
