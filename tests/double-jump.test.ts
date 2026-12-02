@@ -179,4 +179,22 @@ describe("superhuman jump (spec 002)", () => {
     press(sim, { forward: true });
     expect(sim.state.velocity.y).toBeGreaterThan(0); // the double jump was kept
   });
+
+  it("never hangs on the side of a box below its top (tester verify run 1)", async () => {
+    // Player's view: hold forward into the box, jump, then double jump at every possible moment
+    // on the way down. Afterwards, with no keys, the Character must be on the ground or on top.
+    const stuck: string[] = [];
+    for (let wait = 20; wait < 80; wait++) {
+      const sim = await makeSim();
+      run(sim, 3, input({ forward: true }));
+      press(sim, { forward: true });
+      for (let i = 0; i < wait; i++) sim.step(input({ forward: true }), FIXED_DT);
+      press(sim, { forward: true });
+      run(sim, 1.5, input({ forward: true }));
+      run(sim, 2.5);
+      const feet = feetHeight(sim);
+      if (feet > 0.1 && feet < BOX.height - 0.05) stuck.push(`wait ${wait}: feet ${feet.toFixed(2)} m`);
+    }
+    expect(stuck).toEqual([]);
+  });
 });
