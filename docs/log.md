@@ -336,3 +336,4 @@ One entry per agent run, written as it happens.
 - **Produced:** [spec 004 v1 draft](specs/004-combat-brute.md), [docs/unfinished.md](unfinished.md) (10 mechanics that wait on later work), two glossary terms (**Brute**, **Out of Combat**) and the `004-combat-brute` entry in `feature_list.json`. Branch `feat/004-combat-brute` from main after PR #3 was merged. `init.ps1` passed on main first (90 tests, build, smoke test).
 - **Accepted / rejected:** waiting for the user's OK on the spec text.
 - **Update (same day):** while reviewing the draft the user asked: "make my character also a stick man instead of the red bag". Added item 21 and criterion 16: the **Character** becomes a red stickman of separate parts; its height, physics body and movement stay the same. Still waiting for the user's OK.
+- **Update (same day):** the user approved spec 004 v1: "Approve spec". Next: a fresh Opus write-checks tester session, then the build.

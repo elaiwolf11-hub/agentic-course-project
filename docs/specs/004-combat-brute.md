@@ -1,6 +1,6 @@
 # 004 · Basic combat, health and the Brute
 
-Status: v1 draft, waiting for the user's OK. Decisions come from the grill with the user on 2026-12-02 and the Enemy designs the user approved earlier that day. Includes the stickman **Character** the user asked for while reviewing the draft.
+Status: v1 approved by the user on 2026-12-02. Decisions come from the grill with the user on 2026-12-02 and the Enemy designs the user approved earlier that day. Includes the stickman **Character** the user asked for while reviewing the draft.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7, [002 · Superhuman jump](002-superhuman-jump.md) v2 and [003 · Test Course](003-test-course.md) v2. Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). Parts that wait on later specs are listed in [docs/unfinished.md](../unfinished.md).
 
