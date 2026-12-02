@@ -102,3 +102,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** started in the tester session (not by the builder), same verify line as run 10.
 - **Produced:** verdict FAIL, copied to `docs/evidence/001-tester-verdict-run2.md`. Reported failure: holding S (back) for about 4.7 s makes the Character and the ground disappear, leaving only grey; releasing S does not bring them back. Passed: load, W and release, mouse camera, jump and land, mashing, resize, focus loss, unit tests, frame rate.
 - **Accepted / rejected:** accepted the failure as real, but not its cause. The builder reproduced the run in the simulation: holding back for 14 s, the Character stops at z = 49.59 (edge at 50) and never leaves the Stage. The real cause: the camera stays about 5.6 m behind the Character, so at the far edge it ends up outside the grey edge wall and the wall's outer face fills the view. Next: a failing test, then a fix that keeps the camera inside the Stage and out of obstacles.
+
+## 2026-12-02 · Run 13 · Fix: camera goes outside the Stage (bug from tester run 2)
+
+- **Goal:** fix the cause of tester run 2's failure, test-first, on `feat/001-stage-movement`.
+- **Prompt / spec:** the tester's bug report (holding S hides the Character and the ground) and the root cause found in run 12.
+- **Produced:** `tests/camera.test.ts` (4 tests) committed failing first, with camera placement moved out of the three.js rig into `src/sim/camera.ts` so it runs in Node. Fix: the camera casts a ray back from the Character and stops 0.3 m short of the first wall or obstacle. Spec 001 v5 draft now states where the camera may not go (behaviour 3, acceptance check 12).
+- **Accepted / rejected:** the first fix attempt kept a 0.5 m minimum camera distance and still failed the edge tests (the minimum pushed the camera back through the wall); it was dropped before committing. Final: 27/27 tests pass, build green. The tester has not rechecked yet.
