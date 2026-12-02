@@ -7,6 +7,7 @@ import {
   DASH_MULTIPLIER,
   DASH_REFILL_TIME,
   FIXED_DT,
+  JUMP_HEIGHT,
   OBSTACLES,
   RUN_SPEED,
   STAGE_HALF_SIZE,
@@ -62,6 +63,19 @@ describe("jump", () => {
     run(sim, 0.2, input({ forward: true, yaw: YAW_PLUS_X }));
     expect(sim.state.grounded).toBe(false);
     expect(sim.state.position.y).toBeGreaterThan(GROUND_Y + 0.3);
+  });
+
+  it("reaches full height while pressed against an obstacle", async () => {
+    // Player's view: run into the box ahead of the start, keep holding forward, jump.
+    const sim = await makeSim();
+    run(sim, 3, input({ forward: true }));
+    let peak = sim.state.position.y;
+    sim.step(input({ forward: true, jump: true }), FIXED_DT);
+    for (let i = 0; i < Math.round(1.5 / FIXED_DT); i++) {
+      sim.step(input({ forward: true }), FIXED_DT);
+      peak = Math.max(peak, sim.state.position.y);
+    }
+    expect(peak - GROUND_Y).toBeGreaterThan(JUMP_HEIGHT * 0.9);
   });
 });
 
