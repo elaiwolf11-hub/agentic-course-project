@@ -48,3 +48,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user forwarded the research agent's answer (Three.js + Rapier first, Babylon.js second) and asked for it to be recorded.
 - **Produced:** `docs/research/001-engine-choice.md` (summary of the research), `docs/adr/0002-threejs-and-rapier.md`, and the framing's open decision and spec 001's open question closed with a link to the ADR.
 - **Accepted / rejected:** accepted the research agent's first pick, Three.js + Rapier. Babylon.js recorded as the rejected close second.
+
+## 2026-12-02 · Run 7 · Tester writes hidden checks for spec 001
+
+- **Goal:** a separate, blind tester agent reads spec 001 v4 and writes its own hidden checks before any code exists, so the builder cannot tune the code to them.
+- **Prompt / spec:** headless tester run in write-checks mode for feature `001-stage-movement`, given only `docs/specs/001-stage-movement.md` and this repo.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
