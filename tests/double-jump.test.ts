@@ -227,7 +227,10 @@ describe("superhuman jump (spec 002)", () => {
     for (let t = 0; t < 80 && feetHeight(sim) > 0.1; t++) {
       sim.step(input({ back: true }), FIXED_DT);
       run(sim, 0.3);
-      if (feetHeight(sim) > 0.1 && !sim.state.grounded) notStanding.push(`tap ${t}: z ${sim.state.position.z.toFixed(3)}`);
+      const before = feetHeight(sim);
+      run(sim, 0.1);
+      const resting = Math.abs(feetHeight(sim) - before) < 0.001; // not partway through falling off
+      if (resting && feetHeight(sim) > 0.1 && !sim.state.grounded) notStanding.push(`tap ${t}: z ${sim.state.position.z.toFixed(3)}`);
     }
     expect(feetHeight(sim)).toBeLessThan(0.1); // it did creep off in the end
     expect(notStanding).toEqual([]);

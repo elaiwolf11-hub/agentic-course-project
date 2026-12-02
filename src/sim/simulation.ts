@@ -2,9 +2,11 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import {
   AIR_JUMPS,
   BODY_HEIGHT,
+  CHARACTER_RADIUS,
   CONTROLLER_OFFSET,
   EDGE_GRACE_TIME,
   GRAVITY,
+  MIN_SLIDE_ANGLE,
   JUMP_SPEED,
   DASH_MULTIPLIER,
   RUN_SPEED,
@@ -52,6 +54,12 @@ const BLOCKED_FRACTION = 0.5;
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
+const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
+/**
+ * Radius of the footing column: wider than the strip of a box edge where the contact is flatter than
+ * MIN_SLIDE_ANGLE (radius x sin of that angle, 3.5 cm), so resting there still counts as standing.
+ */
+const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + 0.015;
 
 export class Simulation {
   private readonly stage: StageWorld;
@@ -61,6 +69,7 @@ export class Simulation {
   /** Seconds since the Character last stood on something, and whether it jumped since then. */
   private airTime = 0;
   private jumpedSinceGrounded = false;
+  private readonly footingColumn = new RAPIER.Ball(FOOTING_RADIUS);
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
   private current: CharacterState;
@@ -165,7 +174,7 @@ export class Simulation {
     this.stage.body.setTranslation(next, true);
     this.stage.world.propagateModifiedBodyPositionsToColliders();
     // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom
-    // rests on it from the side; only count it when the middle of the Character is over the surface.
+    // rests on it from the side; only count it when the middle of the Character is (about) over the surface.
     const grounded = controller.computedGrounded() && this.hasFooting();
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
@@ -177,12 +186,25 @@ export class Simulation {
   }
 
   /**
-   * Whether the Character's middle is over something to stand on: a short ray straight down from
-   * the centre. Resting on an edge with the middle past it does not count, so the Character slides off.
+   * Whether the Character's middle is over something to stand on: a thin column cast straight down
+   * from the centre. Resting on an edge with the middle past it does not count, so the Character
+   * slides off. The column is a little wider than the strip of edge too flat to slide off.
    */
   private hasFooting(): boolean {
-    const reach = BODY_HEIGHT / 2 + FOOTING_PROBE;
-    return this.freeDistance(this.stage.body.translation(), DOWN, reach) < reach;
+    const centre = this.stage.body.translation();
+    const hit = this.stage.world.castShape(
+      centre,
+      NO_ROTATION,
+      DOWN,
+      this.footingColumn,
+      0,
+      BODY_HEIGHT / 2 - FOOTING_RADIUS + FOOTING_PROBE,
+      true,
+      undefined,
+      undefined,
+      this.stage.characterCollider,
+    );
+    return hit !== null;
   }
 
   /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
