@@ -33,4 +33,11 @@ One entry per agent run, written as it happens.
 - **Goal:** update spec 001 from the user's decision on jump and dash.
 - **Prompt / spec:** the user's answer: both jump and dash are part of the base movement.
 - **Produced:** spec 001 v3: jump and dash behaviour, three new acceptance checks, and proposed numbers for dash speed, dash charges and jumps.
-- **Accepted / rejected:** waiting for the user's review of the proposed numbers.
+- **Accepted / rejected:** the user rejected the proposed run speed ("5 seconds per Stage") as too fast and shared a video of a Risk of Rain 2 mod as a reference for one Character's growth. The agent could not watch the video (Gemini watcher closed; the page gave only the title). The user then decided: the lowest speed is a bit faster than a regular survivor, and each Character gets faster in its own way. That drives v4 (run 5).
+
+## 2026-12-02 · Run 5 · Spec 001 v4 (starting speed)
+
+- **Goal:** fix the run speed in spec 001 after the user rejected the first number.
+- **Prompt / spec:** the user's words: each Character has its own way of getting faster; at the lowest level it should be a bit faster than a regular survivor.
+- **Produced:** spec 001 v4: run speed is a starting speed, measured in body lengths per second instead of time to cross the Stage (the Stage has no fixed size yet); per-Character speed growth moved out of scope to a later spec.
+- **Accepted / rejected:** waiting for the user's review of the remaining proposed numbers.
