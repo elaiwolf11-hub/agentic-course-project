@@ -247,5 +247,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** blind verdict on spec 002 v2 after the box-side fixes (runs 31-32).
 - **Prompt / spec:** the user played the build ("feels nice") and asked for the tester. The user also confirmed the grace rule stays: a press inside the 0.1 s window is a full ground jump and keeps the double jump. `init.ps1` passed (50/50 tests). Verify mode on commit b5f8b57 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. Its checks from run 30 are reused; the spec did not change.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict **PASS** on commit f600af7 (same code as b5f8b57; f600af7 only opened this log entry). Report copied to [docs/evidence/002-tester-verdict-run2.md](evidence/002-tester-verdict-run2.md). The box-side stick from run 1 is gone; every check in the report passed. Partial: escaping over a wall at peak height (no box close enough to a wall), 3 of 5 camera orbit sheets viewed, real mouse capture left to the user's playtest.
+- **Accepted / rejected:** accepted. Spec 002 v2 is done; next is close-out (code review, PR) and then spec 003.
