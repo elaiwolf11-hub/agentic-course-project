@@ -117,8 +117,9 @@ describe("dash", () => {
     run(sim, 0.5, hold);
     expect(sim.state.dashCharges).toBe(0);
 
-    // The first charge refills about 2 s after it was spent.
-    run(sim, DASH_REFILL_TIME, hold);
+    // t is now about 1.1 s. The first charge (used at t = 0) is back about 2 s after it was spent;
+    // the second (used at about 0.3 s) is not back yet.
+    run(sim, 1, hold);
     expect(sim.state.dashCharges).toBe(1);
     sim.step(dashInput, FIXED_DT);
     expect(sim.state.dashing).toBe(true);
