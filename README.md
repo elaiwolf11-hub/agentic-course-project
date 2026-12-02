@@ -24,6 +24,7 @@ Open the URL that Vite prints (usually http://localhost:5173). Click the page to
 | W A S D | Move forward / left / back / right, relative to the camera |
 | Space | Jump (one jump, no double jump) |
 | Shift | Dash (2 charges, each refills after about 2 seconds) |
+| F3 | Show or hide the debug panel (speed, feet height, on ground, dash charges, position, camera direction) |
 | Esc | Release the mouse |
 
 The frame-rate readout (frames per second, refreshed about every half second) is always visible in the top-left corner.

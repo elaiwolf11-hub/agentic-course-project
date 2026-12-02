@@ -32,6 +32,16 @@
         left: 8px;
         font-variant-numeric: tabular-nums;
       }
+      #debug {
+        top: 40px;
+        left: 8px;
+        white-space: pre;
+        font-family: ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      #debug[hidden] {
+        display: none;
+      }
       #hint {
         bottom: 8px;
         left: 50%;
@@ -42,7 +52,8 @@
   <body>
     <canvas id="app"></canvas>
     <div id="fps" class="overlay">-- FPS</div>
-    <div id="hint" class="overlay">Click to look around · WASD move · Space jump · Shift dash</div>
+    <div id="debug" class="overlay" hidden></div>
+    <div id="hint" class="overlay">Click to look around · WASD move · Space jump · Shift dash · F3 debug panel</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

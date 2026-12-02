@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CameraRig } from "./render/cameraRig";
+import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
 import { KeyboardInput } from "./render/keyboardInput";
 import { createStageScene } from "./render/stageScene";
@@ -24,6 +25,7 @@ async function main(): Promise<void> {
   const rig = new CameraRig(camera);
   const keyboard = new KeyboardInput(window);
   const fps = new FpsCounter(requireElement("fps"));
+  const debugPanel = new DebugPanel(requireElement("debug"), window);
   const sim = await createSimulation();
 
   const resize = (): void => {
@@ -71,6 +73,7 @@ async function main(): Promise<void> {
     rig.follow(sim, character.position);
     renderer.render(scene, camera);
     fps.tick(now);
+    debugPanel.tick(now, sim.state, rig.yaw);
   };
   requestAnimationFrame(frame);
 }
