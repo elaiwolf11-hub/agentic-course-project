@@ -62,7 +62,7 @@ Each one must be checkable and able to fail.
 
 Open: jump height. The user said the jump feels too low (build uses 1.6 m); the number is not chosen yet.
 
-Settled: v6, each dash charge refills on its own (the user played both options and chose this one). v2, the base run is fast and has no separate sprint. v3, jump and dash are part of the base movement. v4, the run speed is a starting speed, a bit faster than a regular Risk of Rain 2 survivor.
+Settled: v6, each dash charge refills on its own (the user played the one-after-another version and chose this one). v2, the base run is fast and has no separate sprint. v3, jump and dash are part of the base movement. v4, the run speed is a starting speed, a bit faster than a regular Risk of Rain 2 survivor.
 
 The engine is decided in [ADR 0002](../adr/0002-threejs-and-rapier.md): Three.js + Rapier, so acceptance check 5 runs on the real simulation in Vitest.
 
