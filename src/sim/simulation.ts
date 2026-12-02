@@ -179,7 +179,6 @@ export class Simulation {
     this.groundedNow = grounded;
   }
 
-  /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
   /** Whether the surface just under the capsule's bottom is flat enough to stand on. */
   private hasFooting(): boolean {
     const centre = this.stage.body.translation();
@@ -199,6 +198,7 @@ export class Simulation {
     return hit !== null && hit.normal1.y >= MIN_GROUND_NORMAL_Y;
   }
 
+  /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
   private dropBlockedVelocity(desired: Vec3, move: Vec3, dt: number): Vec2 {
     const keep = (wanted: number, got: number, speed: number): number =>
       Math.abs(got) < Math.abs(wanted) * BLOCKED_FRACTION ? got / dt : speed;
