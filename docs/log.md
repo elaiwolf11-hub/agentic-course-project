@@ -184,5 +184,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** blind verdict on spec 001 v7 (camera never climbs; jump against an obstacle).
 - **Prompt / spec:** the user played the run 23 build and found the camera fine, including the Character leaving the view when the camera is pulled in at an edge or a box. v7 now says so in one added sentence. The tester first updates its checks for v7, then runs verify mode with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict PASS (45 checks), copied to [docs/evidence/001-tester-verdict-run7.md](evidence/001-tester-verdict-run7.md). The camera keeps the player's angle at edges, corners and all 5 boxes and never climbs; the straight-down view is gone. A jump against a box or edge reaches the same height as in open space. Limits: mouse lock was faked, and the frame rate was measured headless, not in desktop Chrome.
+- **Accepted / rejected:** accepted. Spec 001 passes after 7 verify rounds; next is closing out with a pull request.
