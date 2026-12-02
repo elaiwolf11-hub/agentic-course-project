@@ -81,3 +81,10 @@ One entry per agent run, written as it happens.
 - **Goal:** the user played the build and ran a 5-item check list the agent proposed, covering acceptance items not yet checked by anyone (above all the frame-rate check).
 - **Produced:** `docs/evidence/001-manual-playtest.md`. All 5 checks passed; the frame-rate readout stayed at 165 fps (target 60).
 - **Accepted / rejected:** accepted as evidence for acceptance item 6. The user's feedback that the jump is too low is noted for a later spec revision (the spec sets no jump height). The blind tester's verdict is still pending.
+
+## 2026-12-02 · Run 10 · Tester verifies spec 001 (with user approvals)
+
+- **Goal:** rerun the blind tester's verify of `001-stage-movement`, this time in a desktop session where the user approves its commands (run 9 was blocked).
+- **Prompt / spec:** tester session started in its own folder with the verify-mode line for feature `001-stage-movement`, the spec and this repo.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
