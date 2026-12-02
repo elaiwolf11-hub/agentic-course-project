@@ -125,14 +125,21 @@ describe("dash", () => {
     expect(sim.state.dashCharges).toBe(0);
   });
 
-  it("refills charges one at a time up to the maximum", async () => {
+  it("refills each charge on its own, about 2 s after it was used (spec v6)", async () => {
     const sim = await makeSim();
-    sim.step(input({ forward: true, dash: true }), FIXED_DT);
-    run(sim, DASH_DURATION + 0.1, input({ forward: true }));
-    sim.step(input({ forward: true, dash: true }), FIXED_DT);
-    run(sim, DASH_REFILL_TIME * 1.5, input());
+    const SECOND_DASH_DELAY = 1;
+    const MARGIN = 0.1;
+    sim.step(input({ forward: true, dash: true }), FIXED_DT); // first dash at t = 0
+    run(sim, SECOND_DASH_DELAY - FIXED_DT, input({ forward: true }));
+    sim.step(input({ forward: true, dash: true }), FIXED_DT); // second dash at t = 1 s
+    expect(sim.state.dashCharges).toBe(0);
+    run(sim, DASH_REFILL_TIME - SECOND_DASH_DELAY - MARGIN, input()); // t = 1.9 s
+    expect(sim.state.dashCharges).toBe(0);
+    run(sim, 2 * MARGIN, input()); // t = 2.1 s: the first charge is back
     expect(sim.state.dashCharges).toBe(1);
-    run(sim, DASH_REFILL_TIME, input());
+    run(sim, SECOND_DASH_DELAY - 2 * MARGIN, input()); // t = 2.9 s
+    expect(sim.state.dashCharges).toBe(1);
+    run(sim, 2 * MARGIN, input()); // t = 3.1 s: the second charge is back too
     expect(sim.state.dashCharges).toBe(DASH_CHARGES);
     run(sim, DASH_REFILL_TIME * 2, input());
     expect(sim.state.dashCharges).toBe(DASH_CHARGES);
