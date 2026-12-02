@@ -93,5 +93,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** close the gap the tester found in run 10: make movement measurable from outside the game.
 - **Prompt / spec:** the agent proposed a debug panel toggled with F3 (speed, height, dash charges, position); the user answered "yes, add it".
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** spec 001 v5: behaviour item 11 (F3 debug panel: speed, height, on ground, dash charges, position, camera direction) and acceptance checks 11-12; jump height listed as an open question.
+- **Accepted / rejected:** waiting for the user's review of spec v5.
