@@ -321,3 +321,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 with the full rules list. The user chose Sonnet for this run and added a rule that production features always verify on Opus.
 - **Produced:** FAIL on one tester check: the README never said what the three plates do, so a player could clear their best on the red pad without knowing why. All 12 spec criteria passed (report `agents/tester/reports/agentic-course-project/003-test-course-1.md`). The tester flagged a two-way reading of criterion 9 (per gap, or any approach) and used "per gap", as v2 says. Fix: a Test Course section in the README with what each pad does. Side effect: the tester's `npm ci` hit files held by two running vite servers and removed most of `node_modules` in this checkout. The builder stopped its own leftover preview server; the user's dev server still needs stopping before `npm ci`.
 - **Accepted / rejected:** waiting for verify run 2.
+
+## 2026-12-02 · Run 43 · Tester verify run 2 for spec 003: PASS
+
+- **Goal:** the tester's blind verdict on spec 003 v2 after the README fix.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 at commit b6ff98b, with the full rules list. The user: "Yes, start round 2".
+- **Produced:** PASS on all 12 spec criteria and run 1's README check ([report](evidence/003-tester-verdict-run2.md); run 1 is [here](evidence/003-tester-verdict-run1.md)). The tester ran `init.ps1` in a separate clone, so this checkout's `node_modules` was not touched. Spec readings it states: criterion 9 read per gap; a plate triggers when the Character is over it, not on any body contact (under the other reading the finish-pad edge case would fail criterion 5). The scripted full route sometimes fell or stopped short of the finish pad; the tester judged that its own fixed key timings, not the game. Not tested: real mouse, hidden tab, desktop Chrome, shortcuts, criterion 9's other reading. Cost from `/usage` was not available to the builder session.
+- **Accepted / rejected:** the tester's PASS. Next: final code review, then a PR with the user's OK to push.
