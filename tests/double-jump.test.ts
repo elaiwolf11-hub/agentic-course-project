@@ -46,14 +46,14 @@ function press(sim: Simulation, held: Partial<SimInput> = {}): void {
   sim.step(input({ ...held, jump: true }), FIXED_DT);
 }
 
-/** Runs from the start toward the box, jumps, double jumps at the top, and stops once standing on it. */
+/** Runs from the start toward the box, jumps, double jumps at the top, and lets go of forward above the box. */
 function doubleJumpOntoBox(sim: Simulation): void {
   run(sim, 0.3, input({ forward: true }));
   press(sim, { forward: true });
   stepToApex(sim, { forward: true });
   press(sim, { forward: true });
-  for (let i = 0; i < Math.round(3 / FIXED_DT) && !onTopOfBox(sim); i++) sim.step(input({ forward: true }), FIXED_DT);
-  run(sim, 1);
+  for (let i = 0; i < Math.round(3 / FIXED_DT) && sim.state.position.z > BOX.z; i++) sim.step(input({ forward: true }), FIXED_DT);
+  run(sim, 1.5);
 }
 
 describe("superhuman jump (spec 002)", () => {

@@ -17,8 +17,10 @@ export const ACCEL_TIME = 0.15;
 export const ACCELERATION = RUN_SPEED / ACCEL_TIME;
 
 export const GRAVITY = 25;
-/** Peak jump height in metres; a single jump only, no double jump. */
-export const JUMP_HEIGHT = 1.6;
+/** Peak height of a ground jump in metres (spec 002: about 1.4 body heights). */
+export const JUMP_HEIGHT = 2.5;
+/** Jumps allowed in the air before landing again (spec 002: one double jump). */
+export const AIR_JUMPS = 1;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export const DASH_MULTIPLIER = 3;

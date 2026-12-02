@@ -1,5 +1,5 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
+import { AIR_JUMPS, BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
 import {
@@ -44,6 +44,7 @@ export class Simulation {
   private readonly stage: StageWorld;
   private horizontal: Vec2 = { x: 0, z: 0 };
   private verticalSpeed = 0;
+  private airJumpsLeft = AIR_JUMPS;
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
   private current: CharacterState;
@@ -105,10 +106,21 @@ export class Simulation {
   }
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
-    if (input.jump && wasGrounded) this.verticalSpeed = JUMP_SPEED;
+    if (wasGrounded) this.airJumpsLeft = AIR_JUMPS;
+    if (input.jump) this.tryJump(wasGrounded);
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
+  }
+
+  /** A ground jump, or one of the air jumps (spec 002): each is a fresh kick of the same strength. */
+  private tryJump(wasGrounded: boolean): void {
+    if (wasGrounded) {
+      this.verticalSpeed = JUMP_SPEED;
+    } else if (this.airJumpsLeft > 0) {
+      this.verticalSpeed = JUMP_SPEED;
+      this.airJumpsLeft -= 1;
+    }
   }
 
   private moveCharacter(dt: number): void {

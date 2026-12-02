@@ -170,15 +170,20 @@ describe("jumping and dashing into edges and obstacles", () => {
     expect(sim.state.position.x).toBeGreaterThan(STAGE_HALF_SIZE - 1.5);
   });
 
-  it.each(["jump", "dash"] as const)("%s into an obstacle leaves the Character outside the obstacle", async (action) => {
+  it.each(["jump", "dash"] as const)("%s into an obstacle never puts the Character inside it", async (action) => {
+    // Spec 002 lets double jumps land on top of the box, so every step is checked, not only the end.
     const sim = await makeSim();
     const o = OBSTACLES[0];
-    runWithRepeatedPress(sim, 6, action, 0);
-    const { x, y, z } = sim.state.position;
-    const inFootprint =
-      Math.abs(x - o.x) < o.width / 2 + CHARACTER_RADIUS - 0.05 &&
-      Math.abs(z - o.z) < o.depth / 2 + CHARACTER_RADIUS - 0.05;
-    expect(inFootprint && y < o.height).toBe(false);
-    expect(z).toBeGreaterThan(o.z + o.depth / 2); // still on the near side
+    const held = input({ forward: true, yaw: 0 });
+    const every = Math.round(0.25 / FIXED_DT);
+    for (let i = 0; i < Math.round(6 / FIXED_DT); i++) {
+      sim.step(i % every === 0 ? { ...held, [action]: true } : held, FIXED_DT);
+      const { x, y, z } = sim.state.position;
+      const inFootprint =
+        Math.abs(x - o.x) < o.width / 2 + CHARACTER_RADIUS - 0.05 &&
+        Math.abs(z - o.z) < o.depth / 2 + CHARACTER_RADIUS - 0.05;
+      expect(inFootprint && y - BODY_HEIGHT / 2 < o.height - 0.05).toBe(false);
+    }
+    if (action === "dash") expect(sim.state.position.z).toBeGreaterThan(o.z + o.depth / 2); // dash alone cannot climb it
   });
 });
