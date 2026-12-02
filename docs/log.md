@@ -6,5 +6,10 @@ One entry per agent run, written as it happens.
 
 - **Goal:** find the game idea and write `docs/framing.md`, `GLOSSARY.md` and `docs/adr/` in one interview.
 - **Prompt / spec:** "New product: an individual 'crazy' game. Interview me one question at a time, offer options with a recommended one, I decide." Method: domain-modeling (grill-with-docs style).
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** `docs/framing.md`, `GLOSSARY.md` (12 terms), `docs/adr/0001-third-person-3d-in-the-browser.md`.
+- **Accepted / rejected:**
+  - Rejected: the agent's first question offered kinds of "crazy" game ideas. The user already had the concept, so the agent switched to asking the user to describe it.
+  - Accepted from the agent's recommended options: Stage as a bounded open area, Exit then Boss to clear a Stage, Mastered = used enough times, Summon rewards Run Points, staying after the Boss to keep Summoning.
+  - Decided by the user against the agent's recommendation: 3D third-person instead of 2D top-down (ADR 0001).
+  - Decided by the user beyond the offered options: two trees (Mastery Tree and Run Tree) instead of one Progression Tree; MVP with 2 Characters.
+  - Framing approved by the user as drafted.
