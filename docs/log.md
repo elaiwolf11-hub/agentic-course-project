@@ -13,3 +13,10 @@ One entry per agent run, written as it happens.
   - Decided by the user against the agent's recommendation: 3D third-person instead of 2D top-down (ADR 0001).
   - Decided by the user beyond the offered options: two trees (Mastery Tree and Run Tree) instead of one Progression Tree; MVP with 2 Characters.
   - Framing approved by the user as drafted.
+
+## 2026-12-02 · Run 2 · Spec 001 (movement in a Stage)
+
+- **Goal:** write the first spec, `docs/specs/001-stage-movement.md`, for the slice the user picked: one Character moving in one Stage.
+- **Prompt / spec:** "Write spec 001 for movement in a Stage, from the approved framing. Leave numbers as proposals for the user to approve."
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
