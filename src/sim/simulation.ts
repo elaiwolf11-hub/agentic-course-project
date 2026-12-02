@@ -1,0 +1,150 @@
+import { BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
+import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
+import type { SimInput } from "./input";
+import {
+  approachVelocity,
+  cameraForward,
+  inputDirection,
+  isMoving,
+  normalizeVec2,
+  scaleVec2,
+  speedOf,
+  type Vec2,
+} from "./movement";
+import { createStageWorld, initPhysics, type StageWorld } from "./world";
+
+export interface Vec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** Read-only view of the Character, replaced (not mutated) on every step. */
+export interface CharacterState {
+  /** Centre of the capsule. The feet are BODY_HEIGHT / 2 lower. */
+  readonly position: Vec3;
+  readonly velocity: Vec3;
+  readonly grounded: boolean;
+  readonly dashCharges: number;
+  readonly dashing: boolean;
+}
+
+export interface SimulationOptions {
+  /** Starting spot on the ground (default: the Stage centre). */
+  readonly start?: { readonly x: number; readonly z: number };
+}
+
+const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
+const SETTLE_LIFT = 0.02;
+/** If the controller allowed less than this share of the wanted move on an axis, that axis counts as blocked. */
+const BLOCKED_FRACTION = 0.5;
+
+export class Simulation {
+  private readonly stage: StageWorld;
+  private horizontal: Vec2 = { x: 0, z: 0 };
+  private verticalSpeed = 0;
+  private dash: DashState = INITIAL_DASH;
+  private groundedNow = false;
+  private current: CharacterState;
+
+  constructor(options: SimulationOptions = {}) {
+    const start = options.start ?? START_POSITION;
+    const position = { x: start.x, y: GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
+    this.stage = createStageWorld(position);
+    this.current = {
+      position,
+      velocity: { x: 0, y: 0, z: 0 },
+      grounded: false,
+      dashCharges: this.dash.charges,
+      dashing: false,
+    };
+  }
+
+  get state(): CharacterState {
+    return this.current;
+  }
+
+  /** Advances the game by `dt` seconds. The render loop and the tests both call this with a fixed `dt`. */
+  step(input: SimInput, dt: number): void {
+    const wasGrounded = this.current.grounded;
+    this.applyDash(input);
+    this.updateHorizontalVelocity(input, dt);
+    this.updateVerticalVelocity(input, wasGrounded, dt);
+    this.moveCharacter(dt);
+    this.dash = tickDash(this.dash, dt);
+    if (!isDashing(this.dash) && this.current.dashing) this.endDash(input);
+    this.publishState();
+  }
+
+  private applyDash(input: SimInput): void {
+    if (!input.dash) return;
+    const wanted = inputDirection(input);
+    const heading = isMoving(this.horizontal) ? normalizeVec2(this.horizontal) : cameraForward(input.yaw);
+    const direction = wanted.x !== 0 || wanted.z !== 0 ? wanted : heading;
+    this.dash = tryStartDash(this.dash, direction);
+  }
+
+  private updateHorizontalVelocity(input: SimInput, dt: number): void {
+    if (isDashing(this.dash)) {
+      this.horizontal = scaleVec2(this.dash.direction, RUN_SPEED * DASH_MULTIPLIER);
+      return;
+    }
+    const target = scaleVec2(inputDirection(input), RUN_SPEED);
+    this.horizontal = approachVelocity(this.horizontal, target, dt);
+  }
+
+  private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
+    if (input.jump && wasGrounded) this.verticalSpeed = JUMP_SPEED;
+    // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
+    if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
+    else this.verticalSpeed -= GRAVITY * dt;
+  }
+
+  private moveCharacter(dt: number): void {
+    const { controller, characterCollider } = this.stage;
+    const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
+    controller.computeColliderMovement(characterCollider, desired);
+    const move = controller.computedMovement();
+    const grounded = controller.computedGrounded();
+
+    const from = this.stage.body.translation();
+    const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
+    this.stage.body.setTranslation(next, true);
+    this.stage.world.propagateModifiedBodyPositionsToColliders();
+
+    this.horizontal = this.dropBlockedVelocity(desired, move, dt);
+    if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
+    if (move.y > desired.y + 1e-6 && this.verticalSpeed > 0) this.verticalSpeed = 0; // bumped a ceiling
+    this.groundedNow = grounded;
+  }
+
+  /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
+  private dropBlockedVelocity(desired: Vec3, move: Vec3, dt: number): Vec2 {
+    const keep = (wanted: number, got: number, speed: number): number =>
+      Math.abs(got) < Math.abs(wanted) * BLOCKED_FRACTION ? got / dt : speed;
+    return { x: keep(desired.x, move.x, this.horizontal.x), z: keep(desired.z, move.z, this.horizontal.z) };
+  }
+
+  private endDash(input: SimInput): void {
+    const want = inputDirection(input);
+    const keepDirection = want.x !== 0 || want.z !== 0 ? want : normalizeVec2(this.horizontal);
+    const speed = Math.min(speedOf(this.horizontal), RUN_SPEED);
+    this.horizontal = scaleVec2(keepDirection, speed);
+  }
+
+  private publishState(): void {
+    const position = this.stage.body.translation();
+    this.current = {
+      position: { x: position.x, y: position.y, z: position.z },
+      velocity: { x: this.horizontal.x, y: this.verticalSpeed, z: this.horizontal.z },
+      grounded: this.groundedNow,
+      dashCharges: this.dash.charges,
+      dashing: isDashing(this.dash),
+    };
+  }
+}
+
+export async function createSimulation(options: SimulationOptions = {}): Promise<Simulation> {
+  await initPhysics();
+  return new Simulation(options);
+}
