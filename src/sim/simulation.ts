@@ -125,7 +125,9 @@ export class Simulation {
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
-    if (move.y > desired.y + 1e-6 && this.verticalSpeed > 0) this.verticalSpeed = 0; // bumped a ceiling
+    // Bumped a ceiling: most of the upward move was blocked. (Equal moves can differ by float rounding,
+    // so a tiny difference must not count; that used to stop jumps against a wall.)
+    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     this.groundedNow = grounded;
   }
 
