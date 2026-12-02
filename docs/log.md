@@ -73,5 +73,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** the blind tester runs its hidden checks against branch `feat/001-stage-movement` and gives a PASS or FAIL verdict.
 - **Prompt / spec:** headless tester run in verify mode for feature `001-stage-movement`, given the spec and this repo.
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** no verdict. The headless tester read the repo but was not allowed to run `init.ps1` / `init.sh` or npm commands (its run mode does not approve shell commands), so it stopped before testing. Tester status stays PENDING, run 0.
+- **Accepted / rejected:** run rejected as incomplete. Next: rerun the verify in a tester session where the user can approve its commands.
