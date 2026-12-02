@@ -214,4 +214,22 @@ describe("superhuman jump (spec 002)", () => {
     }
     expect(perched).toEqual([]);
   });
+
+  it("counts as standing whenever it rests still, even at the very edge of a box top", async () => {
+    // Player's view: creep to the edge of the box top with short taps. After every tap, while the
+    // Character is still up there, it must count as standing (so its next jump is a ground jump).
+    const sim = await standingSim();
+    doubleJumpOntoBox(sim);
+    const nearEdge = BOX.z + BOX.depth / 2 - 1;
+    for (let i = 0; i < 300 && sim.state.position.z < nearEdge; i++) sim.step(input({ back: true }), FIXED_DT);
+    run(sim, 0.5);
+    const notStanding: string[] = [];
+    for (let t = 0; t < 80 && feetHeight(sim) > 0.1; t++) {
+      sim.step(input({ back: true }), FIXED_DT);
+      run(sim, 0.3);
+      if (feetHeight(sim) > 0.1 && !sim.state.grounded) notStanding.push(`tap ${t}: z ${sim.state.position.z.toFixed(3)}`);
+    }
+    expect(feetHeight(sim)).toBeLessThan(0.1); // it did creep off in the end
+    expect(notStanding).toEqual([]);
+  });
 });
