@@ -1,6 +1,6 @@
 # 003 · Test parkour course with a timer
 
-Status: v1 draft, 2026-12-02, waiting for the user's OK. Adds a Reset Record plate at the user's request.
+Status: v1 approved by the user on 2026-12-02. Includes the Reset Record plate the user asked for while reviewing the draft.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7 and [002 · Superhuman jump](002-superhuman-jump.md) v2. Nothing in 001 or 002 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
