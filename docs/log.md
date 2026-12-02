@@ -221,3 +221,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's report ("happened when I jumped off a ledge really close"). Probes showed the simulation was right by spec v1: standing on a box is steadily grounded, and the Character counts as airborne from the first step past the edge, so a late press was the air jump. The user approved spec 002 v2: a 0.1 s grace window after running off an edge (behaviour 4, criterion 7 changed, criterion 10 added).
 - **Produced:** a failing test first (press 0.05 s after running off the box, then double jump). The walk-off test now presses after the window, as the changed criterion 7 says. Fix: the simulation tracks time in the air and whether the Character jumped since it last stood on something; inside the window a press is a ground jump. 47/47 tests and the type check pass. `init.ps1` could not run: `npm ci` failed with EPERM (-4048) because the user's dev server was still running; it is rerun before the tester is called.
 - **Accepted / rejected:** accepted; waits for the user to play it, then a tester verify run.
+
+## 2026-12-02 · Run 30 · Tester: update checks for spec 002 v2, then verify
+
+- **Goal:** blind verdict on spec 002 v2 (2.5 m jump, one double jump, 0.1 s grace window after an edge).
+- **Prompt / spec:** `init.ps1` now passes with the dev server stopped (install, 47/47 tests, build, smoke test), which closes the open point from run 29. The tester first updates its hidden checks for v2 (behaviour 4, criteria 7 and 10), then verifies commit 1b05213 with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** (pending)
+- **Accepted / rejected:** (pending)
