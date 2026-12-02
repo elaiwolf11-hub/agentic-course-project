@@ -44,18 +44,6 @@ describe("jump", () => {
     expect(sim.state.position.y).toBeCloseTo(GROUND_Y, 1);
   });
 
-  it("does nothing when pressed in mid-air (no double jump)", async () => {
-    const single = await makeSim();
-    run(single, 0.2, input());
-    const singlePeak = jumpAndTrackPeak(single, 2, false);
-
-    const spammed = await makeSim();
-    run(spammed, 0.2, input());
-    const spammedPeak = jumpAndTrackPeak(spammed, 2, true);
-
-    expect(spammedPeak).toBeCloseTo(singlePeak, 2);
-  });
-
   it("works while running", async () => {
     const sim = await makeSim();
     run(sim, 0.5, input({ forward: true, yaw: YAW_PLUS_X }));

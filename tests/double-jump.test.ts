@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import { BODY_HEIGHT, FIXED_DT, OBSTACLES } from "../src/sim/config";
+import type { Simulation } from "../src/sim/simulation";
+import type { SimInput } from "../src/sim/input";
+import { input, makeSim, run, YAW_PLUS_X } from "./helpers";
+
+/** Spec 002: a ground jump lifts the feet about 2.5 m, and the double jump adds the same again. */
+const GROUND_JUMP = 2.5;
+const TOLERANCE = 0.1;
+/** The first obstacle sits straight ahead (-z) of the start: 6 x 6 m, 3 m tall, centred at z = -12. */
+const BOX = OBSTACLES[0];
+const BOX_TOP_CENTRE_Y = BOX.height + BODY_HEIGHT / 2;
+
+function feetHeight(sim: Simulation): number {
+  return sim.state.position.y - BODY_HEIGHT / 2;
+}
+
+function onTopOfBox(sim: Simulation): boolean {
+  const { x, y, z } = sim.state.position;
+  const onTop = Math.abs(x - BOX.x) < BOX.width / 2 && Math.abs(z - BOX.z) < BOX.depth / 2;
+  return onTop && sim.state.grounded && y > BOX_TOP_CENTRE_Y - 0.1;
+}
+
+async function standingSim(): Promise<Simulation> {
+  const sim = await makeSim();
+  run(sim, 0.2);
+  return sim;
+}
+
+/** Steps until the Character starts falling (the top of the current jump), with `held` keys. */
+function stepToApex(sim: Simulation, held: Partial<SimInput> = {}): void {
+  for (let i = 0; i < 200 && sim.state.velocity.y > 0; i++) sim.step(input(held), FIXED_DT);
+}
+
+/** Steps for `seconds` with `held` keys and returns the highest feet height seen. */
+function peakOver(sim: Simulation, seconds: number, held: Partial<SimInput> = {}): number {
+  let peak = feetHeight(sim);
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+    sim.step(input(held), FIXED_DT);
+    peak = Math.max(peak, feetHeight(sim));
+  }
+  return peak;
+}
+
+function press(sim: Simulation, held: Partial<SimInput> = {}): void {
+  sim.step(input({ ...held, jump: true }), FIXED_DT);
+}
+
+/** Runs from the start toward the box, jumps, double jumps at the top, and stops once standing on it. */
+function doubleJumpOntoBox(sim: Simulation): void {
+  run(sim, 0.3, input({ forward: true }));
+  press(sim, { forward: true });
+  stepToApex(sim, { forward: true });
+  press(sim, { forward: true });
+  for (let i = 0; i < Math.round(3 / FIXED_DT) && !onTopOfBox(sim); i++) sim.step(input({ forward: true }), FIXED_DT);
+  run(sim, 1);
+}
+
+describe("superhuman jump (spec 002)", () => {
+  it("lifts the feet about 2.5 m from standing", async () => {
+    const sim = await standingSim();
+    const start = feetHeight(sim);
+    press(sim);
+    const peak = peakOver(sim, 2) - start;
+    expect(Math.abs(peak - GROUND_JUMP)).toBeLessThan(GROUND_JUMP * TOLERANCE);
+  });
+
+  it("reaches the same height while running", async () => {
+    const sim = await standingSim();
+    const running = { forward: true, yaw: YAW_PLUS_X };
+    run(sim, 0.5, input(running));
+    const start = feetHeight(sim);
+    press(sim, running);
+    const peak = peakOver(sim, 1.2, running) - start;
+    expect(Math.abs(peak - GROUND_JUMP)).toBeLessThan(GROUND_JUMP * TOLERANCE);
+  });
+
+  it("double jumps at the top of a jump to about 5 m", async () => {
+    const sim = await standingSim();
+    const start = feetHeight(sim);
+    press(sim);
+    stepToApex(sim);
+    press(sim);
+    const peak = peakOver(sim, 2) - start;
+    expect(Math.abs(peak - 2 * GROUND_JUMP)).toBeLessThan(2 * GROUND_JUMP * TOLERANCE);
+  });
+
+  it("ignores a third press in the air", async () => {
+    const twice = await standingSim();
+    press(twice);
+    stepToApex(twice);
+    press(twice);
+    stepToApex(twice);
+    twice.step(input(), FIXED_DT); // same timing as the third press below, without pressing
+    const twicePeak = peakOver(twice, 3);
+
+    const thrice = await standingSim();
+    press(thrice);
+    stepToApex(thrice);
+    press(thrice);
+    stepToApex(thrice);
+    press(thrice);
+    expect(peakOver(thrice, 3)).toBeCloseTo(twicePeak, 2);
+  });
+
+  it("gives the jump and double jump back after landing", async () => {
+    const sim = await standingSim();
+    const start = feetHeight(sim);
+    press(sim);
+    stepToApex(sim);
+    press(sim);
+    run(sim, 3);
+    expect(sim.state.grounded).toBe(true);
+    press(sim);
+    stepToApex(sim);
+    press(sim);
+    const peak = peakOver(sim, 2) - start;
+    expect(Math.abs(peak - 2 * GROUND_JUMP)).toBeLessThan(2 * GROUND_JUMP * TOLERANCE);
+  });
+
+  it("does not use up the double jump with a dash in the air", async () => {
+    const sim = await standingSim();
+    const start = feetHeight(sim);
+    press(sim);
+    stepToApex(sim);
+    sim.step(input({ dash: true }), FIXED_DT);
+    press(sim);
+    expect(peakOver(sim, 2) - start).toBeGreaterThan(2 * GROUND_JUMP * (1 - TOLERANCE));
+  });
+
+  it("double jumps onto a 3 m box and stands on top", async () => {
+    const sim = await standingSim();
+    doubleJumpOntoBox(sim);
+    expect(onTopOfBox(sim)).toBe(true);
+  });
+
+  it("cannot get onto the box with a single jump", async () => {
+    const sim = await standingSim();
+    run(sim, 0.3, input({ forward: true }));
+    press(sim, { forward: true });
+    let everOnTop = false;
+    for (let i = 0; i < Math.round(2 / FIXED_DT); i++) {
+      sim.step(input({ forward: true }), FIXED_DT);
+      everOnTop = everOnTop || onTopOfBox(sim);
+    }
+    expect(everOnTop).toBe(false);
+  });
+
+  it("allows exactly one jump after walking off the box", async () => {
+    const sim = await standingSim();
+    doubleJumpOntoBox(sim);
+    expect(onTopOfBox(sim)).toBe(true);
+    for (let i = 0; i < Math.round(3 / FIXED_DT) && sim.state.grounded; i++) sim.step(input({ forward: true }), FIXED_DT);
+    expect(sim.state.grounded).toBe(false);
+    press(sim);
+    expect(sim.state.velocity.y).toBeGreaterThan(0);
+    stepToApex(sim);
+    run(sim, 0.1);
+    press(sim);
+    expect(sim.state.velocity.y).toBeLessThan(0);
+  });
+});
