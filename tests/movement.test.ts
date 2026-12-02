@@ -32,7 +32,7 @@ describe("accelerating and stopping", () => {
 
   it("stops within about 0.15 s after input is released, and not instantly", async () => {
     const sim = await makeSim();
-    run(sim, 1, input({ forward: true }));
+    run(sim, 0.5, input({ forward: true, yaw: YAW_PLUS_X })); // along +x: no obstacle in the way
     run(sim, 3 * FIXED_DT, input());
     expect(horizontalSpeed(sim)).toBeGreaterThan(0.5);
     run(sim, ACCEL_TIME + 2 * FIXED_DT, input());
