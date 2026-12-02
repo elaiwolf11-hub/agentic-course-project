@@ -130,3 +130,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. Rules from run 15: Playwright's own headless Chromium only, and mouse lock replaced by a fake inside the test browser so the real mouse is never confined.
 - **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run4.md](evidence/001-tester-verdict-run4.md). Mouse lock was faked; the user's computer was not touched. Passed: speed, jump, dash, edges, obstacles, panel, 60 fps headless. Failed: (1) with a wall or obstacle behind, the camera moves so close that only the top of the head shows; (2) dash charges refill one after another, so the second takes about 3 s (the spec wording allows both readings); (3) no automated test checks that the Character stays in view.
 - **Accepted / rejected:** accepted as a real failure for (1) and (3); (2) waits for the user's decision on the spec wording.
+
+## 2026-12-02 · Run 17 · Spec 001 v6 (dash refill rule)
+
+- **Goal:** settle the dash refill wording that verify run 4 flagged.
+- **Prompt / spec:** the user played the current build and chose that each dash charge refills on its own. They also asked for an on-screen dash display, then withdrew it: they plan to show it to the player in their own way later.
+- **Produced:** spec 001 v6 draft with the refill rule and a dash display; the display was removed before approval.
+- **Accepted / rejected:** v6 approved by the user without the dash display.

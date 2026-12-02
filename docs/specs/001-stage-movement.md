@@ -1,11 +1,11 @@
 # 001 · Movement in a Stage
 
-Status: v6 draft, waiting for the user's approval. v5 was approved on 2026-12-02; the numbers were approved with v4. Jump height is still open.
+Status: v6 approved by the user on 2026-12-02 (dash refill rule). The numbers were approved with v4. Jump height is still open.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
 Changed in v5: the blind tester (verify run 1) could not measure speed, jump, dash or edges from outside the game, because nothing on screen shows them. v5 adds a debug panel so the user and the tester can measure movement. Verify run 2 then found that backing into an edge put the camera outside the edge wall, hiding everything, so v5 also says where the camera may not go.
-Changed in v6: verify run 4 found that dash charges refilled one after another, and the v5 wording allowed both readings. The user played it and chose that each charge refills on its own, about 2 seconds after it was used. The user also asked to see how many dashes are left, so v6 adds a dash display.
+Changed in v6: verify run 4 found that dash charges refilled one after another, and the v5 wording allowed both readings. The user played it and chose that each charge refills on its own, about 2 seconds after it was used. The user also asked for an on-screen dash display, then took it back: they have their own plan for showing it to the player in a later spec.
 Framing: [docs/framing.md](../framing.md), definition of done items 1 and 3. Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
@@ -25,7 +25,6 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 9. The **Character** can dash: a short, very fast burst in the direction it is moving. Dashes come in a few charges. Each used charge refills on its own, a set time after it was used, so two charges used close together come back close together.
 10. The **Character** cannot walk, jump or dash through obstacles and cannot leave the **Stage** edges.
 11. Pressing F3 shows or hides a debug panel. It is page text over the game (not drawn inside the 3D scene) and updates at least 10 times per second. It shows: current speed in body lengths per second, height of the **Character**'s feet above the ground in body lengths, whether it is on the ground, dash charges left, position on the ground (two numbers, in body lengths) and camera direction in degrees. The panel starts hidden.
-12. A dash display is always on screen during play: one mark per dash charge. A ready charge shows as full. A used charge shows as empty and fills up as it refills, so the player can see how many dashes are left and when the next one is back. It is page graphics over the game, not drawn inside the 3D scene.
 
 ## Acceptance criteria
 
@@ -44,7 +43,6 @@ Each one must be checkable and able to fail.
 11. With the panel open and the **Character** standing still: speed 0, height 0, on the ground, 2 dash charges. Holding forward: speed reaches the run speed within 10%. During a jump: height above 0 and not on the ground, then back to 0. After a dash: charges drop by one, then refill. Running into an edge: position stops changing at the edge.
 12. Backing into any **Stage** edge, or turning the camera so an obstacle is behind the **Character**, keeps the camera inside the **Stage** and outside the obstacle, with the **Character** still in view. An automated test checks this.
 13. The panel's values come from the same simulation the game runs, and an automated test checks that they match it.
-14. The dash display shows as many full marks as there are dash charges left, always matching the debug panel. After a dash, one mark empties and fills up again over about 2 seconds. An automated test checks that the display's values come from the simulation.
 
 ## Numbers (approved)
 
