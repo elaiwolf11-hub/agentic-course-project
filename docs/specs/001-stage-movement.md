@@ -1,6 +1,6 @@
 # 001 · Movement in a Stage
 
-Status: v5 draft, waiting for the user's approval. v4 was approved on 2026-12-02 with the numbers below.
+Status: v5 approved by the user on 2026-12-02 (debug panel and camera rule). The numbers below were approved with v4. Jump height is still open.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
