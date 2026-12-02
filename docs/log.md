@@ -68,3 +68,10 @@ One entry per agent run, written as it happens.
   - Not done in this run: the recorded 60 FPS check in Chrome (acceptance check 6).
   - Process note: the subagent tried a command that would have stopped every Node process on the machine; the permission classifier blocked it and it stopped only its own server instead.
   - Added by the main agent: `.gitattributes` so `init.sh` keeps LF line endings.
+
+## 2026-12-02 · Run 9 · Tester verifies spec 001
+
+- **Goal:** the blind tester runs its hidden checks against branch `feat/001-stage-movement` and gives a PASS or FAIL verdict.
+- **Prompt / spec:** headless tester run in verify mode for feature `001-stage-movement`, given the spec and this repo.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
