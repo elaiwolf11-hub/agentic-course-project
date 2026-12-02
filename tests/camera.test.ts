@@ -20,6 +20,8 @@ function insideAnyObstacle(p: { x: number; y: number; z: number }): boolean {
 const VIEW_HALF_ANGLE = (30 * Math.PI) / 180;
 /** Closest the camera may be to the Character's centre and still show the whole body. */
 const MIN_BODY_DISTANCE = 1.5;
+/** Smallest gap between the camera and the look-at point that still counts as a real camera line. */
+const MIN_CAMERA_GAP = 0.05;
 
 /** True when nothing (a wall or an obstacle) blocks the straight line from the camera to `point`. */
 function clearLineOfSight(sim: Simulation, from: Vec3, point: Vec3): boolean {
@@ -50,12 +52,13 @@ function characterInView(sim: Simulation, cam: ReturnType<typeof placeCamera>): 
 
 /**
  * The camera sits on the line the player chose (yaw and pitch): it may move closer, but its angle
- * stays the same. Skipped when the camera is pulled right onto the look-at point (no line left).
+ * stays the same. It must also keep some distance, so a camera collapsed onto the look-at point
+ * cannot pass by having no angle at all.
  */
 function expectPlayerAngle(cam: ReturnType<typeof placeCamera>, yaw: number, pitch: number, label: string): void {
   const back = { x: cam.position.x - cam.lookAt.x, y: cam.position.y - cam.lookAt.y, z: cam.position.z - cam.lookAt.z };
   const length = Math.hypot(back.x, back.y, back.z);
-  if (length < 1e-3) return;
+  expect(length, `distance, ${label}`).toBeGreaterThan(MIN_CAMERA_GAP);
   expect(Math.asin(back.y / length), `pitch, ${label}`).toBeCloseTo(pitch, 3);
   expect(Math.atan2(back.x, back.z), `yaw, ${label}`).toBeCloseTo(Math.atan2(Math.sin(yaw), Math.cos(yaw)), 3);
 }
