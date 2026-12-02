@@ -152,16 +152,16 @@ One entry per agent run, written as it happens.
 - **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run5.md](evidence/001-tester-verdict-run5.md). Fixed and passing: the camera at all four edges, and the v6 dash refill. Still failing: with an obstacle right behind, the camera climbs over the box but the box still hides the Character. The project's in-view test checked angles only, not whether something blocks the line of sight. The tester also noted that at an edge the camera now looks straight down.
 - **Accepted / rejected:** accepted as a real failure. This is the fourth failed verify round for spec 001, so per the executor rule the report goes to the user before another fix.
 
-## 2026-12-02 · Run 20 · Fix the camera hiding the Character behind an obstacle (verify run 5)
+## 2026-12-02 Â· Run 20 Â· Fix the camera hiding the Character behind an obstacle (verify run 5)
 
 - **Goal:** fix the one failure from verify run 5: with the 3 m box right behind, the box hides the Character (also while jumping and turning the camera).
 - **Prompt / spec:** the tester's run 5 report and spec 001 v6, item 3 / criterion 12. The user approved the fix after a plain-words explanation.
 - **Produced:** cause: the camera climbed only until one ray from a point above the head was clear, but the lines from the camera to the feet, centre and head could still pass through the box. The project's in-view test checked angles only. First, the test now also requires a clear line of sight to feet, centre and head, plus a jumping case; it failed on the old camera (3 tests). Then `placeCamera` picks the lowest pitch with enough room and a clear view of all three points. Pre-tester gate: a player-side test that sweeps the camera around the box at three pitches (it fails on the old camera, passes now), and `/code-review` at high. Review findings: a stray comment (fixed); possible camera pop between pitches near the box, and the edge "looking straight down" view, left for the user to judge by playing. 38/38 tests, the build and `init.ps1` pass.
 - **Accepted / rejected:** self-check passed; the verdict is the tester's. Not called yet: this is past the 3-round limit, so the user decides.
 
-## 2026-12-02 · Run 21 · Tester verify run 6 for spec 001 (fake mouse lock)
+## 2026-12-02 Â· Run 21 Â· Tester verify run 6 for spec 001 (fake mouse lock)
 
 - **Goal:** blind verdict on spec 001 v6 after the run 20 camera fix.
 - **Prompt / spec:** verify mode for 001-stage-movement against spec v6, with the run 16 rules: Playwright's headless Chromium only, fake mouse lock, nothing left running. The user approved this fifth round.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict FAIL, copied to [docs/evidence/001-tester-verdict-run6.md](evidence/001-tester-verdict-run6.md). Much better than run 5, but at all 5 boxes the box edge still cuts across the Character and only its upper half shows. The camera now looks down from high above, so the side of the body facing the camera is the part pressed against the box. Seeing the centre line of the body is not enough. Everything else passed; edge and obstacle collision was not rerun (only the camera changed). The edge view still looks straight down (note for the user).
+- **Accepted / rejected:** accepted as a real finding. The spec says the Character stays "in view" and the tester reads that as the whole body. With the Character flush against a 3 m box and the camera behind the box, no camera spot behind the box can show its lower body, so this needs a decision from the user (fifth failed round).
