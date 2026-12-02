@@ -1,6 +1,7 @@
 # 003 · Test parkour course with a timer
 
 Status: v1 approved by the user on 2026-12-02. Includes the Reset Record plate the user asked for while reviewing the draft.
+Changed in v1.1 (2026-12-02): the clean-run time now matches what was measured. The user played the course, found shortcuts (best 4.77 s) and said shortcuts are what they asked for, so the course stays and only the number changes.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7 and [002 · Superhuman jump](002-superhuman-jump.md) v2. Nothing in 001 or 002 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -41,7 +42,7 @@ Each one must be checkable and able to fail.
 | What | Value |
 |---|---|
 | Platforms | about 10 |
-| Clean run | about 30-45 s |
+| Clean run | about 13 s on the intended route; shortcuts can be much faster (the user's best was 4.77 s) |
 | Pressure Plates | 3 (start, finish, Reset Record), about 2 x 2 m |
 | Timer format | seconds with 2 decimals (for example 34.27) |
 | Best time | saved in the browser (local storage) |
