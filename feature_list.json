@@ -12,7 +12,8 @@
       "Jump, then try to jump again in mid-air",
       "Dash until the charges run out, then wait for a refill",
       "Run the movement logic tests without a browser",
-      "Check the frame-rate readout against the approved target while moving"
+      "Check the frame-rate readout against the approved target while moving",
+      "Press F3 and check the debug panel values while standing, running, jumping, dashing and at an edge"
     ]
   }
 ]
