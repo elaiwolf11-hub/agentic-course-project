@@ -94,7 +94,7 @@ One entry per agent run, written as it happens.
 - **Goal:** close the gap the tester found in run 10: make movement measurable from outside the game.
 - **Prompt / spec:** the agent proposed a debug panel toggled with F3 (speed, height, dash charges, position); the user answered "yes, add it".
 - **Produced:** spec 001 v5: behaviour item 11 (F3 debug panel: speed, height, on ground, dash charges, position, camera direction) and acceptance checks 11-12; jump height listed as an open question.
-- **Accepted / rejected:** waiting for the user's review of spec v5.
+- **Accepted / rejected:** the user approved v5 (with the camera rule added in run 13) and asked to build it.
 
 ## 2026-12-02 · Run 12 · Tester verify run 2 (real held keys)
 
@@ -109,3 +109,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the tester's bug report (holding S hides the Character and the ground) and the root cause found in run 12.
 - **Produced:** `tests/camera.test.ts` (4 tests) committed failing first, with camera placement moved out of the three.js rig into `src/sim/camera.ts` so it runs in Node. Fix: the camera casts a ray back from the Character and stops 0.3 m short of the first wall or obstacle. Spec 001 v5 draft now states where the camera may not go (behaviour 3, acceptance check 12).
 - **Accepted / rejected:** the first fix attempt kept a 0.5 m minimum camera distance and still failed the edge tests (the minimum pushed the camera back through the wall); it was dropped before committing. Final: 27/27 tests pass, build green. The tester has not rechecked yet.
+
+## 2026-12-02 · Run 14 · Build the F3 debug panel (spec 001 v5)
+
+- **Goal:** build behaviour item 11 and acceptance checks 11 and 13 of spec 001 v5, test-first.
+- **Prompt / spec:** the user: "approved, build". Also asked that the tester's checks stop taking over their mouse; the next tester run will be told to use a headless browser only.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
