@@ -16,8 +16,8 @@ describe("debug panel readout (spec 001 checks 11 and 13)", () => {
 
   it("shows the run speed in body lengths per second, matching the simulation", async () => {
     const sim = await makeSim();
-    run(sim, 1, input({ forward: true }));
-    const r = debugReadout(sim.state, 0);
+    run(sim, 1, input({ forward: true, yaw: YAW_PLUS_X })); // +x is clear of obstacles
+    const r = debugReadout(sim.state, YAW_PLUS_X);
     const simSpeed = Math.hypot(sim.state.velocity.x, sim.state.velocity.z) / BODY_HEIGHT;
     expect(r.speedBodyLengths).toBeCloseTo(simSpeed, 6);
     expect(r.speedBodyLengths).toBeGreaterThan(RUN_SPEED_BODY_LENGTHS * 0.9);
