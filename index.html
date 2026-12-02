@@ -42,6 +42,17 @@
       #debug[hidden] {
         display: none;
       }
+      #course-hud {
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      #timer {
+        font-size: 28px;
+        font-weight: 600;
+      }
       #hint {
         bottom: 8px;
         left: 50%;
@@ -53,6 +64,10 @@
     <canvas id="app"></canvas>
     <div id="fps" class="overlay">-- FPS</div>
     <div id="debug" class="overlay" hidden></div>
+    <div id="course-hud" class="overlay">
+      <div id="timer">0.00</div>
+      <div>Best <span id="best-time">--</span></div>
+    </div>
     <div id="hint" class="overlay">Click to look around · WASD move · Space jump · Shift dash · F3 debug panel</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,11 +1,14 @@
 import * as THREE from "three";
+import { browserStorage, loadBestTime, saveBestIfChanged } from "./render/bestTimeStore";
 import { CameraRig } from "./render/cameraRig";
+import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
 import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { FIXED_DT } from "./sim/config";
+import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { createSimulation } from "./sim/simulation";
 
 const MAX_FRAME_SECONDS = 0.1; // avoids a long catch-up after the tab was in the background
@@ -28,6 +31,8 @@ async function main(): Promise<void> {
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
   const sim = await createSimulation();
+  const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
+  let course = initialCourseProgress(loadBestTime(browserStorage));
 
   const resize = (): void => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -56,6 +61,9 @@ async function main(): Promise<void> {
     while (accumulator >= FIXED_DT) {
       previous = sim.state.position;
       sim.step(keyboard.read(rig.yaw), FIXED_DT);
+      const next = advanceCourse(course, sim.state, FIXED_DT);
+      saveBestIfChanged(browserStorage, course.timer.best, next.timer.best);
+      course = next;
       accumulator -= FIXED_DT;
     }
 
@@ -73,6 +81,7 @@ async function main(): Promise<void> {
 
     rig.follow(sim, character.position);
     renderer.render(scene, camera);
+    courseHud.render(course.timer);
     fps.tick(now);
     debugPanel.tick(now, sim.state, rig.yaw);
   };

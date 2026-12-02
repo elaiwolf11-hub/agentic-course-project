@@ -263,3 +263,68 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user: "Skip, call tester". Verify mode on the branch head with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. The spec did not change.
 - **Produced:** verdict **PASS** on commit ef58842. Report copied to [docs/evidence/002-tester-verdict-run3.md](evidence/002-tester-verdict-run3.md). The new mouse lock asks for raw input, falls back to a plain lock, and survives refused or missing locks with no errors. All jump checks from runs 1-2 passed again. Not tested: whether the camera snap is gone in Chrome on Windows, and how look speed feels without Windows mouse acceleration; both need the user's playtest with a real mouse. The tester could not list processes, so leftover headless browsers were not checked.
 - **Accepted / rejected:** accepted. Spec 002 v2 passes at the branch head. The user then played with a real mouse (turn speed and hard spins near box edges): "Feels good, push and open the PR".
+
+## 2026-12-02 · Run 36 · Spec 003 draft (timed Test Course); PRs for 001 and 002 merged
+
+- **Goal:** start spec 003, a small timed parkour course to test movement, with a fresh builder session that replaces the 002 builder.
+- **Prompt / spec:** the user's decisions from the 003 planning chat (a test-only course in one corner of the **Stage**, about 10 platforms that leave room for skips, the timer keeps running after a fall, the start plate restarts it, best time saved in the browser), passed on in a handoff note from the 002 builder with a spec draft. One open question was put to the user: is the finish a second Pressure Plate on the last platform? The user chose the recommended answer, yes.
+- **Produced:** before this run, the user had PR #1 (spec 001) and PR #2 (spec 002) merged into `main` on GitHub (merge commits 2da5b4b and 25126a3). This run pulled `main`, branched `feat/003-test-course`, and ran `init.ps1` (54/54 tests, build and smoke test pass). Then [docs/specs/003-test-course.md](specs/003-test-course.md) v1, the `003-test-course` entry in `feature_list.json`, and two glossary terms (**Test Course**, **Pressure Plate**), in commits 2027805 and 7700b47. Checked against the repo, the draft said the course must avoid "the 3 obstacles"; the **Stage** has 5, so the spec now says "any box obstacle".
+- **Accepted / rejected:** the user asked for the visual reasons behind the draft changes. Then, instead of leaving a best-time reset out of scope, the user asked for a third plate: "just make another plate called reset record". Added in commit 55a1de2 (behaviour 7, acceptance criterion 11, glossary, feature entry). The user was fine either way on when the start plate starts the timer, so the recommended rule stays: on stepping onto it. The user approved spec 003 v1 ("Approve spec"), which also cleared the write-checks call to the tester; marked approved in commit 6bf3f99.
+
+## 2026-12-02 · Run 37 · Build spec 003 (timed Test Course)
+
+- **Goal:** build spec 003 v1 test-first while the blind tester writes its checks.
+- **Prompt / spec:** the user: "start building while the tester writes checks". [Spec 003 v1](specs/003-test-course.md). Builder on Opus (course layout and gap design are game-feel work). The tester's write-checks run is a fresh Opus session: the user stopped a Sonnet one part-way and asked for Opus, and asked for a fresh tester session for every verify round.
+- **Produced:** the course timer and plate rules as plain logic (`courseTimer.ts`, `bestTime.ts`); the Test Course as a list of 10 platforms and 3 Pressure Plates (`course.ts`), with colliders, meshes, a timer HUD and the best time in local storage. Tests: layout rules (corner, walls, obstacles, start, no overlaps), plate detection in the real simulation, a scripted run from the start plate to the finish (timer 12.95 s), and AC9 sweeps: P3 to P4 fails with one jump at every timing; P6 to P7 fails without a dash at 70 jump timings (2.86 m short at best) and lands with one dash. P5 moved from z 38 to 37 so the spec 001 edge-walk test along z = 40 stays clear. 85 tests pass, `init.ps1` passes, headless screenshots in `evidence/003-builder-*.png` show the course, the plates and the timer counting.
+- **Accepted / rejected:** (in progress) Open question for the user: the spec says a clean run takes about 30-45 s, the scripted run takes about 13 s.
+
+## 2026-12-02 · Run 38 · Course-rule gaps found by an audit (on the 003 branch)
+
+- **Goal:** fix three gaps an audit session found when it checked the repo against the course rules. The user approved sending them to this builder ("Yes, send them").
+- **Prompt / spec:** a message from the audit session listing the gaps: a missing tester verdict, no decision record for the raw mouse input fix, and stale context files.
+- **Produced:**
+  - Gap 1: [evidence/001-tester-verdict-run3.md](evidence/001-tester-verdict-run3.md), a copy of the tester's report for spec 001 verify run 3 (commit 3dac4e1, spec v5). Verdict: FAIL (camera framing with a wall or obstacle behind, dash refill timing, no test for the in-view rule). Correction to run 15: run 15 says "no verdict", but the tester did write this report, partly from the session the user stopped. Run 15 is left as written at the time.
+  - Gap 3: [adr/0003-raw-mouse-input.md](adr/0003-raw-mouse-input.md) records the raw mouse input choice from run 34. A decision record, not a spec change, so no approved spec was edited. The builder opened Chromium issue 40547981 itself: it was closed as fixed in 2018, and comments from 2022-2023 report the jumps again with 1000 Hz mice, with one commenter saying raw input fixed it. The record says this, instead of calling it the proven cause.
+  - Gap 4: stale context files. Spec 001: pointers to spec 002 were added after "Jump height is still open" and in the Jumps row; the approved wording itself is unchanged. README: now lists features 001-003. feature_list.json, 001 step 6: checked first. It names no outcome, but it was there to check 001's "no double jump" rule, which 002 replaced, so it now says "Jump and land (the mid-air jump rules are in 002-superhuman-jump)".
+- **Accepted / rejected:** waiting for the user to read the changes. Nothing pushed.
+
+## 2026-12-02 · Run 39 · Playtest of the Test Course; spec 003 v1.1
+
+- **Goal:** the user played the course on the dev server before any tester verify.
+- **Prompt / spec:** the user's playtest. They first reported a double jump that "did nothing", then said "The glitch is probably my fault I probably jumped in the air and thought I scored a good jump". Later: "I broke the parkuor even further and its a good thing, I specifically asked for a parkuor that has possible shortcuts to make it more fun for me".
+- **Produced:** the user's best times: 7.73 s, then 4.77 s with shortcuts (the scripted intended route takes 12.95 s). Double jump check: in the simulation, a jump pressed 100 ms or more after running off an edge uses up the air jump, so the next press does nothing. That is spec 002's walk-off rule, so no code was changed. The effective grace window is about 83 ms, against "about 0.1 s" in spec 002, which was noted and left alone. Spec 003 v1.1: the clean-run number changed from "about 30-45 s" to "about 13 s on the intended route; shortcuts can be much faster".
+- **Accepted / rejected:** the user accepted the course with its shortcuts. The tester's 003 checks were written from v1, so the next verify run may need to know the number changed.
+
+## 2026-12-02 · Run 40 · Pre-tester gate for spec 003: code review and fixes
+
+- **Goal:** the pre-tester gate from the executor rules: a code review at high effort on the 003 branch, then fix the real findings before the tester's verify run.
+- **Prompt / spec:** `/code-review high` on `feat/003-test-course` against main. [Spec 003 v1.1](specs/003-test-course.md).
+- **Produced:** four findings, three fixed, each in its own commit:
+  - Reset Record plate on the walk back (important). It sat at (-22, 30), straight between P7/P8 and the start plate, so falling off P8 and walking back to restart cleared the best time. Spec 003 item 7 says it must not be stepped on by accident. Moved to (-28, 15). A new layout test checks that a straight walk from the spawn point or any platform to the start plate, plus 6 m past it, stays 2 m clear of it (it failed on the old spot first). Commit f19b3ad.
+  - No test for saving a new best. The save-on-change check lived only in `main.ts`. It is now `saveBestIfChanged` in `bestTimeStore.ts`, with tests for a faster finish, Reset Record and an unchanged best. Commit b92f6b4.
+  - The course autopilot (test helper) divided by zero on the target centre. Fixed. Commit 6929772.
+  - Run 37's "Accepted / rejected" line still says "(in progress)". Closed here instead of rewriting run 37: the course and the timer from run 37 were accepted by the user in the run 39 playtest, with the clean-run number changed in spec v1.1.
+  - 90 tests pass, `tsc` is clean, the build passes. The headless reload check (`scripts/check-003-reload.py`, fake pointer lock) passes 6 of 6 with the plate in its new place; `evidence/003-builder-reset-record.png` is updated.
+- **Accepted / rejected:** waiting for the tester's verify run. Nothing pushed.
+
+## 2026-12-02 · Run 41 · Spec 003 v2: run time is a description; shortcuts intended
+
+- **Goal:** settle the run-time question in spec 003 before the tester's checks are updated.
+- **Prompt / spec:** the user's decision, forwarded by the audit session at their request: "My best is 4.77 s with shortcuts. For spec 003 v2: drop "clean run 30-45 s" as a target. Say the full route takes about 13 s and shortcuts are intended and can go under 5 s. Run time is a description, not a pass/fail check."
+- **Produced:** [spec 003 v2](specs/003-test-course.md): a v2 change line; item 5 now says shortcuts are intended, including routes that skip the double-jump or dash gaps, and that criterion 9 is about each gap itself; the "Clean run" row is now "Run time (a description, not a pass/fail check)": about 13 s for the full route, under 5 s with shortcuts. No code changed.
+- **Accepted / rejected:** waiting for the user's OK on the v2 text. After that, a fresh Opus write-checks session updates the tester's checks (the user is asked first).
+- **Update (same day):** the user approved v2: "Approve v2 the course isn't something that will be publicly released and its just there for testers to have fun testing, finding those little unintended skips is the most fun part".
+
+## 2026-12-02 · Run 42 · Tester verify run 1 for spec 003: FAIL on the README
+
+- **Goal:** the tester's blind verdict on spec 003 v2.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 with the full rules list. The user chose Sonnet for this run and added a rule that production features always verify on Opus.
+- **Produced:** FAIL on one tester check: the README never said what the three plates do, so a player could clear their best on the red pad without knowing why. All 12 spec criteria passed (report `agents/tester/reports/agentic-course-project/003-test-course-1.md`). The tester flagged a two-way reading of criterion 9 (per gap, or any approach) and used "per gap", as v2 says. Fix: a Test Course section in the README with what each pad does. Side effect: the tester's `npm ci` hit files held by two running vite servers and removed most of `node_modules` in this checkout. The builder stopped its own leftover preview server; the user's dev server still needs stopping before `npm ci`.
+- **Accepted / rejected:** waiting for verify run 2.
+
+## 2026-12-02 · Run 43 · Tester verify run 2 for spec 003: PASS
+
+- **Goal:** the tester's blind verdict on spec 003 v2 after the README fix.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 at commit b6ff98b, with the full rules list. The user: "Yes, start round 2".
+- **Produced:** PASS on all 12 spec criteria and run 1's README check ([report](evidence/003-tester-verdict-run2.md); run 1 is [here](evidence/003-tester-verdict-run1.md)). The tester ran `init.ps1` in a separate clone, so this checkout's `node_modules` was not touched. Spec readings it states: criterion 9 read per gap; a plate triggers when the Character is over it, not on any body contact (under the other reading the finish-pad edge case would fail criterion 5). The scripted full route sometimes fell or stopped short of the finish pad; the tester judged that its own fixed key timings, not the game. Not tested: real mouse, hidden tab, desktop Chrome, shortcuts, criterion 9's other reading. Cost from `/usage` was not available to the builder session.
+- **Accepted / rejected:** the tester's PASS. Next: final code review, then a PR with the user's OK to push.

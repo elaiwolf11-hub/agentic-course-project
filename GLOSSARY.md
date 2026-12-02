@@ -51,3 +51,11 @@ _Avoid_: Elite, guardian
 **Summon**:
 The player's choice to add extra **Enemies** of their own pick to a **Stage**, either while playing it or after clearing it.
 _Avoid_: Spawn, call, invite
+
+**Test Course**:
+A short parkour route of platforms in one corner of the **Stage**, used to test movement with a timed run. Not part of the demo.
+_Avoid_: Obstacle course, parkour map, level
+
+**Pressure Plate**:
+A flat pad on the **Test Course** that reacts when the **Character** steps onto it. One starts the timer, one stops it, and the Reset Record plate clears the best time.
+_Avoid_: Button, trigger, checkpoint

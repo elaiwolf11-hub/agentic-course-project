@@ -1,6 +1,6 @@
 # 001 · Movement in a Stage
 
-Status: v7 approved by the user on 2026-12-02 (camera never climbs on its own; jump against an obstacle). v6 was approved earlier the same day. The numbers were approved with v4. Jump height is still open.
+Status: v7 approved by the user on 2026-12-02 (camera never climbs on its own; jump against an obstacle). v6 was approved earlier the same day. The numbers were approved with v4. Jump height is still open. (Later settled by [spec 002](002-superhuman-jump.md): about 2.5 m, plus one double jump.)
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
@@ -56,7 +56,7 @@ Each one must be checkable and able to fail.
 | Run speed | about 6 body lengths per second (a regular Risk of Rain 2 survivor sprints at roughly 10 m/s, about 5.5 body lengths) |
 | Dash | about 3x run speed for about 0.2 seconds |
 | Dash charges | 2 charges, each refills on its own about 2 seconds after it was used |
-| Jumps | one jump, no double jump |
+| Jumps | one jump, no double jump (replaced by [spec 002](002-superhuman-jump.md): one double jump) |
 
 ## Open questions
 

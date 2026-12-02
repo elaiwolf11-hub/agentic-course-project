@@ -43,8 +43,8 @@ export interface CharacterState {
 }
 
 export interface SimulationOptions {
-  /** Starting spot on the ground (default: the Stage centre). */
-  readonly start?: { readonly x: number; readonly z: number };
+  /** Starting spot (default: the Stage centre). `feetHeight` puts the feet on a raised top (default: the ground). */
+  readonly start?: { readonly x: number; readonly z: number; readonly feetHeight?: number };
 }
 
 const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
@@ -78,7 +78,8 @@ export class Simulation {
 
   constructor(options: SimulationOptions = {}) {
     const start = options.start ?? START_POSITION;
-    const position = { x: start.x, y: GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
+    const feetHeight = options.start?.feetHeight ?? 0;
+    const position = { x: start.x, y: feetHeight + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
     this.stage = createStageWorld(position);
     this.current = {
       position,
