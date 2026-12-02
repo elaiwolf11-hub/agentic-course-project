@@ -30,7 +30,7 @@
       "Jump and double jump into edges and obstacles",
       "Run the jump logic tests without a browser"
     ]
-    },
+  },
   {
     "id": "003-test-course",
     "description": "A timed parkour Test Course of about 10 platforms in one corner of the Stage: a start Pressure Plate starts the timer, a finish Pressure Plate stops it, and the best time is saved in the browser.",
