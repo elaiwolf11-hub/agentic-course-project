@@ -26,4 +26,11 @@ One entry per agent run, written as it happens.
 - **Goal:** update spec 001 from the user's answer to the open movement question.
 - **Prompt / spec:** the user's answer: a very fast run is part of their vision, the player has a lot of freedom and feels strong.
 - **Produced:** spec 001 v2: the base movement is a very fast run (no separate sprint), a new speed acceptance check, and a proposed run speed. Jump and dash stay open.
-- **Accepted / rejected:** waiting for the user's review of spec v2.
+- **Accepted / rejected:** the user accepted v2 and decided the jump/dash question: both are part of the base movement, against the agent's recommendation (jump in the base, dash as a later Technique). That drives v3 (run 4).
+
+## 2026-12-02 · Run 4 · Spec 001 v3 (jump and dash)
+
+- **Goal:** update spec 001 from the user's decision on jump and dash.
+- **Prompt / spec:** the user's answer: both jump and dash are part of the base movement.
+- **Produced:** spec 001 v3: jump and dash behaviour, three new acceptance checks, and proposed numbers for dash speed, dash charges and jumps.
+- **Accepted / rejected:** waiting for the user's review of the proposed numbers.
