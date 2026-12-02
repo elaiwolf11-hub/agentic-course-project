@@ -16,6 +16,8 @@ const LEG_TIMEOUT = 8;
 const TOP_TOLERANCE = 0.15;
 /** Air time before a touch-down counts as the landing (skips the step of leaving the ground). */
 const MIN_AIR_TIME = 0.1;
+/** Below this distance to the target centre the direction to it is undefined; keep the last heading. */
+const MIN_STEER_DISTANCE = 1e-6;
 
 export interface Leg {
   readonly target: ObstacleSpec;
@@ -111,13 +113,15 @@ export class Pilot {
     let dashed = false;
     let liftoff = -1;
     let bestReach = -Infinity;
+    let lastDir = { x: 0, z: -1 };
 
     while (this.seconds - start < LEG_TIMEOUT) {
       const { position, velocity, grounded } = this.sim.state;
       const dx = leg.target.x - position.x;
       const dz = leg.target.z - position.z;
       const distance = Math.hypot(dx, dz);
-      const dir = leg.heading ?? { x: dx / distance, z: dz / distance };
+      const dir = leg.heading ?? (distance > MIN_STEER_DISTANCE ? { x: dx / distance, z: dz / distance } : lastDir);
+      lastDir = dir;
       if (liftoff >= 0 && this.feet >= leg.target.height - TOP_TOLERANCE) {
         bestReach = Math.max(bestReach, (position.x - origin.x) * dir.x + (position.z - origin.z) * dir.z);
       }
