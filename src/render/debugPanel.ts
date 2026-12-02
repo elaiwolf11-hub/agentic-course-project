@@ -4,7 +4,7 @@ import type { CharacterState } from "../sim/simulation";
 const UPDATE_INTERVAL_MS = 50; // 20 updates per second; the spec asks for at least 10
 const TOGGLE_KEY = "F3";
 
-function formatReadout(state: CharacterState, cameraYaw: number): string {
+function formatReadout(state: CharacterState, cameraYaw: number, extraLines: readonly string[]): string {
   const r = debugReadout(state, cameraYaw);
   return [
     `speed: ${r.speedBodyLengths.toFixed(2)} body lengths/s`,
@@ -13,6 +13,7 @@ function formatReadout(state: CharacterState, cameraYaw: number): string {
     `dash charges: ${r.dashCharges}`,
     `position: x ${r.positionBodyLengths.x.toFixed(2)}, z ${r.positionBodyLengths.z.toFixed(2)} body lengths`,
     `camera: ${r.cameraDegrees.toFixed(0)} degrees`,
+    ...extraLines,
   ].join("\n");
 }
 
@@ -28,9 +29,10 @@ export class DebugPanel {
     keyTarget.addEventListener("keydown", (event) => this.onKeyDown(event as KeyboardEvent));
   }
 
-  tick(now: number, state: CharacterState, cameraYaw: number): void {
+  /** `extraLines` is only called when the panel redraws (spec 004 adds the combat lines). */
+  tick(now: number, state: CharacterState, cameraYaw: number, extraLines: () => readonly string[] = () => []): void {
     if (this.element.hidden || now - this.lastUpdate < UPDATE_INTERVAL_MS) return;
-    this.element.textContent = formatReadout(state, cameraYaw);
+    this.element.textContent = formatReadout(state, cameraYaw, extraLines());
     this.lastUpdate = now;
   }
 
