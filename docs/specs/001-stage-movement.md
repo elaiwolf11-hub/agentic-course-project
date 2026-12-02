@@ -17,7 +17,7 @@ Every later feature (combat, **Summon**, **Boss**, trees) happens while the **Ch
 
 1. Opening the game in a desktop browser shows one 3D **Stage**: flat ground with a few obstacles and clear edges.
 2. One placeholder **Character** stands in the **Stage**. A simple shape is enough; real art is out of scope.
-3. The camera sits behind and above the **Character** (third person) and follows it. When a wall or obstacle is in the way, the camera moves closer along its line instead of going through it, so it never leaves the **Stage** or enters an obstacle. It keeps the angle the player set and never climbs on its own. An obstacle may then hide the **Character**; that is accepted.
+3. The camera sits behind and above the **Character** (third person) and follows it. When a wall or obstacle is in the way, the camera moves closer along its line instead of going through it, so it never leaves the **Stage** or enters an obstacle. It keeps the angle the player set and never climbs on its own. An obstacle may then hide the **Character**, or the camera may come so close that the **Character** is out of view; that is accepted (the user played it and found it fine).
 4. The player moves the **Character** with the keyboard. Direction is relative to where the camera faces.
 5. The player turns the camera with the mouse.
 6. The base movement is a run, a bit faster than a regular survivor in Risk of Rain 2. This is the lowest speed; each **Character** gets faster later in its own way.
@@ -42,7 +42,7 @@ Each one must be checkable and able to fail.
 9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills. Two dashes 1 second apart: the first charge is back about 2 seconds after the first dash, the second about 2 seconds after the second dash.
 10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
 11. With the panel open and the **Character** standing still: speed 0, height 0, on the ground, 2 dash charges. Holding forward: speed reaches the run speed within 10%. During a jump: height above 0 and not on the ground, then back to 0. After a dash: charges drop by one, then refill. Running into an edge: position stops changing at the edge.
-12. Backing into any **Stage** edge, or turning the camera so an obstacle is behind the **Character**, keeps the camera inside the **Stage** and outside the obstacle. The camera keeps the angle the player set (it only moves closer), so it does not look straight down. The **Character** may be hidden by an obstacle then. An automated test checks this.
+12. Backing into any **Stage** edge, or turning the camera so an obstacle is behind the **Character**, keeps the camera inside the **Stage** and outside the obstacle. The camera keeps the angle the player set (it only moves closer), so it does not look straight down. The **Character** may be hidden by an obstacle then, or, with the camera pulled in close at an edge or an obstacle, be out of view. An automated test checks this.
 13. The panel's values come from the same simulation the game runs, and an automated test checks that they match it.
 14. Running into an obstacle and jumping while still holding forward reaches about the same height as a jump in open space. An automated test checks this.
 
