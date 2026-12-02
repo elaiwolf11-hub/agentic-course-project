@@ -179,3 +179,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's words, relayed by the tester session: the auto-raise "feels annoying like a glitch"; use the standard method, even if that means not seeing the Character. The user confirmed it covers the Stage edges too. Spec 001 v7 written and approved (also adds criterion 14 for the run 22 jump bug).
 - **Produced:** failing tests first: at every edge, while turning the camera near the box, and while jumping by the box, the camera keeps the player's yaw and pitch and only moves closer. Then `placeCamera` lost the climbing search and its line-of-sight checks (43 lines removed). Pre-tester gate: `/code-review` at high. It found that the angle check passed when the camera collapsed onto the look-at point (fixed: it now also needs a real distance). It also found that at edges and flush against a box, the camera comes within 0.14 m of the look-at point above the head, so the Character leaves the view completely. v7 allows an obstacle to hide it but does not say this for edges, so this is left for the user to judge by playing. 38/38 tests, the build and `init.ps1` pass.
 - **Accepted / rejected:** self-check passed; waiting for the user to play before the tester is called.
+
+## 2026-12-02 · Run 24 · Tester verify run 7 for spec 001 v7 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v7 (camera never climbs; jump against an obstacle).
+- **Prompt / spec:** the user played the run 23 build and found the camera fine, including the Character leaving the view when the camera is pulled in at an edge or a box. v7 now says so in one added sentence. The tester first updates its checks for v7, then runs verify mode with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** (pending)
+- **Accepted / rejected:** (pending)
