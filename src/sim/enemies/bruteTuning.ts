@@ -16,9 +16,10 @@ export const BRUTE_TUNING = {
   strikeRecover: 1.5,
   /**
    * How close the Character must be for a strike, in metres between the two bodies' surfaces.
-   * Spec 004 does not give a number; this is a reading.
+   * Spec 004 does not give a number; this is a reading. Kept inside the punch reach, so a Brute in strike
+   * reach can always be punched back.
    */
-  strikeReach: 1.2,
+  strikeReach: 0.8,
   /** Peak of its jump in metres (higher than the Character's 2.5 m single jump). */
   jumpHeight: 4,
   /** Its own gravity in m/s², higher than the Character's, so the jump goes up fast and comes down fast. */
