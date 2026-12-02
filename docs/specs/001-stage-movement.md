@@ -1,6 +1,6 @@
 # 001 · Movement in a Stage
 
-Status: v4 draft, waiting for the user's approval.
+Status: v4 approved by the user on 2026-12-02, including the numbers below.
 Changed in v2: the user's vision is that the player has a lot of freedom and feels strong, so the base movement is a very fast run.
 Changed in v3: the user decided that jump and dash are both part of the base movement.
 Changed in v4: the user said crossing the Stage in 5 seconds is too fast. The speed here is only the starting speed: a bit faster than a regular survivor in Risk of Rain 2. Each **Character** gets faster in its own way later.
@@ -38,9 +38,9 @@ Each one must be checkable and able to fail.
 9. Pressing dash moves the **Character** a set distance quickly in its moving direction and uses one charge. With no charges left, dash does nothing until a charge refills.
 10. Jumping or dashing into an edge or an obstacle leaves the **Character** inside the **Stage** and outside the obstacle.
 
-## Proposed numbers (need the user's OK)
+## Numbers (approved)
 
-| What | Proposal |
+| What | Value |
 |---|---|
 | Smoothness target | average 60 frames per second over 10 seconds of movement, in desktop Chrome |
 | Keys | W A S D to move, mouse to turn the camera, Space to jump, Shift to dash |
