@@ -2,6 +2,8 @@
 
 Mechanics the user has asked for that cannot be built yet, because they wait on something that does not exist. Each spec that adds one of these removes it from this list.
 
+The four "empty place in the **Enemy** base" rows live in code as `ENEMY_SLOTS` in `src/sim/enemies/enemy.ts`: `reactToView`, `reactToShadow`, `scaledNumbers` and `defeatRunPoints`. Each one is there and does nothing yet.
+
 | Mechanic | What the user wants | Waits on | First named in |
 |---|---|---|---|
 | Losing upgrades on death | At zero health the **Character** loses its **Run Tree** upgrades | the **Run Tree** | [004](specs/004-combat-brute.md) |

@@ -337,3 +337,34 @@ One entry per agent run, written as it happens.
 - **Accepted / rejected:** waiting for the user's OK on the spec text.
 - **Update (same day):** while reviewing the draft the user asked: "make my character also a stick man instead of the red bag". Added item 21 and criterion 16: the **Character** becomes a red stickman of separate parts; its height, physics body and movement stay the same. Still waiting for the user's OK.
 - **Update (same day):** the user approved spec 004 v1: "Approve spec". Next: a fresh Opus write-checks tester session, then the build.
+
+## 2026-12-02 · Run 45 · Tester write-checks for spec 004
+
+- **Goal:** the blind tester writes its hidden checks for spec 004 v1 while the builder builds.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `004-combat-brute` with the full rules list (no sound, headless Chromium with a temporary profile, faked pointer lock, one script at a time, say when the spec can be read two ways). The user: "Start tester checks".
+- **Produced:** the tester's checks, kept in the tester's own folder. The builder does not read them.
+- **Accepted / rejected:** accepted as the basis for the verify runs.
+
+## 2026-12-02 · Run 46 · Build spec 004 (combat, health, the Brute)
+
+- **Goal:** build spec 004 v1 test-first on `feat/004-combat-brute`.
+- **Prompt / spec:** [spec 004 v1](specs/004-combat-brute.md). The user: "Start building".
+- **Produced:**
+  - Sim (plain logic, test-first): attacks and cooldowns, health with Out of Combat and regen, the **Enemy** base with its four empty slots, the **Brute**'s brain (chase, wind-up, strike, jump, give up and come back), its physics body, random spawns with Del and End, knockback, respawn, Run over and the F3 combat lines.
+  - Screen: red stickman **Character**, purple stickman **Brute** with a health bar over its head and a glowing wind-up, the top-left health bar with a recent-damage strip, crescents, shockwave rings, hit flashes, camera shake, the "Run over" and "Brute spawns: paused" labels.
+  - Checks: 163 tests pass, `tsc` is clean, `init.ps1` passed, and a headless player-side script (`scripts/check-004-combat.py`, fake pointer lock, no sound) passed 13 of 13 with [screenshots](evidence/).
+- **Code review (pre-tester gate, `/code-review` high):** 8 findings, all fixed with a test first where it was logic:
+  1. The **Brute** could move into the **Character** or land on its head.
+  2. The health bar and F3 rounded HP differently.
+  3. Del and End were dropped while "Run over" showed.
+  4. The slash flash showed short of the hit.
+  5. A jump could cancel a knockback.
+  6. A new **Brute** was drawn sliding from the old one's spot.
+  7. The click that captures the mouse also punched.
+  8. This log was missing Runs 45 and 46.
+- **Spec readings the spec does not settle (told to the user):**
+  - Punch reach "about 1.5 m" is read from the **Character**'s centre to the **Enemy**'s body surface: a **Brute** whose centre is up to about 2.1 m away is hit, one 2.5 m away is not.
+  - The **Brute**'s strike reach is a 0.8 m gap between the two bodies, inside the punch reach.
+  - The shockwave's 3 m is measured sideways from where the **Brute** landed, with feet within 1.5 m in height.
+  - F3 shows "chasing" while the **Brute** recovers after a strike.
+- **Accepted / rejected:** the builder's self-check passed. Waiting for the tester's blind verdict (verify run 1). Cost from `/usage` is not available to the builder session.
