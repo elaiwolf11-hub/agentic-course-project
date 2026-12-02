@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stage movement</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #10141c;
+        font-family: system-ui, sans-serif;
+      }
+      #app {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      .overlay {
+        position: fixed;
+        padding: 6px 10px;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.55);
+        border-radius: 4px;
+        font-size: 14px;
+        pointer-events: none;
+      }
+      #fps {
+        top: 8px;
+        left: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      #hint {
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="app"></canvas>
+    <div id="fps" class="overlay">-- FPS</div>
+    <div id="hint" class="overlay">Click to look around · WASD move · Space jump · Shift dash</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
