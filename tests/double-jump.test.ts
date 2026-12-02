@@ -144,6 +144,8 @@ describe("superhuman jump (spec 002)", () => {
       everOnTop = everOnTop || onTopOfBox(sim);
     }
     expect(everOnTop).toBe(false);
+    // It did reach the box: it ends pressed against the near face, not short of it.
+    expect(sim.state.position.z).toBeLessThan(BOX.z + BOX.depth / 2 + 0.5);
   });
 
   it("allows exactly one jump after walking off the box", async () => {
