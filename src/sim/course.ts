@@ -36,7 +36,7 @@ const FINISH_PLATFORM = COURSE_PLATFORMS[COURSE_PLATFORMS.length - 1];
 
 export const COURSE_PLATES: readonly PressurePlate[] = [
   { kind: "start", x: -22, z: 22, surface: 0 },
-  { kind: "resetRecord", x: -22, z: 30, surface: 0 },
+  { kind: "resetRecord", x: -28, z: 15, surface: 0 }, // off every straight walk back to the start plate
   { kind: "finish", x: FINISH_PLATFORM.x, z: FINISH_PLATFORM.z, surface: FINISH_PLATFORM.height },
 ];
 

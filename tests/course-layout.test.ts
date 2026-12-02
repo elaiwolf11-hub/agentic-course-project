@@ -38,6 +38,24 @@ function plateFootprint(p: { x: number; z: number }): Footprint {
   return footprint({ x: p.x, z: p.z, width: PLATE_SIZE, depth: PLATE_SIZE });
 }
 
+/** Spec 003 item 7: a straight walk back to the start plate (and running this far past it) stays this far from Reset Record. */
+const WALK_BACK_OVERSHOOT = 6;
+const WALK_BACK_CLEARANCE = 2;
+const WALK_SAMPLE_STEP = 0.1;
+
+/** Closest the straight line from `from` through `to` (plus `overshoot` metres past it) comes to a footprint. */
+function closestApproach(from: { x: number; z: number }, to: { x: number; z: number }, overshoot: number, f: Footprint): number {
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  const dir = { x: (to.x - from.x) / length, z: (to.z - from.z) / length };
+  let closest = Infinity;
+  for (let t = 0; t <= length + overshoot; t += WALK_SAMPLE_STEP) {
+    const x = from.x + dir.x * t;
+    const z = from.z + dir.z * t;
+    closest = Math.min(closest, gapBetween({ minX: x, maxX: x, minZ: z, maxZ: z }, f));
+  }
+  return closest;
+}
+
 const corner = (o: ObstacleSpec): { x: number; z: number } => ({ x: Math.sign(o.x), z: Math.sign(o.z) });
 
 describe("spec 003: Test Course layout", () => {
@@ -97,6 +115,14 @@ describe("spec 003: Test Course layout", () => {
     expect(finish.surface).toBe(last.height);
     expect(Math.abs(finish.x - last.x)).toBeLessThanOrEqual((last.width - PLATE_SIZE) / 2);
     expect(Math.abs(finish.z - last.z)).toBeLessThanOrEqual((last.depth - PLATE_SIZE) / 2);
+  });
+
+  it("keeps the Reset Record plate off every straight walk back to the start plate (spec item 7: not stepped on by accident)", () => {
+    const start = COURSE_PLATES.find((p) => p.kind === "start")!;
+    const reset = plateFootprint(COURSE_PLATES.find((p) => p.kind === "resetRecord")!);
+    for (const from of [START_POSITION, ...COURSE_PLATFORMS]) {
+      expect(closestApproach(from, start, WALK_BACK_OVERSHOOT, reset)).toBeGreaterThanOrEqual(WALK_BACK_CLEARANCE);
+    }
   });
 });
 

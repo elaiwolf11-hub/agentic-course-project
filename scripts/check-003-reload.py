@@ -53,7 +53,7 @@ with sync_playwright() as p:
     w.walk_to(-22, 22)
     t1 = page.text_content("#timer"); page.wait_for_timeout(1000); t2 = page.text_content("#timer")
     check("AC3 start plate starts the timer", float(t2) > float(t1) > 0, f"{t1} then {t2}")
-    w.walk_to(-22, 30)
+    w.walk_to(-28, 15)
     check("AC11 Reset Record clears the best", page.text_content("#best-time") == "--", page.text_content("#best-time"))
     t3 = page.text_content("#timer"); page.wait_for_timeout(1000); t4 = page.text_content("#timer")
     check("AC11 running timer keeps counting", float(t4) > float(t3) > float(t2), f"{t3} then {t4}")
