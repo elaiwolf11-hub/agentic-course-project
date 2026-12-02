@@ -88,3 +88,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** tester session started in its own folder with the verify-mode line for feature `001-stage-movement`, the spec and this repo.
 - **Produced:** verdict FAIL (not proven), copied to `docs/evidence/001-tester-verdict-run1.md`. Passed: page loads with no console errors, Stage look, follow camera, 23 unit tests, frame rate (165 fps, target 60), key mashing. Not proven: speed, ramp time, jump, dash, mouse camera, edges. The tester could only send synthetic key events (no held keys, no pointer lock) and the game shows no position or speed, so it had no black-box way to measure them.
 - **Accepted / rejected:** accepted as a real gap, not a tester mistake: the spec asks for checks that can fail, but gives an outside observer nothing to measure movement with. Next: a spec revision that makes movement observable. Side effect: the tester's `npm ci` failed in the repo because a running dev server locked `node_modules`; `npm install` must be rerun once that server is stopped.
+
+## 2026-12-02 · Run 11 · Spec 001 v5 (debug panel)
+
+- **Goal:** close the gap the tester found in run 10: make movement measurable from outside the game.
+- **Prompt / spec:** the agent proposed a debug panel toggled with F3 (speed, height, dash charges, position); the user answered "yes, add it".
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
