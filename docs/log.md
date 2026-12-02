@@ -40,4 +40,4 @@ One entry per agent run, written as it happens.
 - **Goal:** fix the run speed in spec 001 after the user rejected the first number.
 - **Prompt / spec:** the user's words: each Character has its own way of getting faster; at the lowest level it should be a bit faster than a regular survivor.
 - **Produced:** spec 001 v4: run speed is a starting speed, measured in body lengths per second instead of time to cross the Stage (the Stage has no fixed size yet); per-Character speed growth moved out of scope to a later spec.
-- **Accepted / rejected:** waiting for the user's review of the remaining proposed numbers.
+- **Accepted / rejected:** the user approved spec 001 v4 with all its numbers. Still open: the engine choice, which blocks building but not the spec.
