@@ -25,6 +25,14 @@ describe("knockback from the Brute's landing shockwave (spec 004 item 15)", () =
     expect(sim.state.velocity.x).toBeGreaterThan(5);
   });
 
+  it("a jump pressed during the push does nothing: the throw plays out", async () => {
+    const sim = await makeSim();
+    run(sim, 0.2);
+    sim.knockback({ x: 12, y: 5, z: 0 });
+    sim.step(input({ jump: true }), FIXED_DT);
+    expect(sim.state.velocity.y).toBeLessThan(5);
+  });
+
   it("after it ends the Character runs normally again", async () => {
     const sim = await makeSim();
     run(sim, 0.2);

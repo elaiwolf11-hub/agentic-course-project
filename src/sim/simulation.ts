@@ -192,7 +192,7 @@ export class Simulation {
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
     this.trackAirTime(wasGrounded, dt);
-    if (input.jump) this.tryJump(wasGrounded);
+    if (input.jump && this.knockbackLeft <= 0) this.tryJump(wasGrounded); // no jumping out of a knockback
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
