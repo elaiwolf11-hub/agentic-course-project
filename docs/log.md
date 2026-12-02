@@ -114,5 +114,12 @@ One entry per agent run, written as it happens.
 
 - **Goal:** build behaviour item 11 and acceptance checks 11 and 13 of spec 001 v5, test-first.
 - **Prompt / spec:** the user: "approved, build". Also asked that the tester's checks stop taking over their mouse; the next tester run will be told to use a headless browser only.
+- **Produced:** failing tests first (`tests/debug-readout.test.ts`), then `src/sim/debugReadout.ts` (values computed from the simulation state, no three.js) and `src/render/debugPanel.ts` (page text, F3 toggles it, starts hidden, refreshes 20 times per second). README controls list F3. One of the new tests first ran straight into the obstacle in front of the start; it now runs along +x. 33/33 tests pass, the build is green and `init.ps1` passed.
+- **Accepted / rejected:** self-check passed; the verdict is the tester's (run 15).
+
+## 2026-12-02 · Run 15 · Tester verify run 3 for spec 001
+
+- **Goal:** blind verdict on spec 001 v5, now that the debug panel lets the tester measure movement.
+- **Prompt / spec:** verify mode for feature 001-stage-movement against spec v5. At the user's request the tester was told to use a headless browser only and never take over the mouse or keyboard; the mouse-camera check rests on the user's manual playtest.
 - **Produced:** in progress.
 - **Accepted / rejected:** in progress.
