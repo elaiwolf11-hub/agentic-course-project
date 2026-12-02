@@ -55,3 +55,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** headless tester run in write-checks mode for feature `001-stage-movement`, given only `docs/specs/001-stage-movement.md` and this repo.
 - **Produced:** the tester reports 32 hidden checks for `001-stage-movement` (2 of them runnable browser tests), kept outside this repo so the builder cannot see them. Tester status: PENDING, run 0. No file in this repo changed.
 - **Accepted / rejected:** accepted as the blind gate for spec 001. The verdict will be copied into `docs/` after the build.
+
+## 2026-12-02 · Run 8 · Build spec 001 (movement in a Stage)
+
+- **Goal:** build spec 001 v4 test-first on branch `feat/001-stage-movement`: Vite + TypeScript + Three.js + Rapier (ADR 0002), movement logic tested in Vitest without a browser, a README and an init script.
+- **Prompt / spec:** `docs/specs/001-stage-movement.md` v4. The builder (main agent) handed the implementation to a Sonnet subagent with the spec, the ADRs and the glossary, and checks its work before the tester runs.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
