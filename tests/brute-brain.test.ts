@@ -109,6 +109,18 @@ describe("leaving when it cannot reach the Character (spec 004 item 16, criterio
     expect(dir.z).toBeCloseTo(-Math.SQRT1_2, 5);
   });
 
+  it("blocked by a box it cannot clear, it gives up and keeps walking home while the Character stays put", () => {
+    const behindBox = perception({ blocked: true, player: { x: 0, y: PLAYER_CENTRE_Y, z: -12 } });
+    const gaveUp = runBrain(4.2, behindBox);
+    expect(gaveUp.brain.mode).toBe("leaving");
+    const away = { ...behindBox, blocked: false, self: { x: 5, y: BRUTE_CENTRE_Y, z: 5 } };
+    const walking = runBrain(2, away, gaveUp.brain);
+    expect(walking.brain.mode).toBe("leaving");
+    const dir = walking.intents[walking.intents.length - 1].move;
+    expect(dir.x).toBeCloseTo(-Math.SQRT1_2, 5);
+    expect(dir.z).toBeCloseTo(-Math.SQRT1_2, 5);
+  });
+
   it("comes again once the Character is back on reachable ground", () => {
     const gaveUp = runBrain(4.5, unreachable).brain;
     expect(gaveUp.mode).toBe("leaving");

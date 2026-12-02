@@ -12,6 +12,14 @@ export interface BrainState {
   readonly timer: number;
   /** Seconds it has been unable to reach the Character. */
   readonly unreachable: number;
+  /** Where the Character was when it gave up, and whether it was above the Brute then. Null unless leaving. */
+  readonly gaveUpAt: GiveUpSpot | null;
+}
+
+export interface GiveUpSpot {
+  readonly x: number;
+  readonly z: number;
+  readonly wasAbove: boolean;
 }
 
 /** What the Brute knows this step. Positions are body centres. */
@@ -41,13 +49,15 @@ const JUMP_AT_DISTANCE = 4;
 const TRYING_DISTANCE = 6;
 /** Close enough to its spawn spot to stop walking, in metres. */
 const HOME_RADIUS = 1;
+/** After giving up, it comes again if the Character moves this far from where it was, in metres. */
+const REENGAGE_DISTANCE = 3;
 const TIMER_EPSILON = 1e-9;
 
 const STAND_STILL: Vec2 = { x: 0, z: 0 };
 const IDLE: Intent = { move: STAND_STILL, jump: false, strike: false };
 
 export function initialBrain(): BrainState {
-  return { mode: "chasing", timer: 0, unreachable: 0 };
+  return { mode: "chasing", timer: 0, unreachable: 0, gaveUpAt: null };
 }
 
 function towards(from: Vec3, to: { x: number; z: number }): { dir: Vec2; distance: number } {
@@ -70,7 +80,7 @@ export function inStrikeReach(self: Vec3, player: Vec3): boolean {
 
 function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
   if (p.grounded && inStrikeReach(p.self, p.player)) {
-    return { brain: { mode: "windingUp", timer: BRUTE_TUNING.windUp, unreachable: 0 }, intent: IDLE };
+    return { brain: { ...initialBrain(), mode: "windingUp", timer: BRUTE_TUNING.windUp }, intent: IDLE };
   }
   const { dir, distance } = towards(p.self, p.player);
   const above = heightAbove(p.self, p.player) > ABOVE_MARGIN;
@@ -78,14 +88,22 @@ function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainStat
   const trying = p.blocked || (above && (distance < TRYING_DISTANCE || brain.unreachable > 0));
   const unreachable = trying ? brain.unreachable + dt : above ? brain.unreachable : 0;
   if (unreachable >= BRUTE_TUNING.giveUpAfter) {
-    return { brain: { mode: "leaving", timer: 0, unreachable: 0 }, intent: IDLE };
+    const gaveUpAt = { x: p.player.x, z: p.player.z, wasAbove: above };
+    return { brain: { ...initialBrain(), mode: "leaving", gaveUpAt }, intent: IDLE };
   }
   const jump = p.grounded && (p.blocked || (above && distance < JUMP_AT_DISTANCE));
   return { brain: { ...brain, unreachable }, intent: { move: dir, jump, strike: false } };
 }
 
+/** The Character did something that makes it worth another try: came down from above, or moved away from that spot. */
+function worthAnotherTry(spot: GiveUpSpot | null, p: Perception): boolean {
+  if (!spot) return true;
+  const cameDown = spot.wasAbove && p.playerGrounded && heightAbove(p.self, p.player) <= ABOVE_MARGIN;
+  return cameDown || Math.hypot(p.player.x - spot.x, p.player.z - spot.z) > REENGAGE_DISTANCE;
+}
+
 function leave(brain: BrainState, p: Perception): { brain: BrainState; intent: Intent } {
-  if (p.playerGrounded && heightAbove(p.self, p.player) <= ABOVE_MARGIN) return { brain: initialBrain(), intent: IDLE };
+  if (worthAnotherTry(brain.gaveUpAt, p)) return { brain: initialBrain(), intent: IDLE };
   const { dir, distance } = towards(p.self, p.spawnPoint);
   return { brain, intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: false, strike: false } };
 }
@@ -93,7 +111,7 @@ function leave(brain: BrainState, p: Perception): { brain: BrainState; intent: I
 function windUp(brain: BrainState, dt: number): { brain: BrainState; intent: Intent } {
   const timer = brain.timer - dt;
   if (timer > TIMER_EPSILON) return { brain: { ...brain, timer }, intent: IDLE };
-  return { brain: { mode: "recovering", timer: BRUTE_TUNING.strikeRecover, unreachable: 0 }, intent: { ...IDLE, strike: true } };
+  return { brain: { ...initialBrain(), mode: "recovering", timer: BRUTE_TUNING.strikeRecover }, intent: { ...IDLE, strike: true } };
 }
 
 /** After a strike it can walk after the Character but cannot strike again until the recovery ends. */

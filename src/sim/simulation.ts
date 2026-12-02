@@ -12,6 +12,7 @@ import {
   RUN_SPEED,
   START_POSITION,
 } from "./config";
+import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
 import {
@@ -74,12 +75,18 @@ export class Simulation {
   private readonly footingColumn = new RAPIER.Ball(FOOTING_RADIUS);
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
+  /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
+  private knockbackLeft = 0;
+  /** Enemy bodies: solid for the Character, but camera and slash rays pass through them. */
+  private readonly enemyColliders = new Set<number>();
+  private readonly startPosition: Vec3;
   private current: CharacterState;
 
   constructor(options: SimulationOptions = {}) {
     const start = options.start ?? START_POSITION;
     const feetHeight = options.start?.feetHeight ?? 0;
     const position = { x: start.x, y: feetHeight + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
+    this.startPosition = position;
     this.stage = createStageWorld(position);
     this.current = {
       position,
@@ -94,13 +101,61 @@ export class Simulation {
     return this.current;
   }
 
+  /** The physics world, for Enemy bodies that move in the same Stage. */
+  get physics(): StageWorld {
+    return this.stage;
+  }
+
+  /** Marks a collider as an Enemy body: the camera and slash rays (freeDistance) ignore it. */
+  addEnemyCollider(collider: RAPIER.Collider): void {
+    this.enemyColliders.add(collider.handle);
+  }
+
+  removeEnemyCollider(collider: RAPIER.Collider): void {
+    this.enemyColliders.delete(collider.handle);
+  }
+
+  /** A hit throws the Character: `push` is its new velocity (m/s) for a short while, whatever keys are held. It ends a dash. */
+  knockback(push: Vec3): void {
+    this.horizontal = { x: push.x, z: push.z };
+    this.verticalSpeed = push.y;
+    this.knockbackLeft = KNOCKBACK_DURATION;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.groundedNow = false;
+    this.publishState();
+  }
+
+  /** Back to the start after Run over: still, on the ground, every jump and dash charge back. */
+  respawn(): void {
+    this.stage.body.setTranslation(this.startPosition, true);
+    this.stage.world.propagateModifiedBodyPositionsToColliders();
+    this.horizontal = { x: 0, z: 0 };
+    this.verticalSpeed = 0;
+    this.airJumpsLeft = AIR_JUMPS;
+    this.airTime = 0;
+    this.jumpedSinceGrounded = false;
+    this.dash = INITIAL_DASH;
+    this.knockbackLeft = 0;
+    this.groundedNow = false;
+    this.publishState();
+  }
+
   /**
    * How far a straight line can go from `from` along the unit vector `direction` before it hits the
    * ground, an edge wall or an obstacle, up to `maxDistance`. The Character itself is ignored.
    */
   freeDistance(from: Vec3, direction: Vec3, maxDistance: number): number {
     const ray = new RAPIER.Ray(from, direction);
-    const hit = this.stage.world.castRay(ray, maxDistance, true, undefined, undefined, this.stage.characterCollider);
+    const hit = this.stage.world.castRay(
+      ray,
+      maxDistance,
+      true,
+      undefined,
+      undefined,
+      this.stage.characterCollider,
+      undefined,
+      (collider) => !this.enemyColliders.has(collider.handle),
+    );
     return hit ? hit.timeOfImpact : maxDistance;
   }
 
@@ -112,12 +167,13 @@ export class Simulation {
     this.updateVerticalVelocity(input, wasGrounded, dt);
     this.moveCharacter(dt);
     this.dash = tickDash(this.dash, dt);
+    this.knockbackLeft = Math.max(0, this.knockbackLeft - dt);
     if (!isDashing(this.dash) && this.current.dashing) this.endDash(input);
     this.publishState();
   }
 
   private applyDash(input: SimInput): void {
-    if (!input.dash) return;
+    if (!input.dash || this.knockbackLeft > 0) return;
     const wanted = inputDirection(input);
     const heading = isMoving(this.horizontal) ? normalizeVec2(this.horizontal) : cameraForward(input.yaw);
     const direction = wanted.x !== 0 || wanted.z !== 0 ? wanted : heading;
@@ -125,6 +181,7 @@ export class Simulation {
   }
 
   private updateHorizontalVelocity(input: SimInput, dt: number): void {
+    if (this.knockbackLeft > 0) return;
     if (isDashing(this.dash)) {
       this.horizontal = scaleVec2(this.dash.direction, RUN_SPEED * DASH_MULTIPLIER);
       return;
