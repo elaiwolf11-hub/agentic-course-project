@@ -186,3 +186,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user played the run 23 build and found the camera fine, including the Character leaving the view when the camera is pulled in at an edge or a box. v7 now says so in one added sentence. The tester first updates its checks for v7, then runs verify mode with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
 - **Produced:** verdict PASS (45 checks), copied to [docs/evidence/001-tester-verdict-run7.md](evidence/001-tester-verdict-run7.md). The camera keeps the player's angle at edges, corners and all 5 boxes and never climbs; the straight-down view is gone. A jump against a box or edge reaches the same height as in open space. Limits: mouse lock was faked, and the frame rate was measured headless, not in desktop Chrome.
 - **Accepted / rejected:** accepted. Spec 001 passes after 7 verify rounds; next is closing out with a pull request.
+
+## 2026-12-02 · Run 25 · Close out spec 001: final review and pull request
+
+- **Goal:** close spec 001 after the tester's PASS (verify run 7).
+- **Prompt / spec:** the user played the build, found it good and asked to push and open the pull request.
+- **Produced:** a final `/code-review` of the whole branch: 4 small findings, none blocking (an unhandled promise when the mouse lock is refused, latched jump/dash surviving a window blur, the debug panel showing feet height 0.01 while standing, no guard against errors repeating every frame). They are left for a later pass. Pushed the branch and opened [pull request #1](https://github.com/elaiwolf11-hub/agentic-course-project/pull/1) with the tester evidence. Not merged.
+- **Accepted / rejected:** the pull request waits for the user's review and merge.
