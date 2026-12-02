@@ -3,6 +3,7 @@ import {
   CAPSULE_HALF_SEGMENT,
   CHARACTER_RADIUS,
   CONTROLLER_OFFSET,
+  MIN_SLIDE_ANGLE,
   OBSTACLES,
   STAGE_HALF_SIZE,
   WALL_HEIGHT,
@@ -59,6 +60,8 @@ export function createStageWorld(start: { x: number; y: number; z: number }): St
   const controller = world.createCharacterController(CONTROLLER_OFFSET);
   controller.setUp({ x: 0, y: 1, z: 0 });
   controller.setSlideEnabled(true);
+  // Anything but flat ground slides, so a box's rounded-off top edge cannot hold the Character up.
+  controller.setMinSlopeSlideAngle(MIN_SLIDE_ANGLE);
 
   world.step(); // build the collision structures so the first movement query sees every collider
   return { world, body, characterCollider, controller };
