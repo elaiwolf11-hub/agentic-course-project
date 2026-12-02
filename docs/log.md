@@ -137,3 +137,17 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user played the current build and chose that each dash charge refills on its own. They also asked for an on-screen dash display, then withdrew it: they plan to show it to the player in their own way later.
 - **Produced:** spec 001 v6 draft with the refill rule and a dash display; the display was removed before approval.
 - **Accepted / rejected:** v6 approved by the user without the dash display.
+
+## 2026-12-02 · Run 18 · Fix verify run 4 failures (camera framing, dash refill)
+
+- **Goal:** fix what verify run 4 found and build the v6 refill rule.
+- **Prompt / spec:** the tester's run 4 report and spec 001 v6.
+- **Produced:** failing tests first, then fixes. The camera climbs higher when the space behind is short, so the whole Character stays in view (new automated test for check 12). Each dash charge now refills on its own. Two old dash tests encoded the v5 refill rule; one was replaced and one now checks at 2.1 s instead of 3.1 s. 36/36 tests pass, the build is green and `init.ps1` passed.
+- **Accepted / rejected:** self-check passed; the verdict is the tester's (run 19).
+
+## 2026-12-02 · Run 19 · Tester verify run 5 for spec 001 (fake mouse lock)
+
+- **Goal:** blind verdict on spec 001 v6.
+- **Prompt / spec:** verify mode for 001-stage-movement against spec v6, with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running.
+- **Produced:** in progress.
+- **Accepted / rejected:** in progress.
