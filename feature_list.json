@@ -30,5 +30,20 @@
       "Jump and double jump into edges and obstacles",
       "Run the jump logic tests without a browser"
     ]
+    },
+  {
+    "id": "003-test-course",
+    "description": "A timed parkour Test Course of about 10 platforms in one corner of the Stage: a start Pressure Plate starts the timer, a finish Pressure Plate stops it, and the best time is saved in the browser.",
+    "spec": "docs/specs/003-test-course.md",
+    "steps": [
+      "Find the Test Course in a corner of the Stage and count the platforms and both Pressure Plates",
+      "Step onto the start plate and see the timer at 0 and counting",
+      "Run the course to the finish plate and see the time freeze",
+      "Step onto the finish plate without starting and see nothing change",
+      "Fall off mid-run, see the timer keep running, then restart it on the start plate",
+      "Finish a faster and a slower run, then reload and check the best time",
+      "Try a gap with a single jump, then with a double jump; cross the dash gap",
+      "Run the plate and timer logic tests without a browser"
+    ]
   }
 ]
