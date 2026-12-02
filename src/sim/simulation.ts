@@ -59,7 +59,9 @@ const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
  * Radius of the footing column: wider than the strip of a box edge where the contact is flatter than
  * MIN_SLIDE_ANGLE (radius x sin of that angle, 3.5 cm), so resting there still counts as standing.
  */
-const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + 0.015;
+/** Extra width of the footing column beyond the no-slide strip, in metres. */
+const FOOTING_MARGIN = 0.015;
+const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MARGIN;
 
 export class Simulation {
   private readonly stage: StageWorld;
