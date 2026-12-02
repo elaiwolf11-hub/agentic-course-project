@@ -75,3 +75,9 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** headless tester run in verify mode for feature `001-stage-movement`, given the spec and this repo.
 - **Produced:** no verdict. The headless tester read the repo but was not allowed to run `init.ps1` / `init.sh` or npm commands (its run mode does not approve shell commands), so it stopped before testing. Tester status stays PENDING, run 0.
 - **Accepted / rejected:** run rejected as incomplete. Next: rerun the verify in a tester session where the user can approve its commands.
+
+## 2026-12-02 · Manual check of spec 001 by the user
+
+- **Goal:** the user played the build and ran a 5-item check list the agent proposed, covering acceptance items not yet checked by anyone (above all the frame-rate check).
+- **Produced:** `docs/evidence/001-manual-playtest.md`. All 5 checks passed; the frame-rate readout stayed at 165 fps (target 60).
+- **Accepted / rejected:** accepted as evidence for acceptance item 6. The user's feedback that the jump is too low is noted for a later spec revision (the spec sets no jump height). The blind tester's verdict is still pending.
