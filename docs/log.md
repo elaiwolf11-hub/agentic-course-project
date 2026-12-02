@@ -261,5 +261,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** blind verdict on spec 002 v2 with the run 34 fix, so the PASS covers the branch head.
 - **Prompt / spec:** the user: "Skip, call tester". Verify mode on the branch head with the run 16 rules: headless Chromium only, fake mouse lock, nothing left running. The spec did not change.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict **PASS** on commit ef58842. Report copied to [docs/evidence/002-tester-verdict-run3.md](evidence/002-tester-verdict-run3.md). The new mouse lock asks for raw input, falls back to a plain lock, and survives refused or missing locks with no errors. All jump checks from runs 1-2 passed again. Not tested: whether the camera snap is gone in Chrome on Windows, and how look speed feels without Windows mouse acceleration; both need the user's playtest with a real mouse. The tester could not list processes, so leftover headless browsers were not checked.
+- **Accepted / rejected:** accepted. Spec 002 v2 passes at the branch head; the camera snap fix still needs the user's real-mouse playtest.
