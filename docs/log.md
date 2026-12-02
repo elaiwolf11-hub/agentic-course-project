@@ -314,3 +314,10 @@ One entry per agent run, written as it happens.
 - **Produced:** [spec 003 v2](specs/003-test-course.md): a v2 change line; item 5 now says shortcuts are intended, including routes that skip the double-jump or dash gaps, and that criterion 9 is about each gap itself; the "Clean run" row is now "Run time (a description, not a pass/fail check)": about 13 s for the full route, under 5 s with shortcuts. No code changed.
 - **Accepted / rejected:** waiting for the user's OK on the v2 text. After that, a fresh Opus write-checks session updates the tester's checks (the user is asked first).
 - **Update (same day):** the user approved v2: "Approve v2 the course isn't something that will be publicly released and its just there for testers to have fun testing, finding those little unintended skips is the most fun part".
+
+## 2026-12-02 · Run 42 · Tester verify run 1 for spec 003: FAIL on the README
+
+- **Goal:** the tester's blind verdict on spec 003 v2.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 with the full rules list. The user chose Sonnet for this run and added a rule that production features always verify on Opus.
+- **Produced:** FAIL on one tester check: the README never said what the three plates do, so a player could clear their best on the red pad without knowing why. All 12 spec criteria passed (report `agents/tester/reports/agentic-course-project/003-test-course-1.md`). The tester flagged a two-way reading of criterion 9 (per gap, or any approach) and used "per gap", as v2 says. Fix: a Test Course section in the README with what each pad does. Side effect: the tester's `npm ci` hit files held by two running vite servers and removed most of `node_modules` in this checkout. The builder stopped its own leftover preview server; the user's dev server still needs stopping before `npm ci`.
+- **Accepted / rejected:** waiting for verify run 2.
