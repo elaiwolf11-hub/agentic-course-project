@@ -61,6 +61,7 @@
       "Stand on a spot it cannot reach and see it give up and walk back",
       "Defeat and erase (Del) the Brute, check the respawn spots, then pause and resume spawning (End)",
       "Press F3 and read the Character and Brute values",
+      "See the Character as a red stickman of parts and check its height and movement numbers are unchanged",
       "Run the combat, health and Brute logic tests without a browser"
     ]
   }

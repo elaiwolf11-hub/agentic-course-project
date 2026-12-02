@@ -1,6 +1,6 @@
 # 004 · Basic combat, health and the Brute
 
-Status: v1 draft, waiting for the user's OK. Decisions come from the grill with the user on 2026-12-02 and the Enemy designs the user approved earlier that day.
+Status: v1 draft, waiting for the user's OK. Decisions come from the grill with the user on 2026-12-02 and the Enemy designs the user approved earlier that day. Includes the stickman **Character** the user asked for while reviewing the draft.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7, [002 · Superhuman jump](002-superhuman-jump.md) v2 and [003 · Test Course](003-test-course.md) v2. Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). Parts that wait on later specs are listed in [docs/unfinished.md](../unfinished.md).
 
@@ -50,6 +50,10 @@ Attacks belong to each **Character**. This spec gives the test **Character** two
 19. **End** pauses **Brute** spawning, and pressing it again resumes it. While paused, a "Brute spawns: paused" label shows on screen; the current **Brute** stays until it is erased or defeated, and no new one comes. On resume, if no **Brute** is on the **Stage**, one spawns at a random spot at once. The pause stays through "Run over" and ends only on End or a page reload.
 20. The F3 debug panel (from 001) also shows the **Character**'s HP and whether it is **Out of Combat**, and the **Brute**'s HP, position and state (chasing, winding up, jumping, leaving).
 
+### The Character's look
+
+21. The **Character** is also a placeholder stickman built from separate parts (head, body, arms, legs), replacing the red capsule. It stays red, so it never looks like an **Enemy**. Only the look changes: its height, its physics body and all movement from 001, 002 and 003 stay the same.
+
 ## Acceptance criteria
 
 Each one must be checkable and able to fail.
@@ -69,6 +73,7 @@ Each one must be checkable and able to fail.
 13. The F3 panel shows the **Character**'s HP and **Out of Combat** state, and the **Brute**'s HP, position and state.
 14. The **Enemy** base has a place for the view reaction, the shadow reaction, scaled numbers and **Run Points** on a defeat; each one is listed in [docs/unfinished.md](../unfinished.md).
 15. The damage, cooldown, health, regen, **Brute** movement, jump and spawn rules are plain logic with automated tests that run without a browser. All tests from 001, 002 and 003 still pass.
+16. The **Character** shows as a red stickman built from separate parts, with no capsule left visible. Its height and its movement numbers (run speed, jump heights, dash) are the same as before.
 
 ## Numbers
 
@@ -104,6 +109,7 @@ Settled with the user on 2026-12-02:
 - The **Brute** spawns at random spots (chosen over one fixed spot), to try fights in different situations.
 - The **Brute**'s jump is bigger than the **Character**'s, with force behind it, to show its strength (chosen over a 2 m jump).
 - Del erases the **Brute**; End pauses and resumes spawning (chosen over a respawn key).
+- The **Character** becomes a red stickman like the **Enemies**, instead of the red capsule (asked by the user while reviewing the draft).
 - An **Enemy** mechanic that has all it needs now is built; one that waits on later work gets a place in the code but stays empty, and goes on the unfinished list.
 
 ## Out of scope
