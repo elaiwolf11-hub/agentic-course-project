@@ -18,5 +18,5 @@ One entry per agent run, written as it happens.
 
 - **Goal:** write the first spec, `docs/specs/001-stage-movement.md`, for the slice the user picked: one Character moving in one Stage.
 - **Prompt / spec:** "Write spec 001 for movement in a Stage, from the approved framing. Leave numbers as proposals for the user to approve."
-- **Produced:** in progress.
-- **Accepted / rejected:** in progress.
+- **Produced:** `docs/specs/001-stage-movement.md` v1 and its `feature_list.json` entry. The spec leaves three numbers as proposals and two open questions (jump/sprint/dash, engine).
+- **Accepted / rejected:** waiting for the user's review of spec v1.
