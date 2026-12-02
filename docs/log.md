@@ -19,4 +19,11 @@ One entry per agent run, written as it happens.
 - **Goal:** write the first spec, `docs/specs/001-stage-movement.md`, for the slice the user picked: one Character moving in one Stage.
 - **Prompt / spec:** the user picked the "movement in a Stage" option the agent offered for spec 001. The agent drafted v1 from the approved framing and left numbers as proposals for the user to approve.
 - **Produced:** `docs/specs/001-stage-movement.md` v1 and its `feature_list.json` entry. The spec leaves three numbers as proposals and two open questions (jump/sprint/dash, engine).
-- **Accepted / rejected:** waiting for the user's review of spec v1.
+- **Accepted / rejected:** the user did not pick any of the three jump/sprint/dash options. They answered with their vision instead: a very fast run, a lot of freedom, the player feels strong. That answer drives spec v2 (run 3).
+
+## 2026-12-02 · Run 3 · Spec 001 v2 (fast base run)
+
+- **Goal:** update spec 001 from the user's answer to the open movement question.
+- **Prompt / spec:** the user's answer: a very fast run is part of their vision, the player has a lot of freedom and feels strong.
+- **Produced:** spec 001 v2: the base movement is a very fast run (no separate sprint), a new speed acceptance check, and a proposed run speed. Jump and dash stay open.
+- **Accepted / rejected:** waiting for the user's review of spec v2.
