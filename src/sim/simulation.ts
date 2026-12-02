@@ -1,3 +1,4 @@
+import RAPIER from "@dimforge/rapier3d-compat";
 import { BODY_HEIGHT, GRAVITY, JUMP_SPEED, DASH_MULTIPLIER, RUN_SPEED, START_POSITION } from "./config";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import type { SimInput } from "./input";
@@ -62,6 +63,16 @@ export class Simulation {
 
   get state(): CharacterState {
     return this.current;
+  }
+
+  /**
+   * How far a straight line can go from `from` along the unit vector `direction` before it hits the
+   * ground, an edge wall or an obstacle, up to `maxDistance`. The Character itself is ignored.
+   */
+  freeDistance(from: Vec3, direction: Vec3, maxDistance: number): number {
+    const ray = new RAPIER.Ray(from, direction);
+    const hit = this.stage.world.castRay(ray, maxDistance, true, undefined, undefined, this.stage.characterCollider);
+    return hit ? hit.timeOfImpact : maxDistance;
   }
 
   /** Advances the game by `dt` seconds. The render loop and the tests both call this with a fixed `dt`. */

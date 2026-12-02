@@ -1,11 +1,11 @@
 import * as THREE from "three";
+import { placeCamera } from "../sim/camera";
+import type { Simulation } from "../sim/simulation";
 
 const SENSITIVITY = 0.0025;
 const MIN_PITCH = -0.15;
 const MAX_PITCH = 1.3;
 const START_PITCH = 0.35;
-const CAMERA_DISTANCE = 6;
-const LOOK_AT_HEIGHT = 1.2;
 
 /** Third-person camera behind and above the Character. The mouse sets yaw and pitch. */
 export class CameraRig {
@@ -20,13 +20,10 @@ export class CameraRig {
     this.pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, this.pitch - deltaY * SENSITIVITY));
   }
 
-  follow(target: THREE.Vector3): void {
-    const horizontal = Math.cos(this.pitch) * CAMERA_DISTANCE;
-    this.camera.position.set(
-      target.x + Math.sin(this.yaw) * horizontal,
-      target.y + Math.sin(this.pitch) * CAMERA_DISTANCE + LOOK_AT_HEIGHT,
-      target.z + Math.cos(this.yaw) * horizontal,
-    );
-    this.camera.lookAt(target.x, target.y + LOOK_AT_HEIGHT, target.z);
+  /** Puts the camera behind the drawn Character, closer when a wall or obstacle is in the way. */
+  follow(sim: Simulation, target: THREE.Vector3): void {
+    const { position, lookAt } = placeCamera(sim, this.yaw, this.pitch, target);
+    this.camera.position.set(position.x, position.y, position.z);
+    this.camera.lookAt(lookAt.x, lookAt.y, lookAt.z);
   }
 }

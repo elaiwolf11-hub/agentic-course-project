@@ -68,7 +68,7 @@ async function main(): Promise<void> {
     if (Math.hypot(vx, vz) > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
     character.rotation.y = heading;
 
-    rig.follow(character.position);
+    rig.follow(sim, character.position);
     renderer.render(scene, camera);
     fps.tick(now);
   };
