@@ -15,7 +15,7 @@ import {
   type Vec3,
 } from "./attacks";
 import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE, SLASH_LAUNCH_HEIGHT } from "./combatConfig";
-import { BruteActor, shockwaveHits, shockwavePush, type BruteStateLabel } from "./enemies/bruteActor";
+import { BruteActor, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
 import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
 import {
   bruteGone,
@@ -276,7 +276,11 @@ export class Combat {
     if (!this.actor) return {};
     const result = this.actor.step(this.sim.state, dt);
     let events: Partial<CombatEvents> = { struck: result.struck, strikeHit: result.strikeHit };
-    if (result.strikeHit) this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
+    if (result.strikeHit) {
+      this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
+      this.sim.knockback(strikePush(this.actor.position, this.sim.state.position, this.actor.facing));
+      events = { ...events, knockedBack: true };
+    }
     if (result.landedAt) events = { ...events, ...this.shockwave(result.landedAt) };
     return events;
   }

@@ -31,6 +31,9 @@ export const BRUTE_TUNING = {
   cameraShakeRadius: 8,
   /** Seconds it keeps trying to reach the Character before it gives up and leaves. */
   giveUpAfter: 4,
+  /** Spec 005: a strike that hits throws the Character about 8 m (m/s along the ground, m/s up). */
+  punchKnockbackSpeed: 18,
+  punchKnockbackLift: 8,
 } as const;
 
 export const BRUTE: EnemyDefinition = {

@@ -32,18 +32,35 @@ export function shockwaveHits(landing: Vec3, player: Vec3): boolean {
   return horizontal <= BRUTE_TUNING.shockwaveRadius && feetGap <= SHOCKWAVE_HEIGHT;
 }
 
+/** Flat unit direction from `from` to `to`, or `fallback` when they are (about) on the same spot. */
+function awayFlat(from: Vec3, to: Vec3, fallback: Vec2): Vec2 {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const length = Math.hypot(dx, dz);
+  return length > 1e-6 ? { x: dx / length, z: dz / length } : fallback;
+}
+
 /** The push a shockwave gives the Character: away from where the Brute landed, and up. */
 export function shockwavePush(landing: Vec3, player: Vec3): Vec3 {
-  const dx = player.x - landing.x;
-  const dz = player.z - landing.z;
-  const length = Math.hypot(dx, dz);
-  const away = length > 1e-6 ? { x: dx / length, z: dz / length } : { x: 0, z: 1 };
+  const away = awayFlat(landing, player, { x: 0, z: 1 });
   return { x: away.x * KNOCKBACK_SPEED, y: KNOCKBACK_LIFT, z: away.z * KNOCKBACK_SPEED };
+}
+
+/**
+ * Spec 005 item 14: the push a strike (or the reach-up punch) gives the Character: about 8 m, with more lift
+ * than the shockwave. Away from the Brute's centre, flat; right on the centre, the way the Brute faces.
+ */
+export function strikePush(brute: Vec3, player: Vec3, facing: Vec2): Vec3 {
+  const away = awayFlat(brute, player, facing);
+  const { punchKnockbackSpeed: speed, punchKnockbackLift: lift } = BRUTE_TUNING;
+  return { x: away.x * speed, y: lift, z: away.z * speed };
 }
 
 export class BruteActor {
   private brain: BrainState = initialBrain();
   private hpNow = BRUTE.maxHp;
+  /** The way it last walked or turned to (flat unit vector): where a push goes when the Character is right on its centre. */
+  private facingNow: Vec2 = { x: 0, z: -1 };
   private readonly body: BruteBody;
 
   constructor(
@@ -72,6 +89,10 @@ export class BruteActor {
     return this.brain.mode === "windingUp" ? 1 - this.brain.timer / BRUTE_TUNING.windUp : 0;
   }
 
+  get facing(): Vec2 {
+    return this.facingNow;
+  }
+
   get target(): Target {
     return { id: BRUTE_TARGET_ID, position: this.position, radius: BRUTE.radius, halfHeight: BRUTE.height / 2 };
   }
@@ -96,6 +117,7 @@ export class BruteActor {
     };
     const { brain, intent } = stepBrain(this.brain, perception, dt);
     this.brain = brain;
+    this.facingNow = awayFlat(this.body.position, player.position, this.facingNow);
     const { landed } = this.body.step({ move: intent.move, jump: intent.jump }, dt);
     return {
       struck: intent.strike,
