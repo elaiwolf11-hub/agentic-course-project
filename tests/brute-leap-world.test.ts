@@ -195,6 +195,17 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(flat(f.combat.brute!.position, spot)).toBeLessThan(1.5);
   });
 
+  it("after a pin it drops straight down: first touches the ground within 0.5 m of the spot (verify run 2)", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    const spot = f.sim.state.position;
+    while (!f.sim.state.pinned) act(f);
+    while (f.sim.state.pinned) act(f);
+    for (let i = 0; i < 120 && feet(f) > 0.1; i++) act(f);
+    expect(feet(f)).toBeLessThan(0.1);
+    expect(flat(f.combat.brute!.position, spot)).toBeLessThan(0.5);
+  });
+
   it("does not steer: a Character that dashes sideways right after take-off is not landed on", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);

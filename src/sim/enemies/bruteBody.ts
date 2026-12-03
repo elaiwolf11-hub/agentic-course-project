@@ -52,8 +52,8 @@ const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
 /** How far down it checks what holds it up, in metres. */
 const SUPPORT_PROBE = 0.05;
 /**
- * Seconds after a pin that it only drops straight down (the shockwave throws the Character clear). Still on the
- * Character after that (its push was blocked by a box face), it steps off like from a walk.
+ * After a pin it only drops straight down until it stands somewhere (the shockwave throws the Character clear).
+ * Still on the Character after these seconds (its push was blocked by a box face), it steps off like from a walk.
  */
 const PIN_DROP_GRACE = 0.1;
 
@@ -277,7 +277,7 @@ export class BruteBody {
     if (this.droppingFromPin) {
       this.pinDropLeft -= dt;
       const standsElsewhere = this.groundedNow && !this.onCharacterNow;
-      if (standsElsewhere || this.pinDropLeft <= 0) this.droppingFromPin = false;
+      if (standsElsewhere || (this.pinDropLeft <= 0 && this.onCharacterNow)) this.droppingFromPin = false;
     }
     // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
     const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
