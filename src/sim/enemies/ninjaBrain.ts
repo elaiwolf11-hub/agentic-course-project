@@ -1,0 +1,160 @@
+/**
+ * Spec 006 items 3 and 9 to 15: what the Ninja wants to do, as plain logic. No physics here: the actor feeds
+ * in what it senses (seen, the line to the Character, where the camera looks) and the body carries it out.
+ */
+import { STAGE_HALF_SIZE } from "../config";
+import type { Vec3 } from "../attacks";
+import type { Vec2 } from "../movement";
+import { NINJA_TUNING as T } from "./ninjaTuning";
+
+export type NinjaMode = "hiding" | "stalking" | "throwing" | "assassinating";
+
+export interface NinjaBrainState {
+  readonly mode: NinjaMode;
+  /** Seconds until the assassination is ready again (0: ready). */
+  readonly assassinateIn: number;
+  /** Seconds until the next shuriken may leave its hand. */
+  readonly throwIn: number;
+  /** Seconds in a row it has not been seen (counts while throwing). */
+  readonly unseenFor: number;
+  /** The hiding spot it picked, or null (none picked yet, or none exists). */
+  readonly hideSpot: Vec2 | null;
+  /** Seconds left of the current lunge. */
+  readonly lungeLeft: number;
+}
+
+export interface NinjaSenses {
+  /** Its centre. */
+  readonly self: Vec3;
+  /** The Character's centre. */
+  readonly player: Vec3;
+  /** Seen by the camera this step (sight.ts isSeen). */
+  readonly seen: boolean;
+  /** The Character punched or slashed it this step (item 8: counts as seen). */
+  readonly wasHit: boolean;
+  /** Standing on something and not climbing or pulled by its hook: it may throw or start a lunge (reading 9). */
+  readonly canAct: boolean;
+  /** Nothing of the Stage on the straight line between their centres. */
+  readonly lineToPlayer: boolean;
+  /** Where the camera looks, flat, unit length. */
+  readonly cameraForward: Vec2;
+  /** The lunge touched the Character on the last step, so it is over. */
+  readonly lungeTouched: boolean;
+  /** Picks a hiding spot for the Character's current spot (item 9), or null if none exists. */
+  readonly findHideSpot: (player: Vec2) => Vec2 | null;
+}
+
+export interface NinjaDecision {
+  readonly state: NinjaBrainState;
+  /** Where to run to on the ground, or null to stand still. */
+  readonly goal: Vec2 | null;
+  /** Throw a shuriken at this point (the Character's centre now), or null. */
+  readonly throwAt: Vec3 | null;
+  /** Start the lunge this step. */
+  readonly startLunge: boolean;
+}
+
+/** Goals stay this far inside the edge walls (metres). */
+const EDGE_MARGIN = 2;
+/** While throwing and too close or too far, it heads for this flat distance from the Character (metres). */
+const THROW_KEEP_DISTANCE = (T.throwMinDistance + T.throwMaxDistance) / 2;
+/** Float slack for fixed-step timers. */
+const TIMER_EPSILON = 1e-9;
+
+export function initialNinjaBrain(): NinjaBrainState {
+  return { mode: "hiding", assassinateIn: 0, throwIn: 0, unseenFor: 0, hideSpot: null, lungeLeft: 0 };
+}
+
+export function flatDistance(a: { x: number; z: number }, b: { x: number; z: number }): number {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+function clampToStage(p: Vec2): Vec2 {
+  const reach = STAGE_HALF_SIZE - EDGE_MARGIN;
+  return { x: Math.max(-reach, Math.min(reach, p.x)), z: Math.max(-reach, Math.min(reach, p.z)) };
+}
+
+/** Item 10: about 8 m behind the Character on the camera's side (the camera looks along `cameraForward`). */
+export function stalkSpot(player: Vec2, cameraForward: Vec2): Vec2 {
+  return clampToStage({ x: player.x - cameraForward.x * T.stalkBehind, z: player.z - cameraForward.z * T.stalkBehind });
+}
+
+/** Item 13: where a throwing Ninja heads so it stays 8 to 25 m from the Character, or null to stand still. */
+export function throwingGoal(self: Vec2, player: Vec2): Vec2 | null {
+  const distance = flatDistance(self, player);
+  if (distance >= T.throwMinDistance && distance <= T.throwMaxDistance) return null;
+  const away = distance > TIMER_EPSILON ? { x: (self.x - player.x) / distance, z: (self.z - player.z) / distance } : { x: 1, z: 0 };
+  return clampToStage({ x: player.x + away.x * THROW_KEEP_DISTANCE, z: player.z + away.z * THROW_KEEP_DISTANCE });
+}
+
+function ready(state: NinjaBrainState): boolean {
+  return state.assassinateIn <= TIMER_EPSILON;
+}
+
+/** Hiding or stalking (item 9 / 10): stalking when the assassination is ready and the Character within 25 m. */
+function waitingMode(state: NinjaBrainState, s: NinjaSenses): NinjaMode {
+  return ready(state) && flatDistance(s.self, s.player) <= T.stalkRange ? "stalking" : "hiding";
+}
+
+function tickTimers(state: NinjaBrainState, dt: number): NinjaBrainState {
+  return {
+    ...state,
+    assassinateIn: Math.max(0, state.assassinateIn - dt),
+    throwIn: Math.max(0, state.throwIn - dt),
+    lungeLeft: Math.max(0, state.lungeLeft - dt),
+  };
+}
+
+/** Item 11: every condition for starting the lunge (reading 3: "not seen" on the step it starts). */
+function canLunge(state: NinjaBrainState, s: NinjaSenses): boolean {
+  return ready(state) && s.canAct && !s.seen && !s.wasHit && s.lineToPlayer && flatDistance(s.self, s.player) <= T.lungeRange;
+}
+
+function lunge(state: NinjaBrainState): NinjaDecision {
+  const next = { ...state, mode: "assassinating" as const, lungeLeft: T.lungeMaxTime, assassinateIn: T.assassinateCooldown };
+  return { state: next, goal: null, throwAt: null, startLunge: true };
+}
+
+/** One fixed step of the Ninja's plan. */
+export function stepNinjaBrain(previous: NinjaBrainState, s: NinjaSenses, dt: number): NinjaDecision {
+  const state = tickTimers(previous, dt);
+  if (state.mode === "assassinating") return stepLunge(state, s);
+  const seen = s.seen || s.wasHit;
+  if (seen) return stepThrowing(state.mode === "throwing" ? { ...state, unseenFor: 0 } : startThrowing(state), s);
+  if (state.mode === "throwing") {
+    const unseenFor = state.unseenFor + dt;
+    if (unseenFor < T.backToHidingAfter - TIMER_EPSILON) return stepThrowing({ ...state, unseenFor }, s);
+    return stepWaiting({ ...state, mode: waitingMode(state, s), unseenFor: 0, hideSpot: null }, s);
+  }
+  return stepWaiting({ ...state, mode: waitingMode(state, s) }, s);
+}
+
+function startThrowing(state: NinjaBrainState): NinjaBrainState {
+  return { ...state, mode: "throwing", unseenFor: 0, throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
+}
+
+/** Item 11 and 12: the lunge runs until it touches or its time is up; then back to hiding. */
+function stepLunge(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+  if (s.lungeTouched || state.lungeLeft <= TIMER_EPSILON) {
+    return { state: { ...state, mode: "hiding", lungeLeft: 0, hideSpot: null }, goal: null, throwAt: null, startLunge: false };
+  }
+  return { state, goal: null, throwAt: null, startLunge: false };
+}
+
+/** Item 13 and 14: keep 8 to 25 m and throw about once per second (only while standing: reading 9). */
+function stepThrowing(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+  const goal = throwingGoal(s.self, s.player);
+  if (!s.canAct || state.throwIn > TIMER_EPSILON) return { state, goal, throwAt: null, startLunge: false };
+  return { state: { ...state, throwIn: T.throwEvery }, goal, throwAt: s.player, startLunge: false };
+}
+
+/** Item 9 and 10: go to the hiding spot, or the stalk spot; lunge when everything allows it. */
+function stepWaiting(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+  if (state.mode === "stalking") {
+    if (canLunge(state, s)) return lunge(state);
+    return { state: { ...state, hideSpot: null }, goal: stalkSpot(s.player, s.cameraForward), throwAt: null, startLunge: false };
+  }
+  const keep = state.hideSpot !== null && flatDistance(state.hideSpot, s.player) >= T.hideMinDistance;
+  const hideSpot = keep ? state.hideSpot : s.findHideSpot({ x: s.player.x, z: s.player.z });
+  return { state: { ...state, hideSpot }, goal: hideSpot, throwAt: null, startLunge: false };
+}

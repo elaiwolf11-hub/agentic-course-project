@@ -1,5 +1,5 @@
 /** Spec 004: where the Brute spawns, and when (load, defeat, Del, End, Run over). Plain logic. */
-import { OBSTACLES, STAGE_HALF_SIZE, type ObstacleSpec } from "../config";
+import { OBSTACLES, PILLARS, STAGE_HALF_SIZE, type ObstacleSpec } from "../config";
 import { COURSE_PLATES, COURSE_PLATFORMS, PLATE_SIZE } from "../course";
 import type { Vec2 } from "../movement";
 import { BRUTE } from "./bruteTuning";
@@ -43,9 +43,10 @@ function inObstacle(p: Vec2, o: ObstacleSpec, margin: number): boolean {
   return Math.abs(p.x - o.x) <= o.width / 2 + margin && Math.abs(p.z - o.z) <= o.depth / 2 + margin;
 }
 
-function isOpenGround(p: Vec2): boolean {
-  const margin = BRUTE.radius + CLEARANCE;
-  return !inArea(p, TEST_COURSE_AREA) && ![...OBSTACLES, ...COURSE_PLATFORMS].some((o) => inObstacle(p, o, margin));
+/** Outside the Test Course corner and clear of every box, Pillar (spec 006) and platform by `radius` plus a margin. */
+export function isOpenGround(p: Vec2, radius: number = BRUTE.radius): boolean {
+  const margin = radius + CLEARANCE;
+  return !inArea(p, TEST_COURSE_AREA) && ![...OBSTACLES, ...PILLARS, ...COURSE_PLATFORMS].some((o) => inObstacle(p, o, margin));
 }
 
 function distance(a: Vec2, b: Vec2): number {

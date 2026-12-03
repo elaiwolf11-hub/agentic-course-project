@@ -1,0 +1,181 @@
+/** Spec 006 items 9 to 15: the Ninja's plan as plain logic, and the hiding spots on the real Stage. */
+import { beforeAll, describe, expect, it } from "vitest";
+import { BODY_HEIGHT } from "../src/sim/config";
+import { FIXED_DT } from "../src/sim/config";
+import {
+  flatDistance,
+  initialNinjaBrain,
+  stalkSpot,
+  stepNinjaBrain,
+  throwingGoal,
+  type NinjaBrainState,
+  type NinjaDecision,
+  type NinjaSenses,
+} from "../src/sim/enemies/ninjaBrain";
+import { createHideSpotFinder, nearestHideSpot, shadowSpots } from "../src/sim/enemies/ninjaSpots";
+import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
+import { isOpenGround } from "../src/sim/enemies/spawn";
+import { inShadow } from "../src/sim/sight";
+import { createSimulation, type Simulation } from "../src/sim/simulation";
+
+const HIDE = { x: 40, z: 40 };
+const BASE: NinjaSenses = {
+  self: { x: 0, y: 0.9, z: -20 },
+  player: { x: 0, y: 0.9, z: 0 },
+  seen: false,
+  wasHit: false,
+  canAct: true,
+  lineToPlayer: true,
+  cameraForward: { x: 0, z: -1 },
+  lungeTouched: false,
+  findHideSpot: () => HIDE,
+};
+
+function run(state: NinjaBrainState, senses: Partial<NinjaSenses>, seconds: number): { state: NinjaBrainState; decisions: NinjaDecision[] } {
+  const decisions: NinjaDecision[] = [];
+  let s = state;
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+    const d = stepNinjaBrain(s, { ...BASE, ...senses }, FIXED_DT);
+    decisions.push(d);
+    s = d.state;
+  }
+  return { state: s, decisions };
+}
+
+const NOT_READY: NinjaBrainState = { ...initialNinjaBrain(), assassinateIn: 5 };
+
+describe("hiding (item 9)", () => {
+  it("with the assassination not ready, it heads for the hiding spot", () => {
+    const d = stepNinjaBrain(NOT_READY, BASE, FIXED_DT);
+    expect(d.state.mode).toBe("hiding");
+    expect(d.goal).toEqual(HIDE);
+  });
+
+  it("with the Character more than 25 m away it hides even when ready", () => {
+    const d = stepNinjaBrain(initialNinjaBrain(), { ...BASE, self: { x: 0, y: 0.9, z: -30 } }, FIXED_DT);
+    expect(d.state.mode).toBe("hiding");
+  });
+
+  it("keeps its spot while the Character stays 10 m or more from it, and picks again when it comes closer", () => {
+    let calls = 0;
+    const finder = (): { x: number; z: number } => {
+      calls += 1;
+      return HIDE;
+    };
+    let { state } = run(NOT_READY, { findHideSpot: finder }, 0.5);
+    expect(calls).toBe(1);
+    state = stepNinjaBrain(state, { ...BASE, findHideSpot: finder, player: { x: 35, y: 0.9, z: 35 } }, FIXED_DT).state;
+    expect(calls).toBe(2);
+  });
+
+  it("with no hiding spot it waits where it is", () => {
+    const d = stepNinjaBrain(NOT_READY, { ...BASE, findHideSpot: () => null }, FIXED_DT);
+    expect(d.goal).toBeNull();
+  });
+});
+
+describe("stalking and the assassination (items 10 to 12)", () => {
+  it("ready and within 25 m, it heads 8 m behind the Character on the camera's side", () => {
+    const d = stepNinjaBrain(initialNinjaBrain(), { ...BASE, self: { x: 0, y: 0.9, z: -20 } }, FIXED_DT);
+    expect(d.state.mode).toBe("stalking");
+    expect(d.goal).toEqual({ x: 0, z: 8 });
+    expect(stalkSpot({ x: 0, z: 0 }, { x: 1, z: 0 })).toEqual({ x: -8, z: 0 });
+  });
+
+  it("lunges when ready, unseen, within 9 m, with a clear line", () => {
+    const d = stepNinjaBrain(initialNinjaBrain(), { ...BASE, self: { x: 0, y: 0.9, z: 8.5 } }, FIXED_DT);
+    expect(d.startLunge).toBe(true);
+    expect(d.state.mode).toBe("assassinating");
+    expect(d.state.assassinateIn).toBeCloseTo(T.assassinateCooldown);
+  });
+
+  it("does not lunge when seen, hit, too far, blocked, or not standing", () => {
+    const near = { self: { x: 0, y: 0.9, z: 8.5 } };
+    for (const extra of [{ seen: true }, { wasHit: true }, { self: { x: 0, y: 0.9, z: 9.5 } }, { lineToPlayer: false }, { canAct: false }]) {
+      expect(stepNinjaBrain(initialNinjaBrain(), { ...BASE, ...near, ...extra }, FIXED_DT).startLunge).toBe(false);
+    }
+  });
+
+  it("the lunge is not cancelled by being seen, ends on a touch, and then it hides", () => {
+    const start = stepNinjaBrain(initialNinjaBrain(), { ...BASE, self: { x: 0, y: 0.9, z: 8.5 } }, FIXED_DT).state;
+    const seen = stepNinjaBrain(start, { ...BASE, seen: true }, FIXED_DT);
+    expect(seen.state.mode).toBe("assassinating");
+    const touched = stepNinjaBrain(seen.state, { ...BASE, lungeTouched: true }, FIXED_DT);
+    expect(touched.state.mode).toBe("hiding");
+  });
+
+  it("a lunge that never touches ends after about 0.6 s; the next starts at least 8 s after the first", () => {
+    const start = stepNinjaBrain(initialNinjaBrain(), { ...BASE, self: { x: 0, y: 0.9, z: 8.5 } }, FIXED_DT).state;
+    const near = { self: { x: 0, y: 0.9, z: 8.5 } };
+    const { decisions } = run(start, near, 10);
+    const ended = decisions.findIndex((d) => d.state.mode !== "assassinating");
+    expect((ended + 1) * FIXED_DT).toBeCloseTo(T.lungeMaxTime, 1);
+    const next = decisions.findIndex((d) => d.startLunge);
+    expect((next + 1) * FIXED_DT).toBeGreaterThanOrEqual(T.assassinateCooldown - FIXED_DT * 2);
+  });
+});
+
+describe("throwing (items 8, 13 to 15)", () => {
+  it("seen, it switches to throwing and throws about once per second at the Character", () => {
+    const { decisions } = run(NOT_READY, { seen: true }, 3.05);
+    expect(decisions[0].state.mode).toBe("throwing");
+    const throws = decisions.map((d, i) => (d.throwAt ? i : -1)).filter((i) => i >= 0);
+    expect(throws.length).toBe(3);
+    expect((throws[1] - throws[0]) * FIXED_DT).toBeCloseTo(T.throwEvery, 2);
+    expect(decisions[throws[0]].throwAt).toEqual(BASE.player);
+  });
+
+  it("being hit counts as seen", () => {
+    expect(stepNinjaBrain(NOT_READY, { ...BASE, wasHit: true }, FIXED_DT).state.mode).toBe("throwing");
+  });
+
+  it("does not throw in mid-climb or mid-pull", () => {
+    const { decisions } = run(NOT_READY, { seen: true, canAct: false }, 2);
+    expect(decisions.some((d) => d.throwAt)).toBe(false);
+  });
+
+  it("keeps 8 to 25 m: backs off when closer, closes in when farther, stands still between", () => {
+    expect(throwingGoal({ x: 0, z: 5 }, { x: 0, z: 0 })).toEqual({ x: 0, z: 16.5 });
+    expect(throwingGoal({ x: 0, z: 30 }, { x: 0, z: 0 })).toEqual({ x: 0, z: 16.5 });
+    expect(throwingGoal({ x: 0, z: 15 }, { x: 0, z: 0 })).toBeNull();
+  });
+
+  it("after about 2 s unseen it goes back to hiding (or stalking when ready)", () => {
+    const seen = run(NOT_READY, { seen: true }, 0.5).state;
+    const { decisions } = run(seen, {}, 2.5);
+    const back = decisions.findIndex((d) => d.state.mode !== "throwing");
+    expect((back + 1) * FIXED_DT).toBeCloseTo(T.backToHidingAfter, 1);
+    expect(decisions[back].state.mode).toBe("hiding");
+    const ready = run({ ...initialNinjaBrain() }, { seen: true }, 0.2).state;
+    expect(run(ready, {}, 2.2).state.mode).toBe("stalking");
+  });
+});
+
+describe("hiding spots on the real Stage (item 9)", () => {
+  let sim: Simulation;
+  beforeAll(async () => {
+    sim = await createSimulation();
+  });
+  const free = (from: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, max: number): number =>
+    sim.freeDistance(from, d, max);
+
+  it("there are shadow spots, all on open ground with the head height in shadow", () => {
+    const spots = shadowSpots(free);
+    expect(spots.length).toBeGreaterThan(20);
+    for (const s of spots) {
+      expect(isOpenGround(s, 0.4)).toBe(true);
+      expect(inShadow({ x: s.x, y: BODY_HEIGHT - 0.05, z: s.z }, free)).toBe(true);
+    }
+  });
+
+  it("the chosen spot is the nearest one at least 10 m from the Character", () => {
+    const spots = shadowSpots(free);
+    const find = createHideSpotFinder(free);
+    const player = { x: 0, z: 0 };
+    const spot = find(player)!;
+    expect(flatDistance(spot, player)).toBeGreaterThanOrEqual(T.hideMinDistance);
+    const nearer = spots.filter((s) => flatDistance(s, player) >= T.hideMinDistance && flatDistance(s, player) < flatDistance(spot, player));
+    expect(nearer).toEqual([]);
+    expect(nearestHideSpot([], player)).toBeNull();
+  });
+});

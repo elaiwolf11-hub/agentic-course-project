@@ -1,0 +1,234 @@
+/** Spec 006: the Ninja in the real physics world: wall-run, hook, lunge, shurikens, keys and spawns. */
+import { describe, expect, it } from "vitest";
+import { FIXED_DT, OBSTACLES, PILLARS, RUN_SPEED } from "../src/sim/config";
+import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { NinjaBody, hookTarget } from "../src/sim/enemies/ninjaBody";
+import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
+import { MIN_SPAWN_DISTANCE, TEST_COURSE_AREA, randomSpawnPoint } from "../src/sim/enemies/spawn";
+import { stepShuriken, throwShuriken } from "../src/sim/enemies/shuriken";
+import { NO_INPUT } from "../src/sim/input";
+import type { Vec2 } from "../src/sim/movement";
+import type { CameraView } from "../src/sim/sight";
+import type { Simulation } from "../src/sim/simulation";
+import { makeSim } from "./helpers";
+
+function seeded(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+/** The camera behind the Character at the start, looking along -z (yaw 0), a little down. */
+const VIEW_AHEAD: CameraView = (() => {
+  const length = Math.hypot(0.2, 1);
+  return { origin: { x: 0, y: 2.5, z: 6 }, forward: { x: 0, y: -0.2 / length, z: -1 / length }, halfFovY: (35 * Math.PI) / 180, aspect: 16 / 9 };
+})();
+const LOOK: CombatInput = { ...NO_ACTION, view: VIEW_AHEAD, aim: { origin: VIEW_AHEAD.origin, direction: VIEW_AHEAD.forward } };
+type V3 = { x: number; y: number; z: number };
+
+interface NinjaFightSetup {
+  readonly sim: Simulation;
+  readonly combat: Combat;
+}
+
+/** A fight with the Ninja only (the Brute erased and its spawns paused at once); the first Ninja spawns at `spot`. */
+async function ninjaFight(spot: Vec2): Promise<NinjaFightSetup> {
+  const sim = await makeSim();
+  let first = true;
+  const combat = new Combat(sim, {
+    random: seeded(3),
+    withNinja: true,
+    pickSpawn: () => ({ x: 45, z: -45 }),
+    pickNinjaSpawn: (random, player) => {
+      if (!first) return randomSpawnPoint(random, player);
+      first = false;
+      return spot;
+    },
+  });
+  combat.step(LOOK, FIXED_DT);
+  combat.step({ ...LOOK, erase: true, togglePause: true }, FIXED_DT);
+  return { sim, combat };
+}
+
+function steps(combat: Combat, input: CombatInput, seconds: number): void {
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) combat.step(input, FIXED_DT);
+}
+
+/** The Character standing still while the fight runs. */
+function stepAll(sim: Simulation, combat: Combat, input: CombatInput, seconds: number): CombatEvents[] {
+  const events: CombatEvents[] = [];
+  for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+    sim.step(NO_INPUT, FIXED_DT);
+    events.push(combat.step(input, FIXED_DT));
+  }
+  return events;
+}
+
+describe("wall-run (item 17)", () => {
+  it("blocked by the first box, it runs up the face at about its run speed and ends up past it", async () => {
+    const sim = await makeSim({ start: { x: 30, z: 40 } });
+    const body = new NinjaBody(sim, { x: 0, z: -5 });
+    const box = OBSTACLES[0];
+    const feet: number[] = [];
+    for (let i = 0; i < 180; i++) {
+      body.step({ x: 0, z: -22 }, sim.state.position, FIXED_DT);
+      if (body.motion === "wall-running") feet.push(body.feetHeight);
+    }
+    expect(feet.length).toBeGreaterThan(2);
+    const rise = (feet[feet.length - 1] - feet[0]) / ((feet.length - 1) * FIXED_DT);
+    expect(rise).toBeGreaterThan(RUN_SPEED * 0.8);
+    expect(rise).toBeLessThan(RUN_SPEED * 1.2);
+    expect(Math.max(...feet)).toBeGreaterThanOrEqual(box.height - 0.5);
+    expect(body.position.z).toBeLessThan(box.z - box.depth / 2);
+    body.dispose();
+  });
+
+  it("stands on the top after climbing a Pillar when its goal is on it", async () => {
+    const sim = await makeSim({ start: { x: -30, z: 0 } });
+    const pillar = PILLARS[0];
+    const body = new NinjaBody(sim, { x: pillar.x - 4, z: pillar.z });
+    for (let i = 0; i < 120; i++) body.step({ x: pillar.x, z: pillar.z }, sim.state.position, FIXED_DT);
+    expect(body.feetHeight).toBeGreaterThan(pillar.height - 0.1);
+    body.dispose();
+  });
+});
+
+describe("grappling hook (item 18)", () => {
+  it("hooks the near edge of a top at least 8 m closer, within 30 m, with a clear line", async () => {
+    const sim = await makeSim();
+    const free = (f: V3, d: V3, m: number): number => sim.freeDistance(f, d, m);
+    const pillar = PILLARS[2];
+    const target = hookTarget({ x: 12, y: 0.92, z: -5 }, { x: 48, z: -5 }, free);
+    expect(target).not.toBeNull();
+    expect(target!.anchor.x).toBeCloseTo(pillar.x - pillar.width / 2);
+    expect(target!.anchor.y).toBeGreaterThan(pillar.height);
+    expect(hookTarget({ x: 40, y: 0.92, z: -5 }, { x: 48, z: -5 }, free)).toBeNull(); // under 15 m to go
+  });
+
+  it("pulls it along the line at about 30 m/s onto the top, with the line shown", async () => {
+    const sim = await makeSim({ start: { x: -30, z: 0 } });
+    const pillar = PILLARS[2];
+    const body = new NinjaBody(sim, { x: 12, z: -5 });
+    const path: V3[] = [];
+    let line = false;
+    for (let i = 0; i < 120; i++) {
+      body.step({ x: 48, z: -5 }, sim.state.position, FIXED_DT);
+      if (body.motion === "grappling") {
+        path.push(body.position);
+        line ||= body.hookLine !== null;
+      }
+      if (path.length > 0 && body.motion !== "grappling") break;
+    }
+    expect(line).toBe(true);
+    expect(path.length).toBeGreaterThan(5);
+    const speeds = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y, p.z - path[i].z) / FIXED_DT);
+    for (const s of speeds) expect(s).toBeCloseTo(T.grappleSpeed, 0);
+    for (let i = 0; i < 6; i++) body.step(null, sim.state.position, FIXED_DT);
+    expect(body.feetHeight).toBeCloseTo(pillar.height, 0);
+    body.dispose();
+  });
+});
+
+describe("the assassination in a fight (items 10 to 12)", () => {
+  it("a ready Ninja behind the camera stalks in, lunges and takes exactly 35 HP once", async () => {
+    const { sim, combat } = await ninjaFight({ x: 0, z: 20 });
+    let hpAtHit: number | null = null;
+    let lunges = 0;
+    for (let i = 0; i < 4 / FIXED_DT && hpAtHit === null; i++) {
+      sim.step(NO_INPUT, FIXED_DT);
+      const e = combat.step(LOOK, FIXED_DT);
+      if (e.ninjaLunged) lunges += 1;
+      if (e.assassinationHit) hpAtHit = combat.health.hp;
+    }
+    expect(lunges).toBe(1);
+    // From 100 HP the Character is left at 65 (afterwards, seen in front of the camera, it throws).
+    expect(hpAtHit).toBe(65);
+  });
+
+  it("two lunges start at least 8 s apart", async () => {
+    const { sim, combat } = await ninjaFight({ x: 0, z: 20 });
+    const events = stepAll(sim, combat, LOOK, 14);
+    const starts = events.map((e, i) => (e.ninjaLunged ? i * FIXED_DT : -1)).filter((t) => t >= 0);
+    expect(starts.length).toBeGreaterThanOrEqual(1);
+    for (let i = 1; i < starts.length; i++) expect(starts[i] - starts[i - 1]).toBeGreaterThanOrEqual(T.assassinateCooldown - 0.05);
+  });
+});
+
+describe("shurikens (items 13 and 14)", () => {
+  it("seen in sun, it throws instead of lunging and each hit takes 8 HP", async () => {
+    const { sim, combat } = await ninjaFight({ x: 8, z: -20 });
+    const events = stepAll(sim, combat, LOOK, 3);
+    expect(events.some((e) => e.ninjaLunged)).toBe(false);
+    expect(combat.ninja?.state).toBe("throwing");
+    const hits = events.filter((e) => e.shurikenHit).length;
+    expect(hits).toBeGreaterThanOrEqual(2);
+    expect(combat.health.hp).toBe(100 - 8 * hits);
+  });
+
+  it("flies at 25 m/s and stops at a box in its way", async () => {
+    const sim = await makeSim();
+    const obstacle = (f: V3, d: V3, m: number): number => sim.freeDistance(f, d, m);
+    const far = { id: 0, position: { x: 0, y: 0.9, z: 40 }, radius: 0.4, halfHeight: 0.9 };
+    let s = throwShuriken(1, { x: 0, y: 1, z: -25 }, { x: 0, y: 1, z: 0 });
+    const start = s!.position.z;
+    s = stepShuriken(s!, FIXED_DT, far, obstacle).shuriken;
+    expect((s!.position.z - start) / FIXED_DT).toBeCloseTo(T.shurikenSpeed, 3);
+    let alive = 0;
+    while (s) {
+      s = stepShuriken(s, FIXED_DT, far, obstacle).shuriken;
+      alive += 1;
+    }
+    // The first box spans z -15 to -9: it stops there, about 10 m from the throw.
+    expect(alive * FIXED_DT * T.shurikenSpeed).toBeLessThan(11);
+  });
+});
+
+describe("test keys and spawns (items 19 and 20)", () => {
+  it("Insert erases the Ninja; a new one comes about 5 s later; Home pauses; Del only erases the Brute", async () => {
+    const { combat } = await ninjaFight({ x: 30, z: 30 });
+    expect(combat.ninja).not.toBeNull();
+    combat.step({ ...LOOK, erase: true }, FIXED_DT);
+    expect(combat.ninja).not.toBeNull();
+    combat.step({ ...LOOK, eraseNinja: true }, FIXED_DT);
+    expect(combat.ninja).toBeNull();
+    steps(combat, LOOK, 4.9);
+    expect(combat.ninja).toBeNull();
+    steps(combat, LOOK, 0.2);
+    expect(combat.ninja).not.toBeNull();
+    combat.step({ ...LOOK, toggleNinjaPause: true }, FIXED_DT);
+    combat.step({ ...LOOK, eraseNinja: true }, FIXED_DT);
+    expect(combat.ninjaSpawnPaused).toBe(true);
+    steps(combat, LOOK, 10);
+    expect(combat.ninja).toBeNull();
+    combat.step({ ...LOOK, toggleNinjaPause: true }, FIXED_DT);
+    expect(combat.ninja).not.toBeNull();
+    expect(combat.spawnPaused).toBe(true); // End (Brute) untouched by Home
+  });
+
+  it("spawn spots are 15 m or more away, outside the course corner, boxes and Pillars, and differ", () => {
+    const random = seeded(11);
+    const spots = Array.from({ length: 20 }, () => randomSpawnPoint(random, { x: 0, z: 0 }));
+    for (const s of spots) {
+      expect(Math.hypot(s.x, s.z)).toBeGreaterThanOrEqual(MIN_SPAWN_DISTANCE);
+      const inCorner = s.x >= TEST_COURSE_AREA.minX && s.x <= TEST_COURSE_AREA.maxX && s.z >= TEST_COURSE_AREA.minZ && s.z <= TEST_COURSE_AREA.maxZ;
+      expect(inCorner).toBe(false);
+      for (const o of [...OBSTACLES, ...PILLARS]) {
+        expect(Math.abs(s.x - o.x) <= o.width / 2 && Math.abs(s.z - o.z) <= o.depth / 2).toBe(false);
+      }
+    }
+    expect(new Set(spots.map((s) => `${s.x},${s.z}`)).size).toBeGreaterThan(1);
+  });
+});
+
+describe("attacks on two Enemies (item 21)", () => {
+  it("a punch reaches the Ninja: 60 HP, 10 per punch; being hit makes it throw", async () => {
+    const { combat } = await ninjaFight({ x: 0, z: -1.5 });
+    expect(combat.ninja?.hp).toBe(60);
+    combat.step({ ...LOOK, punch: true }, FIXED_DT);
+    expect(combat.ninja?.hp).toBe(50);
+    combat.step(LOOK, FIXED_DT);
+    expect(combat.ninja?.state).toBe("throwing");
+  });
+});

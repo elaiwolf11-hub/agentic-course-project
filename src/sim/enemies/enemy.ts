@@ -28,22 +28,26 @@ export interface EnemyDefinition {
   readonly movement: string;
   /** The lore that drives its behaviour. */
   readonly personality: string;
+  /** Spec 006: how it reacts to being in or out of the player's camera view, in words (absent: it does not react). */
+  readonly viewReaction?: string;
+  /** Spec 006: how it uses natural shadow, in words (absent: it does not). */
+  readonly shadowReaction?: string;
 }
 
 /**
- * The parts of every Enemy that wait on later specs. Each has a place here and stays empty for now;
- * docs/unfinished.md says what each one waits on.
+ * The parts of every Enemy that waited on later specs when 004 was built. Spec 006 filled the view and shadow
+ * reactions for the Ninja (the Brute still has none); docs/unfinished.md lists what the others wait on.
  */
 export const ENEMY_SLOTS = ["reactToView", "reactToShadow", "scaledNumbers", "defeatRunPoints"] as const;
 
-/** EMPTY SLOT (docs/unfinished.md): how the Enemy reacts to being in or out of the player's camera view. */
-export function reactToView(_enemy: EnemyDefinition): null {
-  return null;
+/** Spec 006: how the Enemy reacts to being in or out of the player's camera view, or null if it does not. */
+export function reactToView(enemy: EnemyDefinition): string | null {
+  return enemy.viewReaction ?? null;
 }
 
-/** EMPTY SLOT (docs/unfinished.md): how the Enemy uses natural shadow. */
-export function reactToShadow(_enemy: EnemyDefinition): null {
-  return null;
+/** Spec 006: how the Enemy uses natural shadow, or null if it does not. */
+export function reactToShadow(enemy: EnemyDefinition): string | null {
+  return enemy.shadowReaction ?? null;
 }
 
 /** EMPTY SLOT (docs/unfinished.md): numbers scaled to the level played. Until levels exist, every Enemy keeps its own. */

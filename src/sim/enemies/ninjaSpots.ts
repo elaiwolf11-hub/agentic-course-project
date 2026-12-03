@@ -1,0 +1,63 @@
+/**
+ * Spec 006 item 9: hiding spots. A hiding spot is a spot on open ground whose head-height point is in shadow
+ * (so the game never counts a Ninja there as seen), at least about 10 m from the Character; the Ninja takes the
+ * one nearest the Character. The Stage never changes, so the shadowed spots are found once and kept.
+ */
+import { BODY_HEIGHT, STAGE_HALF_SIZE } from "../config";
+import type { Vec2 } from "../movement";
+import { inShadow, type FreeDistance } from "../sight";
+import { flatDistance } from "./ninjaBrain";
+import { NINJA, NINJA_TUNING } from "./ninjaTuning";
+import { isOpenGround } from "./spawn";
+
+/** Spacing of the spots tried, in metres. */
+const GRID_STEP = 2;
+/** Spots stay this far inside the edge walls (metres). */
+const EDGE_MARGIN = 1.5;
+/** The head-height point checked for shadow sits this far below the top of the head (metres). */
+const HEAD_CHECK_DROP = 0.05;
+/** How far from a spot the Ninja may stop (metres); the shadow must cover that much around it. */
+export const ARRIVE_SLACK = 0.6;
+
+/** Every spot on open ground (Ninja-sized) whose head-height point is in shadow. */
+export function shadowSpots(free: FreeDistance): Vec2[] {
+  const reach = STAGE_HALF_SIZE - EDGE_MARGIN;
+  const spots: Vec2[] = [];
+  for (let x = -reach; x <= reach; x += GRID_STEP) {
+    for (let z = -reach; z <= reach; z += GRID_STEP) {
+      const spot = { x, z };
+      if (!isOpenGround(spot, NINJA.radius)) continue;
+      // Also in shadow a little around it: the Ninja stops near the spot, not exactly on it.
+      const y = BODY_HEIGHT - HEAD_CHECK_DROP;
+      const around = [[0, 0], [ARRIVE_SLACK, 0], [-ARRIVE_SLACK, 0], [0, ARRIVE_SLACK], [0, -ARRIVE_SLACK]];
+      if (around.every(([dx, dz]) => inShadow({ x: x + dx, y, z: z + dz }, free))) spots.push(spot);
+    }
+  }
+  return spots;
+}
+
+/** The hiding spot nearest `player` that is at least NINJA_TUNING.hideMinDistance away, or null. */
+export function nearestHideSpot(spots: readonly Vec2[], player: Vec2): Vec2 | null {
+  let best: Vec2 | null = null;
+  let bestDistance = Infinity;
+  for (const spot of spots) {
+    const d = flatDistance(spot, player);
+    if (d >= NINJA_TUNING.hideMinDistance && d < bestDistance) {
+      best = spot;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/**
+ * A finder for the brain. The spots are in shadow, so a Ninja standing there is never seen by the game:
+ * "not seen when chosen" (item 9) always holds for them.
+ */
+export function createHideSpotFinder(free: FreeDistance): (player: Vec2) => Vec2 | null {
+  let spots: Vec2[] | null = null;
+  return (player) => {
+    spots ??= shadowSpots(free);
+    return nearestHideSpot(spots, player);
+  };
+}
