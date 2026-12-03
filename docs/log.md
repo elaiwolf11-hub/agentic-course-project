@@ -465,3 +465,79 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the `pr-evidence` template, with the user's OK to push.
 - **Produced:** [PR 4](https://github.com/elaiwolf11-hub/agentic-course-project/pull/4), `feat/004-combat-brute` into `main`, opened 08:25 UTC. It links the three tester verdicts and names the two known issues that went to spec 005.
 - **Accepted / rejected:** open, not merged. The builder never merges it; the user decides.
+
+## 2026-12-03 · Run 59 · Tester write-checks for spec 005
+
+- **Goal:** the tester writes its hidden checks for spec 005 v1 before the build starts.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `005-brute-feel`, with the full tester rules list. It started 09:00 UTC.
+- **Produced:** the tester reported 43 checks plus runnable scripts in its own folder. The 005 status is PENDING (run 0). Its world reader now tracks both figures frame by frame and was tried on the 004 build. Nothing is verified yet, because 005 is not built.
+- **Accepted / rejected:** accepted. Next: the build, in a fresh builder session (hand-over below).
+
+## Hand-over: spec 005 for a fresh builder session
+
+The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
+
+### Where 005 stands
+- [Spec 005](specs/005-brute-feel.md) v1 is approved by the user, including every builder's call in it. The `feature_list.json` entry `005-brute-feel` exists.
+- The tester's write-checks session for 005 has finished (Run 59). Its checks are hidden from the builder.
+- No build code yet. The only 005 code is `tests/brute-overlap.test.ts`, which holds two `it.fails` tests.
+- Suite: 169 pass plus 2 expected fails (`npm test`).
+
+### The overlap bug: fix this first
+- **Cause:** Rapier 0.21 refreshes its collision lookup only in `world.step()`. The game calls `world.step()` once, when the Stage is built (`src/sim/world.ts:67`).
+- **How it goes wrong:** every body is then moved with `setTranslation` plus `propagateModifiedBodyPositionsToColliders`, which does not refresh the lookup. Character-controller queries see moving bodies where they were at build time. The **Brute**, created after the build, is never in the lookup at all. Static boxes are fine.
+- **Evidence:** one extra `world.step()` before the drop made the controller see the **Character**. The **Brute** stopped on its head (y about 3.197) and slid off.
+- **Fix:** refresh the lookup once every fixed step, without changing how anything moves. Check in Context7 how to do that in Rapier 0.21. A plain `world.step()` also moves bodies; with only kinematic and fixed bodies that may be harmless, but confirm it.
+- **Done when:** both tests in `tests/brute-overlap.test.ts` pass as plain `it` (change `it.fails` to `it`; do not change what they assert), and the rest of the suite still passes.
+
+### Approved answers to the spec's open questions (also in the spec)
+- **2a:** a leap landing makes the same shockwave as a jump landing.
+- **2b:** before leaping, check the path. Leap only if it is clear and the target is no more than about 4 m up. Otherwise walk, and keep the leap ready.
+- **2c:** the leap lands within about 1 m (measured flat) of where the **Character** stood at take-off.
+- **D:** the **Character** rides along on the **Brute**'s head.
+
+### Next step
+1. Build loop step 1: read `products.md`, this log, `git log` and the tester status file. Run `init.ps1`.
+2. Settle the open question below with the user before planning.
+3. `superpowers:writing-plans` for 005. Build test-first in this order: the overlap fix, the leaving **Brute** fix, the leap, the head, the punch knockback, the box blocking the shockwave.
+4. The pre-tester gate (`/code-review` at high, plus player-side tests for each criterion). Then the user plays the build (see "Working with the user"). Then verify rounds.
+
+### Open question: can the tester read every 005 number? (ask the user before changing the spec)
+Spec 001 lost a round because the tester could not read a number it had to judge. Spec 005 item 16 only adds the states "leaping" and "noticing" to the F3 panel. Today the panel shows:
+- for the **Character**: speed, feet height, on ground, position x and z;
+- for the **Brute**: HP, position x and z, and state.
+
+It refreshes 20 times a second. Checked against the 005 numbers:
+
+| Number | Readable today? |
+|---|---|
+| Landing spot within about 1 m of the take-off spot | Yes: **Brute** x and z when "leaping" ends, **Character** x and z when it starts. |
+| Leap cooldown about 8 s | Yes: time between "leaping" states. |
+| Leap path within about 1 m of the straight line | Yes: **Brute** x and z while "leaping". |
+| Notice time about 1 s | Yes: the **Character** stops falling on the head, then "noticing" starts. |
+| Knockback about 8 m, more lift than the shockwave push | Yes: **Character** position and feet height. |
+| Leap peak about 4 to 5 m | **No.** The panel has no **Brute** height. |
+| Pinned about 0.2 s | **Not directly.** No pinned line; only a frozen **Character** position hints at it. |
+| No overlap beyond about 0.05 m (criterion 1) | **Not fully.** With no **Brute** height, an overlap on top of the **Character** cannot be measured. |
+
+The tester's write-checks report (Run 59) says its world reader tracks both figures frame by frame, so these gaps may not block it. Still, the user should decide.
+
+Proposed: add a **Brute** height line (feet height, like the **Character**'s) and a "pinned: yes/no" line for the **Character** to item 16. This changes the approved spec, so ask the user first. If they agree, bump the spec version. A fresh write-checks session must then update the checks.
+
+### Operational facts
+1. **Branches.** PR 4 (004) is open and not merged. `feat/005-brute-feel` is stacked on `feat/004-combat-brute`. Once PR 4 is merged, the 005 PR must target `main`. Never merge any PR and never push to `main`. 004 is closed: do not change it.
+2. **The user's play copy.** The user plays from a separate copy, the `play-004` folder next to this repo, on port 5199. No dev server in the project folder while a verify round runs.
+3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it. On a turn that another session started, ask the user and wait for their click or word.
+4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
+5. **Environment traps that cost time before:**
+   - A hook denies the first write of each new file until the facts are stated. State them and retry.
+   - The guard hook blocks any text that names the tester's hidden folders, even a "do not read" sentence. Refer to them only in general words.
+   - Copying out of the tester's reports folder with a shell copy is denied. Read the report and write its content again.
+   - Repo files have mixed line endings, mostly CRLF, and must stay UTF-8. Keep each file's own line endings when editing.
+   - In PowerShell 5.1, redirecting stderr makes Vite's chunk-size warning look like a failed build step in `init.ps1`. It is a warning, not a failure.
+6. **Cost.** Cost for 005 (builder and tester, from `/usage`) is not noted yet. Note it after the feature.
+
+### Working with the user (the user's own requests in chat)
+1. Explain choices visually: one small picture per question, not long text (2026-12-03, about the 005 open questions).
+2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
+3. Use a fresh agent for each role on each feature, starting from a written hand-over (2026-12-02).
