@@ -172,6 +172,20 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(Math.abs(p.z - pinnedAt!.z)).toBeLessThan(0.5);
   });
 
+  it("the pin's push lifts the Character like any shockwave push (item 9: the same push)", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    while (!f.sim.state.pinned) act(f);
+    while (f.sim.state.pinned) act(f);
+    const ground = f.sim.state.position.y;
+    let highest = ground;
+    for (let i = 0; i < 60; i++) {
+      act(f);
+      highest = Math.max(highest, f.sim.state.position.y);
+    }
+    expect(highest - ground).toBeGreaterThan(0.4);
+  });
+
   it("afterwards the Brute is on the ground about where the Character stood", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);

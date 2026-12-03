@@ -287,8 +287,11 @@ export class Simulation {
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     // Bumped a ceiling: most of the upward move was blocked. (Equal moves can differ by float rounding,
-    // so a tiny difference must not count; that used to stop jumps against a wall.)
-    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
+    // so a tiny difference must not count; that used to stop jumps against a wall.) A knockback holds
+    // its lift until it is free: after a pin the Brute is still overhead for the first steps of the
+    // push, and the push must lift the Character as any shockwave does (spec 005 item 9).
+    const bumped = this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION;
+    if (bumped) this.verticalSpeed = this.knockbackLeft > 0 ? this.verticalSpeed + GRAVITY * dt : 0;
     this.groundedNow = grounded;
   }
 
