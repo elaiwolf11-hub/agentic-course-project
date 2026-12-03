@@ -40,6 +40,8 @@ const MOVE_EPSILON = 1e-6;
 const CHARACTER_CONTACT = 1e-4;
 /** How far above the Character's head the Brute's feet rest while it pins it (metres). */
 const PIN_HEAD_CLEARANCE = 0.02;
+/** The rise onto the head counts as done when it falls short by less than this (metres). */
+const PIN_RISE_SLACK = 0.05;
 /** The flight path is swept with a slightly thinner capsule, so grazing a box edge does not cancel a leap. */
 const PATH_RADIUS_SHARE = 0.9;
 /** Path points this close above the target height are the touchdown itself and are not checked. */
@@ -253,25 +255,32 @@ export class BruteBody {
    * Spec 005 item 9: the pinned Character is under the Brute. The touch that starts a pin can be the Brute's rounded
    * bottom on the Character's shoulder, about 1 m to the side, so the Brute first rises until its feet are on the
    * Character's head (the Character solid), then slides over it (the Character not in the way at that height).
+   * If something above stops the rise short of the head, it stays where it touched, so they never overlap.
    */
   private settleOnCharacter(): void {
     const player = this.sim.state.position;
     const from = this.body.translation();
-    const onHead = player.y + BODY_HEIGHT / 2 + PIN_HEAD_CLEARANCE + BRUTE.height / 2;
-    const up = this.computeMove({ x: 0, y: Math.max(0, onHead - from.y), z: 0 }, true);
+    const rise = Math.max(0, player.y + BODY_HEIGHT / 2 + PIN_HEAD_CLEARANCE + BRUTE.height / 2 - from.y);
+    const up = this.computeMove({ x: 0, y: rise, z: 0 }, true);
+    if (up.y < rise - PIN_RISE_SLACK) return;
+    this.placeAt({ x: from.x, y: from.y + up.y, z: from.z });
     const across = this.computeMove({ x: player.x - from.x, y: 0, z: player.z - from.z }, false);
-    this.body.setTranslation({ x: from.x + across.x, y: from.y + up.y, z: from.z + across.z }, true);
+    this.placeAt({ x: from.x + across.x, y: from.y + up.y, z: from.z + across.z });
+  }
+
+  private placeAt(spot: Vec3): void {
+    this.body.setTranslation(spot, true);
     syncCollisionLookup(this.sim.physics.world);
   }
 
   private walk(wanted: BodyIntent, dt: number): boolean {
-    // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
-    const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
     if (this.droppingFromPin) {
       this.pinDropLeft -= dt;
       const standsElsewhere = this.groundedNow && !this.onCharacterNow;
       if (standsElsewhere || this.pinDropLeft <= 0) this.droppingFromPin = false;
     }
+    // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
+    const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
     if (this.onCharacterNow && !this.droppingFromPin) this.steppingOff = true;
     else if (this.groundedNow) this.steppingOff = false;
     if (this.steppingOff) return this.stepOff(dt);

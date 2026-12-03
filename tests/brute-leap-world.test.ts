@@ -157,6 +157,21 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(checked).toBeGreaterThan(5);
   });
 
+  it("the pin's push throws the Character on the way the Brute leapt (it came from +x)", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    let pinnedAt: { x: number; z: number } | null = null;
+    for (let i = 0; i < 180 && !(pinnedAt && !f.sim.state.pinned); i++) {
+      act(f);
+      if (f.sim.state.pinned) pinnedAt ??= f.sim.state.position;
+    }
+    expect(pinnedAt).not.toBeNull();
+    for (let i = 0; i < 40; i++) act(f);
+    const p = f.sim.state.position;
+    expect(pinnedAt!.x - p.x).toBeGreaterThan(3);
+    expect(Math.abs(p.z - pinnedAt!.z)).toBeLessThan(0.5);
+  });
+
   it("afterwards the Brute is on the ground about where the Character stood", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);
@@ -214,14 +229,22 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     untilLeaping(f);
     let pinEnded = -1;
     let worst = Infinity;
+    let feetAtPinEnd = 0;
+    let highestAfter = 0;
     for (let i = 0; i < 240; i++) {
       const wasPinned = f.sim.state.pinned;
       act(f);
       worst = Math.min(worst, gap(f));
-      if (wasPinned && !f.sim.state.pinned) pinEnded = i;
+      if (wasPinned && !f.sim.state.pinned) {
+        pinEnded = i;
+        feetAtPinEnd = feet(f);
+      }
+      if (pinEnded >= 0) highestAfter = Math.max(highestAfter, feet(f));
       if (pinEnded >= 0 && i - pinEnded > 60) break;
     }
     expect(pinEnded).toBeGreaterThanOrEqual(0);
+    // It steps down off the Character; no hop up off its head.
+    expect(highestAfter).toBeLessThanOrEqual(feetAtPinEnd + 0.01);
     expect(feet(f)).toBeLessThan(0.1);
     expect(worst).toBeGreaterThanOrEqual(-0.05);
   });
