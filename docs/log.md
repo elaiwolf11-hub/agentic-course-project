@@ -406,3 +406,12 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the user's decision, relayed by the workflow-review session. Four further playtest changes from the user (the box blocks the shockwave, standing on the **Brute**'s head, knockback on its hits, leaping at the **Character**) go into a new spec 005 after 004 is closed; the Ninja moves to 006.
 - **Produced:** [spec 004](specs/004-combat-brute.md) v1.1: item 15, criterion 9 and the numbers table now say the shockwave counts flat distance and only reaches a **Character** within about 1.5 m of the landing height.
 - **Accepted / rejected:** the user approved v1.1 ("Approve v1.1"). Next: a fresh write-checks session updates the check, then verify round 3 (the last of 3) in a brand-new session.
+
+## 2026-12-03 · Run 51 · Tester verify run 3 for spec 004: PASS
+
+- **Goal:** the tester's blind verdict on spec 004 v1.1 at commit bfc3aec, after a fresh write-checks session updated the shockwave check for v1.1.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute`, with the full rules list (up to 3 check scripts at once; timing checks re-run alone).
+- **Produced:** PASS ([report](evidence/004-tester-verdict-run3.md)). Run 2's open item passes under v1.1: box-top landings 1.5 to 3.2 m away do nothing. The run first came back FAIL on one new question: the **Brute** stepping off a box and dropping beside the **Character** makes no ring and no damage. The user ruled in the tester session that a step off an edge is not a landing; only the end of a jump the **Brute** took counts. The tester changed the verdict to PASS.
+- **Round times:** run 1 about 79 minutes, run 2 about 67 minutes, run 3 about 126 minutes (06:06 to 08:12 UTC, including the wait for the user's ruling).
+- **Still open, not part of the verdict:** after a step-off the **Brute** can end up standing inside the **Character**. The user has not decided what to do with it.
+- **Accepted / rejected:** PASS accepted. The ruling goes into spec 004 v1.2 as a wording change after the user's OK; the tester's stored check still treats a step-off as a landing, so a fresh write-checks session updates it after that.
