@@ -391,3 +391,18 @@ One entry per agent run, written as it happens.
 - **Code review (pre-tester gate, `/code-review` high):** found two regressions from fix 2, both reproduced and fixed with a red test first: the **Brute** never gave up behind the 7 m platform P4 (its give-up count reset every jump), and after giving up it stood still against platform P1 on its way home. A blocked **Brute** now jumps in every mode, and "blocked" also counts in the air. Commit 79565a9 bundled three behaviour changes in one commit; noted, history not rewritten.
 - **Checks:** 169 tests pass, `tsc` is clean, `init.ps1` passed, and `scripts/check-004-combat.py` passed 13 of 13 again.
 - **Accepted / rejected:** waiting for verify run 2. From here on the tester may run up to 3 check scripts at once (a rule change from the executor's workflow audit); run 2's time is logged for comparison with run 1's 79 minutes.
+
+## 2026-12-03 · Run 49 · Tester verify run 2 for spec 004: FAIL on one wording question
+
+- **Goal:** the tester's blind verdict on spec 004 v1 at commit 6a311cb, after the Run 48 fixes.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute`, with the new rules: up to 3 check scripts at once, and a timing check that fails while others run is re-run alone.
+- **Produced:** FAIL ([report](evidence/004-tester-verdict-run2.md)). All three run 1 failures are fixed: 22 jumps all 4.18 to 4.19 m, 60 of 60 chases on the straight line, README complete. One open item: a **Brute** landing on a 3 m box right beside a **Character** on the ground does no shockwave damage. Under "within 3 m measured flat" that fails; under straight-line distance it passes. The spec did not say, so the tester returned FAIL and asked the user.
+- **Round times:** verify run 1 took about 79 minutes (one check script at a time); verify run 2 took about 67 minutes (04:24 to 05:31 UTC, up to 3 scripts at once). Run 2 also re-ran one crashed script alone.
+- **Accepted / rejected:** accepted as a real gap in the spec, not in the build. The user decided neither reading: "It makes sense that height protects you from shockwave". The rule is the one the build already has: within 3 m measured flat and the **Character**'s feet within about 1.5 m of the landing height. Spec change in Run 50.
+
+## 2026-12-03 · Run 50 · Spec 004 v1.1: the shockwave height rule
+
+- **Goal:** write the user's shockwave decision into spec 004, with no code change, so round 3 judges the rule the user wants.
+- **Prompt / spec:** the user's decision, relayed by the workflow-review session. Four further playtest changes from the user (the box blocks the shockwave, standing on the **Brute**'s head, knockback on its hits, leaping at the **Character**) go into a new spec 005 after 004 is closed; the Ninja moves to 006.
+- **Produced:** [spec 004](specs/004-combat-brute.md) v1.1: item 15, criterion 9 and the numbers table now say the shockwave counts flat distance and only reaches a **Character** within about 1.5 m of the landing height.
+- **Accepted / rejected:** waiting for the user's OK on the changed lines. After that: a fresh write-checks session updates the check, then verify round 3 (the last of 3) in a brand-new session.
