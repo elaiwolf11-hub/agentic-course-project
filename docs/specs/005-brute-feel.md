@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1 approved by the user on 2026-12-03 ("Yes to all": the recommended answers to 2a, 2b, 2c and D, and the builder's calls). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.1 approved by the user on 2026-12-03. v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -62,7 +62,7 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 
 ### Debug panel
 
-16. The F3 panel's **Brute** state also shows "leaping" and "noticing" (*builder's call*).
+16. The F3 panel's **Brute** state also shows "leaping" and "noticing" (*builder's call*). The panel also shows the **Brute**'s feet height (like the **Character**'s) and a "pinned: yes/no" line for the **Character** (v1.1, so the leap peak, the pinned moment and an overlap from above can be read).
 
 ## What changes in 004
 
