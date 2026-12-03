@@ -4,7 +4,7 @@
  * never counts as "blocked" (that would make it jump at the player).
  */
 import RAPIER from "@dimforge/rapier3d-compat";
-import { CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
+import { BODY_HEIGHT, CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
 import type { Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
 import type { Simulation } from "../simulation";
@@ -38,6 +38,8 @@ const SETTLE_LIFT = 0.02;
 const MOVE_EPSILON = 1e-6;
 /** The Character changed the leap's move by more than this (metres): the leap came down on it. */
 const CHARACTER_CONTACT = 1e-4;
+/** How far above the Character's head the Brute's feet rest while it pins it (metres). */
+const PIN_HEAD_CLEARANCE = 0.02;
 /** The flight path is swept with a slightly thinner capsule, so grazing a box edge does not cancel a leap. */
 const PATH_RADIUS_SHARE = 0.9;
 /** Path points this close above the target height are the touchdown itself and are not checked. */
@@ -235,8 +237,9 @@ export class BruteBody {
     return !this.pinMissed && player.grounded && this.verticalSpeed <= 0 && feetY >= player.position.y;
   }
 
-  /** The leap ends on the Character: it stops where it touched; that is not a landing of its own (no ring). */
+  /** The leap ends on the Character: it settles on top of it; that is not a landing of its own (no ring). */
   private endFlight(): void {
+    this.settleOnCharacter();
     this.leapFlight = null;
     this.droppingFromPin = true;
     this.pinDropLeft = PIN_DROP_GRACE;
@@ -246,7 +249,24 @@ export class BruteBody {
     this.airTime = 0;
   }
 
-  private walk(intent: BodyIntent, dt: number): boolean {
+  /**
+   * Spec 005 item 9: the pinned Character is under the Brute. The touch that starts a pin can be the Brute's rounded
+   * bottom on the Character's shoulder, about 1 m to the side, so the Brute first rises until its feet are on the
+   * Character's head (the Character solid), then slides over it (the Character not in the way at that height).
+   */
+  private settleOnCharacter(): void {
+    const player = this.sim.state.position;
+    const from = this.body.translation();
+    const onHead = player.y + BODY_HEIGHT / 2 + PIN_HEAD_CLEARANCE + BRUTE.height / 2;
+    const up = this.computeMove({ x: 0, y: Math.max(0, onHead - from.y), z: 0 }, true);
+    const across = this.computeMove({ x: player.x - from.x, y: 0, z: player.z - from.z }, false);
+    this.body.setTranslation({ x: from.x + across.x, y: from.y + up.y, z: from.z + across.z }, true);
+    syncCollisionLookup(this.sim.physics.world);
+  }
+
+  private walk(wanted: BodyIntent, dt: number): boolean {
+    // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
+    const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
     if (this.droppingFromPin) {
       this.pinDropLeft -= dt;
       const standsElsewhere = this.groundedNow && !this.onCharacterNow;

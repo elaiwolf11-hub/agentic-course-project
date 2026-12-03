@@ -139,6 +139,24 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(events.some((e) => e.knockedBack)).toBe(true);
   });
 
+  it("while pinned the Brute is on top of the Character: centred over it, feet on its head (item 9)", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    let checked = 0;
+    for (let i = 0; i < 180; i++) {
+      act(f);
+      if (!f.sim.state.pinned) continue;
+      const p = f.sim.state.position;
+      const headTop = p.y + BODY_HEIGHT / 2;
+      expect(flat(f.combat.brute!.position, p)).toBeLessThan(0.3);
+      expect(feet(f)).toBeGreaterThanOrEqual(headTop - 0.05);
+      expect(feet(f)).toBeLessThan(headTop + 0.3);
+      expect(gap(f)).toBeGreaterThanOrEqual(-0.05);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+
   it("afterwards the Brute is on the ground about where the Character stood", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);

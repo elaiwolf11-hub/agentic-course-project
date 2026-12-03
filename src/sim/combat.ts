@@ -15,7 +15,7 @@ import {
   type Vec3,
 } from "./attacks";
 import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE, SLASH_LAUNCH_HEIGHT } from "./combatConfig";
-import { BruteActor, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
+import { BruteActor, pinPush, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
 import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
 import {
   bruteGone,
@@ -326,14 +326,15 @@ export class Combat {
     this.actor?.setPinning(false);
   }
 
-  /** `forced`: the pinned Character is under the Brute, so the shockwave always reaches it. */
+  /** `forced`: the pinned Character is under the Brute, so the shockwave always reaches it, pushed the way the Brute leapt. */
   private shockwave(landing: Vec3, forced = false): Partial<CombatEvents> {
     const player = this.sim.state.position;
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
     const hitCharacter = forced || (shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free));
     if (hitCharacter) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.shockwaveDamage);
-      this.sim.knockback(shockwavePush(landing, player));
+      const push = forced && this.actor ? pinPush(this.actor.facing) : shockwavePush(landing, player);
+      this.sim.knockback(push);
     }
     const distance = Math.hypot(player.x - landing.x, player.y - landing.y, player.z - landing.z);
     const cameraShake = Math.max(0, 1 - distance / BRUTE_TUNING.cameraShakeRadius);

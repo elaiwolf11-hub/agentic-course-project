@@ -78,6 +78,14 @@ export function shockwavePush(landing: Vec3, player: Vec3): Vec3 {
 }
 
 /**
+ * Spec 005 item 9: the push that ends a pin. The Brute is right over the Character, so "away from the landing" has
+ * no direction: the Character is thrown on the way the Brute was leaping, with the shockwave's speed and lift.
+ */
+export function pinPush(facing: Vec2): Vec3 {
+  return { x: facing.x * KNOCKBACK_SPEED, y: KNOCKBACK_LIFT, z: facing.z * KNOCKBACK_SPEED };
+}
+
+/**
  * Spec 005 item 14: the push a strike (or the reach-up punch) gives the Character: about 8 m, with more lift
  * than the shockwave. Away from the Brute's centre, flat; right on the centre, the way the Brute faces.
  */
