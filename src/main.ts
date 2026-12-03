@@ -10,11 +10,12 @@ import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { Combat, type Aim } from "./sim/combat";
-import { combatDebugLines } from "./sim/combatReadout";
+import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
 import { createSimulation } from "./sim/simulation";
+import type { CameraView } from "./sim/sight";
 
 const MAX_FRAME_SECONDS = 0.1; // avoids a long catch-up after the tab was in the background
 const FIELD_OF_VIEW = 70;
@@ -27,6 +28,12 @@ function readAim(camera: THREE.Camera): Aim {
   return { origin: { x: o.x, y: o.y, z: o.z }, direction: { x: d.x, y: d.y, z: d.z } };
 }
 
+/** What the camera shows, for the Ninja's "seen" test (spec 006 item 7): the real screen shape. */
+function readView(camera: THREE.PerspectiveCamera): CameraView {
+  const aim = readAim(camera);
+  return { origin: aim.origin, forward: aim.direction, halfFovY: THREE.MathUtils.degToRad(camera.fov / 2), aspect: camera.aspect };
+}
+
 function requireElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing #${id} element in index.html`);
@@ -36,6 +43,8 @@ function requireElement<T extends HTMLElement>(id: string): T {
 async function main(): Promise<void> {
   const canvas = requireElement<HTMLCanvasElement>("app");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.shadowMap.enabled = true; // spec 006 item 5
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
   const rig = new CameraRig(camera);
@@ -45,7 +54,7 @@ async function main(): Promise<void> {
   const sim = await createSimulation();
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
-  const combat = new Combat(sim);
+  const combat = new Combat(sim, { withNinja: true });
   const controls = new CombatControls(canvas, window);
   const view = new CombatView(scene, character, {
     health: {
@@ -56,6 +65,7 @@ async function main(): Promise<void> {
     },
     runOver: requireElement("run-over"),
     spawnPaused: requireElement("spawn-paused"),
+    ninjaSpawnPaused: requireElement("ninja-spawn-paused"),
   });
 
   const resize = (): void => {
@@ -76,6 +86,7 @@ async function main(): Promise<void> {
   let last = performance.now();
   let previous = sim.state.position;
   let previousBrute = combat.brute?.position ?? null;
+  let previousNinja = combat.ninja?.position ?? null;
   let heading = 0;
 
   const frame = (now: number): void => {
@@ -87,12 +98,14 @@ async function main(): Promise<void> {
     while (accumulator >= FIXED_DT) {
       previous = sim.state.position;
       previousBrute = combat.brute?.position ?? null;
+      previousNinja = combat.ninja?.position ?? null;
       const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
-      const actions = controls.read(rig.yaw, readAim(camera));
+      const actions = { ...controls.read(rig.yaw, readAim(camera)), view: readView(camera) };
       sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
-      view.onEvents(events, combat.brute?.position ?? null);
+      view.onEvents(events, combat.brute?.position ?? null, combat.ninja?.position ?? null);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
+      if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {
         previous = sim.state.position;
         course = initialCourseProgress(course.timer.best);
@@ -118,13 +131,16 @@ async function main(): Promise<void> {
     character.group.rotation.y = heading;
 
     rig.follow(sim, character.group.position);
-    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned);
+    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja);
     camera.position.add(shake);
     renderer.render(scene, camera);
     camera.position.sub(shake); // the aim ray uses the steady camera
     courseHud.render(course.timer);
     fps.tick(now);
-    debugPanel.tick(now, sim.state, rig.yaw, () => combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned));
+    debugPanel.tick(now, sim.state, rig.yaw, () => [
+      ...combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned),
+      ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
+    ]);
   };
   requestAnimationFrame(frame);
 }
