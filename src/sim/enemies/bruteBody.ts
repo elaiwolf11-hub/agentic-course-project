@@ -56,6 +56,8 @@ const SUPPORT_PROBE = 0.05;
  * Still on the Character after these seconds (its push was blocked by a box face), it steps off like from a walk.
  */
 const PIN_DROP_GRACE = 0.1;
+/** The longest the straight drop after a pin lasts, in seconds: caught on an edge, it moves on its own again. */
+const PIN_DROP_MAX = 1;
 
 export class BruteBody {
   private readonly body: RAPIER.RigidBody;
@@ -277,7 +279,9 @@ export class BruteBody {
     if (this.droppingFromPin) {
       this.pinDropLeft -= dt;
       const standsElsewhere = this.groundedNow && !this.onCharacterNow;
-      if (standsElsewhere || (this.pinDropLeft <= 0 && this.onCharacterNow)) this.droppingFromPin = false;
+      const stillOnCharacter = this.pinDropLeft <= 0 && this.onCharacterNow;
+      const tooLong = this.pinDropLeft <= PIN_DROP_GRACE - PIN_DROP_MAX;
+      if (standsElsewhere || stillOnCharacter || tooLong) this.droppingFromPin = false;
     }
     // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
     const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
