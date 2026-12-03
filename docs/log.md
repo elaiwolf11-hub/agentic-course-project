@@ -473,6 +473,13 @@ One entry per agent run, written as it happens.
 - **Produced:** the tester reported 43 checks plus runnable scripts in its own folder. The 005 status is PENDING (run 0). Its world reader now tracks both figures frame by frame and was tried on the 004 build. Nothing is verified yet, because 005 is not built.
 - **Accepted / rejected:** accepted. Next: the build, in a fresh builder session (hand-over below).
 
+## 2026-12-03 · Run 60 · Fresh 005 builder: spec v1.1, the overlap fix, the plan
+
+- **Goal:** start the 005 build from the hand-over below: settle the open F3 question, fix the overlap bug first, plan the rest.
+- **Prompt / spec:** the executor build loop, [spec 005](specs/005-brute-feel.md), the hand-over section below.
+- **Produced:** the user chose "Add both lines": spec 005 v1.1 adds the **Brute** feet height and a "pinned: yes/no" line to the F3 panel (item 16). The overlap fix: `syncCollisionLookup` in `src/sim/world.ts` steps the world after every body move (zero gravity, only kinematic and fixed bodies, so nothing moves; a new test checks that). Both overlap tests pass as plain tests; suite 172 pass. The build plan is in `docs/superpowers/plans/2026-12-03-brute-feel.md`.
+- **Accepted / rejected:** accepted. The tester's checks were written for v1, so a fresh write-checks session must update them before any verify round; the app would not start it from a builder turn, so it waits for the user.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
