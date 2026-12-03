@@ -46,6 +46,9 @@ export interface Target {
   readonly halfHeight: number;
 }
 
+/** Metres of slack on the punch's height check (spec 005 item 10: the punch works from the Brute's head). */
+const PUNCH_HEIGHT_SLACK = 0.1;
+
 /** The ids of every target a punch from `origin` (the Character's centre) facing `facing` reaches. */
 export function punchTargets(origin: Vec3, facing: Vec2, targets: readonly Target[]): number[] {
   const minFacingDot = Math.cos(PUNCH_HALF_ANGLE);
@@ -55,7 +58,8 @@ export function punchTargets(origin: Vec3, facing: Vec2, targets: readonly Targe
       const dz = t.position.z - origin.z;
       const distance = Math.hypot(dx, dz);
       if (distance - t.radius > PUNCH_REACH) return false;
-      if (Math.abs(t.position.y - origin.y) > t.halfHeight + BODY_HEIGHT / 2) return false;
+      // The slack lets a Character standing on top of a target (with the physics contact gap) still reach it.
+      if (Math.abs(t.position.y - origin.y) > t.halfHeight + BODY_HEIGHT / 2 + PUNCH_HEIGHT_SLACK) return false;
       if (distance <= t.radius) return true; // already touching
       return (dx * facing.x + dz * facing.z) / distance >= minFacingDot;
     })

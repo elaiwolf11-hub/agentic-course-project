@@ -96,6 +96,11 @@ export class BruteBody {
     return this.blockedNow;
   }
 
+  /** The Character stands on its head. */
+  get carriesCharacter(): boolean {
+    return this.sim.isStandingOn(this.collider);
+  }
+
   /** In the air on a leap. */
   get leaping(): boolean {
     return this.leapFlight !== null;
@@ -219,12 +224,24 @@ export class BruteBody {
 
   /** Moves the body for real: the Character is solid, so the Brute never ends up inside it. */
   private moveBody(desired: Vec3): Vec3 {
-    const move = this.computeMove(desired, true);
+    const move = this.carriesCharacter ? this.moveWithRider(desired) : this.computeMove(desired, true);
     const from = this.body.translation();
     this.body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
     syncCollisionLookup(this.sim.physics.world);
     this.groundedNow = this.controller.computedGrounded();
     return move;
+  }
+
+  /**
+   * Spec 005 item 12: a Character on its head rides along like on a moving platform. It is moved first by the
+   * Brute's own move; if nothing stopped it, the Brute follows the same way. If something stopped the rider (a
+   * ceiling), the rider is solid for the Brute again, so they never end up inside each other.
+   */
+  private moveWithRider(desired: Vec3): Vec3 {
+    const own = this.computeMove(desired, false);
+    const rode = this.sim.carry(own, this.collider);
+    const followed = Math.hypot(rode.x - own.x, rode.y - own.y, rode.z - own.z) <= CHARACTER_CONTACT;
+    return followed ? own : this.computeMove(desired, true);
   }
 
   private trackLanding(dt: number): boolean {

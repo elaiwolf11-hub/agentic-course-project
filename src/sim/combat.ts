@@ -287,8 +287,8 @@ export class Combat {
       this.startPin();
       return { struck: result.struck, strikeHit: false };
     }
-    let events: Partial<CombatEvents> = { struck: result.struck, strikeHit: result.strikeHit };
-    if (result.strikeHit) {
+    let events: Partial<CombatEvents> = { struck: result.struck || result.reachedUp, strikeHit: result.strikeHit || result.reachUpHit };
+    if (result.strikeHit || result.reachUpHit) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
       this.sim.knockback(strikePush(this.actor.position, this.sim.state.position, this.actor.facing));
       events = { ...events, knockedBack: true };

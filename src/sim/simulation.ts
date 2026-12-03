@@ -80,6 +80,8 @@ export class Simulation {
   /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
   private knockbackLeft = 0;
   private pinnedNow = false;
+  /** The collider the Character stands on (its footing), or null in the air. */
+  private standingOnHandle: number | null = null;
   /** Enemy bodies: solid for the Character, but camera and slash rays pass through them. */
   private readonly enemyColliders = new Set<number>();
   private readonly startPosition: Vec3;
@@ -137,6 +139,27 @@ export class Simulation {
     this.knockbackLeft = 0;
     this.dash = { ...this.dash, remaining: 0 };
     this.publishState();
+  }
+
+  /** It stands on this collider (spec 005 item 12: a Brute carries a Character standing on its head). */
+  isStandingOn(collider: RAPIER.Collider): boolean {
+    return this.groundedNow && this.standingOnHandle === collider.handle;
+  }
+
+  /**
+   * Spec 005 item 12: moves the Character by `delta` with the body carrying it, like a moving platform. The carrier
+   * itself is ignored (it moves the same way right after); anything else still stops the Character. Returns the
+   * move the Character really made.
+   */
+  carry(delta: Vec3, carrier: RAPIER.Collider): Vec3 {
+    const { controller, characterCollider, body, world } = this.stage;
+    controller.computeColliderMovement(characterCollider, delta, undefined, undefined, (other) => other.handle !== carrier.handle);
+    const move = controller.computedMovement();
+    const from = body.translation();
+    body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
+    syncCollisionLookup(world);
+    this.publishState();
+    return { x: move.x, y: move.y, z: move.z };
   }
 
   unpin(): void {
@@ -256,7 +279,9 @@ export class Simulation {
     syncCollisionLookup(this.stage.world);
     // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom
     // rests on it from the side; only count it when the middle of the Character is (about) over the surface.
-    const grounded = controller.computedGrounded() && this.hasFooting();
+    const footing = this.footing();
+    const grounded = controller.computedGrounded() && footing !== null;
+    this.standingOnHandle = grounded ? footing : null;
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
@@ -271,7 +296,7 @@ export class Simulation {
    * from the centre. Resting on an edge with the middle past it does not count, so the Character
    * slides off. The column is a little wider than the strip of edge too flat to slide off.
    */
-  private hasFooting(): boolean {
+  private footing(): number | null {
     const centre = this.stage.body.translation();
     const hit = this.stage.world.castShape(
       centre,
@@ -285,7 +310,7 @@ export class Simulation {
       undefined,
       this.stage.characterCollider,
     );
-    return hit !== null;
+    return hit ? hit.collider.handle : null;
   }
 
   /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */

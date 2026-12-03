@@ -10,7 +10,7 @@ import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
 import { leapWindowOk, solveLeap } from "./leap";
 
 /** What the F3 panel and the player see the Brute doing ("leaping": the crouch, the flight and the pin). */
-export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping";
+export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping" | "noticing";
 
 export interface BruteStepResult {
   /** The wind-up ended and the strike landed this step. */
@@ -21,6 +21,9 @@ export interface BruteStepResult {
   readonly landedAt: Vec3 | null;
   /** Its leap came down on the Character this step (spec 005 item 9). */
   readonly landedOnCharacter: boolean;
+  /** The reach-up punch went off this step, and whether the Character was still on its head (spec 005 item 11). */
+  readonly reachedUp: boolean;
+  readonly reachUpHit: boolean;
 }
 
 /** How far down to look for the ground or box top under a Character in the air, in metres. */
@@ -89,6 +92,7 @@ export class BruteActor {
 
   get state(): BruteStateLabel {
     if (this.brain.mode === "windingUp") return "winding up";
+    if (this.brain.mode === "reachingUp") return "noticing";
     if (this.pinningNow || this.brain.mode === "crouching" || this.brain.mode === "leaping") return "leaping";
     if (!this.body.grounded) return "jumping";
     return this.brain.mode === "leaving" ? "leaving" : "chasing";
@@ -96,7 +100,8 @@ export class BruteActor {
 
   /** How far the visible wind-up has gone, 0 to 1 (0 when not winding up). */
   get windUp(): number {
-    return this.brain.mode === "windingUp" ? 1 - this.brain.timer / BRUTE_TUNING.windUp : 0;
+    const winding = this.brain.mode === "windingUp" || this.brain.mode === "reachingUp";
+    return winding ? 1 - this.brain.timer / BRUTE_TUNING.windUp : 0;
   }
 
   /** Feet height above the ground plane, in metres. */
@@ -144,6 +149,7 @@ export class BruteActor {
       playerGrounded: player.grounded,
       spawnPoint: this.spawnPoint,
       leapTarget: this.leapTarget(player, dt),
+      playerOnHead: this.body.carriesCharacter,
     };
     const { brain, intent } = stepBrain(this.brain, perception, dt);
     this.brain = brain;
@@ -155,6 +161,8 @@ export class BruteActor {
       strikeHit: intent.strike && inStrikeReach(this.body.position, player.position),
       landedAt: landed ? this.body.position : null,
       landedOnCharacter,
+      reachedUp: intent.reachUp,
+      reachUpHit: intent.reachUp && this.body.carriesCharacter,
     };
   }
 

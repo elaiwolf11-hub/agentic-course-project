@@ -34,6 +34,8 @@ export const BRUTE_TUNING = {
   /** Spec 005: a strike that hits throws the Character about 8 m (m/s along the ground, m/s up). */
   punchKnockbackSpeed: 18,
   punchKnockbackLift: 8,
+  /** Spec 005 item 11: seconds a Character stands on its head before it notices and winds up the reach-up punch. */
+  headNotice: 1,
   /** Spec 005: the leap, its long-range attack and its way to close distance. */
   leap: {
     /** Flat distance window to the Character, in metres. */
