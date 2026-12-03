@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.4 approved by the user on 2026-12-03 (v1.4: the section "Readings (v1.4)" settles ten lines that read two ways; the user chose "Approve all"). v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -148,6 +148,21 @@ Settled with the user on 2026-12-03:
 - **Reach-up punch direction:** away from the **Brute**'s centre, flat; if the **Character** is right on the centre, the way the **Brute** faces.
 - **"Reachable" when leaving:** the same test 004 uses to come again; nothing new.
 - **Shockwave line:** only what the straight line actually crosses blocks it; a roof above the line does not. A **Character** standing on a box lower than about 1 m counts as behind a step.
+
+## Readings (v1.4)
+
+Ten lines that read two ways, settled by the user on 2026-12-03 ("Approve all").
+
+1. **Pin or side hit near the peak height:** what actually touches decides, not a height comparison on paper. The **Brute**'s feet coming down on the **Character**'s head or shoulders is a pin; a touch on its side is a side hit.
+2. **The side touch is the hit:** at the touch the **Character** takes 10 damage and the shockwave's push, wherever the **Brute** ends up afterwards.
+3. **Landing accuracy after a side hit:** criterion 5's "within about 1 m" does not apply. The **Brute** ends where the blocked arc leaves it.
+4. **The push of a side hit and of a pin's end:** the same push as an ordinary leap shockwave, with its lift.
+5. **"From above":** the **Brute**'s feet come down on the **Character**'s head or shoulders and it ends up on top. A touch on the side is never a pin.
+6. **One leap hits at most once:** after a side hit, the leap's own landing (for example on the box top beside the **Character**) shows its ring but does nothing more.
+7. **"First touches down" (criterion 5, item 7):** the first physical contact: its feet stop falling on the ground, a box top or the **Character**.
+8. **Pin damage (criterion 6):** the 10 HP comes after the pinned moment, as the push starts.
+9. **"Comes down where the Character stood" (item 9):** within about 1 m of the spot, like leap accuracy.
+10. **The reach-up punch (item 14):** only the distance counts (about 12 m flat on open ground); how strong the push is does not.
 
 ## Left to the builder
 
