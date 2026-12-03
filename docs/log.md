@@ -480,6 +480,27 @@ One entry per agent run, written as it happens.
 - **Produced:** the user chose "Add both lines": spec 005 v1.1 adds the **Brute** feet height and a "pinned: yes/no" line to the F3 panel (item 16). The overlap fix: `syncCollisionLookup` in `src/sim/world.ts` steps the world after every body move (zero gravity, only kinematic and fixed bodies, so nothing moves; a new test checks that). Both overlap tests pass as plain tests; suite 172 pass. The build plan is in `docs/superpowers/plans/2026-12-03-brute-feel.md`.
 - **Accepted / rejected:** accepted. The tester's checks were written for v1, so a fresh write-checks session must update them before any verify round; the app would not start it from a builder turn, so it waits for the user.
 
+## 2026-12-03 · Run 61 · 005 built: leap, pin, head, knockback, step-off, box-blocked shockwave, F3, poses
+
+- **Goal:** build spec 005 v1.1 from the plan, then pass the pre-tester gate.
+- **Prompt / spec:** the executor build loop, [spec 005](specs/005-brute-feel.md) v1.1, `docs/superpowers/plans/2026-12-03-brute-feel.md`.
+- **Produced:**
+  - The leap: a solved physics arc (`src/sim/enemies/leap.ts`), crouch, no steering, the path check, aim at the surface under the **Character**, an 8 s cooldown.
+  - The pin and the forced shockwave: a pinned **Character** cannot move or act.
+  - The head: no damage, the 1 s notice, the reach-up punch, the rider moves with the **Brute**.
+  - Punch knockback of about 8 m. The leaving fix.
+  - Step-off when it walks onto the **Character**. A box between the landing and the **Character** blocks the shockwave (1 m above the landing, to its waist).
+  - F3 lines "Brute feet height" and "pinned". The crouch, reach-up and pressed-down poses: `docs/evidence/005-builder/poses.png`.
+- **004 test changed (the user's call, "Leave leaps out"):** in `tests/brute-chase.test.ts` the 004 hop-height check skips airborne stretches labelled "leaping". A leap is 4 to 5 m by design, not a hop.
+- **Pre-tester gate:** `/code-review` at high found 6 issues. 5 were fixed with tests first:
+  - A **Character** in the air at touchdown was pinned.
+  - The leap path check skipped the climb.
+  - The **Brute** could stay on a pinned **Character** pushed into a box face.
+  - The reach-up strike was drawn from frame state.
+  - Tests were missing for the first and third cases.
+  One finding was not reachable: the cooldown is spent only when the body is grounded, the same flag it launches on. Player-side tests were added for criteria 2, 3 and 7. Suite: 227 pass; `tsc` clean; `init.ps1` OK.
+- **Accepted / rejected:** built, not verified. Next: the user plays it. Then a fresh write-checks session updates the checks to v1.1. Then the verify rounds.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
