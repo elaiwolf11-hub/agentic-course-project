@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.3, waiting for the user's OK (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -139,7 +139,8 @@ Settled with the user on 2026-12-03:
 ## Builder's calls (from the review; approved by the user with the spec)
 
 - **No leap while the Character is on its head:** it is inside 5 m flat, so item 4 already rules it out.
-- **Pin:** applies whenever the leaping **Brute** comes down on the **Character**, on the ground or on a box top. A **Character** in the air at touchdown is not pinned; the shockwave rules decide what happens to it.
+- **Pin:** applies whenever the leaping **Brute** comes down on the **Character** from above, on the ground or on a box top. A **Character** in the air at touchdown is not pinned; the shockwave rules decide what happens to it.
+- **Too high to come down on (v1.3, the user's call):** the leap is a fixed attack and does not rise higher for a high target. When the **Character**'s head is above the leap's peak (for example standing on the 3 m box: head at about 4.8 m, peak about 4.5 m), the **Brute** still leaps if item 6 allows it, but it cannot come down on top: it hits the **Character**'s side. That is a shockwave hit (10 damage and the shockwave's push), not a pin, and the **Brute** lands where the arc takes it.
 - **Leaping down:** it also leaps at a **Character** lower than itself (for example from a 3 m box to the ground). The peak is always about 4 to 5 m above its take-off.
 - **Crouch:** the target and the 5 to 15 m window are checked again at take-off. If they no longer hold (the **Character** came within 5 m, left 15 m, or the path got blocked), it does not leap, and the leap stays ready.
 - **Cooldown:** the 8 s counts from take-off. A leap that never took off does not spend it. Leaving does not reset it.
