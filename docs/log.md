@@ -568,6 +568,20 @@ One entry per agent run, written as it happens.
   - **Tests:** a side hit on the 3 m box top hits once, in the air, and never pins. The 004 box-landing test now accepts the hit at the touch (the v1.4 reading moved it).
 - **Accepted / rejected:** built. Suite 235 pass, `tsc` clean, `init.ps1` OK. Next: a fresh write-checks session for v1.4, then verify run 3 (the last allowed).
 
+## 2026-12-03 · Run 68 · Write-checks v1.4; verify run 3 waits for the user
+
+- **Goal:** update the tester's checks to spec v1.4, then start verify run 3 (the last allowed).
+- **Prompt / spec:** a fresh Opus tester write-checks session for [spec 005](specs/005-brute-feel.md) v1.4.
+- **Produced:**
+  - **Write-checks v1.4:** 46 checks; status stays PENDING. The wording file has 3 new two-way lines, all about the pin's edges:
+    1. Feet land on the head or a shoulder, then the **Brute** slides off and never ends up on top: a pin (reading 1) or not (reading 5)?
+    2. "The same push as an ordinary leap shockwave": the same distance (about 4 m), or the same kind of push whose distance may differ?
+    3. "And it ends up on top": right at the touch, or at any point after it?
+  - The other 10 lines it lists were decided by the user earlier; 3 of them still read the old way in the spec text (criterion 3 says 8 m, item 7 says the spot under the airborne **Character**, item 12 says it rides).
+  - **Verify run 3 is not started.** The app refuses to start a session on an automated turn (this turn began when write-checks finished), and it cannot make a start card for the tester folder. It needs one line from the user in the builder chat: "Start verify 3".
+  - **Spec 006 draft:** [docs/specs/006-ninja.md](specs/006-ninja.md), open questions at the top. Not committed (kept out of the 005 PR), not built, no tester.
+- **Accepted / rejected:** waiting for the user. Not changed: the 3 new wording lines (the spec changes only with the user's OK).
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
