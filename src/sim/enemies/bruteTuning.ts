@@ -34,6 +34,20 @@ export const BRUTE_TUNING = {
   /** Spec 005: a strike that hits throws the Character about 8 m (m/s along the ground, m/s up). */
   punchKnockbackSpeed: 18,
   punchKnockbackLift: 8,
+  /** Spec 005: the leap, its long-range attack and its way to close distance. */
+  leap: {
+    /** Flat distance window to the Character, in metres. */
+    minRange: 5,
+    maxRange: 15,
+    /** Seconds from one take-off to the next. */
+    cooldown: 8,
+    /** Metres above take-off that the arc peaks at (the flown arc is a little higher, under 5 m). */
+    peak: 4.3,
+    /** Seconds of visible crouch before take-off. */
+    crouch: 0.3,
+    /** It does not leap to a spot more than this many metres above its feet. */
+    maxRise: 4,
+  },
 } as const;
 
 export const BRUTE: EnemyDefinition = {
