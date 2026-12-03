@@ -54,6 +54,8 @@ const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
 const SETTLE_LIFT = 0.02;
 /** If the controller allowed less than this share of the wanted move on an axis, that axis counts as blocked. */
 const BLOCKED_FRACTION = 0.5;
+/** How far off a steep contact a blocked fall is moved, so the slide along it is not blocked too (metres). */
+const SLIDE_CLEARANCE = 0.02;
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
@@ -268,10 +270,9 @@ export class Simulation {
   }
 
   private moveCharacter(dt: number): void {
-    const { controller, characterCollider } = this.stage;
+    const { controller } = this.stage;
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
-    controller.computeColliderMovement(characterCollider, desired);
-    const move = controller.computedMovement();
+    const move = this.slideOffSteepContact(desired, this.computeMove(desired));
 
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
@@ -289,6 +290,46 @@ export class Simulation {
     // so a tiny difference must not count; that used to stop jumps against a wall.)
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     this.groundedNow = grounded;
+  }
+
+  private computeMove(desired: Vec3): Vec3 {
+    const { controller, characterCollider } = this.stage;
+    controller.computeColliderMovement(characterCollider, desired);
+    const move = controller.computedMovement();
+    return { x: move.x, y: move.y, z: move.z };
+  }
+
+  /**
+   * Rapier stops, and does not slide, a straight-down move against a contact steeper than the climb
+   * angle (the rounded side of a Brute's head). With the middle past the edge the footing check says
+   * "in the air", so the Character would hang there for good. When most of a fall is blocked, move
+   * along the contact instead: the blocked part of the move is dropped, so the Character slides off.
+   */
+  private slideOffSteepContact(desired: Vec3, move: Vec3): Vec3 {
+    if (desired.y >= 0 || move.y < desired.y * BLOCKED_FRACTION) return move;
+    const normal = this.steepestContactNormal();
+    if (!normal) return move;
+    const into = desired.x * normal.x + desired.y * normal.y + desired.z * normal.z;
+    if (into >= 0) return move;
+    // Along the surface, lifted a hair off it: a move exactly along it still counts as blocked.
+    const lift = SLIDE_CLEARANCE - into;
+    const along = { x: desired.x + lift * normal.x, y: desired.y + lift * normal.y, z: desired.z + lift * normal.z };
+    return this.computeMove(along);
+  }
+
+  /** The contact normal (pointing up, away from the surface) of the last move's steepest contact, if any. */
+  private steepestContactNormal(): Vec3 | null {
+    const { controller } = this.stage;
+    let best: Vec3 | null = null;
+    for (let i = 0; i < controller.numComputedCollisions(); i++) {
+      const hit = controller.computedCollision(i);
+      if (!hit) continue;
+      const sign = hit.normal1.y < 0 ? -1 : 1;
+      const n = { x: hit.normal1.x * sign, y: hit.normal1.y * sign, z: hit.normal1.z * sign };
+      if (Math.hypot(n.x, n.z) < 1e-3) continue;
+      if (!best || n.y < best.y) best = n;
+    }
+    return best;
   }
 
   /**
