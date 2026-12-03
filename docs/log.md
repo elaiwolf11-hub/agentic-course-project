@@ -450,3 +450,18 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the four open questions (2a, 2b, 2c, D) with recommended answers, shown to the user as a picture of each case.
 - **Produced:** [spec 005](specs/005-brute-feel.md) v1: a leap landing makes the shockwave; no leap when the path is blocked or the spot is more than about 4 m up, the leap stays ready; it lands within about 1 m of where the **Character** stood at take-off; the **Character** rides on its head. The `feature_list.json` entry `005-brute-feel` is added.
 - **Accepted / rejected:** approved by the user ("Yes to all"), including the builder's calls. Next: the tester's write-checks session (Opus) and the build plan.
+
+
+## 2026-12-03 · Run 57 · Tester write-checks for spec 004 v1.2: the step-off check
+
+- **Goal:** bring the tester's stored 004 checks in line with spec 004 v1.2 (a step off an edge is not a landing), so a later 004 re-check judges the rule the user gave.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `004-combat-brute` at `f86ae88`, with the full tester rules list (08:19 to 08:21 UTC).
+- **Produced:** the tester reported that the 004 checks now follow v1.2: a ring, damage or push on a step-off fails, and its landing analyser tags each event as a jump, a step-off or unclear. No verify run was done, and the 004 status stays PASS (run 3).
+- **Accepted / rejected:** accepted. 004 needs no further tester round.
+
+## 2026-12-03 · Run 58 · PR 4 opened for spec 004
+
+- **Goal:** close spec 004 (build loop step 7).
+- **Prompt / spec:** the `pr-evidence` template, with the user's OK to push.
+- **Produced:** [PR 4](https://github.com/elaiwolf11-hub/agentic-course-project/pull/4), `feat/004-combat-brute` into `main`, opened 08:25 UTC. It links the three tester verdicts and names the two known issues that went to spec 005.
+- **Accepted / rejected:** open, not merged. The builder never merges it; the user decides.
