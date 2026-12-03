@@ -1,0 +1,151 @@
+# 005 · Brute feel: the leap, the head, the knockback
+
+Status: draft, waiting for the user's OK. Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03. Open questions are marked **Open** with a recommended answer; nothing is built until the user answers them and approves this spec.
+Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
+Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
+
+## Why
+
+The user played 004. The **Brute** walks at you like a slow wall. The user wants it to feel strong: it leaps at you from far away, its hits throw you, you can jump on its head to dodge it, and a box between you and its landing protects you. After 005 the **Brute** is finished; only number tuning, the real model and later systems remain.
+
+Two bugs from 004 are fixed here first, each from a failing test: the **Brute** and the **Character** end up inside each other, and a leaving **Brute** blocked by a platform it cannot clear jumps in place forever.
+
+The **Character** and **Enemies** are placeholder stickmen for now. Effects are described as a real anime model would show them (a pinned moment, being thrown), not as stickman tricks.
+
+## The overlap bug: what causes it
+
+Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
+
+- Rapier 0.21 keeps a lookup of where every body is, and refreshes it only in `world.step()`. The game calls `world.step()` once, when the **Stage** is built. After that, every body is moved with `setTranslation`, which never refreshes the lookup.
+- So a body that has moved is looked up where it was at build time. The **Brute** is created after the build, so it is never in the lookup at all.
+- Result: the **Character** walks straight through a standing **Brute** (0.95 m inside it in the test), and a **Brute** dropping off a box falls through a **Character** that has walked away from its start spot (0.64 m inside). 004's own overlap test missed it because its **Character** never left the start spot.
+- Static boxes and platforms are not affected: they never move, so the build-time lookup is right for them.
+- With the lookup refreshed, the same drop stops on the **Character**'s head and slides off its rounded top.
+
+**Contact design that follows:** refresh the lookup once every fixed step, after all bodies have moved. Then the two bodies are really solid for each other everywhere, and every contact below (standing on its head, it landing on you, stepping off onto you) is real physics contact, not a fix-up after the fact. The fix must not change how the **Character** moves on its own (all 001 to 003 tests still pass).
+
+## Behaviour
+
+### The two bodies
+
+1. The **Brute** and the **Character** are solid for each other everywhere on the **Stage**, from every side, including from above. They never end up inside each other.
+2. **Step-off onto the Character:** when the **Brute** walks off an edge and comes down on the **Character**, it is walking, not an attack: no pinned moment, no ring, no damage. It slides off and comes down beside the **Character** (pushed off to the side if it would otherwise stay balanced on the **Character**'s head, for example when wedged against a box face).
+
+### The leap
+
+3. The leap is the **Brute**'s long-range attack and its way to close distance. It leaps only while chasing (never while leaving or after giving up), whenever its leap is ready.
+4. **When:** the **Character** is between about 5 m and about 15 m away, measured flat. It never leaps inside about 5 m. After a leap it waits about 8 s before the next one. Between leaps it walks and hops boxes straight up as in 004.
+5. **How:** head-on and straight at the **Character**, never round anything. Before take-off it crouches for a short, visible moment (*builder's call:* about 0.3 s, so the player can read it). It aims at the spot where the **Character** is at take-off and flies there in one heavy arc that peaks a bit above 4 m. It does not steer in the air: a **Character** that moves after take-off can get out from under it.
+6. **Open (2b), when no arc reaches the Character:** too far (over 15 m), too high, or something (a platform, a roof) in the way of the arc.
+   *Recommended:* it checks the flight path before it leaps and leaps only when the path is clear and the spot is no more than about 4 m above its feet. Otherwise it does not leap: it walks and hops as in 004 (and gives up after about 4 s as in 004 if it still can't reach), and leaps as soon as a clear arc exists. Its leap stays ready, so it is not wasted. *The other way:* it leaps anyway, hits whatever is in the way, drops and keeps chasing. Simpler, but a **Brute** that smacks into platform edges looks broken.
+7. **Open (2c), where it lands:** the target is the spot where the **Character** is at take-off (the user confirmed this). If the **Character** is in the air at take-off, the target is the ground or box top under it (*builder's call*).
+   *Recommended number:* with a clear path, the **Brute** first touches down (on the ground, a box top or the **Character**) within about 1 m, measured flat, of the target spot.
+8. **Open (2a), does a leap landing make a shockwave?** 004 v1.2 says only the end of a jump the **Brute** took is a landing; a leap is a jump it took.
+   *Recommended, from the user's words ("a leap is him jumping at you so it makes sense"):* yes. A leap landing makes the same ring and the same shockwave as a jump landing: 10 damage and a push, within about 3 m flat and about 1.5 m of the landing height, blocked by a box (item 13).
+9. **Leap landing on the Character:** if the **Brute** comes down on the **Character**, the **Character** is pinned under it for a very short moment (about 0.2 s): it cannot move or act. Then the shockwave throws it clear (the same 10 damage and push, no extra damage), and the **Brute** comes down where the **Character** stood. The pinned moment shows as the **Character** pressed down under the weight.
+
+### Standing on its head
+
+10. Standing on the **Brute**'s head is a normal way to dodge it. Landing there does no damage and gives no bounce. The punch and the slash work from up there.
+11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it keeps doing what it was doing (a wind-up that had started swings at the air in front of it). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the punch knockback below. A **Character** that jumps off during the wind-up takes nothing.
+12. **Open (D), does the Character ride along?** If the **Brute** walks or hops while the **Character** stands on its head, does the **Character** move with it?
+   *Recommended:* yes, the **Character** rides along like on a moving platform, until it jumps off or is punched off. Without this, the **Brute** walks out from under the **Character** in a moment and the dodge the user described ("use it to outmaneuver him") hardly works. *The other way:* it does not ride; the **Brute** walks out from under it and the **Character** drops.
+
+### The shockwave and the knockback
+
+13. **A box blocks the shockwave:** draw a straight line from the landing spot, about 1 m above where the **Brute** landed, to the **Character**'s waist. If a box or a platform is in the way, the shockwave does nothing to the **Character**. A low step (under about 1 m) does not block it. The ring still shows either way.
+14. **Punch knockback:** a strike that hits throws the **Character** about 8 m, with more lift than the shockwave's push. The reach-up punch uses the same push, up and away from the **Brute**. The shockwave's own push stays as in 004 (about 4 m).
+
+### Leaving
+
+15. **Leaving bug fix:** a leaving **Brute** that cannot get past something on its way home jumps at it for about 4 s, then stops and stands where it is. It comes again (leaves the standing state) when the **Character** is reachable.
+
+### Debug panel
+
+16. The F3 panel's **Brute** state also shows "leaping" and "noticing" (*builder's call*).
+
+## What changes in 004
+
+| 004 | Now |
+|---|---|
+| Item 13 / criterion 7: moves toward the **Character** in a straight line at about 80% of its run speed, with no detour | Still head-on and straight, never a detour. It walks at about 80% between leaps; the leap (items 3 to 9) is much faster. |
+| Item 15: jumps straight up when a platform, a box or the **Character** above it blocks the line | Still true for boxes and platforms between leaps. A **Character** on its head is handled by items 10 to 12 instead. |
+| Item 15 / criterion 9: only the end of a jump it took is a landing | A leap landing is one too (if 2a is answered yes). The shockwave is now also blocked by a box (item 13). |
+| Item 14: a strike that hits takes 25 HP | It also throws the **Character** about 8 m (item 14). |
+| Item 16 / criterion 10: leaves and walks home | It no longer jumps in place forever on the way home (item 15). |
+| (Unstated in 004) the two bodies are solid for each other | Now true everywhere (items 1 and 2). |
+
+## Acceptance criteria
+
+Each one must be checkable and able to fail.
+
+1. The **Brute** and the **Character** never overlap by more than about 0.05 m, in all of these: the **Character** walking into a standing **Brute** anywhere on the **Stage**; the **Brute** walking into the **Character**; the **Brute** stepping off a 3 m box onto a **Character** standing just off its face; a leap landing on the **Character**.
+2. A step-off onto the **Character** makes no ring, takes no HP and gives no pinned moment. Within about 0.5 s the **Brute** is on the ground beside the **Character**.
+3. With the **Character** standing still on open ground 8 to 15 m away, flat, and its leap ready, the **Brute** shows a short crouch and leaps within about 1 s. It never leaps while the **Character** is within about 5 m. Two leaps are at least about 8 s apart. A leaving **Brute** does not leap.
+4. A leap peaks a bit above 4 m above its take-off height (about 4 to 5 m) and goes straight at the **Character**: seen from above, its path strays no more than about 1 m from the straight line to the target.
+5. With a clear path, a leap first touches down within about 1 m, flat, of where the **Character** stood at take-off. A **Character** that runs sideways right after take-off is not landed on (the shockwave rules still apply).
+6. A leap that lands on a standing **Character**: the **Character** cannot move for about 0.2 s, then takes 10 HP once and is pushed clear. Afterwards the **Brute** stands on the ground where the **Character** was.
+7. A leap landing within 3 m flat of the **Character**, at about the same height and with nothing in between, takes 10 HP and pushes it, like a jump landing (if 2a is yes).
+8. With the **Character** behind a box (the line from the landing to its waist goes through the box), a landing within 3 m takes nothing. Behind a step lower than about 1 m, it still takes 10 HP.
+9. The **Character** can stand on the **Brute**'s head. Landing there takes no HP and gives no bounce. For about 1 s the **Brute** does not react; then a reach-up wind-up is visible for about 0.6 s and the punch takes 25 HP and throws the **Character** off. Jumping off during the wind-up takes nothing. A punch and a slash from up there hit the **Brute**.
+10. A strike that hits throws the **Character** about 8 m flat (within 20%) and higher than a shockwave push does.
+11. A leaving **Brute** that cannot clear what is on its way home stops jumping after about 4 s and stands. When the **Character** comes to reachable ground, it chases again.
+12. The leap rules (when, where to, arc, cooldown), the box-blocks-shockwave line, the head notice and the knockback are plain logic with automated tests that run without a browser. All tests from 001 to 004 still pass, except where a row of "What changes in 004" replaces them.
+
+## Numbers
+
+All **Brute** numbers stay fixed and live in the one tuning file. The user tunes them after playing ("will test and feel it later").
+
+| What | Value |
+|---|---|
+| Leap range | about 5 m to about 15 m, flat |
+| Leap cooldown | about 8 s |
+| Leap peak | a bit above 4 m (about 4 to 5 m) above take-off |
+| Leap crouch before take-off | about 0.3 s (*builder's call*) |
+| Leap landing accuracy | within about 1 m flat of the target spot, clear path (**Open 2c**) |
+| Highest spot it leaps to | about 4 m above its feet (**Open 2b**) |
+| Pinned moment | about 0.2 s, no extra damage |
+| Head notice | about 1 s |
+| Reach-up punch | 0.6 s wind-up, 25 damage, punch knockback |
+| Punch knockback | about 8 m, more lift than the shockwave push |
+| Shockwave | as 004: 10 damage, about 3 m flat, about 1.5 m height, about 4 m push; now blocked by a box |
+| Shockwave-blocking line | from about 1 m above the landing spot to the **Character**'s waist; steps under about 1 m do not block |
+| Leaving, blocked | gives up jumping after about 4 s and stands |
+
+## Approaches
+
+How the leap gets built. The rest (the contact fix, head, knockback, box blocking, leaving fix) is the same in all three.
+
+1. **Physics arc (chosen by the user).** At take-off, work out the launch speed that lands on the target, then fly under gravity through the same physics body it walks with. Boxes and platforms stay solid all the way. Landing on the **Character** is real contact, which the lookup fix makes reliable. Trade-off: a graze on a box edge can shift the landing a little; the path check in 2b and the 1 m number in 2c bound it.
+2. **Scripted arc.** Play a fixed curve from take-off to the target with physics off. Always lands exactly, easy to shape, but it flies through platforms (breaks head-on, never through walls) and needs a fix-up after landing to avoid ending inside the **Character**, the same kind of patch that hid the overlap bug.
+3. **Boosted jump.** The current straight-up jump plus a push toward the **Character**. Smallest change, but no aiming: the distance varies, so "about 15 m" and the landing number cannot be tested.
+
+The user chose 1 on 2026-12-03, with three conditions: diagnose the overlap bug before writing the contact part (done above), settle 2a to 2c in this spec, and wait for the user's OK.
+
+## Decisions
+
+Settled with the user on 2026-12-03:
+
+- The leap is the **Brute**'s long-range attack and its way to chase ("it uses it to chase and counter zoning"; "it uses the leap as a transport method to chase you"). About 8 s between leaps, the user's starting value.
+- No leap inside about 5 m; aims at where the **Character** is at take-off; up to about 15 m; peak a bit above 4 m; head-on; still hops boxes between leaps ("Your assumptions are correct").
+- A leap that lands on you pins you for a very short moment, then the shockwave knocks you away ("it squishes for a very short moment and then the shockwave knocks you away").
+- A drop from a box is just walking: no pinned moment, no shockwave ("a drop from a box doesn't result in a squish or a shockwave since its just him walking off"). It must still never end up inside the **Character**.
+- Standing on its head is a normal dodge; it takes the **Brute** time to notice; then a reach-up punch (option 3). Landing there does nothing; attacks work from there.
+- Punch knockback about 8 m with more lift than the shockwave (option 2); the reach-up punch uses the same push.
+- A box blocks the shockwave ("Box blocks too").
+- Treat the characters as real anime models when describing effects.
+- After 005 the **Brute** is finished.
+
+## Left to the builder
+
+- How the lookup refresh is done each step (it must not move bodies on its own or change the **Character**'s movement).
+- How the launch speed is solved and how the path check is shaped.
+- How "pushed off to the side" works when a stepped-off **Brute** balances on the **Character**.
+- The crouch and pinned-moment poses on the placeholder stickmen.
+
+## Out of scope
+
+- The Ninja (spec 006), the Rival and the **Boss**.
+- Real 3D models, animations beyond placeholder poses, sound.
+- Changing any 004 number not named here.
+- More than one **Brute** at a time.
