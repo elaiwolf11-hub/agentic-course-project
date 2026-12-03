@@ -533,6 +533,29 @@ One entry per agent run, written as it happens.
     - this log entry was missing.
 - **Accepted / rejected:** built. Suite 231 pass, `tsc` clean, `init.ps1` OK. Next: verify run 2 in a fresh tester session.
 
+## 2026-12-03 · Run 65 · 005 verify run 2: FAIL (the Character can hang in the air)
+
+- **Goal:** the tester's verdict on the pin fix (Run 64).
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify`, [spec 005](specs/005-brute-feel.md) v1.2.
+- **Produced:** FAIL. The pin on flat ground now works.
+  - **Failure:** a **Character** that came down on the rounded edge of the **Brute**'s head hung in the air, about 2.1-2.5 m up. Next to a **Brute** standing still in "leaving", the hang was permanent (a soft lock).
+  - **Needs the user's decision:** no pin on a **Character** standing on the 3 m box top. The leap peaks about 4.5 m, below that head (4.8 m), so only a side hit is possible.
+  - **Marginal:** after a pin the **Brute** came down 1.15-1.29 m from the spot. The push after a pin had no lift.
+  - **Not shown:** the blocked leaving **Brute** (criterion 11) again.
+- **Accepted / rejected:** a different criterion than run 1, so the "same criterion twice" stop does not apply. Run 3 is the last allowed round.
+
+## 2026-12-03 · Run 66 · Fix: no hang on the head's edge; the pin's push lifts; the drop after a pin is straight
+
+- **Goal:** fix verify run 2's failure and its two marginal notes.
+- **Prompt / spec:** `superpowers:systematic-debugging`, [spec 005](specs/005-brute-feel.md) criteria 1 and 9, item 9.
+- **Produced:**
+  - **Cause of the hang:** Rapier stops a straight-down move against a contact steeper than the climb angle, and does not slide it. The footing check says "in the air". So the **Character** stayed there for good.
+  - **Fix:** a blocked fall now moves along the contact, lifted 2 cm off it, so the **Character** slides off.
+  - **No lift after a pin:** the **Brute** is still overhead for the first steps of the push, and the ceiling rule cancelled the lift. A knockback now keeps its lift while it is blocked.
+  - **Landing 1.3 m off:** the 0.1 s drop window ended in mid-air, so the chase steered the **Brute**. The drop now lasts until it stands somewhere.
+  - **Tests, each seen failing first:** no hang at 10 offsets on 3 sides of the head, the lift after a pin (0.47 m), and touching down within 0.5 m of the spot.
+- **Accepted / rejected:** built. Suite 234 pass, `tsc` clean. The box-top question is open with the user.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
