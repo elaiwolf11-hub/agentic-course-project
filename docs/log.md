@@ -405,4 +405,4 @@ One entry per agent run, written as it happens.
 - **Goal:** write the user's shockwave decision into spec 004, with no code change, so round 3 judges the rule the user wants.
 - **Prompt / spec:** the user's decision, relayed by the workflow-review session. Four further playtest changes from the user (the box blocks the shockwave, standing on the **Brute**'s head, knockback on its hits, leaping at the **Character**) go into a new spec 005 after 004 is closed; the Ninja moves to 006.
 - **Produced:** [spec 004](specs/004-combat-brute.md) v1.1: item 15, criterion 9 and the numbers table now say the shockwave counts flat distance and only reaches a **Character** within about 1.5 m of the landing height.
-- **Accepted / rejected:** waiting for the user's OK on the changed lines. After that: a fresh write-checks session updates the check, then verify round 3 (the last of 3) in a brand-new session.
+- **Accepted / rejected:** the user approved v1.1 ("Approve v1.1"). Next: a fresh write-checks session updates the check, then verify round 3 (the last of 3) in a brand-new session.

@@ -1,6 +1,7 @@
 # 004 · Basic combat, health and the Brute
 
 Status: v1 approved by the user on 2026-12-02. Decisions come from the grill with the user on 2026-12-02 and the Enemy designs the user approved earlier that day. Includes the stickman **Character** the user asked for while reviewing the draft.
+Changed in v1.1 (2026-12-03): the landing shockwave reaches only a **Character** at about the height the **Brute** landed on. Tester verify run 2 found that v1 did not say whether "within 3 m" counts height; the user decided that height protects you from the shockwave. Wording only: the build already works this way.
 Builds on: [001 · Movement in a Stage](001-stage-movement.md) v7, [002 · Superhuman jump](002-superhuman-jump.md) v2 and [003 · Test Course](003-test-course.md) v2. Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). Parts that wait on later specs are listed in [docs/unfinished.md](../unfinished.md).
 
@@ -40,7 +41,7 @@ Attacks belong to each **Character**. This spec gives the test **Character** two
 12. The **Brute** is big (about 1.6 times the **Character**'s height), has high HP and no special ability: only speed and strength. Its numbers are fixed and live in one tuning file.
 13. **Pride:** it always knows where the **Character** is and comes at it head-on, in a straight line. It never flanks and never looks for a detour.
 14. **Attack:** when the **Character** is in reach, it winds up a punch that is visible for 0.6 s, then strikes. A **Character** still in reach when the strike lands takes the damage. Then it waits before the next wind-up.
-15. **Jump:** when a platform, a box or the **Character** above it blocks the straight line, it jumps straight up at it. Its jump is about 4 m, higher than the **Character**'s single jump. It takes off fast and comes down fast, so it looks heavy, not floaty. On landing, a visible shockwave ring spreads out: a **Character** within about 3 m takes damage and is knocked back, and the camera shakes a little if the **Character** is close.
+15. **Jump:** when a platform, a box or the **Character** above it blocks the straight line, it jumps straight up at it. Its jump is about 4 m, higher than the **Character**'s single jump. It takes off fast and comes down fast, so it looks heavy, not floaty. On landing, a visible shockwave ring spreads out: a **Character** within about 3 m, measured flat, whose feet are within about 1.5 m of the height the **Brute** landed on, takes damage and is knocked back. A **Character** higher or lower than that is safe, even right beside the landing. The ring shows either way, and the camera shakes a little if the **Character** is close.
 16. **Leaving:** if it cannot reach the **Character** for about 4 s, it gives up and walks away, back to where it spawned. It comes again when the **Character** is reachable.
 17. **Spawning (test setup until Summon exists):** one **Brute** at a time. It spawns at a random spot on open ground, at least 15 m from the **Character**, not inside the **Test Course** corner and not inside an obstacle. It spawns when the page loads, 5 s after it is defeated or erased, and after "Run over", each time at a new random spot.
 
@@ -66,7 +67,7 @@ Each one must be checkable and able to fail.
 6. The **Brute** is about 1.6 times the **Character**'s height, built from separate parts, in its own colour, with a health bar over its head that drops when it is hit. It starts at 300 HP.
 7. The **Brute** moves toward the **Character** in a straight line at about 80% of the **Character**'s run speed, with no detour around obstacles.
 8. When the **Character** stays in reach, the **Brute**'s wind-up is visible for about 0.6 s before each strike, a strike takes 25 HP, and strikes are at least 1.5 s apart after the wind-up. A **Character** that leaves reach during the wind-up takes no damage.
-9. The **Brute**'s jump peaks at about 4 m (within 10%). Landing within 3 m of the **Character** takes 10 HP and pushes the **Character** away; landing farther away takes nothing.
+9. The **Brute**'s jump peaks at about 4 m (within 10%). Landing within 3 m of the **Character**, measured flat, with the **Character**'s feet within about 1.5 m of the landing height, takes 10 HP and pushes the **Character** away. Landing farther away, or more than about 1.5 m higher or lower (for example on top of a 3 m box beside a **Character** on the ground), takes nothing.
 10. With the **Character** on a spot the **Brute** cannot reach, the **Brute** jumps at it, and after about 4 s walks back toward its spawn spot. When the **Character** comes down to reachable ground, the **Brute** comes again.
 11. At 0 HP the **Brute** disappears, and a new one appears about 5 s later. Over 20 spawns, every spawn spot is at least 15 m from the **Character**, outside the **Test Course** corner and outside every obstacle, and the spots are not all the same.
 12. Del removes the **Brute** at once; a new one appears about 5 s later. End then Del: no new **Brute** comes for at least 10 s, the paused label shows, and pressing End again brings one at once. The pause is still on after a "Run over".
@@ -92,7 +93,7 @@ All **Brute** numbers are fixed and live in one tuning file. The user tunes them
 | **Brute** speed | about 80% of the **Character**'s run speed |
 | **Brute** strike | 25 damage, 0.6 s visible wind-up, at least 1.5 s between strikes |
 | **Brute** jump | about 4 m peak, fast up and fast down |
-| **Brute** landing shockwave | 10 damage and a knockback within about 3 m |
+| **Brute** landing shockwave | 10 damage and a knockback within about 3 m measured flat, only within about 1.5 m of the landing height |
 | **Brute** gives up | after about 4 s unable to reach the **Character** |
 | **Brute** spawn | at least 15 m from the **Character**, outside the **Test Course** corner and obstacles; 5 s after a defeat or erase |
 | Test keys | Del erases the **Brute**; End pauses or resumes spawning |
