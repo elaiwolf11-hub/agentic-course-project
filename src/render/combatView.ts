@@ -1,13 +1,13 @@
-/** Spec 004 on screen: the health bar, Run over and paused-spawn labels, the Brute, attack poses and effects. */
+/** Spec 004 on screen: the health bar, Run over and paused-spawn labels, the Brute, attack poses and effects. Spec 005 item 9: the pinned pose. */
 import * as THREE from "three";
 import type { Vec3 } from "../sim/attacks";
 import type { Combat, CombatEvents } from "../sim/combat";
 import { CHARACTER_NAME } from "../sim/combatConfig";
-import { RUN_SPEED } from "../sim/config";
+import { BODY_HEIGHT, RUN_SPEED } from "../sim/config";
 import { BruteFigure } from "./bruteFigure";
 import { CombatEffects } from "./combatEffects";
 import { HealthHud, type HealthHudElements } from "./healthHud";
-import { posePunch, poseWalk, type Stickman } from "./stickman";
+import { posePressed, posePunch, poseWalk, PRESSED_SQUASH, type Stickman } from "./stickman";
 
 /** After an attack the Character turns to where the camera looks for this long, in seconds. */
 const FACE_AIM_SECONDS = 0.4;
@@ -54,22 +54,25 @@ export class CombatView {
     return this.faceAimLeft > 0;
   }
 
-  /** Draws one frame and returns the camera shake offset to add to the camera. */
-  draw(combat: Combat, previousBrute: Vec3 | null, alpha: number, camera: THREE.Camera, dt: number, speed: number): THREE.Vector3 {
+  /** Draws one frame and returns the camera shake offset to add to the camera. `pinned`: the Character is pinned under the Brute. */
+  draw(combat: Combat, previousBrute: Vec3 | null, alpha: number, camera: THREE.Camera, dt: number, speed: number, pinned: boolean): THREE.Vector3 {
     this.faceAimLeft = Math.max(0, this.faceAimLeft - dt);
     this.punchShowLeft = Math.max(0, this.punchShowLeft - dt);
-    this.poseCharacter(speed, dt);
+    this.poseCharacter(speed, dt, pinned);
     this.hud.render(combat.health.hp, combat.health.maxHp, combat.recentDamage);
     this.el.runOver.hidden = !combat.runOver;
     this.el.spawnPaused.hidden = !combat.spawnPaused;
-    this.brute.update(combat.brute, previousBrute, alpha, this.character.group.position, camera, dt);
+    // Pinned, the Character's head is drawn lower; the Brute sits that much lower so they still touch.
+    const sink = pinned ? (1 - PRESSED_SQUASH) * BODY_HEIGHT : 0;
+    this.brute.update(combat.brute, previousBrute, alpha, this.character.group.position, camera, dt, sink);
     this.effects.showSlashes(combat.slashes);
     return this.effects.update(dt);
   }
 
-  private poseCharacter(speed: number, dt: number): void {
+  private poseCharacter(speed: number, dt: number, pinned: boolean): void {
     this.walkPhase += speed * dt * WALK_PHASE_PER_METRE;
     poseWalk(this.character, this.walkPhase, Math.min(1, speed / RUN_SPEED));
-    if (this.punchShowLeft > 0) posePunch(this.character, 1);
+    if (pinned) posePressed(this.character, BODY_HEIGHT);
+    else if (this.punchShowLeft > 0) posePunch(this.character, 1);
   }
 }

@@ -118,7 +118,7 @@ async function main(): Promise<void> {
     character.group.rotation.y = heading;
 
     rig.follow(sim, character.group.position);
-    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed);
+    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned);
     camera.position.add(shake);
     renderer.render(scene, camera);
     camera.position.sub(shake); // the aim ray uses the steady camera

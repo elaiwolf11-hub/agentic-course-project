@@ -25,6 +25,14 @@ const SHOULDER_HALF_WIDTH = 0.12;
 const LIMB_RADIUS = 0.035;
 const TORSO_RADIUS = 0.06;
 const VISOR_COLOR = 0xffffff;
+/** The crouch before a leap squashes the figure to this share of its height. */
+const CROUCH_SQUASH = 0.75;
+/** Pinned under the Brute, the figure is squashed to this share of its height. */
+export const PRESSED_SQUASH = 0.8;
+/** ...and bulges this much sideways. */
+const PRESSED_BULGE = 1.1;
+/** Arms flung out to the sides while pressed down, in radians from hanging. */
+const PRESSED_ARM_SPREAD = 1.2;
 
 /** A limb hanging straight down from a pivot at its top, so rotating the pivot swings the whole limb. */
 function limb(length: number, radius: number, material: THREE.Material): THREE.Group {
@@ -71,8 +79,14 @@ export function createStickman(height: number, color: number): Stickman {
   return { group, materials: [material], leftArm, rightArm, leftLeg, rightLeg };
 }
 
-/** Arms and legs swing while moving. `phase` advances with distance walked; `amount` is 0 (still) to 1 (running). */
+/**
+ * The base pose for each frame: standing upright at full height, arms and legs swinging while moving.
+ * `phase` advances with distance walked; `amount` is 0 (still) to 1 (running).
+ */
 export function poseWalk(figure: Stickman, phase: number, amount: number): void {
+  figure.group.scale.set(1, 1, 1);
+  figure.leftArm.rotation.z = 0;
+  figure.rightArm.rotation.z = 0;
   const swing = Math.sin(phase) * 0.7 * amount;
   figure.leftLeg.rotation.x = swing;
   figure.rightLeg.rotation.x = -swing;
@@ -89,4 +103,40 @@ export function posePunch(figure: Stickman, amount: number): void {
 export function poseWindUp(figure: Stickman, amount: number): void {
   figure.rightArm.rotation.x = -0.8 * Math.PI * amount;
   figure.leftArm.rotation.x = -0.3 * Math.PI * amount;
+}
+
+/** Squashes the figure to `share` of its height with its feet where they were (the group is placed at its centre first). */
+function squashOnFeet(figure: Stickman, share: number, height: number): void {
+  figure.group.scale.y = share;
+  figure.group.position.y -= ((1 - share) * height) / 2;
+}
+
+/** Spec 005 item 4: crouched before a leap (and tucked in the air), 0 to 1. Call after the figure is placed. */
+export function poseCrouch(figure: Stickman, amount: number, height: number): void {
+  squashOnFeet(figure, 1 - (1 - CROUCH_SQUASH) * amount, height);
+  figure.leftArm.rotation.x = -0.35 * Math.PI * amount;
+  figure.rightArm.rotation.x = -0.35 * Math.PI * amount;
+  figure.leftLeg.rotation.x = 0.3 * amount;
+  figure.rightLeg.rotation.x = -0.3 * amount;
+}
+
+/** Spec 005 item 9: pressed down under the Brute's weight. Call after the figure is placed. */
+export function posePressed(figure: Stickman, height: number): void {
+  squashOnFeet(figure, PRESSED_SQUASH, height);
+  figure.group.scale.x = PRESSED_BULGE;
+  figure.group.scale.z = PRESSED_BULGE;
+  figure.leftArm.rotation.set(0, 0, -PRESSED_ARM_SPREAD);
+  figure.rightArm.rotation.set(0, 0, PRESSED_ARM_SPREAD);
+}
+
+/** Spec 005 item 11: coiled down for the reach-up punch, 0 to 1: knees bent, the right fist pulled down and back. */
+export function poseReachUpWindUp(figure: Stickman, amount: number, height: number): void {
+  poseCrouch(figure, 0.4 * amount, height);
+  figure.rightArm.rotation.x = -0.25 * Math.PI * amount;
+  figure.leftArm.rotation.x = 0;
+}
+
+/** Spec 005 item 11: the reach-up punch, the right arm straight up. */
+export function posePunchUp(figure: Stickman): void {
+  figure.rightArm.rotation.x = Math.PI;
 }
