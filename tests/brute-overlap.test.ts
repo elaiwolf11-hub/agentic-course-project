@@ -77,15 +77,18 @@ describe("the Brute coming down on the Character by walking is no attack (spec 0
     let landed = false;
     let pinned = false;
     let downAt = -1;
+    let leftAt = -1;
+    const startFeet = brute.position.y - BRUTE.height / 2;
     for (let i = 0; i < 90; i++) {
       sim.step(NO_INPUT, FIXED_DT);
       const r = brute.step({ move, jump: false }, FIXED_DT);
       landed ||= r.landed;
       pinned ||= r.landedOnCharacter;
       worst = Math.min(worst, gap(sim, brute));
+      if (leftAt < 0 && brute.position.y - BRUTE.height / 2 < startFeet - 0.05) leftAt = i;
       if (downAt < 0 && brute.position.y - BRUTE.height / 2 < 0.1) downAt = i;
     }
-    return { worst, landed, pinned, downAt };
+    return { worst, landed, pinned, downAt, leftAt };
   }
 
   it("dropped right onto the Character's head on open ground, it is pushed off and is down within 0.5 s", async () => {
@@ -105,11 +108,12 @@ describe("the Brute coming down on the Character by walking is no attack (spec 0
     const sim = await makeSim({ start: { x: 0, z: -8.45 } });
     run(sim, 0.3);
     const brute = new BruteBody(sim, { x: 0, z: -10 }, 3);
-    const { worst, landed, pinned, downAt } = drop(sim, brute, { x: 0, z: 1 });
+    const { worst, landed, pinned, downAt, leftAt } = drop(sim, brute, { x: 0, z: 1 });
     expect(landed).toBe(false);
     expect(pinned).toBe(false);
     expect(worst).toBeGreaterThanOrEqual(-0.05);
+    expect(leftAt).toBeGreaterThanOrEqual(0);
     expect(downAt).toBeGreaterThanOrEqual(0);
-    expect(downAt * FIXED_DT).toBeLessThan(1);
+    expect((downAt - leftAt) * FIXED_DT).toBeLessThan(0.6);
   });
 });

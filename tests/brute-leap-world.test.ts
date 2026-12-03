@@ -70,6 +70,33 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(peak - takeOffFeet).toBeLessThan(5);
   });
 
+  it("at a still Character 14 m away it also leaps within about 1 s", async () => {
+    const f = await fight({ x: 14, z: 0 });
+    act(f);
+    expect(untilLeaping(f)).toBeLessThan(1);
+    untilAirborne(f);
+    expect(feet(f)).toBeGreaterThan(0.3);
+  });
+
+  it("a Character that steps about 2 m aside after take-off is not landed on, but the landing within 3 m takes 10 HP once", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    untilAirborne(f);
+    const events: CombatEvents[] = [];
+    let pinned = false;
+    // Walk sideways (along -z, the camera's forward) until it is about 2 m off the leap line.
+    for (let i = 0; i < 120; i++) {
+      const aside = Math.abs(f.sim.state.position.z) < 2;
+      events.push(act(f, aside ? input({ forward: true }) : NO_INPUT));
+      pinned ||= f.sim.state.pinned;
+    }
+    const ring = events.find((e) => e.shockwave);
+    expect(pinned).toBe(false);
+    expect(ring).toBeDefined();
+    expect(events.filter((e) => e.shockwave?.hitCharacter)).toHaveLength(1);
+    expect(f.combat.health.hp).toBe(CHARACTER_MAX_HP - 10);
+  });
+
   it("first touches down (the Character or the ground) within 1 m flat of the Character's spot at take-off", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);
