@@ -501,6 +501,38 @@ One entry per agent run, written as it happens.
   One finding was not reachable: the cooldown is spent only when the body is grounded, the same flag it launches on. Player-side tests were added for criteria 2, 3 and 7. Suite: 227 pass; `tsc` clean; `init.ps1` OK.
 - **Accepted / rejected:** built, not verified. Next: the user plays it. Then a fresh write-checks session updates the checks to v1.1. Then the verify rounds.
 
+## 2026-12-03 · Run 62 · Spec 005 v1.2: a stronger reach-up punch; the checks updated
+
+- **Goal:** the user played the build and asked for a stronger knockback from the punch that throws the **Character** off the **Brute**'s head.
+- **Prompt / spec:** the user's request in chat, then "About 12 m (Recommended)". [Spec 005](specs/005-brute-feel.md) is now v1.2.
+- **Produced:** v1.2 changes items 11 and 14 and criterion 9 to "about 12 m flat, within 20%". The build has `reachUpKnockbackSpeed: 25` (12.05 m measured) and `reachUpPush`, with a test for 9.6-14.4 m in the strike's direction. A fresh write-checks session (Opus) wrote 45 checks for v1.2.
+- **Accepted / rejected:** accepted. Suite 229 pass.
+
+## 2026-12-03 · Run 63 · 005 verify run 1: FAIL (the pin is not on top)
+
+- **Goal:** the blind verdict on v1.2.
+- **Prompt / spec:** `MODE=verify`, a fresh Sonnet tester session, the full tester rules.
+- **Produced:** [report](../../agents/tester/reports/agentic-course-project/005-brute-feel-1.md) (in the tester's folder). One defect: in a pin the **Brute** freezes in the air about 1 m beside the **Character** instead of on top of it (item 9, criterion 6). The blocked leaving **Brute** (criterion 11) was not reached in 16 tries. Everything else the tester could judge passed.
+- **Accepted / rejected:** accepted as a real defect. The tester's reading (a), "visibly under the body", matches the spec's "pressed down under the weight".
+
+## 2026-12-03 · Run 64 · Fix: the leap pin puts the Brute on top of the Character
+
+- **Goal:** fix the cause of verify run 1's failure.
+- **Prompt / spec:** `superpowers:systematic-debugging`, [spec 005](specs/005-brute-feel.md) item 9.
+- **Produced:**
+  - **Cause:** a pin started on any downward touch, including the **Brute**'s rounded bottom on the **Character**'s shoulder about 1 m to the side. It then froze where it touched.
+  - **Fix:** at a pin the **Brute** rises until its feet are on the head, then slides over it. If something above stops the rise, it stays where it touched, so they never overlap.
+  - The pin's push now goes the way the **Brute** leapt. Right over the **Character**, "away from the landing" has no direction.
+  - The drop after a pin only falls, with no hop and no step aside. Before this, the **Brute** hopped 4 m off the head of a **Character** pinned against a box face.
+  - **Tests, written to fail first:** on top during the pin, the push direction, and no rise after the pin.
+  - **Pre-tester gate:** `/code-review` at high found 5 issues, all fixed:
+    - the slide over the head was swept from the old height;
+    - a blocked rise could overlap the **Character**;
+    - the intent stayed frozen for one step;
+    - two tests were missing;
+    - this log entry was missing.
+- **Accepted / rejected:** built. Suite 231 pass, `tsc` clean, `init.ps1` OK. Next: verify run 2 in a fresh tester session.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
