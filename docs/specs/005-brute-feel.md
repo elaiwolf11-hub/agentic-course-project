@@ -136,6 +136,18 @@ Settled with the user on 2026-12-03:
 - Treat the characters as real anime models when describing effects.
 - After 005 the **Brute** is finished.
 
+## Builder's calls (from the review; the user can overrule any)
+
+- **No leap while the Character is on its head:** it is inside 5 m flat, so item 4 already rules it out.
+- **Pin:** applies whenever the leaping **Brute** comes down on the **Character**, on the ground or on a box top. A **Character** in the air at touchdown is not pinned; the shockwave rules decide what happens to it.
+- **Leaping down:** it also leaps at a **Character** lower than itself (for example from a 3 m box to the ground). The peak is always about 4 to 5 m above its take-off.
+- **Crouch:** the target and the 5 to 15 m window are checked again at take-off. If they no longer hold (the **Character** came within 5 m, left 15 m, or the path got blocked), it does not leap, and the leap stays ready.
+- **Cooldown:** the 8 s counts from take-off. A leap that never took off does not spend it. Leaving does not reset it.
+- **Punch knockback:** a push with a fixed start speed, tuned to carry the **Character** about 8 m on open ground. A box or wall stops it early (criterion 10 is measured on open ground). The **Character**'s control during the push works as in 004's knockback. There is no fall damage.
+- **Reach-up punch direction:** away from the **Brute**'s centre, flat; if the **Character** is right on the centre, the way the **Brute** faces.
+- **"Reachable" when leaving:** the same test 004 uses to come again; nothing new.
+- **Shockwave line:** only what the straight line actually crosses blocks it; a roof above the line does not. A **Character** standing on a box lower than about 1 m counts as behind a step.
+
 ## Left to the builder
 
 - How the lookup refresh is done each step (it must not move bodies on its own or change the **Character**'s movement).
