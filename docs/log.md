@@ -512,7 +512,7 @@ One entry per agent run, written as it happens.
 
 - **Goal:** the blind verdict on v1.2.
 - **Prompt / spec:** `MODE=verify`, a fresh Sonnet tester session, the full tester rules.
-- **Produced:** [report](../../agents/tester/reports/agentic-course-project/005-brute-feel-1.md) (in the tester's folder). One defect: in a pin the **Brute** freezes in the air about 1 m beside the **Character** instead of on top of it (item 9, criterion 6). The blocked leaving **Brute** (criterion 11) was not reached in 16 tries. Everything else the tester could judge passed.
+- **Produced:** the tester's report `005-brute-feel-1.md` (in the tester's own folder). One defect: in a pin the **Brute** freezes in the air about 1 m beside the **Character** instead of on top of it (item 9, criterion 6). The blocked leaving **Brute** (criterion 11) was not reached in 16 tries. Everything else the tester could judge passed.
 - **Accepted / rejected:** accepted as a real defect. The tester's reading (a), "visibly under the body", matches the spec's "pressed down under the weight".
 
 ## 2026-12-03 · Run 64 · Fix: the leap pin puts the Brute on top of the Character
