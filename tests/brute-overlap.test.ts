@@ -69,3 +69,47 @@ describe("refreshing the collision lookup moves nothing (spec 005)", () => {
     expect(brute.position).toEqual(before);
   });
 });
+
+describe("the Brute coming down on the Character by walking is no attack (spec 005 item 2, criterion 2)", () => {
+  /** Steps the body alone with `move`; returns the worst gap, whether it ever counted a landing, and the steps until its feet were down. */
+  function drop(sim: Simulation, brute: BruteBody, move: { x: number; z: number }) {
+    let worst = Infinity;
+    let landed = false;
+    let pinned = false;
+    let downAt = -1;
+    for (let i = 0; i < 90; i++) {
+      sim.step(NO_INPUT, FIXED_DT);
+      const r = brute.step({ move, jump: false }, FIXED_DT);
+      landed ||= r.landed;
+      pinned ||= r.landedOnCharacter;
+      worst = Math.min(worst, gap(sim, brute));
+      if (downAt < 0 && brute.position.y - BRUTE.height / 2 < 0.1) downAt = i;
+    }
+    return { worst, landed, pinned, downAt };
+  }
+
+  it("dropped right onto the Character's head on open ground, it is pushed off and is down within 0.5 s", async () => {
+    const sim = await makeSim({ start: { x: 5, z: 5 } });
+    run(sim, 0.3);
+    const brute = new BruteBody(sim, { x: 5, z: 5 }, BODY_HEIGHT + 0.1);
+    const { worst, landed, pinned, downAt } = drop(sim, brute, { x: 0, z: 0 });
+    expect(landed).toBe(false);
+    expect(pinned).toBe(false);
+    expect(worst).toBeGreaterThanOrEqual(-0.05);
+    expect(downAt).toBeGreaterThanOrEqual(0);
+    expect(downAt * FIXED_DT).toBeLessThan(0.5);
+  });
+
+  it("walking off the 3 m box onto a Character at its face (wedged against the box), it still gets down beside it", async () => {
+    // The first box spans z -15..-9 and is 3 m high; the Character stands just off its +z face.
+    const sim = await makeSim({ start: { x: 0, z: -8.45 } });
+    run(sim, 0.3);
+    const brute = new BruteBody(sim, { x: 0, z: -10 }, 3);
+    const { worst, landed, pinned, downAt } = drop(sim, brute, { x: 0, z: 1 });
+    expect(landed).toBe(false);
+    expect(pinned).toBe(false);
+    expect(worst).toBeGreaterThanOrEqual(-0.05);
+    expect(downAt).toBeGreaterThanOrEqual(0);
+    expect(downAt * FIXED_DT).toBeLessThan(1);
+  });
+});

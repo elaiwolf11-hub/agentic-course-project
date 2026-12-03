@@ -15,7 +15,7 @@ import {
   type Vec3,
 } from "./attacks";
 import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE, SLASH_LAUNCH_HEIGHT } from "./combatConfig";
-import { BruteActor, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
+import { BruteActor, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
 import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
 import {
   bruteGone,
@@ -321,7 +321,8 @@ export class Combat {
   /** `forced`: the pinned Character is under the Brute, so the shockwave always reaches it. */
   private shockwave(landing: Vec3, forced = false): Partial<CombatEvents> {
     const player = this.sim.state.position;
-    const hitCharacter = forced || shockwaveHits(landing, player);
+    const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
+    const hitCharacter = forced || (shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free));
     if (hitCharacter) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.shockwaveDamage);
       this.sim.knockback(shockwavePush(landing, player));

@@ -45,6 +45,8 @@ const PATH_TOUCHDOWN_SLACK = 0.2;
 /** Sweep the path in chunks of this many steps (a sweep covers its whole chunk). */
 const PATH_CHUNK = 4;
 const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
+/** How far down it checks what holds it up, in metres. */
+const SUPPORT_PROBE = 0.05;
 
 export class BruteBody {
   private readonly body: RAPIER.RigidBody;
@@ -57,16 +59,23 @@ export class BruteBody {
   private airTime = 0;
   /** Horizontal leap speed (m/s) while a leap is in the air, or null. */
   private leapFlight: Vec2 | null = null;
+  /** After its last move it rested on the Character (spec 005 item 2: it gets pushed off). */
+  private onCharacterNow = false;
+  /** Moving off the Character: it keeps going sideways until it stands on something else. */
+  private steppingOff = false;
+  /** Its leap ended on the Character (a pin): it then drops straight down where it is, no step-off (spec 005 item 9). */
+  private droppingFromPin = false;
   private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
+  /** `feetHeight`: where its feet start (default the ground; tests put it on a box top). */
   constructor(
     private readonly sim: Simulation,
     spawn: Vec2,
+    feetHeight = 0,
   ) {
     const { world } = sim.physics;
-    this.body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, BRUTE.height / 2 + SETTLE_LIFT, spawn.z),
-    );
+    const y = feetHeight + BRUTE.height / 2 + SETTLE_LIFT;
+    this.body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, y, spawn.z));
     const halfSegment = BRUTE.height / 2 - BRUTE.radius;
     this.collider = world.createCollider(RAPIER.ColliderDesc.capsule(halfSegment, BRUTE.radius), this.body);
     this.controller = world.createCharacterController(CONTROLLER_OFFSET);
@@ -89,6 +98,54 @@ export class BruteBody {
    */
   get grounded(): boolean {
     return this.groundedNow && this.verticalSpeed <= 0;
+  }
+
+  /**
+   * Spec 005 item 2: resting on the Character is no attack. It moves off sideways at walking speed, away from the
+   * Character, or across if a box face is in that way, and drops beside it. No jump, no landing ring.
+   */
+  private stepOff(dt: number): boolean {
+    this.updateVerticalSpeed(false, dt);
+    const step = BRUTE.speed * dt;
+    const free = this.offDirections().find((d) => {
+      const move = this.computeMove({ x: d.x * step, y: 0, z: d.z * step }, true);
+      return move.x * d.x + move.z * d.z >= step * BLOCKED_FRACTION;
+    });
+    const dir = free ?? { x: 0, z: 0 };
+    this.moveBody({ x: dir.x * step, y: this.verticalSpeed * dt, z: dir.z * step });
+    this.blockedNow = false;
+    this.jumped = false;
+    return this.trackLanding(dt);
+  }
+
+  /** Away from the Character flat, then the two ways across. */
+  private offDirections(): Vec2[] {
+    const me = this.body.translation();
+    const them = this.sim.state.position;
+    const dx = me.x - them.x;
+    const dz = me.z - them.z;
+    const length = Math.hypot(dx, dz);
+    const away = length > MOVE_EPSILON ? { x: dx / length, z: dz / length } : { x: 1, z: 0 };
+    return [away, { x: -away.z, z: away.x }, { x: away.z, z: -away.x }];
+  }
+
+  /**
+   * What holds it up after a move. The controller can call it grounded beside the Character's rounded head with
+   * nothing under it (it would hover there): only something that stops a short probe down counts. `onCharacterNow`:
+   * the Character is what holds it up (without the Character in the way the probe would go elsewhere).
+   */
+  private settleSupport(controllerGrounded: boolean): void {
+    if (!controllerGrounded) {
+      this.groundedNow = false;
+      this.onCharacterNow = false;
+      return;
+    }
+    const probe = { x: 0, y: -SUPPORT_PROBE, z: 0 };
+    const through = this.computeMove(probe, false);
+    const solid = this.computeMove(probe, true);
+    const supported = solid.y > -SUPPORT_PROBE + CHARACTER_CONTACT;
+    this.groundedNow = supported;
+    this.onCharacterNow = supported && Math.hypot(through.x - solid.x, through.y - solid.y, through.z - solid.z) > CHARACTER_CONTACT;
   }
 
   /** It walked into something on the last step. */
@@ -161,12 +218,18 @@ export class BruteBody {
   /** The leap ends on the Character: it stops where it touched; that is not a landing of its own (no ring). */
   private endFlight(): void {
     this.leapFlight = null;
+    this.droppingFromPin = true;
+    this.steppingOff = false;
     this.verticalSpeed = 0;
     this.jumped = false;
     this.airTime = 0;
   }
 
   private walk(intent: BodyIntent, dt: number): boolean {
+    if (this.droppingFromPin && this.groundedNow && !this.onCharacterNow) this.droppingFromPin = false;
+    if (this.onCharacterNow && !this.droppingFromPin) this.steppingOff = true;
+    else if (this.groundedNow) this.steppingOff = false;
+    if (this.steppingOff) return this.stepOff(dt);
     const wasGrounded = this.grounded;
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
@@ -228,7 +291,7 @@ export class BruteBody {
     const from = this.body.translation();
     this.body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
     syncCollisionLookup(this.sim.physics.world);
-    this.groundedNow = this.controller.computedGrounded();
+    this.settleSupport(this.controller.computedGrounded());
     return move;
   }
 

@@ -42,6 +42,27 @@ export function shockwaveHits(landing: Vec3, player: Vec3): boolean {
   return horizontal <= BRUTE_TUNING.shockwaveRadius && feetGap <= SHOCKWAVE_HEIGHT;
 }
 
+/** How far a straight line goes from `from` along a unit direction before it hits the Stage (Simulation.freeDistance). */
+export type FreeDistance = (from: Vec3, direction: Vec3, maxDistance: number) => number;
+
+/** The shockwave line starts this far above where the Brute's feet landed (spec 005 item 13). */
+const SHOCKWAVE_LINE_LIFT = 1;
+/** A hit this much short of the Character's waist counts as something in the way, in metres. */
+const LINE_SLACK = 1e-3;
+
+/**
+ * Spec 005 item 13: a box or platform on the straight line from 1 m above the landing feet spot to the Character's
+ * waist (its centre) stops the shockwave. Only what the line crosses counts, so a low step under it does not.
+ */
+export function shockwaveBlocked(landing: Vec3, player: Vec3, freeDistance: FreeDistance): boolean {
+  const from = { x: landing.x, y: landing.y - BRUTE.height / 2 + SHOCKWAVE_LINE_LIFT, z: landing.z };
+  const d = { x: player.x - from.x, y: player.y - from.y, z: player.z - from.z };
+  const length = Math.hypot(d.x, d.y, d.z);
+  if (length <= LINE_SLACK) return false;
+  const direction = { x: d.x / length, y: d.y / length, z: d.z / length };
+  return freeDistance(from, direction, length) < length - LINE_SLACK;
+}
+
 /** Flat unit direction from `from` to `to`, or `fallback` when they are (about) on the same spot. */
 function awayFlat(from: Vec3, to: Vec3, fallback: Vec2): Vec2 {
   const dx = to.x - from.x;
