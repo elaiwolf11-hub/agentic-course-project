@@ -103,7 +103,7 @@ async function main(): Promise<void> {
       const actions = { ...controls.read(rig.yaw, readAim(camera)), view: readView(camera) };
       sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
-      view.onEvents(events, combat.brute?.position ?? null, combat.ninja?.position ?? null);
+      view.onEvents(events, combat.brute?.position ?? null);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {

@@ -232,3 +232,21 @@ describe("attacks on two Enemies (item 21)", () => {
     expect(combat.ninja?.state).toBe("throwing");
   });
 });
+
+describe("two Enemies never share a spot", () => {
+  it("a Ninja spawn on top of the Brute is picked again, away from it", async () => {
+    const sim = await makeSim();
+    const picks: Vec2[] = [{ x: 30, z: 0 }, { x: -30, z: 0 }];
+    const combat = new Combat(sim, {
+      random: seeded(5),
+      withNinja: true,
+      pickSpawn: () => ({ x: 30, z: 0 }),
+      pickNinjaSpawn: () => picks.shift() ?? { x: -30, z: 10 },
+    });
+    combat.step(LOOK, FIXED_DT);
+    expect(combat.brute).not.toBeNull();
+    const ninja = combat.ninja;
+    expect(ninja).not.toBeNull();
+    expect(Math.hypot((ninja?.position.x ?? 0) - 30, ninja?.position.z ?? 0)).toBeGreaterThan(4);
+  });
+});

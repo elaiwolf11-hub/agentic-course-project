@@ -176,7 +176,7 @@ export class Combat {
   ) {
     this.random = options.random ?? Math.random;
     this.pickSpawn = options.pickSpawn ?? randomSpawnPoint;
-    this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint) : null;
+    this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.actor?.position ?? null) : null;
   }
 
   /** Spec 006: the Ninja, or null when there is none. */
@@ -254,7 +254,8 @@ export class Combat {
     events = { ...events, ...this.attack(input) };
     events = { ...events, ...this.flySlashes(dt) };
     events = { ...events, ...this.stepBrute(dt) };
-    events = { ...events, ...this.stepNinja(input, dt) };
+    // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
+    if (!isDead(this.healthNow)) events = { ...events, ...this.stepNinja(input, dt) };
     if (this.actor?.defeated) {
       this.removeBrute();
       this.spawner = bruteGone(this.spawner);
@@ -281,7 +282,8 @@ export class Combat {
     if (!this.ninjaFight) return {};
     const out = this.ninjaFight.step(input.view ?? this.viewFromAim(input.aim), dt);
     if (out.damage > 0) this.healthNow = takeDamage(this.healthNow, out.damage);
-    if (out.push) this.sim.knockback(out.push);
+    // Pinned under the Brute, the Character takes the damage but is not pushed (the pin's own shockwave throws it).
+    if (out.push && !this.sim.state.pinned) this.sim.knockback(out.push);
     const events: Partial<CombatEvents> = {};
     const flags: [keyof CombatEvents, boolean][] = [
       ["ninjaSpawned", out.spawned],

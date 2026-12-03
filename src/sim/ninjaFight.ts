@@ -38,6 +38,10 @@ export interface NinjaStepOutcome {
   readonly shurikenHit: boolean;
 }
 
+/** The Ninja spawns at least this far (flat, metres) from the other Enemy's centre, trying this many times. */
+const SPAWN_CLEARANCE = 4;
+const SPAWN_TRIES = 20;
+
 const QUIET: NinjaStepOutcome = {
   damage: 0,
   push: null,
@@ -60,6 +64,8 @@ export class NinjaFight {
     private readonly sim: Simulation,
     private readonly random: () => number,
     private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2,
+    /** Where the other Enemy (the Brute) stands now, so the Ninja never spawns inside it. */
+    private readonly otherEnemyAt: () => Vec3 | null = () => null,
   ) {
     this.findHideSpot = createHideSpotFinder((from, direction, max) => sim.freeDistance(from, direction, max));
   }
@@ -107,14 +113,14 @@ export class NinjaFight {
 
   step(view: CameraView, dt: number): NinjaStepOutcome {
     let outcome = this.tickSpawns(dt);
-    if (this.actor) outcome = this.stepActor(this.actor, view, dt, outcome);
-    outcome = this.flyShurikens(dt, outcome);
+    // A Ninja the Character's attacks took to 0 HP this step goes before it can act again.
     if (this.actor?.defeated) {
       this.remove();
       this.spawner = bruteGone(this.spawner);
-      outcome = { ...outcome, defeated: true };
+      return { ...outcome, defeated: true };
     }
-    return outcome;
+    if (this.actor) outcome = this.stepActor(this.actor, view, dt, outcome);
+    return this.flyShurikens(dt, outcome);
   }
 
   /** After Run over: it comes back at once at a new spot, unless its spawns are paused. */
@@ -128,7 +134,7 @@ export class NinjaFight {
     this.spawner = state;
     if (!spawnNow) return QUIET;
     const { x, z } = this.sim.state.position;
-    this.actor = new NinjaActor(this.sim, this.pickSpawn(this.random, { x, z }), this.findHideSpot);
+    this.actor = new NinjaActor(this.sim, this.spawnClearOfOthers({ x, z }), this.findHideSpot);
     return { ...QUIET, spawned: true };
   }
 
@@ -168,6 +174,16 @@ export class NinjaFight {
     }
     this.shurikenList = flying;
     return next;
+  }
+
+  /** A spawn point away from the other Enemy's body; after a few tries, the last one picked. */
+  private spawnClearOfOthers(player: Vec2): Vec2 {
+    const other = this.otherEnemyAt();
+    let spot = this.pickSpawn(this.random, player);
+    for (let i = 0; other && i < SPAWN_TRIES && Math.hypot(spot.x - other.x, spot.z - other.z) < SPAWN_CLEARANCE; i++) {
+      spot = this.pickSpawn(this.random, player);
+    }
+    return spot;
   }
 
   /** Takes the Ninja out; its shurikens in flight go with it (item 21). */

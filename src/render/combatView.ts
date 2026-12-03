@@ -49,7 +49,7 @@ export class CombatView {
   }
 
   /** Reacts to one step's events (several steps can run per frame). */
-  onEvents(events: CombatEvents, bruteAt: Vec3 | null, ninjaAt: Vec3 | null = null): void {
+  onEvents(events: CombatEvents, bruteAt: Vec3 | null): void {
     if (events.punched || events.slashLaunched) this.faceAimLeft = FACE_AIM_SECONDS;
     if (events.punched) this.punchShowLeft = PUNCH_SHOW_SECONDS;
     if (events.punchHit && bruteAt) this.effects.flash(bruteAt);
@@ -59,7 +59,10 @@ export class CombatView {
     if (events.shockwave) this.effects.shockwave(events.shockwave.position, events.shockwave.cameraShake);
     if (events.ninjaSpawned) this.ninja.newNinja();
     if (events.shurikenThrown) this.ninja.showThrow();
-    if (events.assassinationHit && ninjaAt) this.effects.flash(ninjaAt);
+    if (events.assassinationHit) {
+      const at = this.character.group.position;
+      this.effects.flash({ x: at.x, y: at.y, z: at.z });
+    }
   }
 
   /** True while the Character should face the camera's direction instead of where it moves. */
