@@ -45,7 +45,7 @@ export class CombatView {
     if (events.punchHit && bruteAt) this.effects.flash(bruteAt);
     if (events.slashHitAt) this.effects.flash(events.slashHitAt);
     if (events.bruteSpawned) this.brute.newBrute();
-    if (events.struck) this.brute.showStrike();
+    if (events.struck) this.brute.showStrike(events.struckUp);
     if (events.shockwave) this.effects.shockwave(events.shockwave.position, events.shockwave.cameraShake);
   }
 

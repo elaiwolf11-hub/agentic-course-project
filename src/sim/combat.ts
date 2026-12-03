@@ -74,6 +74,8 @@ export interface CombatEvents {
   readonly slashHitAt: Vec3 | null;
   readonly struck: boolean;
   readonly strikeHit: boolean;
+  /** The strike was the reach-up punch, straight up (spec 005 item 11). */
+  readonly struckUp: boolean;
   readonly shockwave: ShockwaveEvent | null;
   readonly knockedBack: boolean;
   readonly bruteSpawned: boolean;
@@ -89,6 +91,7 @@ const NO_EVENTS: CombatEvents = {
   slashHitAt: null,
   struck: false,
   strikeHit: false,
+  struckUp: false,
   shockwave: null,
   knockedBack: false,
   bruteSpawned: false,
@@ -287,7 +290,11 @@ export class Combat {
       this.startPin();
       return { struck: result.struck, strikeHit: false };
     }
-    let events: Partial<CombatEvents> = { struck: result.struck || result.reachedUp, strikeHit: result.strikeHit || result.reachUpHit };
+    let events: Partial<CombatEvents> = {
+      struck: result.struck || result.reachedUp,
+      strikeHit: result.strikeHit || result.reachUpHit,
+      struckUp: result.reachedUp,
+    };
     if (result.strikeHit || result.reachUpHit) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
       this.sim.knockback(strikePush(this.actor.position, this.sim.state.position, this.actor.facing));

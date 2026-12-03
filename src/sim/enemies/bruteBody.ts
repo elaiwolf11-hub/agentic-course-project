@@ -47,6 +47,11 @@ const PATH_CHUNK = 4;
 const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
 /** How far down it checks what holds it up, in metres. */
 const SUPPORT_PROBE = 0.05;
+/**
+ * Seconds after a pin that it only drops straight down (the shockwave throws the Character clear). Still on the
+ * Character after that (its push was blocked by a box face), it steps off like from a walk.
+ */
+const PIN_DROP_GRACE = 0.1;
 
 export class BruteBody {
   private readonly body: RAPIER.RigidBody;
@@ -65,6 +70,9 @@ export class BruteBody {
   private steppingOff = false;
   /** Its leap ended on the Character (a pin): it then drops straight down where it is, no step-off (spec 005 item 9). */
   private droppingFromPin = false;
+  private pinDropLeft = 0;
+  /** This leap already touched the Character while it was in the air: it can no longer pin it (spec 005 notes: Pin). */
+  private pinMissed = false;
   private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
   /** `feetHeight`: where its feet start (default the ground; tests put it on a box top). */
@@ -173,17 +181,19 @@ export class BruteBody {
 
   /**
    * Spec 005 item 6: whether the Brute capsule can fly the leap path (feet spots, from take-off) without touching a
-   * box, a platform or a wall. The touchdown end (within PATH_TOUCHDOWN_SLACK of the target height) and the
-   * Character are not checked.
+   * box, a platform or a wall. The touchdown end (past the peak, within PATH_TOUCHDOWN_SLACK of the target height)
+   * and the Character are not checked; the climb always is.
    */
   leapPathClear(path: readonly Vec3[], targetFeetY: number): boolean {
     const { world, characterCollider } = this.sim.physics;
     const lift = BRUTE.height / 2;
     const notCharacter = (other: RAPIER.Collider): boolean => other.handle !== characterCollider.handle;
+    const peak = path.reduce((best, q, i) => (q.y > path[best].y ? i : best), 0);
     for (let i = 0; i < path.length - 1; i += PATH_CHUNK) {
       const from = path[i];
       const to = path[Math.min(i + PATH_CHUNK, path.length - 1)];
-      if (Math.min(from.y, to.y) <= targetFeetY + PATH_TOUCHDOWN_SLACK) continue;
+      const touchdown = i >= peak && Math.min(from.y, to.y) <= targetFeetY + PATH_TOUCHDOWN_SLACK;
+      if (touchdown) continue;
       const centre = { x: from.x, y: from.y + lift, z: from.z };
       const sweep = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
       const hit = world.castShape(centre, NO_ROTATION, sweep, this.pathShape, 0, 1, true, undefined, undefined, this.collider, undefined, notCharacter);
@@ -194,6 +204,7 @@ export class BruteBody {
 
   private launch(velocity: Vec3): void {
     this.leapFlight = { x: velocity.x, z: velocity.z };
+    this.pinMissed = false;
     this.verticalSpeed = velocity.y;
     this.jumped = true;
     this.airTime = 0;
@@ -205,20 +216,30 @@ export class BruteBody {
     const through = this.computeMove(desired, false);
     const move = this.moveBody(desired);
     const touched = Math.hypot(move.x - through.x, move.y - through.y, move.z - through.z) > CHARACTER_CONTACT;
-    if (touched) {
+    if (touched && this.comesDownOnCharacter()) {
       this.endFlight();
       return { landed: false, landedOnCharacter: true };
     }
+    // Touching a Character in the air (or from the side) is no pin: the Character is solid and the leap goes on.
+    if (touched) this.pinMissed = true;
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     const landed = this.trackLanding(dt);
     if (this.groundedNow && this.verticalSpeed <= 0) this.leapFlight = null;
     return { landed, landedOnCharacter: false };
   }
 
+  /** A pin: falling, feet above the Character's middle, the Character standing, and no touch in the air before. */
+  private comesDownOnCharacter(): boolean {
+    const player = this.sim.state;
+    const feetY = this.body.translation().y - BRUTE.height / 2;
+    return !this.pinMissed && player.grounded && this.verticalSpeed <= 0 && feetY >= player.position.y;
+  }
+
   /** The leap ends on the Character: it stops where it touched; that is not a landing of its own (no ring). */
   private endFlight(): void {
     this.leapFlight = null;
     this.droppingFromPin = true;
+    this.pinDropLeft = PIN_DROP_GRACE;
     this.steppingOff = false;
     this.verticalSpeed = 0;
     this.jumped = false;
@@ -226,7 +247,11 @@ export class BruteBody {
   }
 
   private walk(intent: BodyIntent, dt: number): boolean {
-    if (this.droppingFromPin && this.groundedNow && !this.onCharacterNow) this.droppingFromPin = false;
+    if (this.droppingFromPin) {
+      this.pinDropLeft -= dt;
+      const standsElsewhere = this.groundedNow && !this.onCharacterNow;
+      if (standsElsewhere || this.pinDropLeft <= 0) this.droppingFromPin = false;
+    }
     if (this.onCharacterNow && !this.droppingFromPin) this.steppingOff = true;
     else if (this.groundedNow) this.steppingOff = false;
     if (this.steppingOff) return this.stepOff(dt);

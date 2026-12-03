@@ -58,12 +58,16 @@ describe("standing on the Brute's head (spec 005 items 10 and 11, criterion 9)",
     untilStanding(f);
     const states: string[] = [];
     let thrownAt = -1;
+    let struckUp = false;
     let from = f.sim.state.position;
     for (let i = 0; i < 150 && thrownAt < 0; i++) {
       from = f.sim.state.position;
       const e = act(f);
       states.push(f.combat.brute!.state);
-      if (e.knockedBack) thrownAt = i;
+      if (e.knockedBack) {
+        thrownAt = i;
+        struckUp = e.struck && e.struckUp;
+      }
     }
     const firstNoticing = states.indexOf("noticing");
     expect(firstNoticing * FIXED_DT).toBeGreaterThan(0.9);
@@ -71,6 +75,7 @@ describe("standing on the Brute's head (spec 005 items 10 and 11, criterion 9)",
     expect((thrownAt - firstNoticing) * FIXED_DT).toBeGreaterThan(0.5);
     expect((thrownAt - firstNoticing) * FIXED_DT).toBeLessThan(0.7);
     expect(states.slice(0, firstNoticing)).not.toContain("winding up");
+    expect(struckUp).toBe(true);
     expect(f.combat.health.hp).toBe(CHARACTER_MAX_HP - BRUTE_TUNING.strikeDamage);
     for (let i = 0; i < 90; i++) act(f);
     // Thrown well clear of where it stood (the Brute then walks after it, so its own spot is not the yardstick).

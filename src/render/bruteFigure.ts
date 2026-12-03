@@ -25,7 +25,6 @@ export class BruteFigure {
   private strikeShow = 0;
   /** The strike being shown is the reach-up punch (straight up), not the forward one. */
   private strikeUp = false;
-  private lastState: BruteView["state"] | null = null;
   private walkPhase = 0;
   private lastDrawn: THREE.Vector3 | null = null;
 
@@ -45,13 +44,12 @@ export class BruteFigure {
   newBrute(): void {
     this.lastDrawn = null;
     this.strikeShow = 0;
-    this.lastState = null;
   }
 
-  /** The strike landed this step: show the arm thrust (straight up when it was winding up the reach-up punch). */
-  showStrike(): void {
+  /** The strike landed this step: show the arm thrust (`up`: the reach-up punch, straight up). */
+  showStrike(up: boolean): void {
     this.strikeShow = STRIKE_SHOW_SECONDS;
-    this.strikeUp = this.lastState === "noticing";
+    this.strikeUp = up;
   }
 
   /**
@@ -86,7 +84,6 @@ export class BruteFigure {
     this.strikeShow = Math.max(0, this.strikeShow - dt);
     const speed = dt > 0 ? moved / dt : 0;
     poseWalk(this.figure, this.walkPhase, Math.min(1, speed / BRUTE.speed));
-    this.lastState = brute.state;
     if (brute.state === "winding up") poseWindUp(this.figure, brute.windUp);
     else if (brute.state === "noticing") poseReachUpWindUp(this.figure, brute.windUp, BRUTE.height);
     else if (this.strikeShow > 0 && this.strikeUp) posePunchUp(this.figure);

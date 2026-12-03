@@ -3,6 +3,7 @@ import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT } from "../src/sim/config";
 import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
 import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { BruteActor } from "../src/sim/enemies/bruteActor";
+import { BruteBody } from "../src/sim/enemies/bruteBody";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
@@ -137,6 +138,49 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(sideways).toBeLessThan(0.01);
   });
 
+  it("a Character in the air at touchdown is not pinned, and they never overlap (spec 005 notes: Pin)", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    untilAirborne(f);
+    let jumped = false;
+    let pinned = false;
+    let worst = Infinity;
+    let lastFeet = feet(f);
+    for (let i = 0; i < 150; i++) {
+      // Jump once the Brute is coming down and its feet are just above the Character's head.
+      const falling = feet(f) < lastFeet;
+      lastFeet = feet(f);
+      const jump = !jumped && falling && feet(f) < BODY_HEIGHT + 1.2;
+      if (jump) jumped = true;
+      act(f, input({ jump }));
+      pinned ||= f.sim.state.pinned;
+      worst = Math.min(worst, gap(f));
+    }
+    expect(jumped).toBe(true);
+    expect(pinned).toBe(false);
+    expect(worst).toBeGreaterThanOrEqual(-0.05);
+  });
+
+  it("pinned with its back to a box face: the Brute still comes down off it soon after", async () => {
+    // The first box's face is at z -9; the Brute leaps in from +z, so the push points into the box.
+    const sim = await makeSim({ start: { x: 0, z: -8.4 } });
+    run(sim, 0.2);
+    const f: Fight = { sim, combat: new Combat(sim, { pickSpawn: () => ({ x: 0, z: 1 }) }) };
+    untilLeaping(f);
+    let pinEnded = -1;
+    let worst = Infinity;
+    for (let i = 0; i < 240; i++) {
+      const wasPinned = f.sim.state.pinned;
+      act(f);
+      worst = Math.min(worst, gap(f));
+      if (wasPinned && !f.sim.state.pinned) pinEnded = i;
+      if (pinEnded >= 0 && i - pinEnded > 60) break;
+    }
+    expect(pinEnded).toBeGreaterThanOrEqual(0);
+    expect(feet(f)).toBeLessThan(0.1);
+    expect(worst).toBeGreaterThanOrEqual(-0.05);
+  });
+
   it("the pin ends at once when the Brute is erased", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);
@@ -172,6 +216,16 @@ describe("no leap when the arc is blocked (spec 005 item 6)", () => {
     }
     expect(labels).not.toContain("leaping");
     expect(brute.position.z).toBeGreaterThan(-21 + 1);
+  });
+
+  it("the climb is checked too: a path rising into a box face is not clear, even toward a higher target", async () => {
+    // The first box spans z -15 to -9 and is 3 m high. This path climbs from the ground straight into its face.
+    const sim = await makeSim({ start: { x: 20, z: 20 } });
+    const body = new BruteBody(sim, { x: 0, z: -6 });
+    const path = Array.from({ length: 13 }, (_, i) => ({ x: 0, y: i * 0.2, z: -6 - i * 0.5 }));
+    expect(body.leapPathClear(path, 2.9)).toBe(false);
+    const open = path.map((q) => ({ ...q, x: q.x + 20 }));
+    expect(body.leapPathClear(open, 2.9)).toBe(true);
   });
 
   it("the same distance on open ground: it leaps", async () => {
