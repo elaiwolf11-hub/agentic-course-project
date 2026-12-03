@@ -14,6 +14,8 @@ export interface BrainState {
   readonly unreachable: number;
   /** Where the Character was when it gave up, and whether it was above the Brute then. Null unless leaving. */
   readonly gaveUpAt: GiveUpSpot | null;
+  /** Seconds it has been blocked on its way home; after giveUpAfter it stops jumping and stands (spec 005 item 15). */
+  readonly homeBlocked: number;
 }
 
 export interface GiveUpSpot {
@@ -57,7 +59,7 @@ const STAND_STILL: Vec2 = { x: 0, z: 0 };
 const IDLE: Intent = { move: STAND_STILL, jump: false, strike: false };
 
 export function initialBrain(): BrainState {
-  return { mode: "chasing", timer: 0, unreachable: 0, gaveUpAt: null };
+  return { mode: "chasing", timer: 0, unreachable: 0, gaveUpAt: null, homeBlocked: 0 };
 }
 
 function towards(from: Vec3, to: { x: number; z: number }): { dir: Vec2; distance: number } {
@@ -114,10 +116,17 @@ function worthAnotherTry(spot: GiveUpSpot | null, p: Perception): boolean {
   return cameDown || Math.hypot(p.player.x - spot.x, p.player.z - spot.z) > REENGAGE_DISTANCE;
 }
 
-function leave(brain: BrainState, p: Perception): { brain: BrainState; intent: Intent } {
+function leave(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
   if (worthAnotherTry(brain.gaveUpAt, p)) return { brain: initialBrain(), intent: IDLE };
+  // Blocked on the way home: it jumps at it for a while, then stops and stands where it is.
+  if (brain.homeBlocked >= BRUTE_TUNING.giveUpAfter) return { brain, intent: IDLE };
+  // Only walking freely on the ground resets it: a jump at what blocks it keeps counting in the air.
+  const homeBlocked = p.blocked || !p.grounded ? brain.homeBlocked + dt : 0;
   const { dir, distance } = towards(p.self, p.spawnPoint);
-  return { brain, intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: jumpsWhatBlocks(p), strike: false } };
+  return {
+    brain: { ...brain, homeBlocked },
+    intent: { move: distance > HOME_RADIUS ? dir : STAND_STILL, jump: jumpsWhatBlocks(p), strike: false },
+  };
 }
 
 function windUp(brain: BrainState, dt: number): { brain: BrainState; intent: Intent } {
@@ -142,7 +151,7 @@ export function stepBrain(brain: BrainState, p: Perception, dt: number): { brain
     case "recovering":
       return recover(brain, p, dt);
     case "leaving":
-      return leave(brain, p);
+      return leave(brain, p, dt);
     default:
       return chase(brain, p, dt);
   }
