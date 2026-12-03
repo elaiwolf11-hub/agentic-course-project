@@ -533,7 +533,7 @@ One entry per agent run, written as it happens.
     - this log entry was missing.
 - **Accepted / rejected:** built. Suite 231 pass, `tsc` clean, `init.ps1` OK. Next: verify run 2 in a fresh tester session.
 
-## 2026-12-03 · Run 65 · 005 verify run 2: FAIL (the Character can hang in the air)
+## 2026-12-03 Â· Run 65 Â· 005 verify run 2: FAIL (the Character can hang in the air)
 
 - **Goal:** the tester's verdict on the pin fix (Run 64).
 - **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify`, [spec 005](specs/005-brute-feel.md) v1.2.
@@ -544,7 +544,7 @@ One entry per agent run, written as it happens.
   - **Not shown:** the blocked leaving **Brute** (criterion 11) again.
 - **Accepted / rejected:** a different criterion than run 1, so the "same criterion twice" stop does not apply. Run 3 is the last allowed round.
 
-## 2026-12-03 · Run 66 · Fix: no hang on the head's edge; the pin's push lifts; the drop after a pin is straight
+## 2026-12-03 Â· Run 66 Â· Fix: no hang on the head's edge; the pin's push lifts; the drop after a pin is straight
 
 - **Goal:** fix verify run 2's failure and its two marginal notes.
 - **Prompt / spec:** `superpowers:systematic-debugging`, [spec 005](specs/005-brute-feel.md) criteria 1 and 9, item 9.
@@ -555,6 +555,18 @@ One entry per agent run, written as it happens.
   - **Landing 1.3 m off:** the 0.1 s drop window ended in mid-air, so the chase steered the **Brute**. The drop now lasts until it stands somewhere.
   - **Tests, each seen failing first:** no hang at 10 offsets on 3 sides of the head, the lift after a pin (0.47 m), and touching down within 0.5 m of the spot.
 - **Accepted / rejected:** built. Suite 234 pass, `tsc` clean. The box-top question is open with the user.
+
+## 2026-12-03 Â· Run 67 Â· Spec 005 v1.3 and v1.4; the side touch is the leap's one hit
+
+- **Goal:** settle verify run 2's box-top question and the wording file's open readings before the last verify round.
+- **Prompt / spec:** the user's choices in chat; a fresh Opus tester write-checks session for v1.3; [spec 005](specs/005-brute-feel.md) v1.4.
+- **Produced:**
+  - **v1.3 (the user chose B):** the leap is a fixed attack and does not rise for a high target. A **Character** whose head is above the peak (on the 3 m box) takes a side hit, not a pin. Spec text only.
+  - **Write-checks v1.3:** the tester updated its checks (46) and its wording file listed 20 two-way lines, 10 already decided.
+  - **v1.4 (the user chose "Approve all"):** a "Readings (v1.4)" section settles the other 10.
+  - **Code change for readings 2 and 6:** the side touch was not a hit by itself; the 10 HP came from the landing beside the **Character**. Now the first touch of a standing **Character**'s side during a leap hits at once, and that leap's landing only shows its ring.
+  - **Tests:** a side hit on the 3 m box top hits once, in the air, and never pins. The 004 box-landing test now accepts the hit at the touch (the v1.4 reading moved it).
+- **Accepted / rejected:** built. Suite 235 pass, `tsc` clean, `init.ps1` OK. Next: a fresh write-checks session for v1.4, then verify run 3 (the last allowed).
 
 ## Hand-over: spec 005 for a fresh builder session
 
