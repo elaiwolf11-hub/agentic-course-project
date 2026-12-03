@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1.1 approved by the user on 2026-12-03. v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -47,14 +47,14 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 ### Standing on its head
 
 10. Standing on the **Brute**'s head is a normal way to dodge it. Landing there does no damage and gives no bounce. The punch and the slash work from up there.
-11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it keeps doing what it was doing (a wind-up that had started swings at the air in front of it). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the punch knockback below. A **Character** that jumps off during the wind-up takes nothing.
+11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it keeps doing what it was doing (a wind-up that had started swings at the air in front of it). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the reach-up knockback below (v1.2: stronger than the normal punch's). A **Character** that jumps off during the wind-up takes nothing.
 12. **Settled (D), does the Character ride along?** If the **Brute** walks or hops while the **Character** stands on its head, does the **Character** move with it?
    *Chosen:* yes, the **Character** rides along like on a moving platform, until it jumps off or is punched off. Without this, the **Brute** walks out from under the **Character** in a moment and the dodge the user described ("use it to outmaneuver him") hardly works. *The other way:* it does not ride; the **Brute** walks out from under it and the **Character** drops.
 
 ### The shockwave and the knockback
 
 13. **A box blocks the shockwave:** draw a straight line from the landing spot, about 1 m above where the **Brute** landed, to the **Character**'s waist. If a box or a platform is in the way, the shockwave does nothing to the **Character**. A low step (under about 1 m) does not block it. The ring still shows either way.
-14. **Punch knockback:** a strike that hits throws the **Character** about 8 m, with more lift than the shockwave's push. The reach-up punch uses the same push, up and away from the **Brute**. The shockwave's own push stays as in 004 (about 4 m).
+14. **Punch knockback:** a strike that hits throws the **Character** about 8 m, with more lift than the shockwave's push. The reach-up punch throws harder (v1.2): about 12 m, the same lift, up and away from the **Brute**. The shockwave's own push stays as in 004 (about 4 m).
 
 ### Leaving
 
@@ -87,7 +87,7 @@ Each one must be checkable and able to fail.
 6. A leap that lands on a standing **Character**: the **Character** cannot move for about 0.2 s, then takes 10 HP once and is pushed clear. Afterwards the **Brute** stands on the ground where the **Character** was.
 7. A leap landing within 3 m flat of the **Character**, at about the same height and with nothing in between, takes 10 HP and pushes it, like a jump landing.
 8. With the **Character** behind a box (the line from the landing to its waist goes through the box), a landing within 3 m takes nothing. Behind a step lower than about 1 m, it still takes 10 HP.
-9. The **Character** can stand on the **Brute**'s head. Landing there takes no HP and gives no bounce. For about 1 s the **Brute** does not react; then a reach-up wind-up is visible for about 0.6 s and the punch takes 25 HP and throws the **Character** off. Jumping off during the wind-up takes nothing. A punch and a slash from up there hit the **Brute**.
+9. The **Character** can stand on the **Brute**'s head. Landing there takes no HP and gives no bounce. For about 1 s the **Brute** does not react; then a reach-up wind-up is visible for about 0.6 s and the punch takes 25 HP and throws the **Character** off, about 12 m flat on open ground (within 20%, v1.2). Jumping off during the wind-up takes nothing. A punch and a slash from up there hit the **Brute**.
 10. A strike that hits throws the **Character** about 8 m flat (within 20%) and higher than a shockwave push does.
 11. A leaving **Brute** that cannot clear what is on its way home stops jumping after about 4 s and stands. When the **Character** comes to reachable ground, it chases again.
 12. The leap rules (when, where to, arc, cooldown), the box-blocks-shockwave line, the head notice and the knockback are plain logic with automated tests that run without a browser. All tests from 001 to 004 still pass, except where a row of "What changes in 004" replaces them.
@@ -106,7 +106,7 @@ All **Brute** numbers stay fixed and live in the one tuning file. The user tunes
 | Highest spot it leaps to | about 4 m above its feet (2b) |
 | Pinned moment | about 0.2 s, no extra damage |
 | Head notice | about 1 s |
-| Reach-up punch | 0.6 s wind-up, 25 damage, punch knockback |
+| Reach-up punch | 0.6 s wind-up, 25 damage, about 12 m knockback, same lift as the punch (v1.2) |
 | Punch knockback | about 8 m, more lift than the shockwave push |
 | Shockwave | as 004: 10 damage, about 3 m flat, about 1.5 m height, about 4 m push; now blocked by a box |
 | Shockwave-blocking line | from about 1 m above the landing spot to the **Character**'s waist; steps under about 1 m do not block |
@@ -131,7 +131,7 @@ Settled with the user on 2026-12-03:
 - A leap that lands on you pins you for a very short moment, then the shockwave knocks you away ("it squishes for a very short moment and then the shockwave knocks you away").
 - A drop from a box is just walking: no pinned moment, no shockwave ("a drop from a box doesn't result in a squish or a shockwave since its just him walking off"). It must still never end up inside the **Character**.
 - Standing on its head is a normal dodge; it takes the **Brute** time to notice; then a reach-up punch (option 3). Landing there does nothing; attacks work from there.
-- Punch knockback about 8 m with more lift than the shockwave (option 2); the reach-up punch uses the same push.
+- Punch knockback about 8 m with more lift than the shockwave (option 2); the reach-up punch uses the same push (v1: replaced in v1.2 by about 12 m, the user's call after playing).
 - A box blocks the shockwave ("Box blocks too").
 - Treat the characters as real anime models when describing effects.
 - After 005 the **Brute** is finished.

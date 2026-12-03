@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, FIXED_DT } from "../src/sim/config";
-import { shockwavePush, strikePush } from "../src/sim/enemies/bruteActor";
+import { reachUpPush, shockwavePush, strikePush } from "../src/sim/enemies/bruteActor";
 import type { Vec3 } from "../src/sim/attacks";
 import { Combat, NO_ACTION } from "../src/sim/combat";
 import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
@@ -47,6 +47,25 @@ describe("punch knockback (spec 005 item 14, criterion 10)", () => {
     expect(onCentre.x).toBeCloseTo(0, 9);
     expect(onCentre.z).toBeLessThan(0);
     expect(onCentre.y).toBeGreaterThan(0);
+  });
+});
+
+describe("the reach-up punch throws harder (spec 005 v1.2 item 14)", () => {
+  const brute: Vec3 = { x: -1.5, y: 1.44, z: 0 };
+  const player: Vec3 = { x: 0, y: BODY_HEIGHT / 2, z: 0 };
+
+  it("throws the Character about 12 m flat on open ground (within 20%)", async () => {
+    const { distance } = await throwWith(reachUpPush(brute, player, { x: 1, z: 0 }));
+    expect(distance).toBeGreaterThan(9.6);
+    expect(distance).toBeLessThan(14.4);
+  });
+
+  it("goes the same way as the strike's push, up and away from the Brute", () => {
+    const up = reachUpPush(brute, player, { x: 0, z: 1 });
+    const strike = strikePush(brute, player, { x: 0, z: 1 });
+    expect(Math.sign(up.x)).toBe(Math.sign(strike.x));
+    expect(up.z).toBeCloseTo(0, 9);
+    expect(up.y).toBeGreaterThan(0);
   });
 });
 

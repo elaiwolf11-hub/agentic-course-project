@@ -87,6 +87,13 @@ export function strikePush(brute: Vec3, player: Vec3, facing: Vec2): Vec3 {
   return { x: away.x * speed, y: lift, z: away.z * speed };
 }
 
+/** Spec 005 v1.2 item 14: the reach-up punch's push: the strike's direction and lift, thrown about 12 m. */
+export function reachUpPush(brute: Vec3, player: Vec3, facing: Vec2): Vec3 {
+  const away = awayFlat(brute, player, facing);
+  const { reachUpKnockbackSpeed: speed, punchKnockbackLift: lift } = BRUTE_TUNING;
+  return { x: away.x * speed, y: lift, z: away.z * speed };
+}
+
 export class BruteActor {
   private brain: BrainState = initialBrain();
   private hpNow = BRUTE.maxHp;
