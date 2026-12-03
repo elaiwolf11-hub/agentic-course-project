@@ -25,7 +25,7 @@ import {
   speedOf,
   type Vec2,
 } from "./movement";
-import { createStageWorld, initPhysics, type StageWorld } from "./world";
+import { createStageWorld, initPhysics, syncCollisionLookup, type StageWorld } from "./world";
 
 export interface Vec3 {
   readonly x: number;
@@ -128,7 +128,7 @@ export class Simulation {
   /** Back to the start after Run over: still, on the ground, every jump and dash charge back. */
   respawn(): void {
     this.stage.body.setTranslation(this.startPosition, true);
-    this.stage.world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(this.stage.world);
     this.horizontal = { x: 0, z: 0 };
     this.verticalSpeed = 0;
     this.airJumpsLeft = AIR_JUMPS;
@@ -232,7 +232,7 @@ export class Simulation {
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
     this.stage.body.setTranslation(next, true);
-    this.stage.world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(this.stage.world);
     // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom
     // rests on it from the side; only count it when the middle of the Character is (about) over the surface.
     const grounded = controller.computedGrounded() && this.hasFooting();

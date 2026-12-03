@@ -8,6 +8,7 @@ import { CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
 import type { Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
 import type { Simulation } from "../simulation";
+import { syncCollisionLookup } from "../world";
 import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
 
 export interface BodyIntent {
@@ -51,7 +52,7 @@ export class BruteBody {
     this.controller.setUp({ x: 0, y: 1, z: 0 });
     this.controller.setSlideEnabled(true);
     this.controller.setMinSlopeSlideAngle(MIN_SLIDE_ANGLE);
-    world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(world);
     sim.addEnemyCollider(this.collider);
   }
 
@@ -107,6 +108,7 @@ export class BruteBody {
     this.sim.removeEnemyCollider(this.collider);
     world.removeCharacterController(this.controller);
     world.removeRigidBody(this.body);
+    syncCollisionLookup(world);
   }
 
   private updateVerticalSpeed(jump: boolean, dt: number): void {
@@ -135,7 +137,7 @@ export class BruteBody {
     const move = this.computeMove(desired, true);
     const from = this.body.translation();
     this.body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
-    this.sim.physics.world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(this.sim.physics.world);
     this.groundedNow = this.controller.computedGrounded();
     return move;
   }
