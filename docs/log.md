@@ -566,6 +566,7 @@ Proposed: add a **Brute** height line (feet height, like the **Character**'s) an
 6. **Cost.** Cost for 005 (builder and tester, from `/usage`) is not noted yet. Note it after the feature.
 
 ### Working with the user (the user's own requests in chat)
-1. Explain choices visually: one small picture per question, not long text (2026-12-03, about the 005 open questions).
+1. Ask short questions, also read aloud through INS (see "Asking me a question (also by voice)" in the executor CLAUDE.md). A picture only when the choice is about space (an arc, a distance), and then one small image. This replaces the earlier "one picture per question", which produced a whole page for a one-line question (2026-12-03).
 2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
 3. Use a fresh agent for each role on each feature, starting from a written hand-over (2026-12-02).
+4. Do not ask the user for the exact numbers of a feature that does not exist yet. Put the recommended value in the tuning file; the user plays and adjusts afterwards (2026-12-03).
