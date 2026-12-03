@@ -415,3 +415,10 @@ One entry per agent run, written as it happens.
 - **Round times:** run 1 about 79 minutes, run 2 about 67 minutes, run 3 about 126 minutes (06:06 to 08:12 UTC, including the wait for the user's ruling).
 - **Still open, not part of the verdict:** after a step-off the **Brute** can end up standing inside the **Character**. The user has not decided what to do with it.
 - **Accepted / rejected:** PASS accepted. The ruling goes into spec 004 v1.2 as a wording change after the user's OK; the tester's stored check still treats a step-off as a landing, so a fresh write-checks session updates it after that.
+
+## 2026-12-03 · Run 52 · Close spec 004: code review and spec v1.2
+
+- **Goal:** close spec 004 after the verify run 3 PASS (build loop step 7).
+- **Prompt / spec:** `/code-review` at high effort on the code changed since the pre-tester review (`47e093a..HEAD`); the user's step-off ruling from verify run 3.
+- **Produced:** five review findings. Important: a leaving **Brute** blocked by a platform it cannot clear jumps in place forever (leave mode has no give-up time); this needs the **Brute** on the far side of a tall course platform from its spawn spot. Pre-existing: after a step-off the **Brute** can stand inside the **Character**. Minor: the real-physics give-up test allows 10 s for an "about 4 s" rule; Run 47 was logged after the Run 48 fixes; the spec lacked the step-off ruling. [Spec 004](specs/004-combat-brute.md) v1.2: only the end of a jump the **Brute** took is a landing; stepping off an edge makes no ring and no damage.
+- **Accepted / rejected:** v1.2 approved by the user ("Approve v1.2"); wording only, no code change. The two behaviour findings are not fixed in 004: a code change now would need another verify round after the last of 3. The leave-mode loop is proposed for spec 005, which rewrites how the **Brute** moves; the overlap waits for the user's decision. A fresh write-checks session updates the tester's step-off check.
