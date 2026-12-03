@@ -335,6 +335,36 @@ describe("no leap when the arc is blocked (spec 005 item 6)", () => {
   });
 });
 
+describe("too high to come down on (spec 005 v1.4)", () => {
+  async function onTheBoxTop(): Promise<Fight> {
+    // The first box spans z -15 to -9 and is 3 m high: the Character's head (4.8 m) is above the leap's peak.
+    const sim = await makeSim({ start: { x: 0, z: -12, feetHeight: 3.05 } });
+    run(sim, 0.3);
+    return { sim, combat: new Combat(sim, { pickSpawn: () => ({ x: 0, z: -23 }) }) };
+  }
+
+  it("the side contact is the hit: 10 HP and a push at the touch, never a pin, and nothing more from the landing", async () => {
+    const f = await onTheBoxTop();
+    untilLeaping(f);
+    let pinned = false;
+    let hitWhileLeaping = false;
+    let afterLeap = 0;
+    // Through the leap and a short while after its landing (too short for a strike's wind-up).
+    for (let i = 0; i < 240 && afterLeap < 20; i++) {
+      const before = f.combat.health.hp;
+      const leaping = f.combat.brute!.state === "leaping";
+      act(f);
+      pinned ||= f.sim.state.pinned;
+      // Hit at the touch, with the Brute still in the air above the box top (3 m).
+      if (f.combat.health.hp < before && leaping && feet(f) > 3.1) hitWhileLeaping = true;
+      if (!leaping && f.combat.brute!.state !== "leaping") afterLeap++;
+    }
+    expect(pinned).toBe(false);
+    expect(hitWhileLeaping).toBe(true);
+    expect(CHARACTER_MAX_HP - f.combat.health.hp).toBe(10);
+  });
+});
+
 describe("where it aims (spec 005 item 7)", () => {
   it("at a Character in the air above the first box, it aims at the box top under it", async () => {
     const sim = await makeSim();

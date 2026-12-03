@@ -25,6 +25,8 @@ export interface BodyStepResult {
   readonly landed: boolean;
   /** Its leap came down on the Character this step: it stopped on it (spec 005 item 9). */
   readonly landedOnCharacter: boolean;
+  /** Its leap first touched the side of a standing Character this step: a shockwave hit, not a pin (spec 005 v1.4). */
+  readonly sideHit?: boolean;
 }
 
 const JUMP_SPEED = Math.sqrt(2 * BRUTE_TUNING.jumpGravity * BRUTE_TUNING.jumpHeight);
@@ -227,11 +229,13 @@ export class BruteBody {
       return { landed: false, landedOnCharacter: true };
     }
     // Touching a Character in the air (or from the side) is no pin: the Character is solid and the leap goes on.
+    // The first touch of a standing Character is the leap's hit (spec 005 v1.4).
+    const sideHit = touched && !this.pinMissed && this.sim.state.grounded;
     if (touched) this.pinMissed = true;
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
     const landed = this.trackLanding(dt);
     if (this.groundedNow && this.verticalSpeed <= 0) this.leapFlight = null;
-    return { landed, landedOnCharacter: false };
+    return { landed, landedOnCharacter: false, sideHit };
   }
 
   /** A pin: falling, feet above the Character's middle, the Character standing, and no touch in the air before. */

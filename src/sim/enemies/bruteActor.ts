@@ -21,6 +21,8 @@ export interface BruteStepResult {
   readonly landedAt: Vec3 | null;
   /** Its leap came down on the Character this step (spec 005 item 9). */
   readonly landedOnCharacter: boolean;
+  /** Its leap touched the side of a standing Character this step (spec 005 v1.4). */
+  readonly sideHit: boolean;
   /** The reach-up punch went off this step, and whether the Character was still on its head (spec 005 item 11). */
   readonly reachedUp: boolean;
   readonly reachUpHit: boolean;
@@ -191,12 +193,13 @@ export class BruteActor {
     this.brain = brain;
     this.facingNow = awayFlat(this.body.position, player.position, this.facingNow);
     const leap = intent.leap ? solveLeap(this.feet(), intent.leap, dt).velocity : null;
-    const { landed, landedOnCharacter } = this.body.step({ move: intent.move, jump: intent.jump, leap }, dt);
+    const { landed, landedOnCharacter, sideHit = false } = this.body.step({ move: intent.move, jump: intent.jump, leap }, dt);
     return {
       struck: intent.strike,
       strikeHit: intent.strike && inStrikeReach(this.body.position, player.position),
       landedAt: landed ? this.body.position : null,
       landedOnCharacter,
+      sideHit,
       reachedUp: intent.reachUp,
       reachUpHit: intent.reachUp && this.body.carriesCharacter,
     };

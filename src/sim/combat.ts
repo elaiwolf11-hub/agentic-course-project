@@ -119,6 +119,9 @@ export interface CombatOptions {
   readonly pickSpawn?: (random: () => number, player: Vec2) => Vec2;
 }
 
+/** What made a shockwave: a leap or jump landing, the end of a pin, or a leap touching the Character's side. */
+type ShockwaveKind = "landing" | "pin" | "side" | "ringOnly";
+
 /** Float slack when counting the pinned moment down in fixed steps. */
 const PIN_EPSILON = 1e-9;
 /** How far the crosshair looks for something to aim at, in metres. */
@@ -136,6 +139,8 @@ export class Combat {
   private runOverLeft = 0;
   /** Seconds left of the pinned moment under a leap (spec 005 item 9). */
   private pinLeft = 0;
+  /** The current leap already hit the Character from the side, so its landing hits nothing (spec 005 v1.4). */
+  private leapHitDone = false;
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
 
@@ -218,6 +223,7 @@ export class Combat {
     if (!spawnNow) return {};
     const { x, z } = this.sim.state.position;
     this.actor = new BruteActor(this.sim, this.pickSpawn(this.random, { x, z }));
+    this.leapHitDone = false;
     return { bruteSpawned: true };
   }
 
@@ -301,12 +307,21 @@ export class Combat {
       this.sim.knockback(push(this.actor.position, this.sim.state.position, this.actor.facing));
       events = { ...events, knockedBack: true };
     }
-    if (result.landedAt) events = { ...events, ...this.shockwave(result.landedAt) };
+    // One leap hits at most once (spec 005 v1.4): after a side hit its landing only shows the ring.
+    if (result.sideHit) {
+      events = { ...events, ...this.shockwave(this.actor.position, "side") };
+      this.leapHitDone = true;
+    }
+    if (result.landedAt) {
+      events = { ...events, ...this.shockwave(result.landedAt, this.leapHitDone ? "ringOnly" : "landing") };
+      this.leapHitDone = false;
+    }
     return events;
   }
 
   /** Spec 005 item 9: the leap came down on the Character: it is held under the Brute for a moment. */
   private startPin(): void {
+    this.leapHitDone = false;
     this.pinLeft = BRUTE_TUNING.leap.pin;
     this.sim.pin();
     this.actor?.setPinning(true);
@@ -317,7 +332,7 @@ export class Combat {
     this.pinLeft -= dt;
     if (this.pinLeft > PIN_EPSILON || !this.actor) return {};
     this.endPin();
-    return this.shockwave(this.actor.position, true);
+    return this.shockwave(this.actor.position, "pin");
   }
 
   private endPin(): void {
@@ -326,16 +341,23 @@ export class Combat {
     this.actor?.setPinning(false);
   }
 
-  /** `forced`: the pinned Character is under the Brute, so the shockwave always reaches it, pushed the way the Brute leapt. */
-  private shockwave(landing: Vec3, forced = false): Partial<CombatEvents> {
+  /**
+   * "pin": the pinned Character is under the Brute, so the shockwave always reaches it, pushed the way the Brute leapt.
+   * "side": the leap touched the Character's side, so it always reaches it, pushed away from the Brute.
+   * "ringOnly": the leap already hit; its landing hits nothing.
+   */
+  private shockwave(landing: Vec3, kind: ShockwaveKind = "landing"): Partial<CombatEvents> {
     const player = this.sim.state.position;
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
-    const hitCharacter = forced || (shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free));
+    const reaches = shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free);
+    const hitCharacter = kind === "pin" || kind === "side" || (kind === "landing" && reaches);
     if (hitCharacter) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.shockwaveDamage);
-      const push = forced && this.actor ? pinPush(this.actor.facing) : shockwavePush(landing, player);
+      const push = kind === "pin" && this.actor ? pinPush(this.actor.facing) : shockwavePush(landing, player);
       this.sim.knockback(push);
     }
+    // The side hit happens in the air: the ring shows where the Brute lands, not here.
+    if (kind === "side") return { knockedBack: true };
     const distance = Math.hypot(player.x - landing.x, player.y - landing.y, player.z - landing.z);
     const cameraShake = Math.max(0, 1 - distance / BRUTE_TUNING.cameraShakeRadius);
     return { shockwave: { position: landing, hitCharacter, cameraShake }, knockedBack: hitCharacter };
@@ -350,6 +372,7 @@ export class Combat {
     if (this.pinLeft > 0) this.endPin();
     this.actor?.dispose();
     this.actor = null;
+    this.leapHitDone = false;
   }
 
   /** After Run over: the Character back at the start with full health; the Brute comes back at a new spot unless paused. */
