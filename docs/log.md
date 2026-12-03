@@ -443,3 +443,10 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** the superpowers builder-check prompt, a fresh Sonnet subagent, read-only, told not to open the tester's folders.
 - **Produced:** [spec 005](specs/005-brute-feel.md) draft. The reviewer asked eight questions: no leap while the **Character** is on its head, the pin for an airborne **Character**, leaping down from a box, cancelling during the crouch, when the cooldown starts, how the 8 m push works, the reach-up push direction, what "reachable" means when leaving, and roofs over the shockwave line.
 - **Accepted / rejected:** none needs the user beyond 2a to 2c and D. One is already answered by the spec (on its head is inside 5 m, so no leap); the rest are written into the spec as builder's calls the user can overrule. Waiting for the user's answers and OK.
+
+## 2026-12-03 · Run 56 · Spec 005 v1 approved
+
+- **Goal:** the user's answers to the open questions and their OK on spec 005.
+- **Prompt / spec:** the four open questions (2a, 2b, 2c, D) with recommended answers, shown to the user as a picture of each case.
+- **Produced:** [spec 005](specs/005-brute-feel.md) v1: a leap landing makes the shockwave; no leap when the path is blocked or the spot is more than about 4 m up, the leap stays ready; it lands within about 1 m of where the **Character** stood at take-off; the **Character** rides on its head. The `feature_list.json` entry `005-brute-feel` is added.
+- **Accepted / rejected:** approved by the user ("Yes to all"), including the builder's calls. Next: the tester's write-checks session (Opus) and the build plan.

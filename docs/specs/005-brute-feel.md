@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: draft, waiting for the user's OK. Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03. Open questions are marked **Open** with a recommended answer; nothing is built until the user answers them and approves this spec.
+Status: v1 approved by the user on 2026-12-03 ("Yes to all": the recommended answers to 2a, 2b, 2c and D, and the builder's calls). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -36,20 +36,20 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 3. The leap is the **Brute**'s long-range attack and its way to close distance. It leaps only while chasing (never while leaving or after giving up), whenever its leap is ready.
 4. **When:** the **Character** is between about 5 m and about 15 m away, measured flat. It never leaps inside about 5 m. After a leap it waits about 8 s before the next one. Between leaps it walks and hops boxes straight up as in 004.
 5. **How:** head-on and straight at the **Character**, never round anything. Before take-off it crouches for a short, visible moment (*builder's call:* about 0.3 s, so the player can read it). It aims at the spot where the **Character** is at take-off and flies there in one heavy arc that peaks a bit above 4 m. It does not steer in the air: a **Character** that moves after take-off can get out from under it.
-6. **Open (2b), when no arc reaches the Character:** too far (over 15 m), too high, or something (a platform, a roof) in the way of the arc.
-   *Recommended:* it checks the flight path before it leaps and leaps only when the path is clear and the spot is no more than about 4 m above its feet. Otherwise it does not leap: it walks and hops as in 004 (and gives up after about 4 s as in 004 if it still can't reach), and leaps as soon as a clear arc exists. Its leap stays ready, so it is not wasted. *The other way:* it leaps anyway, hits whatever is in the way, drops and keeps chasing. Simpler, but a **Brute** that smacks into platform edges looks broken.
-7. **Open (2c), where it lands:** the target is the spot where the **Character** is at take-off (the user confirmed this). If the **Character** is in the air at take-off, the target is the ground or box top under it (*builder's call*).
-   *Recommended number:* with a clear path, the **Brute** first touches down (on the ground, a box top or the **Character**) within about 1 m, measured flat, of the target spot.
-8. **Open (2a), does a leap landing make a shockwave?** 004 v1.2 says only the end of a jump the **Brute** took is a landing; a leap is a jump it took.
-   *Recommended, from the user's words ("a leap is him jumping at you so it makes sense"):* yes. A leap landing makes the same ring and the same shockwave as a jump landing: 10 damage and a push, within about 3 m flat and about 1.5 m of the landing height, blocked by a box (item 13).
+6. **Settled (2b), when no arc reaches the Character:** too far (over 15 m), too high, or something (a platform, a roof) in the way of the arc.
+   *Chosen:* it checks the flight path before it leaps and leaps only when the path is clear and the spot is no more than about 4 m above its feet. Otherwise it does not leap: it walks and hops as in 004 (and gives up after about 4 s as in 004 if it still can't reach), and leaps as soon as a clear arc exists. Its leap stays ready, so it is not wasted. *The other way:* it leaps anyway, hits whatever is in the way, drops and keeps chasing. Simpler, but a **Brute** that smacks into platform edges looks broken.
+7. **Settled (2c), where it lands:** the target is the spot where the **Character** is at take-off (the user confirmed this). If the **Character** is in the air at take-off, the target is the ground or box top under it (*builder's call*).
+   *Chosen number:* with a clear path, the **Brute** first touches down (on the ground, a box top or the **Character**) within about 1 m, measured flat, of the target spot.
+8. **Settled (2a), does a leap landing make a shockwave?** 004 v1.2 says only the end of a jump the **Brute** took is a landing; a leap is a jump it took.
+   *Chosen, from the user's words ("a leap is him jumping at you so it makes sense"):* yes. A leap landing makes the same ring and the same shockwave as a jump landing: 10 damage and a push, within about 3 m flat and about 1.5 m of the landing height, blocked by a box (item 13).
 9. **Leap landing on the Character:** if the **Brute** comes down on the **Character**, the **Character** is pinned under it for a very short moment (about 0.2 s): it cannot move or act. Then the shockwave throws it clear (the same 10 damage and push, no extra damage), and the **Brute** comes down where the **Character** stood. The pinned moment shows as the **Character** pressed down under the weight.
 
 ### Standing on its head
 
 10. Standing on the **Brute**'s head is a normal way to dodge it. Landing there does no damage and gives no bounce. The punch and the slash work from up there.
 11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it keeps doing what it was doing (a wind-up that had started swings at the air in front of it). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the punch knockback below. A **Character** that jumps off during the wind-up takes nothing.
-12. **Open (D), does the Character ride along?** If the **Brute** walks or hops while the **Character** stands on its head, does the **Character** move with it?
-   *Recommended:* yes, the **Character** rides along like on a moving platform, until it jumps off or is punched off. Without this, the **Brute** walks out from under the **Character** in a moment and the dodge the user described ("use it to outmaneuver him") hardly works. *The other way:* it does not ride; the **Brute** walks out from under it and the **Character** drops.
+12. **Settled (D), does the Character ride along?** If the **Brute** walks or hops while the **Character** stands on its head, does the **Character** move with it?
+   *Chosen:* yes, the **Character** rides along like on a moving platform, until it jumps off or is punched off. Without this, the **Brute** walks out from under the **Character** in a moment and the dodge the user described ("use it to outmaneuver him") hardly works. *The other way:* it does not ride; the **Brute** walks out from under it and the **Character** drops.
 
 ### The shockwave and the knockback
 
@@ -70,7 +70,7 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 |---|---|
 | Item 13 / criterion 7: moves toward the **Character** in a straight line at about 80% of its run speed, with no detour | Still head-on and straight, never a detour. It walks at about 80% between leaps; the leap (items 3 to 9) is much faster. |
 | Item 15: jumps straight up when a platform, a box or the **Character** above it blocks the line | Still true for boxes and platforms between leaps. A **Character** on its head is handled by items 10 to 12 instead. |
-| Item 15 / criterion 9: only the end of a jump it took is a landing | A leap landing is one too (if 2a is answered yes). The shockwave is now also blocked by a box (item 13). |
+| Item 15 / criterion 9: only the end of a jump it took is a landing | A leap landing is one too. The shockwave is now also blocked by a box (item 13). |
 | Item 14: a strike that hits takes 25 HP | It also throws the **Character** about 8 m (item 14). |
 | Item 16 / criterion 10: leaves and walks home | It no longer jumps in place forever on the way home (item 15). |
 | (Unstated in 004) the two bodies are solid for each other | Now true everywhere (items 1 and 2). |
@@ -85,7 +85,7 @@ Each one must be checkable and able to fail.
 4. A leap peaks a bit above 4 m above its take-off height (about 4 to 5 m) and goes straight at the **Character**: seen from above, its path strays no more than about 1 m from the straight line to the target.
 5. With a clear path, a leap first touches down within about 1 m, flat, of where the **Character** stood at take-off. A **Character** that runs sideways right after take-off is not landed on (the shockwave rules still apply).
 6. A leap that lands on a standing **Character**: the **Character** cannot move for about 0.2 s, then takes 10 HP once and is pushed clear. Afterwards the **Brute** stands on the ground where the **Character** was.
-7. A leap landing within 3 m flat of the **Character**, at about the same height and with nothing in between, takes 10 HP and pushes it, like a jump landing (if 2a is yes).
+7. A leap landing within 3 m flat of the **Character**, at about the same height and with nothing in between, takes 10 HP and pushes it, like a jump landing.
 8. With the **Character** behind a box (the line from the landing to its waist goes through the box), a landing within 3 m takes nothing. Behind a step lower than about 1 m, it still takes 10 HP.
 9. The **Character** can stand on the **Brute**'s head. Landing there takes no HP and gives no bounce. For about 1 s the **Brute** does not react; then a reach-up wind-up is visible for about 0.6 s and the punch takes 25 HP and throws the **Character** off. Jumping off during the wind-up takes nothing. A punch and a slash from up there hit the **Brute**.
 10. A strike that hits throws the **Character** about 8 m flat (within 20%) and higher than a shockwave push does.
@@ -102,8 +102,8 @@ All **Brute** numbers stay fixed and live in the one tuning file. The user tunes
 | Leap cooldown | about 8 s |
 | Leap peak | a bit above 4 m (about 4 to 5 m) above take-off |
 | Leap crouch before take-off | about 0.3 s (*builder's call*) |
-| Leap landing accuracy | within about 1 m flat of the target spot, clear path (**Open 2c**) |
-| Highest spot it leaps to | about 4 m above its feet (**Open 2b**) |
+| Leap landing accuracy | within about 1 m flat of the target spot, clear path (2c) |
+| Highest spot it leaps to | about 4 m above its feet (2b) |
 | Pinned moment | about 0.2 s, no extra damage |
 | Head notice | about 1 s |
 | Reach-up punch | 0.6 s wind-up, 25 damage, punch knockback |
@@ -136,7 +136,7 @@ Settled with the user on 2026-12-03:
 - Treat the characters as real anime models when describing effects.
 - After 005 the **Brute** is finished.
 
-## Builder's calls (from the review; the user can overrule any)
+## Builder's calls (from the review; approved by the user with the spec)
 
 - **No leap while the Character is on its head:** it is inside 5 m flat, so item 4 already rules it out.
 - **Pin:** applies whenever the leaping **Brute** comes down on the **Character**, on the ground or on a box top. A **Character** in the air at touchdown is not pinned; the shockwave rules decide what happens to it.

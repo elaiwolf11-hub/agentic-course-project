@@ -64,5 +64,20 @@
       "See the Character as a red stickman of parts and check its height and movement numbers are unchanged",
       "Run the combat, health and Brute logic tests without a browser"
     ]
+  },
+  {
+    "id": "005-brute-feel",
+    "description": "Brute feel: the two bodies are solid everywhere, the leap, standing on its head, punch knockback, a box blocks the shockwave, and the leaving fix",
+    "spec": "docs/specs/005-brute-feel.md",
+    "steps": [
+      "Walk into a standing Brute anywhere on the Stage and let it step off a 3 m box onto you: never inside each other, no damage from the step-off",
+      "Stand 8 to 15 m away and watch it crouch and leap at your spot; measure the peak, the landing spot and the time between leaps",
+      "Stand still under a leap: a short pin, then 10 HP and a push; run sideways after take-off and it misses",
+      "Put a box between you and a landing; then a low step",
+      "Stand on its head: no damage, ride along, about 1 s later a reach-up punch; jump off during the wind-up",
+      "Take a strike and measure the throw (about 8 m)",
+      "Make a leaving Brute meet a platform it cannot clear: it stops jumping after about 4 s and stands",
+      "Run the leap, shockwave-line, head and knockback logic tests without a browser"
+    ]
   }
 ]
