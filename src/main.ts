@@ -124,7 +124,7 @@ async function main(): Promise<void> {
     camera.position.sub(shake); // the aim ray uses the steady camera
     courseHud.render(course.timer);
     fps.tick(now);
-    debugPanel.tick(now, sim.state, rig.yaw, () => combatDebugLines(combat.health, combat.brute, combat.spawnPaused));
+    debugPanel.tick(now, sim.state, rig.yaw, () => combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned));
   };
   requestAnimationFrame(frame);
 }
