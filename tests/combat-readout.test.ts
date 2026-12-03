@@ -4,7 +4,7 @@ import { initialHealth, takeDamage } from "../src/sim/health";
 
 describe("F3 combat lines (spec 004 item 20, criterion 13)", () => {
   it("shows the Character's HP and Out of Combat state, and the Brute's HP, position and state", () => {
-    const brute = { position: { x: 5.4, y: 1.44, z: -3.6 }, hp: 290, maxHp: 300, state: "winding up" as const, windUp: 0.5 };
+    const brute = { position: { x: 5.4, y: 1.44, z: -3.6 }, hp: 290, maxHp: 300, state: "winding up" as const, windUp: 0.5, feetHeight: 0 };
     const lines = combatDebugLines(takeDamage(initialHealth(), 25), brute, false);
     expect(lines).toEqual([
       "HP: 75 / 100",

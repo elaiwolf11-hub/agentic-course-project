@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT } from "../src/sim/config";
+import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
+import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { BruteActor } from "../src/sim/enemies/bruteActor";
+import { BRUTE } from "../src/sim/enemies/bruteTuning";
+import type { Vec2 } from "../src/sim/movement";
+import { NO_INPUT, type SimInput } from "../src/sim/input";
+import type { Simulation } from "../src/sim/simulation";
+import { input, makeSim, run } from "./helpers";
+
+const TOUCHING = BRUTE.radius + CHARACTER_RADIUS;
+const SEGMENTS = BRUTE.height / 2 - BRUTE.radius + (BODY_HEIGHT / 2 - CHARACTER_RADIUS);
+
+interface Fight {
+  readonly sim: Simulation;
+  readonly combat: Combat;
+}
+
+async function fight(spot: Vec2): Promise<Fight> {
+  const sim = await makeSim();
+  const combat = new Combat(sim, { pickSpawn: () => spot });
+  return { sim, combat };
+}
+
+function act(f: Fight, move: SimInput = NO_INPUT, action: Partial<CombatInput> = {}): CombatEvents {
+  f.sim.step(move, FIXED_DT);
+  return f.combat.step({ ...NO_ACTION, ...action }, FIXED_DT);
+}
+
+/** How far apart the two capsules' surfaces are (negative: inside each other). */
+function gap(f: Fight): number {
+  const p = f.sim.state.position;
+  const b = f.combat.brute!.position;
+  const vertical = Math.max(0, Math.abs(p.y - b.y) - SEGMENTS);
+  return Math.hypot(Math.hypot(p.x - b.x, p.z - b.z), vertical) - TOUCHING;
+}
+
+const feet = (f: Fight): number => f.combat.brute!.feetHeight;
+const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Steps until the Brute shows "leaping" (the crouch); returns the seconds it took. */
+function untilLeaping(f: Fight, move: SimInput = NO_INPUT): number {
+  let t = 0;
+  while (f.combat.brute?.state !== "leaping" && t < 3) {
+    act(f, move);
+    t += FIXED_DT;
+  }
+  return t;
+}
+
+/** Steps until the Brute's feet have left the ground. */
+function untilAirborne(f: Fight): void {
+  for (let i = 0; i < 60 && feet(f) < 0.3; i++) act(f);
+}
+
+describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
+  it("at a still Character 10 m away it crouches and leaps within about 1 s and peaks 4 to 5 m up", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    act(f);
+    expect(untilLeaping(f)).toBeLessThan(1);
+    const takeOffFeet = feet(f);
+    let peak = takeOffFeet;
+    for (let i = 0; i < 90; i++) {
+      act(f);
+      peak = Math.max(peak, feet(f));
+    }
+    expect(peak - takeOffFeet).toBeGreaterThan(4);
+    expect(peak - takeOffFeet).toBeLessThan(5);
+  });
+
+  it("first touches down (the Character or the ground) within 1 m flat of the Character's spot at take-off", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    const spot = f.sim.state.position;
+    untilAirborne(f);
+    let touchdown: { x: number; z: number } | null = null;
+    for (let i = 0; i < 120 && !touchdown; i++) {
+      act(f);
+      if (f.sim.state.pinned || feet(f) < 0.05) touchdown = f.combat.brute!.position;
+    }
+    expect(touchdown).not.toBeNull();
+    expect(flat(touchdown!, spot)).toBeLessThan(1);
+  });
+
+  it("a leap onto a standing Character pins it about 0.2 s, then 10 HP once and a push; they never overlap", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    let worst = Infinity;
+    let pinnedSteps = 0;
+    let pinnedAt: { x: number; z: number } | null = null;
+    const events: CombatEvents[] = [];
+    for (let i = 0; i < 180; i++) {
+      // The player stands still until it is pinned, then tries to run and punch the whole time.
+      const trying = pinnedAt !== null;
+      const e = trying ? act(f, input({ forward: true }), { punch: true }) : act(f);
+      events.push(e);
+      worst = Math.min(worst, gap(f));
+      if (f.sim.state.pinned) {
+        pinnedSteps++;
+        pinnedAt ??= f.sim.state.position;
+        expect(flat(f.sim.state.position, pinnedAt)).toBeLessThan(1e-6);
+        expect(e.punched).toBe(false);
+      }
+    }
+    expect(pinnedSteps * FIXED_DT).toBeGreaterThan(0.15);
+    expect(pinnedSteps * FIXED_DT).toBeLessThan(0.3);
+    expect(worst).toBeGreaterThanOrEqual(-0.05);
+    expect(events.filter((e) => e.shockwave?.hitCharacter)).toHaveLength(1);
+    expect(f.combat.health.hp).toBe(CHARACTER_MAX_HP - 10);
+    expect(events.some((e) => e.knockedBack)).toBe(true);
+  });
+
+  it("afterwards the Brute is on the ground about where the Character stood", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    const spot = f.sim.state.position;
+    for (let i = 0; i < 90; i++) act(f);
+    expect(feet(f)).toBeLessThan(0.1);
+    expect(flat(f.combat.brute!.position, spot)).toBeLessThan(1.5);
+  });
+
+  it("does not steer: a Character that dashes sideways right after take-off is not landed on", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    untilAirborne(f);
+    act(f, input({ forward: true, dash: true }));
+    let pinned = false;
+    let sideways = 0;
+    for (let i = 0; i < 90 && feet(f) > 0.1; i++) {
+      act(f, input({ forward: true }));
+      pinned ||= f.sim.state.pinned;
+      sideways = Math.max(sideways, Math.abs(f.combat.brute!.position.z));
+    }
+    expect(pinned).toBe(false);
+    expect(feet(f)).toBeLessThan(0.1);
+    expect(sideways).toBeLessThan(0.01);
+  });
+
+  it("the pin ends at once when the Brute is erased", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    for (let i = 0; i < 120 && !f.sim.state.pinned; i++) act(f);
+    expect(f.sim.state.pinned).toBe(true);
+    act(f, NO_INPUT, { erase: true });
+    expect(f.sim.state.pinned).toBe(false);
+    expect(f.combat.brute).toBeNull();
+  });
+
+  it("never leaps inside 5 m", async () => {
+    const f = await fight({ x: 4, z: 0 });
+    const states: string[] = [];
+    for (let i = 0; i < 120; i++) {
+      act(f);
+      states.push(f.combat.brute?.state ?? "none");
+    }
+    expect(states).not.toContain("leaping");
+  });
+});
+
+describe("no leap when the arc is blocked (spec 005 item 6)", () => {
+  it("a 3 m box right in front of the Character: no leap, it walks toward the Character", async () => {
+    // The first box spans z -15 to -9 and is 3 m high; the Character stands just past its far face.
+    const sim = await makeSim({ start: { x: 0, z: -8.3 } });
+    run(sim, 0.2);
+    const brute = new BruteActor(sim, { x: 0, z: -21 });
+    const labels: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      sim.step(NO_INPUT, FIXED_DT);
+      brute.step(sim.state, FIXED_DT);
+      labels.push(brute.state);
+    }
+    expect(labels).not.toContain("leaping");
+    expect(brute.position.z).toBeGreaterThan(-21 + 1);
+  });
+
+  it("the same distance on open ground: it leaps", async () => {
+    const sim = await makeSim({ start: { x: 20, z: -8.3 } });
+    run(sim, 0.2);
+    const brute = new BruteActor(sim, { x: 20, z: -21 });
+    const labels: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      sim.step(NO_INPUT, FIXED_DT);
+      brute.step(sim.state, FIXED_DT);
+      labels.push(brute.state);
+    }
+    expect(labels).toContain("leaping");
+  });
+});
+
+describe("where it aims (spec 005 item 7)", () => {
+  it("at a Character in the air above the first box, it aims at the box top under it", async () => {
+    const sim = await makeSim();
+    const brute = new BruteActor(sim, { x: 0, z: -24 });
+    const spot = brute.leapSpot({ ...sim.state, position: { x: 0, y: 6, z: -12 }, grounded: false });
+    expect(spot.y).toBeCloseTo(3, 1);
+    expect(spot.x).toBeCloseTo(0, 5);
+    expect(spot.z).toBeCloseTo(-12, 5);
+  });
+
+  it("at a standing Character it aims at its feet", async () => {
+    const sim = await makeSim();
+    run(sim, 0.3);
+    const brute = new BruteActor(sim, { x: 0, z: 10 });
+    expect(brute.leapSpot(sim.state).y).toBeCloseTo(0, 1);
+  });
+});

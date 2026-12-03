@@ -7,18 +7,25 @@ import type { CharacterState, Simulation } from "../simulation";
 import { initialBrain, inStrikeReach, stepBrain, type BrainState } from "./brain";
 import { BruteBody } from "./bruteBody";
 import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
+import { leapWindowOk, solveLeap } from "./leap";
 
-/** What the F3 panel and the player see the Brute doing. */
-export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving";
+/** What the F3 panel and the player see the Brute doing ("leaping": the crouch, the flight and the pin). */
+export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping";
 
 export interface BruteStepResult {
   /** The wind-up ended and the strike landed this step. */
   readonly struck: boolean;
   /** The Character was still in reach when the strike landed. */
   readonly strikeHit: boolean;
-  /** Where it came down from its own jump this step, or null. */
+  /** Where it came down from its own jump or leap this step, or null. */
   readonly landedAt: Vec3 | null;
+  /** Its leap came down on the Character this step (spec 005 item 9). */
+  readonly landedOnCharacter: boolean;
 }
+
+/** How far down to look for the ground or box top under a Character in the air, in metres. */
+const SURFACE_PROBE = 200;
+const DOWN = { x: 0, y: -1, z: 0 } as const;
 
 /** The landing shockwave only reaches a Character standing about level with the Brute's feet. */
 const SHOCKWAVE_HEIGHT = 1.5;
@@ -61,10 +68,12 @@ export class BruteActor {
   private hpNow = BRUTE.maxHp;
   /** The way it last walked or turned to (flat unit vector): where a push goes when the Character is right on its centre. */
   private facingNow: Vec2 = { x: 0, z: -1 };
+  /** It sits on the pinned Character (spec 005 item 9); Combat holds it still meanwhile. */
+  private pinningNow = false;
   private readonly body: BruteBody;
 
   constructor(
-    sim: Simulation,
+    private readonly sim: Simulation,
     readonly spawnPoint: Vec2,
   ) {
     this.body = new BruteBody(sim, spawnPoint);
@@ -80,6 +89,7 @@ export class BruteActor {
 
   get state(): BruteStateLabel {
     if (this.brain.mode === "windingUp") return "winding up";
+    if (this.pinningNow || this.brain.mode === "crouching" || this.brain.mode === "leaping") return "leaping";
     if (!this.body.grounded) return "jumping";
     return this.brain.mode === "leaving" ? "leaving" : "chasing";
   }
@@ -87,6 +97,25 @@ export class BruteActor {
   /** How far the visible wind-up has gone, 0 to 1 (0 when not winding up). */
   get windUp(): number {
     return this.brain.mode === "windingUp" ? 1 - this.brain.timer / BRUTE_TUNING.windUp : 0;
+  }
+
+  /** Feet height above the ground plane, in metres. */
+  get feetHeight(): number {
+    return this.body.position.y - BRUTE.height / 2;
+  }
+
+  setPinning(on: boolean): void {
+    this.pinningNow = on;
+  }
+
+  /**
+   * Spec 005 item 7: where a leap at this Character would aim: the ground or box top under its middle (its feet
+   * spot when it stands; the surface below when it is in the air).
+   */
+  leapSpot(player: CharacterState): Vec3 {
+    const p = player.position;
+    const below = this.sim.freeDistance(p, DOWN, SURFACE_PROBE);
+    return { x: p.x, y: below < SURFACE_PROBE ? p.y - below : p.y - BODY_HEIGHT / 2, z: p.z };
   }
 
   get facing(): Vec2 {
@@ -114,16 +143,36 @@ export class BruteActor {
       player: player.position,
       playerGrounded: player.grounded,
       spawnPoint: this.spawnPoint,
+      leapTarget: this.leapTarget(player, dt),
     };
     const { brain, intent } = stepBrain(this.brain, perception, dt);
     this.brain = brain;
     this.facingNow = awayFlat(this.body.position, player.position, this.facingNow);
-    const { landed } = this.body.step({ move: intent.move, jump: intent.jump }, dt);
+    const leap = intent.leap ? solveLeap(this.feet(), intent.leap, dt).velocity : null;
+    const { landed, landedOnCharacter } = this.body.step({ move: intent.move, jump: intent.jump, leap }, dt);
     return {
       struck: intent.strike,
       strikeHit: intent.strike && inStrikeReach(this.body.position, player.position),
       landedAt: landed ? this.body.position : null,
+      landedOnCharacter,
     };
+  }
+
+  private feet(): Vec3 {
+    const p = this.body.position;
+    return { x: p.x, y: p.y - BRUTE.height / 2, z: p.z };
+  }
+
+  /** The leap spot when a leap could start now and its arc is clear (spec 005 item 6), else null. */
+  private leapTarget(player: CharacterState, dt: number): Vec3 | null {
+    const mode = this.brain.mode;
+    if (mode !== "chasing" && mode !== "crouching") return null;
+    if (this.brain.leapCooldown > 0 || !this.body.grounded) return null;
+    const spot = this.leapSpot(player);
+    const from = this.feet();
+    if (!leapWindowOk(from, spot)) return null;
+    const { path } = solveLeap(from, spot, dt);
+    return this.body.leapPathClear(path, spot.y) ? spot : null;
   }
 
   dispose(): void {

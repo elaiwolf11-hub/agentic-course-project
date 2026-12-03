@@ -105,6 +105,8 @@ export interface BruteView {
   readonly state: BruteStateLabel;
   /** 0 to 1 while winding up. */
   readonly windUp: number;
+  /** Feet height above the ground plane, in metres (spec 005 item 16). */
+  readonly feetHeight: number;
 }
 
 export interface CombatOptions {
@@ -114,6 +116,8 @@ export interface CombatOptions {
   readonly pickSpawn?: (random: () => number, player: Vec2) => Vec2;
 }
 
+/** Float slack when counting the pinned moment down in fixed steps. */
+const PIN_EPSILON = 1e-9;
 /** How far the crosshair looks for something to aim at, in metres. */
 const AIM_MAX_DISTANCE = 100;
 /** Closer than this to the launch point, the aim point gives no useful direction; fly along the sight line. */
@@ -127,6 +131,8 @@ export class Combat {
   private actor: BruteActor | null = null;
   private spawner: SpawnerState = initialSpawner();
   private runOverLeft = 0;
+  /** Seconds left of the pinned moment under a leap (spec 005 item 9). */
+  private pinLeft = 0;
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
 
@@ -163,7 +169,7 @@ export class Combat {
   get brute(): BruteView | null {
     const a = this.actor;
     if (!a) return null;
-    return { position: a.position, hp: a.hp, maxHp: BRUTE.maxHp, state: a.state, windUp: a.windUp };
+    return { position: a.position, hp: a.hp, maxHp: BRUTE.maxHp, state: a.state, windUp: a.windUp, feetHeight: a.feetHeight };
   }
 
   step(input: CombatInput, dt: number): CombatEvents {
@@ -214,6 +220,7 @@ export class Combat {
 
   private attack(input: CombatInput): Partial<CombatEvents> {
     let events: Partial<CombatEvents> = {};
+    if (this.sim.state.pinned) return events;
     if (input.punch) {
       const punch = tryAttack(this.cooldowns, "punch");
       this.cooldowns = punch.cooldowns;
@@ -274,7 +281,12 @@ export class Combat {
 
   private stepBrute(dt: number): Partial<CombatEvents> {
     if (!this.actor) return {};
+    if (this.pinLeft > 0) return this.holdPin(dt);
     const result = this.actor.step(this.sim.state, dt);
+    if (result.landedOnCharacter) {
+      this.startPin();
+      return { struck: result.struck, strikeHit: false };
+    }
     let events: Partial<CombatEvents> = { struck: result.struck, strikeHit: result.strikeHit };
     if (result.strikeHit) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
@@ -285,9 +297,31 @@ export class Combat {
     return events;
   }
 
-  private shockwave(landing: Vec3): Partial<CombatEvents> {
+  /** Spec 005 item 9: the leap came down on the Character: it is held under the Brute for a moment. */
+  private startPin(): void {
+    this.pinLeft = BRUTE_TUNING.leap.pin;
+    this.sim.pin();
+    this.actor?.setPinning(true);
+  }
+
+  /** The Brute holds still on the pinned Character; when the moment ends, the shockwave throws it clear. */
+  private holdPin(dt: number): Partial<CombatEvents> {
+    this.pinLeft -= dt;
+    if (this.pinLeft > PIN_EPSILON || !this.actor) return {};
+    this.endPin();
+    return this.shockwave(this.actor.position, true);
+  }
+
+  private endPin(): void {
+    this.pinLeft = 0;
+    this.sim.unpin();
+    this.actor?.setPinning(false);
+  }
+
+  /** `forced`: the pinned Character is under the Brute, so the shockwave always reaches it. */
+  private shockwave(landing: Vec3, forced = false): Partial<CombatEvents> {
     const player = this.sim.state.position;
-    const hitCharacter = shockwaveHits(landing, player);
+    const hitCharacter = forced || shockwaveHits(landing, player);
     if (hitCharacter) {
       this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.shockwaveDamage);
       this.sim.knockback(shockwavePush(landing, player));
@@ -303,6 +337,7 @@ export class Combat {
   }
 
   private removeBrute(): void {
+    if (this.pinLeft > 0) this.endPin();
     this.actor?.dispose();
     this.actor = null;
   }

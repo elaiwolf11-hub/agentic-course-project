@@ -45,6 +45,8 @@ export const BRUTE_TUNING = {
     peak: 4.3,
     /** Seconds of visible crouch before take-off. */
     crouch: 0.3,
+    /** Spec 005 item 9: how long a leap that comes down on the Character holds it, in seconds. */
+    pin: 0.2,
     /** It does not leap to a spot more than this many metres above its feet. */
     maxRise: 4,
   },

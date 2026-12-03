@@ -41,6 +41,8 @@ export interface CharacterState {
   readonly grounded: boolean;
   readonly dashCharges: number;
   readonly dashing: boolean;
+  /** Spec 005 item 9: held under a Brute that leapt onto it; it cannot move or act. */
+  readonly pinned: boolean;
 }
 
 export interface SimulationOptions {
@@ -77,6 +79,7 @@ export class Simulation {
   private groundedNow = false;
   /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
   private knockbackLeft = 0;
+  private pinnedNow = false;
   /** Enemy bodies: solid for the Character, but camera and slash rays pass through them. */
   private readonly enemyColliders = new Set<number>();
   private readonly startPosition: Vec3;
@@ -94,6 +97,7 @@ export class Simulation {
       grounded: false,
       dashCharges: this.dash.charges,
       dashing: false,
+      pinned: false,
     };
   }
 
@@ -125,6 +129,21 @@ export class Simulation {
     this.publishState();
   }
 
+  /** Spec 005 item 9: holds the Character still where it is (no keys, no gravity, no speed) until `unpin`. */
+  pin(): void {
+    this.pinnedNow = true;
+    this.horizontal = { x: 0, z: 0 };
+    this.verticalSpeed = 0;
+    this.knockbackLeft = 0;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.publishState();
+  }
+
+  unpin(): void {
+    this.pinnedNow = false;
+    this.publishState();
+  }
+
   /** Back to the start after Run over: still, on the ground, every jump and dash charge back. */
   respawn(): void {
     this.stage.body.setTranslation(this.startPosition, true);
@@ -137,6 +156,7 @@ export class Simulation {
     this.dash = INITIAL_DASH;
     this.knockbackLeft = 0;
     this.groundedNow = false;
+    this.pinnedNow = false;
     this.publishState();
   }
 
@@ -161,6 +181,7 @@ export class Simulation {
 
   /** Advances the game by `dt` seconds. The render loop and the tests both call this with a fixed `dt`. */
   step(input: SimInput, dt: number): void {
+    if (this.pinnedNow) return;
     const wasGrounded = this.current.grounded;
     this.applyDash(input);
     this.updateHorizontalVelocity(input, dt);
@@ -289,6 +310,7 @@ export class Simulation {
       grounded: this.groundedNow,
       dashCharges: this.dash.charges,
       dashing: isDashing(this.dash),
+      pinned: this.pinnedNow,
     };
   }
 }

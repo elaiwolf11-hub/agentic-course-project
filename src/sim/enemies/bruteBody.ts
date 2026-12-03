@@ -16,6 +16,15 @@ export interface BodyIntent {
   readonly move: Vec2;
   /** Jump now (only works on the ground). */
   readonly jump: boolean;
+  /** Spec 005: leap now with this launch velocity (only works on the ground); it flies it out without steering. */
+  readonly leap?: Vec3 | null;
+}
+
+export interface BodyStepResult {
+  /** It came down from its own jump or leap this step (on the ground or a box top). */
+  readonly landed: boolean;
+  /** Its leap came down on the Character this step: it stopped on it (spec 005 item 9). */
+  readonly landedOnCharacter: boolean;
 }
 
 const JUMP_SPEED = Math.sqrt(2 * BRUTE_TUNING.jumpGravity * BRUTE_TUNING.jumpHeight);
@@ -27,6 +36,15 @@ const BLOCKED_PROGRESS = 0.9;
 const BLOCKED_FRACTION = 0.5;
 const SETTLE_LIFT = 0.02;
 const MOVE_EPSILON = 1e-6;
+/** The Character changed the leap's move by more than this (metres): the leap came down on it. */
+const CHARACTER_CONTACT = 1e-4;
+/** The flight path is swept with a slightly thinner capsule, so grazing a box edge does not cancel a leap. */
+const PATH_RADIUS_SHARE = 0.9;
+/** Path points this close above the target height are the touchdown itself and are not checked. */
+const PATH_TOUCHDOWN_SLACK = 0.2;
+/** Sweep the path in chunks of this many steps (a sweep covers its whole chunk). */
+const PATH_CHUNK = 4;
+const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
 
 export class BruteBody {
   private readonly body: RAPIER.RigidBody;
@@ -37,6 +55,9 @@ export class BruteBody {
   private blockedNow = false;
   private jumped = false;
   private airTime = 0;
+  /** Horizontal leap speed (m/s) while a leap is in the air, or null. */
+  private leapFlight: Vec2 | null = null;
+  private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
   constructor(
     private readonly sim: Simulation,
@@ -75,8 +96,72 @@ export class BruteBody {
     return this.blockedNow;
   }
 
-  /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump. */
-  step(intent: BodyIntent, dt: number): { landed: boolean } {
+  /** In the air on a leap. */
+  get leaping(): boolean {
+    return this.leapFlight !== null;
+  }
+
+  /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump or leap. */
+  step(intent: BodyIntent, dt: number): BodyStepResult {
+    if (intent.leap && this.grounded) this.launch(intent.leap);
+    else if (this.leapFlight) this.verticalSpeed -= BRUTE_TUNING.jumpGravity * dt;
+    if (this.leapFlight) return this.fly(this.leapFlight, dt);
+    return { landed: this.walk(intent, dt), landedOnCharacter: false };
+  }
+
+  /**
+   * Spec 005 item 6: whether the Brute capsule can fly the leap path (feet spots, from take-off) without touching a
+   * box, a platform or a wall. The touchdown end (within PATH_TOUCHDOWN_SLACK of the target height) and the
+   * Character are not checked.
+   */
+  leapPathClear(path: readonly Vec3[], targetFeetY: number): boolean {
+    const { world, characterCollider } = this.sim.physics;
+    const lift = BRUTE.height / 2;
+    const notCharacter = (other: RAPIER.Collider): boolean => other.handle !== characterCollider.handle;
+    for (let i = 0; i < path.length - 1; i += PATH_CHUNK) {
+      const from = path[i];
+      const to = path[Math.min(i + PATH_CHUNK, path.length - 1)];
+      if (Math.min(from.y, to.y) <= targetFeetY + PATH_TOUCHDOWN_SLACK) continue;
+      const centre = { x: from.x, y: from.y + lift, z: from.z };
+      const sweep = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+      const hit = world.castShape(centre, NO_ROTATION, sweep, this.pathShape, 0, 1, true, undefined, undefined, this.collider, undefined, notCharacter);
+      if (hit) return false;
+    }
+    return true;
+  }
+
+  private launch(velocity: Vec3): void {
+    this.leapFlight = { x: velocity.x, z: velocity.z };
+    this.verticalSpeed = velocity.y;
+    this.jumped = true;
+    this.airTime = 0;
+  }
+
+  /** One leap step: the held launch speed and gravity, no steering, no "blocked". Touching the Character stops it there. */
+  private fly(horizontal: Vec2, dt: number): BodyStepResult {
+    const desired = { x: horizontal.x * dt, y: this.verticalSpeed * dt, z: horizontal.z * dt };
+    const through = this.computeMove(desired, false);
+    const move = this.moveBody(desired);
+    const touched = Math.hypot(move.x - through.x, move.y - through.y, move.z - through.z) > CHARACTER_CONTACT;
+    if (touched) {
+      this.endFlight();
+      return { landed: false, landedOnCharacter: true };
+    }
+    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
+    const landed = this.trackLanding(dt);
+    if (this.groundedNow && this.verticalSpeed <= 0) this.leapFlight = null;
+    return { landed, landedOnCharacter: false };
+  }
+
+  /** The leap ends on the Character: it stops where it touched; that is not a landing of its own (no ring). */
+  private endFlight(): void {
+    this.leapFlight = null;
+    this.verticalSpeed = 0;
+    this.jumped = false;
+    this.airTime = 0;
+  }
+
+  private walk(intent: BodyIntent, dt: number): boolean {
     const wasGrounded = this.grounded;
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
@@ -91,7 +176,7 @@ export class BruteBody {
     this.blockedNow = landing ? this.blockedNow : blockedAhead;
     // Bumped something above: stop going up.
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
-    return { landed: this.trackLanding(dt) };
+    return this.trackLanding(dt);
   }
 
   /** It wanted to walk, but the allowed move gets less than a set share of the way along its line. */
