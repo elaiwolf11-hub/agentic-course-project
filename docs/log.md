@@ -628,6 +628,15 @@ One entry per agent run, written as it happens.
   - **Pre-tester gate (/code-review high on the fix):** one real finding: the flat retry also fired when only the sideways part was blocked, so a push into a wall paused its rise for 2 steps. New test in `tests/knockback-respawn.test.ts` failed first (pauses on steps 5 and 6), then the retry was limited to a blocked rise. Tester-side test: the 24-angle sweep above checks what the player sees for criterion 6 (thrown clear, the **Brute** down on the spot). Full suite 241 passed, tsc clean.
 - **Accepted / rejected:** next verify run 4 in a fresh session.
 
+## 2026-12-04 · Run 74 · Verify run 4 FAIL on one step-off defect; accepted as a known issue
+
+- **Goal:** verify run 4 (commit a017396, spec v1.7) after the pin fix.
+- **Produced:**
+  - **Run 3's pin defect is gone on open ground:** 101 of 103 pins good. The other 2 were beside a Stage corner and a box face, where the throw itself is blocked.
+  - **FAIL on one defect:** after a step-off from the 3 m box, the **Brute** can stay standing on the **Character**'s head (2 times in about 95 step-offs, same box face, **Character** 0.9-1.1 m from it). It does not slide off (item 2); walking away frees it.
+  - **Still unverified:** blocked leaving (criterion 11), fourth run; only the unit tests cover it.
+- **Accepted / rejected:** the user accepted the step-off defect as a known issue and waived the PASS rule for 005 this once (`docs/unfinished.md`, Known issues). The user's call on the tester's open question: when a wall or box blocks the throw after a pin, the **Brute**'s end spot is not judged. Round 4 report copied to `docs/evidence/005-brute-feel-4.md`; README has a 005 section. Next: /code-review, then the PR against `feat/004-combat-brute` with the FAIL verdict stated.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.

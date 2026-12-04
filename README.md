@@ -1,6 +1,6 @@
 # Browser roguelike (work in progress)
 
-A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has four features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), a timed Test Course in one corner of the stage (spec 003), and basic combat against the first Enemy, the Brute (spec 004).
+A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has five features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), a timed Test Course in one corner of the stage (spec 003), basic combat against the first Enemy, the Brute (spec 004), and the Brute's leap, head and knockback (spec 005).
 
 ## Requirements
 
@@ -39,6 +39,14 @@ The frame-rate readout (frames per second, refreshed about every half second) is
 - **Out of Combat:** 15 seconds after the last damage dealt or taken, the Character is Out of Combat and heals 5 HP per second up to 100. Dealing or taking damage stops the healing; attacks that hit nothing do not.
 - **Run over:** at 0 HP, "Run over" shows for 2 seconds. Then the Character starts again at the start point with full health, and the Brute comes back at a new spot (unless spawns are paused). The best course time is kept.
 - **The Brute:** a big purple stickman with 300 HP and a health bar over its head. It spawns at a random open spot at least 15 m away and walks straight at the Character, jumping (about 4 m) over whatever blocks it. Its strike does 25 damage after a visible wind-up (its arm rises and glows) of about 0.6 s; step away to dodge it. Its landing makes a shockwave ring: 10 damage and a push within 3 m. If it cannot reach the Character for about 4 seconds, it walks back to its spawn spot. When defeated it disappears and a new one comes about 5 seconds later.
+
+## The Brute's leap, head and knockback (spec 005)
+
+- **Solid bodies:** the Brute and the Character never pass through each other. If the Brute walks off a box onto you, it slides off beside you (no damage). Known issue: beside a box face it can stay standing on your head; walk out from under it (see `docs/unfinished.md`).
+- **The leap:** when you are about 5 to 15 m away, the Brute crouches for about 0.3 s and leaps at you in one arc that peaks a bit above 4 m. It aims where you stand at take-off, or where you would land if you are in the air, and does not steer in the air: move after take-off to dodge it. It waits about 8 s between leaps, and never leaps when a box or platform is in the way of the arc.
+- **The landing:** a leap landing makes the same shockwave ring as a jump landing (10 damage and a push within about 3 m). A box between you and the landing blocks it. If it lands on you, you are pinned for about 0.2 s, then thrown about 4 m with the same 10 damage.
+- **Its head:** you can stand on its head to dodge it. It stops moving at once, notices you after about 1 s, then winds up a reach-up punch (0.6 s, 25 damage) that throws you about 12 m. Jump off during the wind-up to avoid it.
+- **Knockback:** its strike throws you about 8 m. The F3 panel shows its state, including "leaping" and "noticing".
 
 ## Test Course
 
