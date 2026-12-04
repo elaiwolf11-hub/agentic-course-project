@@ -652,6 +652,21 @@ One entry per agent run, written as it happens.
 - **Produced:** PR 4 (004) merged into `main` (784ec40). PR 5 (005) retargeted to `main` and merged (7259107), with its round-4 FAIL and the step-off known issue stated in the PR text. Branch `feat/006-ninja` made from `main`. The hand-over below replaces the 005 one.
 - **Accepted / rejected:** the user merged 005 without a tester PASS, as they decided in run 74.
 
+## 2026-12-04 · Run 77 · Fresh 006 builder: bearings, a trial port of the night Ninja, the close-slash bug reproduced
+
+- **Goal:** start 006 from the hand-over below and the review session's notes; check whether the Ninja built during the night run of 2026-12-03 (on a throwaway copy of this repo, branch `night/2026-12-03`) can be brought here, as the user wishes.
+- **Produced:**
+  - `init.ps1` on `feat/006-ninja`: install, 244 of 244 tests, build and smoke test pass.
+  - A trial port in a scratch worktree (not on this branch): the night run's seven 006 code commits, without the 007 moveset commits, apply on top of `main` with one conflict on a comment line in `src/sim/world.ts`. After it, 295 of 295 tests pass and `tsc --noEmit` is clean.
+  - A scratch test reproduces the night tester's close-slash finding: a right-click slash at a **Brute** chasing a **Character** who backs away misses every time at 1.4 to 3.4 m (5 of 5), on `main` and on the port alike; with the **Character** standing still it hits. So it is a bug in `main` since 004, not a 006 regression.
+- **Accepted / rejected:** nothing is committed from the trial; the real port waits for the user's OK on the 006 specs.
+
+## 2026-12-04 · Run 78 · The 006 specs, split in four, and the close-slash fix spec
+
+- **Goal:** write the specs from the user's answers to the five planning questions (split the Ninja into four small specs, verify them in order a to d with one PR; skip the grill; the assassination may end the **Run** below 35 HP; four **Pillars** of different sizes; fix the close-range slash first).
+- **Produced:** `docs/specs/004-fix-close-slash.md`, `006a-ninja-body.md`, `006b-ninja-hiding.md`, `006c-ninja-shurikens.md`, `006d-ninja-movement.md` (all v1 drafts, taken from the night draft v1.2 with its readings), and their five entries in `feature_list.json`. New beyond the night draft: varied **Pillar** sizes (006a) and the stalk spot moved off solids (006b items 7 and 8, criterion 5).
+- **Accepted / rejected:** waiting for the user's OK; nothing committed yet.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.

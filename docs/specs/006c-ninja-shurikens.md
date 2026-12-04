@@ -1,0 +1,54 @@
+# 006c · Shurikens
+
+Status: **v1 draft**, written 2026-12-04 for the user's OK.
+Source: part three of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006b. Nothing changed from the night draft.
+Builds on: [006a](006a-ninja-body.md) and [006b · Seen, hiding and the assassination](006b-ninja-hiding.md).
+Design source: the **Enemy** designs the user approved on 2026-12-02 (when seen, the Ninja keeps its distance and throws shurikens).
+Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+
+## Why
+
+A **Ninja** the player has found must still be a threat, and must not walk up to be punched. When seen, it keeps its distance and throws.
+
+## Behaviour
+
+1. **Throwing:** whenever it is seen (006b items 2 and 3) and not lunging, it stops hiding or stalking and throws shurikens. It keeps about 8 to 25 m from the **Character**, flat: closer than 8 m it moves away, farther than 25 m it moves closer, in between it stands still.
+2. A shuriken is a small visible spinning star. It is thrown about once per second, flies straight at where the **Character**'s centre was at the throw, at about 25 m/s (slower than the 40 m/s slash, still fast), and does not steer. It takes 8 HP from the **Character** if it touches it, and stops at the first box, **Pillar**, platform, wall or the **Character**, or after about 40 m. It passes through **Enemies**.
+3. After about 2 s in a row of not being seen, it stops throwing and goes back to hiding (or stalking, if its assassination is ready).
+4. Shurikens in flight disappear with the **Ninja**: on its defeat, on Insert and on "Run over".
+
+## Acceptance criteria
+
+Each one must be checkable and able to fail.
+
+1. With the camera keeping the **Ninja** in view (in sun, clear line), it never lunges. Its state is "throwing", and it throws a visible shuriken about once per second. A shuriken flies at about 25 m/s (within 20%), takes 8 HP on a hit, stops at a box or **Pillar** in its way, and misses a **Character** that runs sideways after the throw.
+2. While throwing, the **Ninja** stays about 8 to 25 m from the **Character**, flat: it backs off from a **Character** that comes within 8 m.
+3. After about 2 s with the camera turned away from it, a throwing **Ninja** stops throwing (state "hiding" or "stalking").
+4. A hiding **Ninja** that is punched or slashed switches to "throwing" at once.
+5. The shuriken rules are plain logic with automated tests that run without a browser. All earlier tests still pass.
+
+## Numbers
+
+All in the **Ninja**'s tuning file. The user tunes them after playing.
+
+| What | Value |
+|---|---|
+| Shuriken | 8 damage, about 25 m/s, about 1 per second, up to about 40 m |
+| Throwing distance | about 8 to 25 m from the **Character**, flat |
+| Back to hiding | after about 2 s unseen |
+
+## Readings (settled now, so the checks and the build agree)
+
+1. **"Switches to throwing at once"** (criterion 4) is the same fixed step as the hit, not after any reaction.
+2. **"About once per second"** (item 2) holds the whole time it is throwing, also while it moves to keep 8 to 25 m (as long as it stands on something; 006d Reading 1).
+3. **"Where the Character's centre was"** (item 2) is that 3D point, so a shuriken flies up or down toward a **Character** in the air.
+4. **The 2 s of not being seen** (item 3): a hit counts as being seen (006b item 3) and restarts the 2 s.
+5. **During the 2 s unseen** (items 1 and 3) it stays in "throwing" and keeps throwing about once per second at where the **Character** is.
+6. **A hit while in shadow:** a hit switches it to throwing (criterion 4) and restarts the 2 s, while its F3 "seen" line still reads "no" (006b Reading 9).
+7. **A lunge during the 2 s unseen:** when every condition of the assassination (006b item 9) holds during those 2 s (assassination ready, not seen, the **Character** within about 9 m, flat, and a clear line), it lunges; the lunge ends the throwing. Reading 5 holds only while that rule does not.
+8. **Flat distances** are between body centres, as in 006b.
+
+## Out of scope
+
+- Wall-run and the hook (006d).
+- Blocking or reflecting shurikens; any other **Ninja** weapon.

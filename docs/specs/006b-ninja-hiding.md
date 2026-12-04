@@ -1,0 +1,77 @@
+# 006b · Seen, hiding and the assassination
+
+Status: **v1 draft**, written 2026-12-04 for the user's OK.
+Source: part two of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006a.
+Changed from the night draft: a stalk spot that falls on a box or **Pillar** is moved to open ground (items 7 and 8). The night tester's round 3 found a ready **Ninja** that climbed a **Pillar** to its stalk spot and sat on the top edge for good.
+The user's call on 2026-12-04: the assassination can end the **Run** of a **Character** with less than 35 HP, like any other hit (item 10).
+Builds on: [006a · Pillars, shadows and the Ninja's body](006a-ninja-body.md).
+Design source: the **Enemy** designs the user approved on 2026-12-02 (the Ninja wants to kill without being seen; it hides in natural shadow only; it assassinates from outside the camera view for a big chunk of health, never an instant kill).
+Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+
+## Why
+
+The **Ninja** teaches the player to watch the camera's edges and the dark spots. This spec is its patience: it waits in shadow, comes from behind the camera, and strikes once.
+
+## Behaviour
+
+### Personality
+
+1. **Patience:** it never fights in the open if it can wait in shadow. It strikes only from where it is not seen. (When it is seen, it throws: see [006c](006c-ninja-shurikens.md).)
+
+### Seen by the camera
+
+2. **Seen:** the **Ninja** is seen when all three hold: its centre is inside the camera's picture (the real screen shape), the straight line from the camera to its centre does not hit a box, **Pillar**, platform or wall, and it is not in shadow (006a item 5). In shadow it is never seen by the game, even on screen: only a sharp-eyed player can spot it there and attack it.
+3. Being hit by the **Character** (punch or slash) counts as being seen at that moment, for its behaviour only (Reading 9).
+4. The **Enemy** base's view reaction is filled for the **Ninja** (items 2 and 3). The **Brute** still has none.
+
+### Hiding
+
+5. **Hiding:** while its assassination is not ready, or the **Character** is more than about 25 m away, flat, it goes to a hiding spot and waits there. A hiding spot is a spot on open ground that is in shadow, at least about 10 m from the **Character**, and not seen at the moment it is chosen; it takes the one nearest the **Character**. Any shadow it can stand in counts, also the thin strip beside a box. With no such spot, it waits where it is.
+
+### Stalking and the assassination
+
+6. **Stalking:** when its assassination is ready and the **Character** is within about 25 m, flat, it moves to a stalk spot behind the camera (about 8 m behind the **Character**, on the camera's side), so it comes from outside the picture.
+7. **A stalk spot inside a solid:** when that spot falls inside or on top of a box, **Pillar** or platform, the stalk spot is the nearest open ground around that obstacle where the **Ninja**'s body fits.
+8. A stalking **Ninja** standing on a box, **Pillar** or platform top from which the straight line to the **Character** is blocked does not wait there: it steps off and goes on to its stalk spot.
+9. **Assassination:** when its assassination is ready, it is not seen, the **Character** is within about 9 m, flat, and nothing (box, **Pillar**, platform, wall) is on the straight line between them, it lunges: a straight, fast flying dash at the **Character** (about 25 m/s, no gravity, up to about 0.6 s, steering after the **Character**). From a box or **Pillar** top, or a wall it runs up, this is its leap off the wall at the target. Once started, the lunge is not cancelled by being seen.
+10. If the lunge touches the **Character**, the **Character** takes 35 HP (about a third of its health; never more in one hit, so it never kills a **Character** at full health) and a small push away from the **Ninja**. With less than 35 HP left, the lunge ends the **Run** like any other hit. A lunge that does not touch the **Character** in time misses. Either way the assassination is ready again about 8 s after the lunge started, and the **Ninja** goes back to hiding.
+
+## Acceptance criteria
+
+Each one must be checkable and able to fail.
+
+1. "seen" is "yes" only when the **Ninja** is on screen, in sun and with a clear line from the camera; it is "no" when the camera faces away from it, when a box or **Pillar** is between the camera and it, and when it is in shadow.
+2. With its assassination not ready, the **Ninja** goes to a shadow spot at least about 10 m from the **Character** and waits there: state "hiding", "in shadow: yes" (when such a spot exists). It takes the nearest such spot to the **Character**, flat.
+3. With the **Character** standing still and the camera not turned toward the **Ninja**, a ready **Ninja** within 25 m comes in from outside the picture and lunges. State "assassinating" shows during the lunge. A lunge that touches takes exactly 35 HP; from 100 HP the **Character** is left at 65. Two lunges start at least about 8 s apart.
+4. A **Character** with less than 35 HP that is touched by a lunge goes to "Run over".
+5. With the **Character** standing still about 8 m from the **Pillar** at (10, 8), the camera behind the **Character** facing away from that **Pillar** (so the stalk spot falls on it), a ready **Ninja** does not stay on the **Pillar** top: within about 10 s it is back on open ground or has lunged.
+6. The seen test, the hiding spot choice, the stalk spot (with the solid case) and the assassination rules are plain logic with automated tests that run without a browser. All earlier tests still pass.
+
+## Numbers
+
+All in the **Ninja**'s tuning file. The user tunes them after playing.
+
+| What | Value |
+|---|---|
+| Assassination | 35 damage, small push; lunge at about 25 m/s for up to about 0.6 s, starts within about 9 m |
+| Assassination cooldown | about 8 s from lunge start |
+| Stalk range | about 25 m, flat; stalk spot about 8 m behind the **Character** on the camera's side |
+| Hiding spot | in shadow, at least about 10 m from the **Character** |
+
+## Readings (settled now, so the checks and the build agree)
+
+1. **"Within about 9 m" / "25 m"** are flat distances between body centres.
+2. **"Touches" (lunge):** the two bodies' shapes meet.
+3. **"Not seen" for the lunge** is checked on the step the lunge starts; being seen later does not stop it (item 9).
+4. **"Camera turned away"** means the **Ninja**'s centre is outside the picture; a **Ninja** just off the edge of the screen is not seen.
+5. **The assassination push** is small: about 6 m/s along the ground and about 3 m/s up (much less than the **Brute**'s strike); only "small, away from the **Ninja**" is part of the check.
+6. **Hiding spot "not seen when chosen"** is the moment the **Ninja** picks it; the player turning to look at it later does not move the spot (the spot is in shadow, so the **Ninja** there is still not seen by the game).
+7. **"The one nearest the Character"** (item 5) is nearest in a straight flat line, not along a walking path.
+8. **"Comes in from outside the picture and lunges"** (criterion 3): only the lunge has to start from outside the picture. On its way to the stalk spot it may cross the picture; if it is seen there in sun, it throws instead (006c).
+9. **"Counts as being seen"** (item 3) is for the **Ninja**'s behaviour only. The F3 "seen" line keeps the meaning of criterion 1: on screen, in sun and with a clear line from the camera. So a **Ninja** hit while in shadow reacts as seen while its "seen" line still reads "no".
+10. **"Nearest open ground where its body fits"** (item 7) is measured flat from the first stalk spot; it lies outside every box, **Pillar** and platform by at least the **Ninja**'s body radius.
+
+## Out of scope
+
+- Shurikens and what it does when seen (006c); wall-run and the hook (006d).
+- The **Ninja** learning or adapting; any player tool to reveal it.
