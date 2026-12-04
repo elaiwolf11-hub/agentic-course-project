@@ -178,4 +178,26 @@ describe("hiding spots on the real Stage (item 9)", () => {
     expect(nearer).toEqual([]);
     expect(nearestHideSpot([], player)).toBeNull();
   });
+
+  // Verify round 1 (C2): the 2 m grid missed the narrow Pillar shadows, so the Ninja ran to a Pillar 25 to 28 m
+  // away while shadow 10 to 14 m away was free. Compare with a dense scan of shadowed open ground.
+  it.each([
+    { x: -1.6, z: -1.3 },
+    { x: -6.4, z: -3.4 },
+    { x: -3.2, z: -2.3 },
+    { x: 20, z: 0 },
+    { x: -20, z: -10 },
+  ])("the chosen spot is about as near as the nearest shadow on open ground (Character at %o)", (player) => {
+    const spot = createHideSpotFinder(free)(player)!;
+    let nearestShadow = Infinity;
+    const DENSE_STEP = 0.25;
+    for (let x = -48; x <= 48; x += DENSE_STEP) {
+      for (let z = -48; z <= 48; z += DENSE_STEP) {
+        const d = Math.hypot(x - player.x, z - player.z);
+        if (d < T.hideMinDistance || d >= nearestShadow || !isOpenGround({ x, z }, 0.4)) continue;
+        if (inShadow({ x, y: BODY_HEIGHT - 0.05, z }, free)) nearestShadow = d;
+      }
+    }
+    expect(flatDistance(spot, player)).toBeLessThanOrEqual(nearestShadow + 1.5);
+  });
 });

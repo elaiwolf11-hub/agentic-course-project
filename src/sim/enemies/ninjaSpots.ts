@@ -10,14 +10,21 @@ import { flatDistance } from "./ninjaBrain";
 import { NINJA, NINJA_TUNING } from "./ninjaTuning";
 import { isOpenGround } from "./spawn";
 
-/** Spacing of the spots tried, in metres. */
-const GRID_STEP = 2;
+/**
+ * Spacing of the spots tried, in metres. Fine enough to find the narrow Pillar shadows (about 2 m across):
+ * a 2 m grid missed most of them (verify round 1, C2).
+ */
+const GRID_STEP = 0.5;
 /** Spots stay this far inside the edge walls (metres). */
 const EDGE_MARGIN = 1.5;
 /** The head-height point checked for shadow sits this far below the top of the head (metres). */
 const HEAD_CHECK_DROP = 0.05;
-/** How far from a spot the Ninja may stop (metres); the shadow must cover that much around it. */
-export const ARRIVE_SLACK = 0.6;
+/**
+ * How far from a spot the Ninja may stop (metres); the shadow must cover that much around it.
+ * A little more than the body's arrive distance (0.3 m in ninjaBody).
+ */
+export const ARRIVE_SLACK = 0.35;
+const AROUND: readonly (readonly [number, number])[] = [[ARRIVE_SLACK, 0], [-ARRIVE_SLACK, 0], [0, ARRIVE_SLACK], [0, -ARRIVE_SLACK]];
 
 /** Every spot on open ground (Ninja-sized) whose head-height point is in shadow. */
 export function shadowSpots(free: FreeDistance): Vec2[] {
@@ -27,10 +34,10 @@ export function shadowSpots(free: FreeDistance): Vec2[] {
     for (let z = -reach; z <= reach; z += GRID_STEP) {
       const spot = { x, z };
       if (!isOpenGround(spot, NINJA.radius)) continue;
-      // Also in shadow a little around it: the Ninja stops near the spot, not exactly on it.
       const y = BODY_HEIGHT - HEAD_CHECK_DROP;
-      const around = [[0, 0], [ARRIVE_SLACK, 0], [-ARRIVE_SLACK, 0], [0, ARRIVE_SLACK], [0, -ARRIVE_SLACK]];
-      if (around.every(([dx, dz]) => inShadow({ x: x + dx, y, z: z + dz }, free))) spots.push(spot);
+      if (!inShadow({ x, y, z }, free)) continue;
+      // Also in shadow a little around it: the Ninja stops near the spot, not exactly on it.
+      if (AROUND.every(([dx, dz]) => inShadow({ x: x + dx, y, z: z + dz }, free))) spots.push(spot);
     }
   }
   return spots;
