@@ -6,6 +6,7 @@ import { NinjaBody, hookTarget } from "../src/sim/enemies/ninjaBody";
 import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
 import { MIN_SPAWN_DISTANCE, TEST_COURSE_AREA, randomSpawnPoint } from "../src/sim/enemies/spawn";
 import { stepShuriken, throwShuriken } from "../src/sim/enemies/shuriken";
+import { initialHealth, isDead, takeDamage } from "../src/sim/health";
 import { NO_INPUT } from "../src/sim/input";
 import type { Vec2 } from "../src/sim/movement";
 import type { CameraView } from "../src/sim/sight";
@@ -145,6 +146,12 @@ describe("the assassination in a fight (items 10 to 12)", () => {
     expect(lunges).toBe(1);
     // From 100 HP the Character is left at 65 (afterwards, seen in front of the camera, it throws).
     expect(hpAtHit).toBe(65);
+  });
+
+  it("a lunge on a Character with exactly 35 HP ends the Run; at 36 HP it does not (spec 006b v1.1 item 10)", () => {
+    expect(T.assassinateDamage).toBe(35);
+    expect(isDead(takeDamage({ ...initialHealth(), hp: 35 }, T.assassinateDamage))).toBe(true);
+    expect(isDead(takeDamage({ ...initialHealth(), hp: 36 }, T.assassinateDamage))).toBe(false);
   });
 
   it("two lunges start at least 8 s apart", async () => {
