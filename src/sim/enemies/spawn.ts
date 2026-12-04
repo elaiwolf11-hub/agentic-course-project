@@ -65,6 +65,24 @@ function distance(a: Vec2, b: Vec2): number {
  * and every obstacle. `random` returns numbers in [0, 1) (Math.random in the game, a seeded one in tests).
  * If no try lands far enough away, the farthest open spot found is used.
  */
+/** An Enemy spawns at least this far (flat, metres) from the other Enemy's centre, trying this many times. */
+export const SPAWN_CLEARANCE = 4;
+const SPAWN_TRIES = 20;
+
+/** A spawn point from `pick` at least SPAWN_CLEARANCE from `other` (the other Enemy); after a few tries, the last one picked. */
+export function spawnClearOf(
+  pick: (random: () => number, player: Vec2) => Vec2,
+  random: () => number,
+  player: Vec2,
+  other: Vec2 | null,
+): Vec2 {
+  let spot = pick(random, player);
+  for (let i = 0; other && i < SPAWN_TRIES && Math.hypot(spot.x - other.x, spot.z - other.z) < SPAWN_CLEARANCE; i++) {
+    spot = pick(random, player);
+  }
+  return spot;
+}
+
 export function randomSpawnPoint(random: () => number, player: Vec2): Vec2 {
   const reach = STAGE_HALF_SIZE - BRUTE.radius - CLEARANCE;
   let farthest: Vec2 | null = null;

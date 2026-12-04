@@ -287,7 +287,10 @@ export class NinjaBody {
     return true;
   }
 
-  /** Item 18: along the line at the pull speed, straight to the top (the line was clear when fired). */
+  /**
+   * Item 18: along the line at the pull speed, straight to the top (the line was clear of the Stage when fired).
+   * The Character or another Enemy in the way ends the pull where it touches them, and it falls from there.
+   */
   private pull(dt: number): void {
     const hook = this.hook;
     if (!hook) {
@@ -298,16 +301,34 @@ export class NinjaBody {
     const p = this.body.translation();
     const d = { x: hook.end.x - p.x, y: hook.end.y - p.y, z: hook.end.z - p.z };
     const left = Math.hypot(d.x, d.y, d.z);
-    const step = T.grappleSpeed * dt;
-    if (left <= step || time > MAX_PULL_TIME) {
-      if (left <= step) this.placeAt(hook.end);
-      this.hook = null;
-      this.motionNow = "running";
-      this.verticalSpeed = 0;
+    if (time > MAX_PULL_TIME || left <= MOVE_EPSILON) {
+      this.endPull();
       return;
     }
-    this.hook = { ...hook, time };
-    this.placeAt({ x: p.x + (d.x / left) * step, y: p.y + (d.y / left) * step, z: p.z + (d.z / left) * step });
+    const length = Math.min(T.grappleSpeed * dt, left);
+    const wanted = { x: (d.x / left) * length, y: (d.y / left) * length, z: (d.z / left) * length };
+    const allowed = this.moveAgainstBodies(wanted);
+    this.placeAt({ x: p.x + allowed.x, y: p.y + allowed.y, z: p.z + allowed.z });
+    const blocked = Math.hypot(allowed.x, allowed.y, allowed.z) < length * BLOCKED_PROGRESS;
+    if (blocked || length >= left) this.endPull();
+    else this.hook = { ...hook, time };
+  }
+
+  private endPull(): void {
+    this.hook = null;
+    this.motionNow = "running";
+    this.verticalSpeed = 0;
+  }
+
+  /** The part of `desired` it can move before touching the Character or another Enemy (the Stage is not checked). */
+  private moveAgainstBodies(desired: Vec3): Vec3 {
+    const { characterCollider } = this.sim.physics;
+    const own = this.collider.handle;
+    const bodiesOnly = (other: RAPIER.Collider): boolean =>
+      other.handle !== own && (other.handle === characterCollider.handle || this.sim.isEnemyCollider(other));
+    this.controller.computeColliderMovement(this.collider, desired, undefined, undefined, bodiesOnly);
+    const move = this.controller.computedMovement();
+    return { x: move.x, y: move.y, z: move.z };
   }
 
   /** Item 11: a straight flying dash at the Character, steering after it, no gravity. */

@@ -1,8 +1,8 @@
 /** Spec 006: the Ninja in the real physics world: wall-run, hook, lunge, shurikens, keys and spawns. */
 import { describe, expect, it } from "vitest";
-import { FIXED_DT, OBSTACLES, PILLARS, RUN_SPEED } from "../src/sim/config";
+import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT, OBSTACLES, PILLARS, RUN_SPEED } from "../src/sim/config";
 import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
-import { NinjaBody, hookTarget } from "../src/sim/enemies/ninjaBody";
+import { NinjaBody, capsuleGap, hookTarget } from "../src/sim/enemies/ninjaBody";
 import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
 import { MIN_SPAWN_DISTANCE, TEST_COURSE_AREA, randomSpawnPoint } from "../src/sim/enemies/spawn";
 import { stepShuriken, throwShuriken } from "../src/sim/enemies/shuriken";
@@ -67,6 +67,48 @@ function stepAll(sim: Simulation, combat: Combat, input: CombatInput, seconds: n
   return events;
 }
 
+describe("two Enemies never spawn inside each other (code review 2026-12-04)", () => {
+  it("a Brute that respawns where the Ninja stands is placed elsewhere", async () => {
+    const sim = await makeSim({ start: { x: 0, z: 40 } });
+    const ninjaSpot = { x: 30, z: 20 };
+    // The first Brute spawns far off; every later pick lands on the Ninja's spot of the moment, once.
+    let calls = 0;
+    const onNinja = (): Vec2 => {
+      calls += 1;
+      if (calls === 1) return { x: -30, z: -30 };
+      const n = combat.ninja;
+      return calls === 2 && n ? { x: n.position.x, z: n.position.z } : { x: -20, z: 30 };
+    };
+    const combat: Combat = new Combat(sim, { random: seeded(5), withNinja: true, pickSpawn: onNinja, pickNinjaSpawn: () => ninjaSpot });
+    combat.step({ ...LOOK, toggleNinjaPause: false }, FIXED_DT);
+    expect(combat.ninja).not.toBeNull();
+    combat.step({ ...LOOK, erase: true }, FIXED_DT);
+    let brute = combat.brute;
+    for (let i = 0; i < 8 / FIXED_DT && !brute; i++) {
+      combat.step(LOOK, FIXED_DT);
+      brute = combat.brute;
+    }
+    expect(brute).not.toBeNull();
+    const ninja = combat.ninja!;
+    expect(Math.hypot(brute!.position.x - ninja.position.x, brute!.position.z - ninja.position.z)).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("standing still (code review 2026-12-04)", () => {
+  it("a Ninja standing on open ground can act on every step", async () => {
+    const sim = await makeSim({ start: { x: 30, z: 40 } });
+    const body = new NinjaBody(sim, { x: 30, z: 20 });
+    for (let i = 0; i < 30; i++) body.step(null, sim.state.position, FIXED_DT);
+    let idle = 0;
+    for (let i = 0; i < 120; i++) {
+      body.step(null, sim.state.position, FIXED_DT);
+      if (!body.canAct) idle += 1;
+    }
+    expect(idle).toBe(0);
+    body.dispose();
+  });
+});
+
 describe("wall-run (item 17)", () => {
   it("blocked by the first box, it runs up the face at about its run speed and ends up past it", async () => {
     const sim = await makeSim({ start: { x: 30, z: 40 } });
@@ -128,6 +170,20 @@ describe("grappling hook (item 18)", () => {
     for (const s of speeds) expect(s).toBeCloseTo(T.grappleSpeed, 0);
     for (let i = 0; i < 6; i++) body.step(null, sim.state.position, FIXED_DT);
     expect(body.feetHeight).toBeCloseTo(pillar.height, 0);
+    body.dispose();
+  });
+  it("the pull does not pass through a Character standing in its path (code review 2026-12-04)", async () => {
+    const sim = await makeSim({ start: { x: 13.5, z: -5 } });
+    const body = new NinjaBody(sim, { x: 12, z: -5 });
+    let pulled = false;
+    let closest = Infinity;
+    for (let i = 0; i < 120; i++) {
+      body.step({ x: 48, z: -5 }, sim.state.position, FIXED_DT);
+      pulled ||= body.motion === "grappling";
+      closest = Math.min(closest, capsuleGap(body.position, sim.state.position, CHARACTER_RADIUS, BODY_HEIGHT / 2 - CHARACTER_RADIUS));
+    }
+    expect(pulled).toBe(true);
+    expect(closest).toBeGreaterThan(-0.02);
     body.dispose();
   });
 });

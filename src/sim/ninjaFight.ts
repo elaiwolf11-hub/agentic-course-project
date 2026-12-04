@@ -8,7 +8,7 @@ import type { HookLine } from "./enemies/ninjaBody";
 import { createHideSpotFinder } from "./enemies/ninjaSpots";
 import { NINJA, NINJA_TUNING } from "./enemies/ninjaTuning";
 import { stepShuriken, throwShuriken, type ShurikenState } from "./enemies/shuriken";
-import { bruteGone, initialSpawner, runOverRespawn, tickSpawner, togglePause, type SpawnerState } from "./enemies/spawn";
+import { bruteGone, initialSpawner, runOverRespawn, spawnClearOf, tickSpawner, togglePause, type SpawnerState } from "./enemies/spawn";
 import { BODY_HEIGHT, CHARACTER_RADIUS } from "./config";
 import type { Vec2 } from "./movement";
 import type { CameraView } from "./sight";
@@ -37,10 +37,6 @@ export interface NinjaStepOutcome {
   readonly shurikenThrown: boolean;
   readonly shurikenHit: boolean;
 }
-
-/** The Ninja spawns at least this far (flat, metres) from the other Enemy's centre, trying this many times. */
-const SPAWN_CLEARANCE = 4;
-const SPAWN_TRIES = 20;
 
 const QUIET: NinjaStepOutcome = {
   damage: 0,
@@ -134,7 +130,7 @@ export class NinjaFight {
     this.spawner = state;
     if (!spawnNow) return QUIET;
     const { x, z } = this.sim.state.position;
-    this.actor = new NinjaActor(this.sim, this.spawnClearOfOthers({ x, z }), this.findHideSpot);
+    this.actor = new NinjaActor(this.sim, spawnClearOf(this.pickSpawn, this.random, { x, z }, this.otherEnemyAt()), this.findHideSpot);
     return { ...QUIET, spawned: true };
   }
 
@@ -174,16 +170,6 @@ export class NinjaFight {
     }
     this.shurikenList = flying;
     return next;
-  }
-
-  /** A spawn point away from the other Enemy's body; after a few tries, the last one picked. */
-  private spawnClearOfOthers(player: Vec2): Vec2 {
-    const other = this.otherEnemyAt();
-    let spot = this.pickSpawn(this.random, player);
-    for (let i = 0; other && i < SPAWN_TRIES && Math.hypot(spot.x - other.x, spot.z - other.z) < SPAWN_CLEARANCE; i++) {
-      spot = this.pickSpawn(this.random, player);
-    }
-    return spot;
   }
 
   /** Takes the Ninja out; its shurikens in flight go with it (item 21). */

@@ -21,6 +21,7 @@ import {
   bruteGone,
   initialSpawner,
   randomSpawnPoint,
+  spawnClearOf,
   runOverRespawn,
   tickSpawner,
   togglePause,
@@ -305,7 +306,8 @@ export class Combat {
     this.spawner = state;
     if (!spawnNow) return {};
     const { x, z } = this.sim.state.position;
-    this.actor = new BruteActor(this.sim, this.pickSpawn(this.random, { x, z }));
+    const ninja = this.ninjaFight?.target?.position ?? null;
+    this.actor = new BruteActor(this.sim, spawnClearOf(this.pickSpawn, this.random, { x, z }, ninja));
     this.leapHitDone = false;
     return { bruteSpawned: true };
   }
