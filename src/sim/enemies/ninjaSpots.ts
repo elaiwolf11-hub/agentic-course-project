@@ -3,7 +3,7 @@
  * (so the game never counts a Ninja there as seen), at least about 10 m from the Character; the Ninja takes the
  * one nearest the Character. The Stage never changes, so the shadowed spots are found once and kept.
  */
-import { BODY_HEIGHT, STAGE_HALF_SIZE } from "../config";
+import { STAGE_HALF_SIZE } from "../config";
 import type { Vec2 } from "../movement";
 import { inShadow, type FreeDistance } from "../sight";
 import { flatDistance } from "./ninjaBrain";
@@ -40,7 +40,7 @@ export function shadowSpots(free: FreeDistance): Vec2[] {
     for (let z = -reach; z <= reach; z += GRID_STEP) {
       const spot = { x, z };
       if (!isOpenGround(spot, NINJA.radius, HIDE_CLEARANCE)) continue;
-      const y = BODY_HEIGHT - HEAD_CHECK_DROP;
+      const y = NINJA.height - HEAD_CHECK_DROP;
       if (!inShadow({ x, y, z }, free)) continue;
       // Also in shadow a little around it: the Ninja stops near the spot, not exactly on it.
       if (AROUND.every(([dx, dz]) => inShadow({ x: x + dx, y, z: z + dz }, free))) spots.push(spot);

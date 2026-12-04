@@ -135,7 +135,8 @@ export class NinjaActor {
     if (decision.startLunge) this.body.startLunge();
     const moved = this.body.step(decision.goal, player, dt);
     this.touchedLastStep = moved.lungeTouched;
-    const hand = { x: self.x, y: self.y + HAND_HEIGHT, z: self.z };
+    const now = this.body.position; // after this step's move, where the hand is drawn
+    const hand = { x: now.x, y: now.y + HAND_HEIGHT, z: now.z };
     return {
       thrown: decision.throwAt ? { from: hand, at: decision.throwAt } : null,
       lungeHit: moved.lungeTouched,
