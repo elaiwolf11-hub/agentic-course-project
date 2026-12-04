@@ -666,6 +666,14 @@ One entry per agent run, written as it happens.
 - **Goal:** write the specs from the user's answers to the five planning questions (split the Ninja into four small specs, verify them in order a to d with one PR; skip the grill; the assassination may end the **Run** below 35 HP; four **Pillars** of different sizes; fix the close-range slash first).
 - **Produced:** `docs/specs/004-fix-close-slash.md`, `006a-ninja-body.md`, `006b-ninja-hiding.md`, `006c-ninja-shurikens.md`, `006d-ninja-movement.md` (all v1 drafts, taken from the night draft v1.2 with its readings), and their five entries in `feature_list.json`. New beyond the night draft: varied **Pillar** sizes (006a) and the stalk spot moved off solids (006b items 7 and 8, criterion 5).
 - **Accepted / rejected:** waiting for the user's OK; nothing committed yet.
+- **Update:** the user approved all five as written; committed in 52632f7 with the old single-spec draft removed.
+
+## 2026-12-04 · Run 79 · The close-slash miss does not reproduce in the simulation
+
+- **Goal:** find the root cause of the close-range slash miss (spec 004-fix) before writing the failing test.
+- **Produced:** the Run 77 repro was wrong. Its stand-in camera sat 5.5 m behind the **Character**, and after the long backward chase the **Character** stood at the edge wall (z = 49.6), so the camera was outside the wall and the slash flew into the wall. Rebuilt with the game's own camera (`placeCamera`, the crosshair on the camera's centre line, the camera from the step before): every slash hit, 24 of 24, backing away in open ground and against the edge wall, standing, walking toward and strafing, at 1.5 to 3.5 m. So the "reproduced on main" line in spec 004-fix and in Run 77 is wrong.
+- **Still open:** the night tester's browser count (4 of 10 at 2.7 to 3.2 m) and the user's own feel. Two causes that are not in the aim: a right click is ignored unless the mouse is locked to the game, and the 1.5 s slash cooldown has no sign on screen, so a second click within 1.5 s does nothing. Only a browser run can tell which, if any.
+- **Accepted / rejected:** no code change; asked the user how to go on.
 
 ## Hand-over: spec 006 for a fresh builder session
 
