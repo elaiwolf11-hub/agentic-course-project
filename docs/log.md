@@ -617,6 +617,16 @@ One entry per agent run, written as it happens.
 - **Produced:** write-checks v1.6 (48 checks) found 8 lines; in 2 of them the checks applied a reading the build does not follow. The user chose the build's side on both (line 1: a pure arc from the speed at take-off; line 2: the first surface the arc meets) and approved lines 3-8 as the tester applied them. Spec v1.7 adds "Readings (v1.7)". No code changed.
 - **Accepted / rejected:** next a fresh write-checks session for v1.7, then verify run 3.
 
+## 2026-12-04 · Run 73 · Verify run 3 FAIL: 1 pin in 5 not thrown; fixed
+
+- **Goal:** verify run 3 (commit a42f15d, spec v1.7) failed on one defect: 16 of 80 pins dealt the 10 HP but did not throw the **Character**, and the **Brute** came down 2.0-2.6 m off the spot. The user allowed a fourth round for this one bug.
+- **Produced:**
+  - **Cause (traced in the sim):** after the pin the push sets the knockback speed; the first step moves about 0.2 m; on the second step the push's lift meets the **Brute**'s rounded underside and Rapier blocks the whole move, sideways too. `dropBlockedVelocity` then zeroes the flat speed while the lift is held, so the **Character** stays put and the **Brute** slides off beside it. It depends on the angle (15°, 75°, 105°, 345° from 13 m).
+  - **Test first:** a sweep of 24 approach angles at 9 m and 13 m in `tests/brute-leap-world.test.ts` checks every pin throws the **Character** at least 3 m and the **Brute** first touches down within 1 m of the spot. It failed on 4 angles before the fix (0.22-0.74 m thrown).
+  - **Fix:** `Simulation.knockbackOutFromUnder`: during a knockback, a move whose rise is blocked is tried again flat, so the **Character** slides out from under. Full suite 240 passed, tsc clean. Commit 3ff5ec8.
+  - The three 005 FAIL reports are copied to `docs/evidence/005-brute-feel-1.md`, `-2.md`, `-3.md`.
+- **Accepted / rejected:** next the pre-tester gate (/code-review high), then verify run 4 in a fresh session.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
