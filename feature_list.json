@@ -81,17 +81,6 @@
     ]
   },
   {
-    "id": "004-fix-close-slash",
-    "description": "Bug fix: a slash with the crosshair on a Brute hits it up close, also while the Character backs away, walks or strafes",
-    "spec": "docs/specs/004-fix-close-slash.md",
-    "steps": [
-      "Back away (S) from a chasing Brute and right click with the crosshair on it at 1.5, 2, 2.5, 3 and 3.5 m: 15 HP every time",
-      "Repeat standing still, walking toward it and strafing (A or D)",
-      "Slash at a Brute behind a box: the box stops it, no damage",
-      "Run the slash logic tests without a browser"
-    ]
-  },
-  {
     "id": "006a-ninja-body",
     "description": "Ninja part 1: four Pillars of different sizes, drawn shadows, the Ninja's body and HP, spawns, Insert and Home keys, F3 lines",
     "spec": "docs/specs/006a-ninja-body.md",

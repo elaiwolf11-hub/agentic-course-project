@@ -1,6 +1,6 @@
 # 004 fix · The slash hits a Brute up close
 
-Status: **v1**, approved 2026-12-04; on hold, the miss is not reproduced (see the correction below). A bug fix to [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2, built before the Ninja (006) on the user's word.
+Status: **withdrawn** 2026-12-04. The miss is not reproduced (see the correction below); by the user's earlier choice ("if it hits, drop the fix") nothing is built. Kept as the record. A bug fix to [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2, built before the Ninja (006) on the user's word.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
