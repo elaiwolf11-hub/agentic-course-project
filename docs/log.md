@@ -695,6 +695,14 @@ One entry per agent run, written as it happens.
 - **Changed:** spec 004-fix's Why section corrected; no game code changed.
 - **Accepted / rejected:** the user's answer to the slash question (option A: "if it hits, drop the fix and go on to the Ninja port") settles it: spec 004-fix is withdrawn and its `feature_list.json` entry removed; the spec file stays as the record.
 
+## 2026-12-04 · Run 82 · Wording answers, specs 006b and 006c v1.1, and the pre-tester code review
+
+- **Goal:** settle the two-way readings the four write-checks sessions (Opus, one per spec 006a to 006d) listed in their wording files, then pass the pre-tester gate (code review at high) before the first verify round.
+- **Wording:** the testers listed 55 two-way lines. The builder settled 50 that change nothing (the game already does them) and brought the user the five that matter. The user's answers: a new **Ninja** is ready to assassinate at once; a shuriken stops at the ground; a lunge on a **Character** with exactly 35 HP ends the **Run** ("if you get hit by 35 HP when you have 35 HP you die"); a hiding **Ninja** picks a new spot when the **Character** comes within about 10 m; 006a re-runs the acceptance checks of 001 to 005.
+- **Changed:** specs 006b and 006c bumped to v1.1 with those answers (09df32f). The shuriken already stopped at the ground (the ground is a solid box); the builder's earlier claim that it flew through was wrong, and a test now guards it. A unit test for exactly 35 HP (c9c9e45), since the browser check may not reach exactly 35. A fresh write-checks session (Opus) updated only the checks behind the changed lines: 006b 51 checks, 006c 34; all four 006 features PENDING.
+- **Code review (high), 6 findings:** two real bugs fixed with failing tests first (d3386f8): a respawning **Brute** could land on the **Ninja** (now both spawns keep 4 m through one helper), and the grappling pull passed 0.77 m into a **Character** standing in its path (it now ends where it touches a body). One finding was not real: a still **Ninja** can act every step (test kept as a guard). Two small fixes (d4d6aa1): shurikens leave from the hand after the step's move, and hide spots check shadow at the **Ninja**'s own height. One conventions finding: this run was not yet logged; this entry fixes it.
+- **Accepted / rejected:** all five answers accepted as given; nothing rejected.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
