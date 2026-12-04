@@ -5,7 +5,8 @@
 import { STAGE_HALF_SIZE } from "../config";
 import type { Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
-import { NINJA_TUNING as T } from "./ninjaTuning";
+import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
+import { SOLIDS, isClearOfSolids } from "./spawn";
 
 export type NinjaMode = "hiding" | "stalking" | "throwing" | "assassinating";
 
@@ -74,9 +75,59 @@ function clampToStage(p: Vec2): Vec2 {
   return { x: Math.max(-reach, Math.min(reach, p.x)), z: Math.max(-reach, Math.min(reach, p.z)) };
 }
 
-/** Item 10: about 8 m behind the Character on the camera's side (the camera looks along `cameraForward`). */
+/** Extra room, on top of the Ninja's radius, between a moved stalk spot and the solid it was in (006b Reading 10). */
+const STALK_CLEARANCE = 0.3;
+/** Fallback search for open ground when the sides of the solid are blocked too: ring step and reach, in metres. */
+const RING_STEP = 0.5;
+const RING_REACH = 20;
+const RING_DIRECTIONS = 16;
+
+/**
+ * 006b items 6 and 7: about 8 m behind the Character on the camera's side (the camera looks along
+ * `cameraForward`). A spot inside or on a box, Pillar or platform moves to the nearest open ground around it.
+ */
 export function stalkSpot(player: Vec2, cameraForward: Vec2): Vec2 {
-  return clampToStage({ x: player.x - cameraForward.x * T.stalkBehind, z: player.z - cameraForward.z * T.stalkBehind });
+  const spot = clampToStage({ x: player.x - cameraForward.x * T.stalkBehind, z: player.z - cameraForward.z * T.stalkBehind });
+  return nearestClearGround(spot);
+}
+
+/** `p` itself when the Ninja's body fits there; otherwise the nearest point, flat, where it does. */
+function nearestClearGround(p: Vec2): Vec2 {
+  const margin = NINJA.radius + STALK_CLEARANCE;
+  if (isClearOfSolids(p, margin)) return p;
+  const fits = (q: Vec2): boolean => isClearOfSolids(q, margin) && sameAsClamped(q);
+  const sides = SOLIDS.filter((o) => Math.abs(p.x - o.x) <= o.width / 2 + margin && Math.abs(p.z - o.z) <= o.depth / 2 + margin).flatMap((o) => {
+    const out = margin + 0.01;
+    return [
+      { x: o.x - o.width / 2 - out, z: p.z },
+      { x: o.x + o.width / 2 + out, z: p.z },
+      { x: p.x, z: o.z - o.depth / 2 - out },
+      { x: p.x, z: o.z + o.depth / 2 + out },
+    ];
+  });
+  const best = nearestOf(p, sides.filter(fits));
+  return best ?? ringSearch(p, fits) ?? p;
+}
+
+function sameAsClamped(q: Vec2): boolean {
+  const c = clampToStage(q);
+  return c.x === q.x && c.z === q.z;
+}
+
+function nearestOf(p: Vec2, points: readonly Vec2[]): Vec2 | null {
+  return points.reduce<Vec2 | null>((best, q) => (best === null || flatDistance(p, q) < flatDistance(p, best) ? q : best), null);
+}
+
+function ringSearch(p: Vec2, fits: (q: Vec2) => boolean): Vec2 | null {
+  for (let r = RING_STEP; r <= RING_REACH; r += RING_STEP) {
+    const ring = Array.from({ length: RING_DIRECTIONS }, (_, i) => {
+      const a = (i / RING_DIRECTIONS) * Math.PI * 2;
+      return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r };
+    });
+    const hit = ring.find(fits);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 /** Item 13: where a throwing Ninja heads so it stays 8 to 25 m from the Character, or null to stand still. */

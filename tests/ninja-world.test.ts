@@ -283,3 +283,18 @@ describe("two Enemies never share a spot", () => {
     expect(Math.hypot((ninja?.position.x ?? 0) - 30, ninja?.position.z ?? 0)).toBeGreaterThan(4);
   });
 });
+
+describe("a stalk spot on a Pillar (spec 006b items 7 and 8, criterion 5)", () => {
+  it("a ready Ninja does not stay on the Pillar top: within 10 s it is on open ground or has lunged", async () => {
+    const pillar = PILLARS[0];
+    // The Character stands still 8 m from the Pillar; the camera behind it faces away from the Pillar,
+    // so the stalk spot (8 m behind the Character on the camera's side) falls on the Pillar.
+    const away: CameraView = { origin: { x: pillar.x, y: 2.5, z: pillar.z + 3 }, forward: { x: 0, y: 0, z: 1 }, halfFovY: VIEW_AHEAD.halfFovY, aspect: VIEW_AHEAD.aspect };
+    const look: CombatInput = { ...NO_ACTION, view: away, aim: { origin: away.origin, direction: away.forward } };
+    // The Ninja starts 20 m beyond the Pillar: it hooks onto the Pillar's top on its way to the stalk spot.
+    const { sim, combat } = await ninjaFight({ x: pillar.x, z: pillar.z - 20 }, { x: pillar.x, z: pillar.z + 8 });
+    const events = stepAll(sim, combat, look, 10);
+    const lunged = events.some((e) => e.ninjaLunged);
+    expect(lunged || combat.ninja!.feetHeight < 0.5).toBe(true);
+  });
+});

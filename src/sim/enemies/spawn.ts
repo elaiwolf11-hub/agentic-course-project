@@ -43,10 +43,17 @@ function inObstacle(p: Vec2, o: ObstacleSpec, margin: number): boolean {
   return Math.abs(p.x - o.x) <= o.width / 2 + margin && Math.abs(p.z - o.z) <= o.depth / 2 + margin;
 }
 
+/** Every box, Pillar and course platform: the solids a body cannot stand inside. */
+export const SOLIDS: readonly ObstacleSpec[] = [...OBSTACLES, ...PILLARS, ...COURSE_PLATFORMS];
+
+/** True when `p` lies outside every solid by more than `margin`, flat. */
+export function isClearOfSolids(p: Vec2, margin: number): boolean {
+  return !SOLIDS.some((o) => inObstacle(p, o, margin));
+}
+
 /** Outside the Test Course corner and clear of every box, Pillar (spec 006) and platform by `radius` plus a margin. */
 export function isOpenGround(p: Vec2, radius: number = BRUTE.radius, clearance: number = CLEARANCE): boolean {
-  const margin = radius + clearance;
-  return !inArea(p, TEST_COURSE_AREA) && ![...OBSTACLES, ...PILLARS, ...COURSE_PLATFORMS].some((o) => inObstacle(p, o, margin));
+  return !inArea(p, TEST_COURSE_AREA) && isClearOfSolids(p, radius + clearance);
 }
 
 function distance(a: Vec2, b: Vec2): number {

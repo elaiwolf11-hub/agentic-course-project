@@ -1,6 +1,6 @@
 /** Spec 006 items 9 to 15: the Ninja's plan as plain logic, and the hiding spots on the real Stage. */
 import { beforeAll, describe, expect, it } from "vitest";
-import { BODY_HEIGHT } from "../src/sim/config";
+import { BODY_HEIGHT, PILLARS } from "../src/sim/config";
 import { FIXED_DT } from "../src/sim/config";
 import {
   flatDistance,
@@ -13,8 +13,8 @@ import {
   type NinjaSenses,
 } from "../src/sim/enemies/ninjaBrain";
 import { createHideSpotFinder, nearestHideSpot, shadowSpots } from "../src/sim/enemies/ninjaSpots";
-import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
-import { isOpenGround } from "../src/sim/enemies/spawn";
+import { NINJA, NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
+import { isClearOfSolids, isOpenGround } from "../src/sim/enemies/spawn";
 import { inShadow } from "../src/sim/sight";
 import { createSimulation, type Simulation } from "../src/sim/simulation";
 
@@ -80,6 +80,15 @@ describe("stalking and the assassination (items 10 to 12)", () => {
     expect(d.state.mode).toBe("stalking");
     expect(d.goal).toEqual({ x: 0, z: 8 });
     expect(stalkSpot({ x: 0, z: 0 }, { x: 1, z: 0 })).toEqual({ x: -8, z: 0 });
+  });
+
+  it("a stalk spot on a Pillar moves to the nearest open ground beside it (items 7, Reading 10)", () => {
+    const pillar = PILLARS[0];
+    // 8 m behind a Character at (10, 16) facing +z is the Pillar's centre.
+    const spot = stalkSpot({ x: pillar.x, z: pillar.z + 8 }, { x: 0, z: 1 });
+    expect(isClearOfSolids(spot, NINJA.radius)).toBe(true);
+    // Nearest: just outside the Pillar, not a far-off spot.
+    expect(flatDistance(spot, { x: pillar.x, z: pillar.z })).toBeLessThan(pillar.width / 2 + NINJA.radius + 1);
   });
 
   it("lunges when ready, unseen, within 9 m, with a clear line", () => {
