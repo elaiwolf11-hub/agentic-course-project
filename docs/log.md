@@ -603,6 +603,14 @@ One entry per agent run, written as it happens.
   - **Airborne target, answer B (where it would land as things stood at take-off): the build does not match.** Throwaway sim test (deleted): a **Character** that jumps and runs on at take-off is 3 m up at z -2.34; the **Brute** first touches down at z -2.55 (straight under the take-off spot) and the **Character** lands at z -8.59. The build aims at the ground under the **Character** at take-off, neither A nor B. Waits for the user before any code change.
 - **Accepted / rejected:** spec v1.6 waits until the airborne line is settled, so it is bumped once. Then a fresh write-checks session on the user's word.
 
+## 2026-12-04 · Run 71 · Airborne aim B; spec 005 v1.6
+
+- **Goal:** the user chose B for the airborne target ("predict where I land from my motion at take-off; change the code, test first"), then spec v1.6 and a fresh write-checks run.
+- **Produced:**
+  - **Code (test first):** `leapSpot` steps an airborne **Character** forward from its speed at take-off under gravity until it would come down on the ground or a box top. Three new tests (predicted spot; jump-and-run is landed near; a double jump away after take-off dodges it) failed first where they should, then passed. Full suite 239 passed. Commit 80aebf0.
+  - **Spec v1.6:** item 7 (predicted landing, it commits at take-off), item 11 (stops moving at once), item 12 (a leaving **Brute** stands too), criterion 5 (airborne spot), and a new section "Readings (v1.6)" with the user's seven answers.
+- **Accepted / rejected:** next a fresh write-checks session for v1.6 (Opus), then verify run 3 on the user's word.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.

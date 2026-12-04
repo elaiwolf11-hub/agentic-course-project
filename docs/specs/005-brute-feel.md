@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1.5 approved by the user on 2026-12-04 (v1.5: the user settled the three lines the v1.4 wording file still found two-way (readings 1, 4 and 5 now say what touches, how strong the throw is and where the **Brute** rests), and made item 7, item 12 and criterion 3 match what the user had already decided). v1.4 approved by the user on 2026-12-03 (v1.4: the section "Readings (v1.4)" settles ten lines that read two ways; the user chose "Approve all"). v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.6 approved by the user on 2026-12-04 (v1.6: the user answered the seven lines the v1.5 wording file found two-way; see "Readings (v1.6)". Item 7 now aims at where an airborne **Character** would land as things stand at take-off, and a leaving **Brute** stands with the **Character** on its head). v1.5 approved by the user on 2026-12-04 (v1.5: the user settled the three lines the v1.4 wording file still found two-way (readings 1, 4 and 5 now say what touches, how strong the throw is and where the **Brute** rests), and made item 7, item 12 and criterion 3 match what the user had already decided). v1.4 approved by the user on 2026-12-03 (v1.4: the section "Readings (v1.4)" settles ten lines that read two ways; the user chose "Approve all"). v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -38,7 +38,7 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 5. **How:** head-on and straight at the **Character**, never round anything. Before take-off it crouches for a short, visible moment (*builder's call:* about 0.3 s, so the player can read it). It aims at the spot where the **Character** is at take-off and flies there in one heavy arc that peaks a bit above 4 m. It does not steer in the air: a **Character** that moves after take-off can get out from under it.
 6. **Settled (2b), when no arc reaches the Character:** too far (over 15 m), too high, or something (a platform, a roof) in the way of the arc.
    *Chosen:* it checks the flight path before it leaps and leaps only when the path is clear and the spot is no more than about 4 m above its feet. Otherwise it does not leap: it walks and hops as in 004 (and gives up after about 4 s as in 004 if it still can't reach), and leaps as soon as a clear arc exists. Its leap stays ready, so it is not wasted. *The other way:* it leaps anyway, hits whatever is in the way, drops and keeps chasing. Simpler, but a **Brute** that smacks into platform edges looks broken.
-7. **Settled (2c), where it lands:** the target is the spot where the **Character** is at take-off (the user confirmed this). If the **Character** is in the air at take-off, the target is the spot where the **Character** comes down (v1.5, the user's call).
+7. **Settled (2c), where it lands:** the target is the spot where the **Character** is at take-off (the user confirmed this). If the **Character** is in the air at take-off, the target is the spot where it would come down as things stand at take-off: its speed at that moment and gravity, with no later key presses (v1.6, the user's call). The **Brute** commits to that spot: a dash or double jump after take-off can dodge it, like a sidestep on the ground.
    *Chosen number:* with a clear path, the **Brute** first touches down (on the ground, a box top or the **Character**) within about 1 m, measured flat, of the target spot.
 8. **Settled (2a), does a leap landing make a shockwave?** 004 v1.2 says only the end of a jump the **Brute** took is a landing; a leap is a jump it took.
    *Chosen, from the user's words ("a leap is him jumping at you so it makes sense"):* yes. A leap landing makes the same ring and the same shockwave as a jump landing: 10 damage and a push, within about 3 m flat and about 1.5 m of the landing height, blocked by a box (item 13).
@@ -47,9 +47,9 @@ Found before this spec was written (log Run 54, `tests/brute-overlap.test.ts`):
 ### Standing on its head
 
 10. Standing on the **Brute**'s head is a normal way to dodge it. Landing there does no damage and gives no bounce. The punch and the slash work from up there.
-11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it keeps doing what it was doing (a wind-up that had started swings at the air in front of it). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the reach-up knockback below (v1.2: stronger than the normal punch's). A **Character** that jumps off during the wind-up takes nothing.
+11. The **Brute** takes about 1 s to notice the **Character** on its head. Until then it does not react, but it stops moving the moment the **Character** lands on its head (item 12); only a wind-up that had already started carries on and swings at the air in front of it (v1.6). Once it notices, it winds up a reach-up punch: visible for 0.6 s like its normal punch, aimed straight up, 25 damage, with the reach-up knockback below (v1.2: stronger than the normal punch's). A **Character** that jumps off during the wind-up takes nothing.
 12. **Settled (D), does the Character ride along?** If the **Brute** walks or hops while the **Character** stands on its head, does the **Character** move with it?
-   *Chosen (v1.5, the user's call):* with the **Character** on its head, the **Brute** does not walk or hop; it stands where it is and, once it notices (item 11), punches upward. So the **Character** never needs to ride along, and stays on the head until it jumps off or is punched off.
+   *Chosen (v1.5, the user's call):* with the **Character** on its head, the **Brute** does not walk or hop; it stands where it is and, once it notices (item 11), punches upward. So the **Character** never needs to ride along, and stays on the head until it jumps off or is punched off. This holds for a leaving **Brute** too: out of pride it never walks home carrying the **Character**; it stops and stands at once (v1.6, the user's call).
 
 ### The shockwave and the knockback
 
@@ -83,7 +83,7 @@ Each one must be checkable and able to fail.
 2. A step-off onto the **Character** makes no ring, takes no HP and gives no pinned moment. Within about 0.5 s the **Brute** is on the ground beside the **Character**.
 3. With the **Character** standing still on open ground 5 to 15 m away, flat (v1.5), and its leap ready, the **Brute** shows a short crouch and leaps within about 1 s. It never leaps while the **Character** is within about 5 m. Two leaps are at least about 8 s apart. A leaving **Brute** does not leap.
 4. A leap peaks a bit above 4 m above its take-off height (about 4 to 5 m) and goes straight at the **Character**: seen from above, its path strays no more than about 1 m from the straight line to the target.
-5. With a clear path, a leap first touches down within about 1 m, flat, of where the **Character** stood at take-off. A **Character** that runs sideways right after take-off is not landed on (the shockwave rules still apply).
+5. With a clear path, a leap first touches down within about 1 m, flat, of where the **Character** stood at take-off (for a **Character** in the air at take-off: the spot of item 7, v1.6). A **Character** that runs sideways right after take-off is not landed on (the shockwave rules still apply).
 6. A leap that lands on a standing **Character**: the **Character** cannot move for about 0.2 s, then takes 10 HP once and is pushed clear. Afterwards the **Brute** stands on the ground where the **Character** was.
 7. A leap landing within 3 m flat of the **Character**, at about the same height and with nothing in between, takes 10 HP and pushes it, like a jump landing.
 8. With the **Character** behind a box (the line from the landing to its waist goes through the box), a landing within 3 m takes nothing. Behind a step lower than about 1 m, it still takes 10 HP.
@@ -163,6 +163,18 @@ Ten lines that read two ways, settled by the user on 2026-12-03 ("Approve all").
 8. **Pin damage (criterion 6):** the 10 HP comes after the pinned moment, as the push starts.
 9. **"Comes down where the Character stood" (item 9):** within about 1 m of the spot, like leap accuracy.
 10. **The reach-up punch (item 14):** only the distance counts (about 12 m flat on open ground); how strong the push is does not.
+
+## Readings (v1.6)
+
+The seven lines the v1.5 wording file found two-way, answered by the user on 2026-12-04.
+
+1. **Where the Brute ends after a pin:** on the ground within about 1 m of where the **Character** stood (criterion 6, reading 9). Only its path during the throw does not matter (reading 5).
+2. **The first second on its head:** it stops moving the moment the **Character** lands on it; only a wind-up already started carries on (item 11).
+3. **A leaving Brute:** item 12 covers it too. With the **Character** on its head it stops and stands at once, then notices and punches as item 11 says.
+4. **"About 4 m" (reading 4):** measured to where the **Character** first touches the ground.
+5. **The airborne target (item 7):** where the **Character** would land as things stood at take-off, not where it actually lands after a later change of course.
+6. **"Shoulders" (reading 1):** a touch anywhere on the upper half of the **Character**'s body counts as head or shoulders, so a leap coming down there is a pin.
+7. **A step-off (reading 1, criterion 2):** walking off a box onto the **Character** deals no damage, shows no ring and gives no pin.
 
 ## Left to the builder
 
