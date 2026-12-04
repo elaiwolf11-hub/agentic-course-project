@@ -4,10 +4,11 @@
  * never counts as "blocked" (that would make it jump at the player).
  */
 import RAPIER from "@dimforge/rapier3d-compat";
-import { CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
+import { BODY_HEIGHT, CONTROLLER_OFFSET, MIN_SLIDE_ANGLE } from "../config";
 import type { Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
 import type { Simulation } from "../simulation";
+import { syncCollisionLookup } from "../world";
 import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
 
 export interface BodyIntent {
@@ -15,6 +16,17 @@ export interface BodyIntent {
   readonly move: Vec2;
   /** Jump now (only works on the ground). */
   readonly jump: boolean;
+  /** Spec 005: leap now with this launch velocity (only works on the ground); it flies it out without steering. */
+  readonly leap?: Vec3 | null;
+}
+
+export interface BodyStepResult {
+  /** It came down from its own jump or leap this step (on the ground or a box top). */
+  readonly landed: boolean;
+  /** Its leap came down on the Character this step: it stopped on it (spec 005 item 9). */
+  readonly landedOnCharacter: boolean;
+  /** Its leap first touched the side of a standing Character this step: a shockwave hit, not a pin (spec 005 v1.4). */
+  readonly sideHit?: boolean;
 }
 
 const JUMP_SPEED = Math.sqrt(2 * BRUTE_TUNING.jumpGravity * BRUTE_TUNING.jumpHeight);
@@ -26,6 +38,28 @@ const BLOCKED_PROGRESS = 0.9;
 const BLOCKED_FRACTION = 0.5;
 const SETTLE_LIFT = 0.02;
 const MOVE_EPSILON = 1e-6;
+/** The Character changed the leap's move by more than this (metres): the leap came down on it. */
+const CHARACTER_CONTACT = 1e-4;
+/** How far above the Character's head the Brute's feet rest while it pins it (metres). */
+const PIN_HEAD_CLEARANCE = 0.02;
+/** The rise onto the head counts as done when it falls short by less than this (metres). */
+const PIN_RISE_SLACK = 0.05;
+/** The flight path is swept with a slightly thinner capsule, so grazing a box edge does not cancel a leap. */
+const PATH_RADIUS_SHARE = 0.9;
+/** Path points this close above the target height are the touchdown itself and are not checked. */
+const PATH_TOUCHDOWN_SLACK = 0.2;
+/** Sweep the path in chunks of this many steps (a sweep covers its whole chunk). */
+const PATH_CHUNK = 4;
+const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
+/** How far down it checks what holds it up, in metres. */
+const SUPPORT_PROBE = 0.05;
+/**
+ * After a pin it only drops straight down until it stands somewhere (the shockwave throws the Character clear).
+ * Still on the Character after these seconds (its push was blocked by a box face), it steps off like from a walk.
+ */
+const PIN_DROP_GRACE = 0.1;
+/** The longest the straight drop after a pin lasts, in seconds: caught on an edge, it moves on its own again. */
+const PIN_DROP_MAX = 1;
 
 export class BruteBody {
   private readonly body: RAPIER.RigidBody;
@@ -36,22 +70,35 @@ export class BruteBody {
   private blockedNow = false;
   private jumped = false;
   private airTime = 0;
+  /** Horizontal leap speed (m/s) while a leap is in the air, or null. */
+  private leapFlight: Vec2 | null = null;
+  /** After its last move it rested on the Character (spec 005 item 2: it gets pushed off). */
+  private onCharacterNow = false;
+  /** Moving off the Character: it keeps going sideways until it stands on something else. */
+  private steppingOff = false;
+  /** Its leap ended on the Character (a pin): it then drops straight down where it is, no step-off (spec 005 item 9). */
+  private droppingFromPin = false;
+  private pinDropLeft = 0;
+  /** This leap already touched the Character while it was in the air: it can no longer pin it (spec 005 notes: Pin). */
+  private pinMissed = false;
+  private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
+  /** `feetHeight`: where its feet start (default the ground; tests put it on a box top). */
   constructor(
     private readonly sim: Simulation,
     spawn: Vec2,
+    feetHeight = 0,
   ) {
     const { world } = sim.physics;
-    this.body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, BRUTE.height / 2 + SETTLE_LIFT, spawn.z),
-    );
+    const y = feetHeight + BRUTE.height / 2 + SETTLE_LIFT;
+    this.body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, y, spawn.z));
     const halfSegment = BRUTE.height / 2 - BRUTE.radius;
     this.collider = world.createCollider(RAPIER.ColliderDesc.capsule(halfSegment, BRUTE.radius), this.body);
     this.controller = world.createCharacterController(CONTROLLER_OFFSET);
     this.controller.setUp({ x: 0, y: 1, z: 0 });
     this.controller.setSlideEnabled(true);
     this.controller.setMinSlopeSlideAngle(MIN_SLIDE_ANGLE);
-    world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(world);
     sim.addEnemyCollider(this.collider);
   }
 
@@ -69,13 +116,182 @@ export class BruteBody {
     return this.groundedNow && this.verticalSpeed <= 0;
   }
 
+  /**
+   * Spec 005 item 2: resting on the Character is no attack. It moves off sideways at walking speed, away from the
+   * Character, or across if a box face is in that way, and drops beside it. No jump, no landing ring.
+   */
+  private stepOff(dt: number): boolean {
+    this.updateVerticalSpeed(false, dt);
+    const step = BRUTE.speed * dt;
+    const free = this.offDirections().find((d) => {
+      const move = this.computeMove({ x: d.x * step, y: 0, z: d.z * step }, true);
+      return move.x * d.x + move.z * d.z >= step * BLOCKED_FRACTION;
+    });
+    const dir = free ?? { x: 0, z: 0 };
+    this.moveBody({ x: dir.x * step, y: this.verticalSpeed * dt, z: dir.z * step });
+    this.blockedNow = false;
+    this.jumped = false;
+    return this.trackLanding(dt);
+  }
+
+  /** Away from the Character flat, then the two ways across. */
+  private offDirections(): Vec2[] {
+    const me = this.body.translation();
+    const them = this.sim.state.position;
+    const dx = me.x - them.x;
+    const dz = me.z - them.z;
+    const length = Math.hypot(dx, dz);
+    const away = length > MOVE_EPSILON ? { x: dx / length, z: dz / length } : { x: 1, z: 0 };
+    return [away, { x: -away.z, z: away.x }, { x: away.z, z: -away.x }];
+  }
+
+  /**
+   * What holds it up after a move. The controller can call it grounded beside the Character's rounded head with
+   * nothing under it (it would hover there): only something that stops a short probe down counts. `onCharacterNow`:
+   * the Character is what holds it up (without the Character in the way the probe would go elsewhere).
+   */
+  private settleSupport(controllerGrounded: boolean): void {
+    if (!controllerGrounded) {
+      this.groundedNow = false;
+      this.onCharacterNow = false;
+      return;
+    }
+    const probe = { x: 0, y: -SUPPORT_PROBE, z: 0 };
+    const through = this.computeMove(probe, false);
+    const solid = this.computeMove(probe, true);
+    const supported = solid.y > -SUPPORT_PROBE + CHARACTER_CONTACT;
+    this.groundedNow = supported;
+    this.onCharacterNow = supported && Math.hypot(through.x - solid.x, through.y - solid.y, through.z - solid.z) > CHARACTER_CONTACT;
+  }
+
   /** It walked into something on the last step. */
   get blocked(): boolean {
     return this.blockedNow;
   }
 
-  /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump. */
-  step(intent: BodyIntent, dt: number): { landed: boolean } {
+  /** The Character stands on its head. */
+  get carriesCharacter(): boolean {
+    return this.sim.isStandingOn(this.collider);
+  }
+
+  /** In the air on a leap. */
+  get leaping(): boolean {
+    return this.leapFlight !== null;
+  }
+
+  /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump or leap. */
+  step(intent: BodyIntent, dt: number): BodyStepResult {
+    if (intent.leap && this.grounded) this.launch(intent.leap);
+    else if (this.leapFlight) this.verticalSpeed -= BRUTE_TUNING.jumpGravity * dt;
+    if (this.leapFlight) return this.fly(this.leapFlight, dt);
+    return { landed: this.walk(intent, dt), landedOnCharacter: false };
+  }
+
+  /**
+   * Spec 005 item 6: whether the Brute capsule can fly the leap path (feet spots, from take-off) without touching a
+   * box, a platform or a wall. The touchdown end (past the peak, within PATH_TOUCHDOWN_SLACK of the target height)
+   * and the Character are not checked; the climb always is.
+   */
+  leapPathClear(path: readonly Vec3[], targetFeetY: number): boolean {
+    const { world, characterCollider } = this.sim.physics;
+    const lift = BRUTE.height / 2;
+    const notCharacter = (other: RAPIER.Collider): boolean => other.handle !== characterCollider.handle;
+    const peak = path.reduce((best, q, i) => (q.y > path[best].y ? i : best), 0);
+    for (let i = 0; i < path.length - 1; i += PATH_CHUNK) {
+      const from = path[i];
+      const to = path[Math.min(i + PATH_CHUNK, path.length - 1)];
+      const touchdown = i >= peak && Math.min(from.y, to.y) <= targetFeetY + PATH_TOUCHDOWN_SLACK;
+      if (touchdown) continue;
+      const centre = { x: from.x, y: from.y + lift, z: from.z };
+      const sweep = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
+      const hit = world.castShape(centre, NO_ROTATION, sweep, this.pathShape, 0, 1, true, undefined, undefined, this.collider, undefined, notCharacter);
+      if (hit) return false;
+    }
+    return true;
+  }
+
+  private launch(velocity: Vec3): void {
+    this.leapFlight = { x: velocity.x, z: velocity.z };
+    this.pinMissed = false;
+    this.verticalSpeed = velocity.y;
+    this.jumped = true;
+    this.airTime = 0;
+  }
+
+  /** One leap step: the held launch speed and gravity, no steering, no "blocked". Touching the Character stops it there. */
+  private fly(horizontal: Vec2, dt: number): BodyStepResult {
+    const desired = { x: horizontal.x * dt, y: this.verticalSpeed * dt, z: horizontal.z * dt };
+    const through = this.computeMove(desired, false);
+    const move = this.moveBody(desired);
+    const touched = Math.hypot(move.x - through.x, move.y - through.y, move.z - through.z) > CHARACTER_CONTACT;
+    if (touched && this.comesDownOnCharacter()) {
+      this.endFlight();
+      return { landed: false, landedOnCharacter: true };
+    }
+    // Touching a Character in the air (or from the side) is no pin: the Character is solid and the leap goes on.
+    // The first touch of a standing Character is the leap's hit (spec 005 v1.4).
+    const sideHit = touched && !this.pinMissed && this.sim.state.grounded;
+    if (touched) this.pinMissed = true;
+    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
+    const landed = this.trackLanding(dt);
+    if (this.groundedNow && this.verticalSpeed <= 0) this.leapFlight = null;
+    return { landed, landedOnCharacter: false, sideHit };
+  }
+
+  /** A pin: falling, feet above the Character's middle, the Character standing, and no touch in the air before. */
+  private comesDownOnCharacter(): boolean {
+    const player = this.sim.state;
+    const feetY = this.body.translation().y - BRUTE.height / 2;
+    return !this.pinMissed && player.grounded && this.verticalSpeed <= 0 && feetY >= player.position.y;
+  }
+
+  /** The leap ends on the Character: it settles on top of it; that is not a landing of its own (no ring). */
+  private endFlight(): void {
+    this.settleOnCharacter();
+    this.leapFlight = null;
+    this.droppingFromPin = true;
+    this.pinDropLeft = PIN_DROP_GRACE;
+    this.steppingOff = false;
+    this.verticalSpeed = 0;
+    this.jumped = false;
+    this.airTime = 0;
+  }
+
+  /**
+   * Spec 005 item 9: the pinned Character is under the Brute. The touch that starts a pin can be the Brute's rounded
+   * bottom on the Character's shoulder, about 1 m to the side, so the Brute first rises until its feet are on the
+   * Character's head (the Character solid), then slides over it (the Character not in the way at that height).
+   * If something above stops the rise short of the head, it stays where it touched, so they never overlap.
+   */
+  private settleOnCharacter(): void {
+    const player = this.sim.state.position;
+    const from = this.body.translation();
+    const rise = Math.max(0, player.y + BODY_HEIGHT / 2 + PIN_HEAD_CLEARANCE + BRUTE.height / 2 - from.y);
+    const up = this.computeMove({ x: 0, y: rise, z: 0 }, true);
+    if (up.y < rise - PIN_RISE_SLACK) return;
+    this.placeAt({ x: from.x, y: from.y + up.y, z: from.z });
+    const across = this.computeMove({ x: player.x - from.x, y: 0, z: player.z - from.z }, false);
+    this.placeAt({ x: from.x + across.x, y: from.y + up.y, z: from.z + across.z });
+  }
+
+  private placeAt(spot: Vec3): void {
+    this.body.setTranslation(spot, true);
+    syncCollisionLookup(this.sim.physics.world);
+  }
+
+  private walk(wanted: BodyIntent, dt: number): boolean {
+    if (this.droppingFromPin) {
+      this.pinDropLeft -= dt;
+      const standsElsewhere = this.groundedNow && !this.onCharacterNow;
+      const stillOnCharacter = this.pinDropLeft <= 0 && this.onCharacterNow;
+      const tooLong = this.pinDropLeft <= PIN_DROP_GRACE - PIN_DROP_MAX;
+      if (standsElsewhere || stillOnCharacter || tooLong) this.droppingFromPin = false;
+    }
+    // Coming down after a pin it only falls: no hop and no step aside, so it comes down where the Character stood.
+    const intent = this.droppingFromPin ? { move: { x: 0, z: 0 }, jump: false } : wanted;
+    if (this.onCharacterNow && !this.droppingFromPin) this.steppingOff = true;
+    else if (this.groundedNow) this.steppingOff = false;
+    if (this.steppingOff) return this.stepOff(dt);
     const wasGrounded = this.grounded;
     this.updateVerticalSpeed(intent.jump, dt);
     const speed = BRUTE.speed;
@@ -90,7 +306,7 @@ export class BruteBody {
     this.blockedNow = landing ? this.blockedNow : blockedAhead;
     // Bumped something above: stop going up.
     if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
-    return { landed: this.trackLanding(dt) };
+    return this.trackLanding(dt);
   }
 
   /** It wanted to walk, but the allowed move gets less than a set share of the way along its line. */
@@ -107,6 +323,7 @@ export class BruteBody {
     this.sim.removeEnemyCollider(this.collider);
     world.removeCharacterController(this.controller);
     world.removeRigidBody(this.body);
+    syncCollisionLookup(world);
   }
 
   private updateVerticalSpeed(jump: boolean, dt: number): void {
@@ -132,12 +349,24 @@ export class BruteBody {
 
   /** Moves the body for real: the Character is solid, so the Brute never ends up inside it. */
   private moveBody(desired: Vec3): Vec3 {
-    const move = this.computeMove(desired, true);
+    const move = this.carriesCharacter ? this.moveWithRider(desired) : this.computeMove(desired, true);
     const from = this.body.translation();
     this.body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
-    this.sim.physics.world.propagateModifiedBodyPositionsToColliders();
-    this.groundedNow = this.controller.computedGrounded();
+    syncCollisionLookup(this.sim.physics.world);
+    this.settleSupport(this.controller.computedGrounded());
     return move;
+  }
+
+  /**
+   * Spec 005 item 12: a Character on its head rides along like on a moving platform. It is moved first by the
+   * Brute's own move; if nothing stopped it, the Brute follows the same way. If something stopped the rider (a
+   * ceiling), the rider is solid for the Brute again, so they never end up inside each other.
+   */
+  private moveWithRider(desired: Vec3): Vec3 {
+    const own = this.computeMove(desired, false);
+    const rode = this.sim.carry(own, this.collider);
+    const followed = Math.hypot(rode.x - own.x, rode.y - own.y, rode.z - own.z) <= CHARACTER_CONTACT;
+    return followed ? own : this.computeMove(desired, true);
   }
 
   private trackLanding(dt: number): boolean {

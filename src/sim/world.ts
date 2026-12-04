@@ -35,6 +35,31 @@ function addBox(
   world.createCollider(desc);
 }
 
+/**
+ * Moves colliders to their bodies' new spots and refreshes the collision lookup that every query
+ * (character controllers, casts) uses. Rapier 0.21 refreshes that lookup only in `world.step()`, so
+ * `propagateModifiedBodyPositionsToColliders()` alone leaves moved bodies where they were (spec 005).
+ * A step moves nothing here: gravity is zero and every body is kinematic position-based or fixed.
+ * Call it after every `setTranslation`, `createRigidBody` and `removeRigidBody`.
+ * It throws on a world with gravity or a dynamic body: there the extra steps would move things.
+ */
+export function syncCollisionLookup(world: RAPIER.World): void {
+  assertStepMovesNothing(world);
+  world.step();
+}
+
+function assertStepMovesNothing(world: RAPIER.World): void {
+  const { x, y, z } = world.gravity;
+  if (x !== 0 || y !== 0 || z !== 0) {
+    throw new Error("syncCollisionLookup needs a world without gravity: world.step() would move bodies");
+  }
+  world.bodies.forEach((body) => {
+    if (body.isDynamic()) {
+      throw new Error("syncCollisionLookup needs a world without dynamic bodies: world.step() would move them");
+    }
+  });
+}
+
 /** Flat ground, four solid edge walls, the box obstacles, the Test Course platforms, and the Character's capsule. */
 export function createStageWorld(start: { x: number; y: number; z: number }): StageWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 }); // gravity is applied by the simulation itself
@@ -64,6 +89,6 @@ export function createStageWorld(start: { x: number; y: number; z: number }): St
   // Anything but flat ground slides, so a box's rounded-off top edge cannot hold the Character up.
   controller.setMinSlopeSlideAngle(MIN_SLIDE_ANGLE);
 
-  world.step(); // build the collision structures so the first movement query sees every collider
+  syncCollisionLookup(world); // so the first movement query sees every collider
   return { world, body, characterCollider, controller };
 }

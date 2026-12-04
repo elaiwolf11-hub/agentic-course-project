@@ -4,7 +4,7 @@ import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
 import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { isOutOfCombat } from "../src/sim/health";
 import { randomSpawnPoint } from "../src/sim/enemies/spawn";
-import { BRUTE } from "../src/sim/enemies/bruteTuning";
+import { BRUTE, BRUTE_TUNING } from "../src/sim/enemies/bruteTuning";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import type { Simulation, SimulationOptions } from "../src/sim/simulation";
@@ -156,13 +156,19 @@ describe("Run over (criterion 5)", () => {
 describe("landing shockwave (criterion 9)", () => {
   it("a Brute that jumps onto the Character's box lands near it: 10 HP and a push away", async () => {
     // The Character stands on the 3 m box centred at (0, -12); the Brute comes from the open side.
+    // Since spec 005 v1.4 a leap that touches the Character's side hits at the touch, and its landing hits nothing more.
     const f = await fight({ x: 0, z: -2 }, { start: { x: 0, z: -12, feetHeight: 3 } });
-    const events = wait(f, 4);
-    const landing = events.find((e) => e.shockwave !== null);
-    expect(landing).toBeDefined();
-    expect(landing!.shockwave!.hitCharacter).toBe(true);
-    const afterLanding = events.slice(events.indexOf(landing!));
-    expect(afterLanding.some((e) => e.knockedBack)).toBe(true);
+    let pushedAt = -1;
+    let hpAfterPush = 0;
+    for (let i = 0; i < Math.round(4 / FIXED_DT) && pushedAt < 0; i++) {
+      if (act(f).knockedBack) {
+        pushedAt = i;
+        hpAfterPush = f.combat.health.hp;
+      }
+    }
+    expect(pushedAt).toBeGreaterThanOrEqual(0);
+    expect(hpAfterPush).toBe(CHARACTER_MAX_HP - BRUTE_TUNING.shockwaveDamage);
+    expect(wait(f, 0.3).some((e) => e.shockwave?.hitCharacter)).toBe(false);
   });
 });
 

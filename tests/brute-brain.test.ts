@@ -145,6 +145,41 @@ describe("leaving when it cannot reach the Character (spec 004 item 16, criterio
   });
 });
 
+describe("a leaving Brute that cannot get past something stops jumping (spec 005 item 15, criterion 11)", () => {
+  const unreachable = perception({ player: { x: 0, y: 8 + PLAYER_CENTRE_Y, z: -2 } });
+  const blockedHome = { ...unreachable, self: { x: 5, y: BRUTE_CENTRE_Y, z: 5 }, blocked: true };
+
+  it("jumps at it for about 4 s, then stands where it is", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    const early = runBrain(3.9, blockedHome, gaveUp);
+    expect(early.intents.some((i) => i.jump)).toBe(true);
+    const late = runBrain(1, blockedHome, runBrain(4.1, blockedHome, gaveUp).brain);
+    expect(late.brain.mode).toBe("leaving");
+    expect(late.intents.every((i) => !i.jump && i.move.x === 0 && i.move.z === 0)).toBe(true);
+  });
+
+  it("with the Character on its head it stops and stands at once; it never carries it home (spec 005 v1.6, pride)", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    expect(gaveUp.mode).toBe("leaving");
+    // Near the spot where it gave up (so this is not a fresh try), far from its spawn spot (so it would walk home).
+    const onHead = perception({
+      self: { x: 1, y: BRUTE_CENTRE_Y, z: -2 },
+      player: { x: 1, y: BRUTE.height + PLAYER_CENTRE_Y, z: -2 },
+      playerOnHead: true,
+      spawnPoint: { x: 10, z: 10 },
+    });
+    const first = runBrain(0.5, onHead, gaveUp);
+    expect(first.intents.every((i) => !i.jump && i.move.x === 0 && i.move.z === 0)).toBe(true);
+  });
+
+  it("comes again from standing once the Character is on reachable ground", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    const standing = runBrain(5, blockedHome, gaveUp).brain;
+    const back = runBrain(0.05, perception({ player: { x: 0, y: PLAYER_CENTRE_Y, z: -10 } }), standing);
+    expect(back.brain.mode).toBe("chasing");
+  });
+});
+
 describe("every Enemy: empty slots for later specs (spec 004 item 11, criterion 14)", () => {
   it("has a place for the view reaction, the shadow reaction, scaled numbers and Run Points, all empty", () => {
     expect(ENEMY_SLOTS).toEqual(["reactToView", "reactToShadow", "scaledNumbers", "defeatRunPoints"]);

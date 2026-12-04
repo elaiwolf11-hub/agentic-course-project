@@ -26,7 +26,11 @@ const BEHIND_THE_BOX: readonly Vec2[] = [
   ...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((x) => ({ x, z: -17 })),
 ];
 
-/** Every jump's peak above the surface it took off from, while the Brute chases a Character at the start. */
+/**
+ * Every jump's peak above the surface it took off from, while the Brute chases a Character at the start.
+ * Leaps are left out (the user's call, 2026-12-03): spec 005 item 5 gives the leap its own arc, peak 4 to 5 m,
+ * tested in brute-leap-world.
+ */
 async function jumpPeaks(spawn: Vec2): Promise<number[]> {
   const sim = await makeSim();
   const brute = new BruteActor(sim, spawn);
@@ -35,6 +39,7 @@ async function jumpPeaks(spawn: Vec2): Promise<number[]> {
   let base: number | null = null;
   let peak = 0;
   let wasNotRising = true;
+  let leapt = false;
   for (let i = 0; i < Math.round(CHASE_SECONDS / FIXED_DT); i++) {
     sim.step(NO_INPUT, FIXED_DT);
     brute.step(sim.state, FIXED_DT);
@@ -45,10 +50,12 @@ async function jumpPeaks(spawn: Vec2): Promise<number[]> {
       peak = next;
     }
     if (base !== null) peak = Math.max(peak, next);
+    if (base !== null && brute.state === "leaping") leapt = true;
     const still = Math.abs(dy) < STILL_DY;
     if (base !== null && still) {
-      peaks.push(peak - base);
+      if (!leapt) peaks.push(peak - base);
       base = null;
+      leapt = false;
     }
     wasNotRising = dy <= STILL_DY;
     feet = next;

@@ -422,3 +422,296 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** `/code-review` at high effort on the code changed since the pre-tester review (`47e093a..HEAD`); the user's step-off ruling from verify run 3.
 - **Produced:** five review findings. Important: a leaving **Brute** blocked by a platform it cannot clear jumps in place forever (leave mode has no give-up time); this needs the **Brute** on the far side of a tall course platform from its spawn spot. Pre-existing: after a step-off the **Brute** can stand inside the **Character**. Minor: the real-physics give-up test allows 10 s for an "about 4 s" rule; Run 47 was logged after the Run 48 fixes; the spec lacked the step-off ruling. [Spec 004](specs/004-combat-brute.md) v1.2: only the end of a jump the **Brute** took is a landing; stepping off an edge makes no ring and no damage.
 - **Accepted / rejected:** v1.2 approved by the user ("Approve v1.2"); wording only, no code change. The two behaviour findings are not fixed in 004: a code change now would need another verify round after the last of 3. The leave-mode loop is proposed for spec 005, which rewrites how the **Brute** moves; the overlap waits for the user's decision. A fresh write-checks session updates the tester's step-off check.
+
+## 2026-12-03 · Run 53 · Spec 005 "Brute feel": design talk and the build approach
+
+- **Goal:** plan spec 005 with the user: the four playtest changes (the box blocks the shockwave, standing on the **Brute**'s head, knockback on its hits, the leap) and the two bugs left from 004 (the overlap, and the leaving **Brute** that jumps in place forever).
+- **Prompt / spec:** brainstorming in the builder session; the user's answers came in chat and through the workflow-review session.
+- **Produced:** the settled design: the leap is the **Brute**'s long-range attack and its way to close distance while chasing (about every 8 s, not inside about 5 m, up to about 15 m); a leap that lands on the **Character** pins it for a very short moment, then the shockwave throws it clear; a step-off does nothing; standing on its head is a normal dodge it takes about 1 s to notice, then a reach-up punch; its punch throws about 8 m; a box or platform between the landing and the **Character** blocks the shockwave. Three build approaches for the leap were laid out (physics arc, scripted curve, boosted jump).
+- **Accepted / rejected:** the user chose the physics arc, with three conditions: diagnose the overlap bug before writing the contact part of the spec and say its cause in the spec; settle in the spec whether a leap landing makes a shockwave, what happens when no arc reaches the **Character**, and a pass/fail number for the landing spot; put a recommended answer next to each and wait for the user's OK.
+
+## 2026-12-03 · Run 54 · The overlap bug: failing tests and the cause
+
+- **Goal:** reproduce tester 004 run 3 F1 (the **Brute** ends up inside the **Character** after dropping off a box) and find the cause before the spec says how the two bodies touch.
+- **Prompt / spec:** systematic debugging in the builder session, on branch `feat/005-brute-feel`.
+- **Produced:** `tests/brute-overlap.test.ts`, two tests marked `it.fails` until the fix: the **Brute** drops off the first box onto a **Character** standing just off its face (the two end 0.64 m inside each other), and the **Character** walks straight through a standing **Brute** (0.95 m inside). Cause: Rapier 0.21 only refreshes its collision lookup in `world.step()`, and the game calls that once, when the Stage is built (`src/sim/world.ts:67`). Every body is moved later with `setTranslation`, so a query finds a moving body only near where it was at build time. The **Character** stays solid to the **Brute** only while it is near its start spot, and the **Brute**, created after the build, is never in the lookup at all. Static boxes are not affected. One `world.step()` before the drop makes the controller see the **Character**: the **Brute** stops on its head and slides off.
+- **Accepted / rejected:** accepted as the cause. The fix (refresh the lookup every fixed step) waits for the spec OK. 004's flat-ground test missed it because the **Character** never left its start spot there.
+
+## 2026-12-03 · Run 55 · Spec 005 draft and the builder check
+
+- **Goal:** write spec 005 with the overlap cause, the open questions 2a to 2c and D with recommended answers, then have a fresh reader check it can be planned from.
+- **Prompt / spec:** the superpowers builder-check prompt, a fresh Sonnet subagent, read-only, told not to open the tester's folders.
+- **Produced:** [spec 005](specs/005-brute-feel.md) draft. The reviewer asked eight questions: no leap while the **Character** is on its head, the pin for an airborne **Character**, leaping down from a box, cancelling during the crouch, when the cooldown starts, how the 8 m push works, the reach-up push direction, what "reachable" means when leaving, and roofs over the shockwave line.
+- **Accepted / rejected:** none needs the user beyond 2a to 2c and D. One is already answered by the spec (on its head is inside 5 m, so no leap); the rest are written into the spec as builder's calls the user can overrule. Waiting for the user's answers and OK.
+
+## 2026-12-03 · Run 56 · Spec 005 v1 approved
+
+- **Goal:** the user's answers to the open questions and their OK on spec 005.
+- **Prompt / spec:** the four open questions (2a, 2b, 2c, D) with recommended answers, shown to the user as a picture of each case.
+- **Produced:** [spec 005](specs/005-brute-feel.md) v1: a leap landing makes the shockwave; no leap when the path is blocked or the spot is more than about 4 m up, the leap stays ready; it lands within about 1 m of where the **Character** stood at take-off; the **Character** rides on its head. The `feature_list.json` entry `005-brute-feel` is added.
+- **Accepted / rejected:** approved by the user ("Yes to all"), including the builder's calls. Next: the tester's write-checks session (Opus) and the build plan.
+
+
+## 2026-12-03 · Run 57 · Tester write-checks for spec 004 v1.2: the step-off check
+
+- **Goal:** bring the tester's stored 004 checks in line with spec 004 v1.2 (a step off an edge is not a landing), so a later 004 re-check judges the rule the user gave.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `004-combat-brute` at `f86ae88`, with the full tester rules list (08:19 to 08:21 UTC).
+- **Produced:** the tester reported that the 004 checks now follow v1.2: a ring, damage or push on a step-off fails, and its landing analyser tags each event as a jump, a step-off or unclear. No verify run was done, and the 004 status stays PASS (run 3).
+- **Accepted / rejected:** accepted. 004 needs no further tester round.
+
+## 2026-12-03 · Run 58 · PR 4 opened for spec 004
+
+- **Goal:** close spec 004 (build loop step 7).
+- **Prompt / spec:** the `pr-evidence` template, with the user's OK to push.
+- **Produced:** [PR 4](https://github.com/elaiwolf11-hub/agentic-course-project/pull/4), `feat/004-combat-brute` into `main`, opened 08:25 UTC. It links the three tester verdicts and names the two known issues that went to spec 005.
+- **Accepted / rejected:** open, not merged. The builder never merges it; the user decides.
+
+## 2026-12-03 · Run 59 · Tester write-checks for spec 005
+
+- **Goal:** the tester writes its hidden checks for spec 005 v1 before the build starts.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `005-brute-feel`, with the full tester rules list. It started 09:00 UTC.
+- **Produced:** the tester reported 43 checks plus runnable scripts in its own folder. The 005 status is PENDING (run 0). Its world reader now tracks both figures frame by frame and was tried on the 004 build. Nothing is verified yet, because 005 is not built.
+- **Accepted / rejected:** accepted. Next: the build, in a fresh builder session (hand-over below).
+
+## 2026-12-03 · Run 60 · Fresh 005 builder: spec v1.1, the overlap fix, the plan
+
+- **Goal:** start the 005 build from the hand-over below: settle the open F3 question, fix the overlap bug first, plan the rest.
+- **Prompt / spec:** the executor build loop, [spec 005](specs/005-brute-feel.md), the hand-over section below.
+- **Produced:** the user chose "Add both lines": spec 005 v1.1 adds the **Brute** feet height and a "pinned: yes/no" line to the F3 panel (item 16). The overlap fix: `syncCollisionLookup` in `src/sim/world.ts` steps the world after every body move (zero gravity, only kinematic and fixed bodies, so nothing moves; a new test checks that). Both overlap tests pass as plain tests; suite 172 pass. The build plan is in `docs/superpowers/plans/2026-12-03-brute-feel.md`.
+- **Accepted / rejected:** accepted. The tester's checks were written for v1, so a fresh write-checks session must update them before any verify round; the app would not start it from a builder turn, so it waits for the user.
+
+## 2026-12-03 · Run 61 · 005 built: leap, pin, head, knockback, step-off, box-blocked shockwave, F3, poses
+
+- **Goal:** build spec 005 v1.1 from the plan, then pass the pre-tester gate.
+- **Prompt / spec:** the executor build loop, [spec 005](specs/005-brute-feel.md) v1.1, `docs/superpowers/plans/2026-12-03-brute-feel.md`.
+- **Produced:**
+  - The leap: a solved physics arc (`src/sim/enemies/leap.ts`), crouch, no steering, the path check, aim at the surface under the **Character**, an 8 s cooldown.
+  - The pin and the forced shockwave: a pinned **Character** cannot move or act.
+  - The head: no damage, the 1 s notice, the reach-up punch, the rider moves with the **Brute**.
+  - Punch knockback of about 8 m. The leaving fix.
+  - Step-off when it walks onto the **Character**. A box between the landing and the **Character** blocks the shockwave (1 m above the landing, to its waist).
+  - F3 lines "Brute feet height" and "pinned". The crouch, reach-up and pressed-down poses: `docs/evidence/005-builder/poses.png`.
+- **004 test changed (the user's call, "Leave leaps out"):** in `tests/brute-chase.test.ts` the 004 hop-height check skips airborne stretches labelled "leaping". A leap is 4 to 5 m by design, not a hop.
+- **Pre-tester gate:** `/code-review` at high found 6 issues. 5 were fixed with tests first:
+  - A **Character** in the air at touchdown was pinned.
+  - The leap path check skipped the climb.
+  - The **Brute** could stay on a pinned **Character** pushed into a box face.
+  - The reach-up strike was drawn from frame state.
+  - Tests were missing for the first and third cases.
+  One finding was not reachable: the cooldown is spent only when the body is grounded, the same flag it launches on. Player-side tests were added for criteria 2, 3 and 7. Suite: 227 pass; `tsc` clean; `init.ps1` OK.
+- **Accepted / rejected:** built, not verified. Next: the user plays it. Then a fresh write-checks session updates the checks to v1.1. Then the verify rounds.
+
+## 2026-12-03 · Run 62 · Spec 005 v1.2: a stronger reach-up punch; the checks updated
+
+- **Goal:** the user played the build and asked for a stronger knockback from the punch that throws the **Character** off the **Brute**'s head.
+- **Prompt / spec:** the user's request in chat, then "About 12 m (Recommended)". [Spec 005](specs/005-brute-feel.md) is now v1.2.
+- **Produced:** v1.2 changes items 11 and 14 and criterion 9 to "about 12 m flat, within 20%". The build has `reachUpKnockbackSpeed: 25` (12.05 m measured) and `reachUpPush`, with a test for 9.6-14.4 m in the strike's direction. A fresh write-checks session (Opus) wrote 45 checks for v1.2.
+- **Accepted / rejected:** accepted. Suite 229 pass.
+
+## 2026-12-03 · Run 63 · 005 verify run 1: FAIL (the pin is not on top)
+
+- **Goal:** the blind verdict on v1.2.
+- **Prompt / spec:** `MODE=verify`, a fresh Sonnet tester session, the full tester rules.
+- **Produced:** the tester's report `005-brute-feel-1.md` (in the tester's own folder). One defect: in a pin the **Brute** freezes in the air about 1 m beside the **Character** instead of on top of it (item 9, criterion 6). The blocked leaving **Brute** (criterion 11) was not reached in 16 tries. Everything else the tester could judge passed.
+- **Accepted / rejected:** accepted as a real defect. The tester's reading (a), "visibly under the body", matches the spec's "pressed down under the weight".
+
+## 2026-12-03 · Run 64 · Fix: the leap pin puts the Brute on top of the Character
+
+- **Goal:** fix the cause of verify run 1's failure.
+- **Prompt / spec:** `superpowers:systematic-debugging`, [spec 005](specs/005-brute-feel.md) item 9.
+- **Produced:**
+  - **Cause:** a pin started on any downward touch, including the **Brute**'s rounded bottom on the **Character**'s shoulder about 1 m to the side. It then froze where it touched.
+  - **Fix:** at a pin the **Brute** rises until its feet are on the head, then slides over it. If something above stops the rise, it stays where it touched, so they never overlap.
+  - The pin's push now goes the way the **Brute** leapt. Right over the **Character**, "away from the landing" has no direction.
+  - The drop after a pin only falls, with no hop and no step aside. Before this, the **Brute** hopped 4 m off the head of a **Character** pinned against a box face.
+  - **Tests, written to fail first:** on top during the pin, the push direction, and no rise after the pin.
+  - **Pre-tester gate:** `/code-review` at high found 5 issues, all fixed:
+    - the slide over the head was swept from the old height;
+    - a blocked rise could overlap the **Character**;
+    - the intent stayed frozen for one step;
+    - two tests were missing;
+    - this log entry was missing.
+- **Accepted / rejected:** built. Suite 231 pass, `tsc` clean, `init.ps1` OK. Next: verify run 2 in a fresh tester session.
+
+## 2026-12-03 · Run 65 · 005 verify run 2: FAIL (the Character can hang in the air)
+
+- **Goal:** the tester's verdict on the pin fix (Run 64).
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify`, [spec 005](specs/005-brute-feel.md) v1.2.
+- **Produced:** FAIL. The pin on flat ground now works.
+  - **Failure:** a **Character** that came down on the rounded edge of the **Brute**'s head hung in the air, about 2.1-2.5 m up. Next to a **Brute** standing still in "leaving", the hang was permanent (a soft lock).
+  - **Needs the user's decision:** no pin on a **Character** standing on the 3 m box top. The leap peaks about 4.5 m, below that head (4.8 m), so only a side hit is possible.
+  - **Marginal:** after a pin the **Brute** came down 1.15-1.29 m from the spot. The push after a pin had no lift.
+  - **Not shown:** the blocked leaving **Brute** (criterion 11) again.
+- **Accepted / rejected:** a different criterion than run 1, so the "same criterion twice" stop does not apply. Run 3 is the last allowed round.
+
+## 2026-12-03 · Run 66 · Fix: no hang on the head's edge; the pin's push lifts; the drop after a pin is straight
+
+- **Goal:** fix verify run 2's failure and its two marginal notes.
+- **Prompt / spec:** `superpowers:systematic-debugging`, [spec 005](specs/005-brute-feel.md) criteria 1 and 9, item 9.
+- **Produced:**
+  - **Cause of the hang:** Rapier stops a straight-down move against a contact steeper than the climb angle, and does not slide it. The footing check says "in the air". So the **Character** stayed there for good.
+  - **Fix:** a blocked fall now moves along the contact, lifted 2 cm off it, so the **Character** slides off.
+  - **No lift after a pin:** the **Brute** is still overhead for the first steps of the push, and the ceiling rule cancelled the lift. A knockback now keeps its lift while it is blocked.
+  - **Landing 1.3 m off:** the 0.1 s drop window ended in mid-air, so the chase steered the **Brute**. The drop now lasts until it stands somewhere.
+  - **Tests, each seen failing first:** no hang at 10 offsets on 3 sides of the head, the lift after a pin (0.47 m), and touching down within 0.5 m of the spot.
+- **Accepted / rejected:** built. Suite 234 pass, `tsc` clean. The box-top question is open with the user.
+
+## 2026-12-03 · Run 67 · Spec 005 v1.3 and v1.4; the side touch is the leap's one hit
+
+- **Goal:** settle verify run 2's box-top question and the wording file's open readings before the last verify round.
+- **Prompt / spec:** the user's choices in chat; a fresh Opus tester write-checks session for v1.3; [spec 005](specs/005-brute-feel.md) v1.4.
+- **Produced:**
+  - **v1.3 (the user chose B):** the leap is a fixed attack and does not rise for a high target. A **Character** whose head is above the peak (on the 3 m box) takes a side hit, not a pin. Spec text only.
+  - **Write-checks v1.3:** the tester updated its checks (46) and its wording file listed 20 two-way lines, 10 already decided.
+  - **v1.4 (the user chose "Approve all"):** a "Readings (v1.4)" section settles the other 10.
+  - **Code change for readings 2 and 6:** the side touch was not a hit by itself; the 10 HP came from the landing beside the **Character**. Now the first touch of a standing **Character**'s side during a leap hits at once, and that leap's landing only shows its ring.
+  - **Tests:** a side hit on the 3 m box top hits once, in the air, and never pins. The 004 box-landing test now accepts the hit at the touch (the v1.4 reading moved it).
+- **Accepted / rejected:** built. Suite 235 pass, `tsc` clean, `init.ps1` OK. Next: a fresh write-checks session for v1.4, then verify run 3 (the last allowed).
+
+## 2026-12-03 · Run 68 · Write-checks v1.4; verify run 3 waits for the user
+
+- **Goal:** update the tester's checks to spec v1.4, then start verify run 3 (the last allowed).
+- **Prompt / spec:** a fresh Opus tester write-checks session for [spec 005](specs/005-brute-feel.md) v1.4.
+- **Produced:**
+  - **Write-checks v1.4:** 46 checks; status stays PENDING. The wording file has 3 new two-way lines, all about the pin's edges:
+    1. Feet land on the head or a shoulder, then the **Brute** slides off and never ends up on top: a pin (reading 1) or not (reading 5)?
+    2. "The same push as an ordinary leap shockwave": the same distance (about 4 m), or the same kind of push whose distance may differ?
+    3. "And it ends up on top": right at the touch, or at any point after it?
+  - The other 10 lines it lists were decided by the user earlier; 3 of them still read the old way in the spec text (criterion 3 says 8 m, item 7 says the spot under the airborne **Character**, item 12 says it rides).
+  - **Verify run 3 is not started.** The app refuses to start a session on an automated turn (this turn began when write-checks finished), and it cannot make a start card for the tester folder. It needs one line from the user in the builder chat: "Start verify 3".
+  - **Spec 006 draft:** [docs/specs/006-ninja.md](specs/006-ninja.md), open questions at the top. Not committed (kept out of the 005 PR), not built, no tester.
+- **Accepted / rejected:** waiting for the user. Not changed: the 3 new wording lines (the spec changes only with the user's OK).
+
+## 2026-12-04 · Run 69 · Spec 005 v1.5: the user settles the last wording
+
+- **Goal:** settle the 3 new two-way lines from write-checks v1.4, and make 3 old lines match the user's earlier decisions, before the last verify round.
+- **Prompt / spec:** the user's decisions in chat; [spec 005](specs/005-brute-feel.md) v1.5.
+- **Produced:**
+  - **Reading 1:** a leap whose feet come down on the head or shoulders is a pin, even if the **Brute** would slide off; walking off a box onto the **Character** still does nothing.
+  - **Reading 4:** a side hit and a pin's end throw with the ordinary shockwave's strength (about 4 m on open ground; farther from a box top is fine).
+  - **Reading 5:** during the pin the **Brute** rests anywhere on the head or shoulders, never inside, not necessarily centred.
+  - **Aligned:** criterion 3 says 5 to 15 m; item 7 aims at where an airborne **Character** comes down; item 12 says the **Brute** stands and punches with the **Character** on its head.
+  - **Build check before any code change:** all match. Measured in a throwaway sim test (deleted): ordinary shockwave push lifts 0.46 m and first lands 4.4 m away; a pin's throw lifts 0.47 m and lands 4.5 m away, from 3 spawn spots. The pin starts when the falling **Brute** first touches a standing **Character** with its feet above the **Character**'s middle. No code changed.
+- **Accepted / rejected:** spec only. Next: a fresh write-checks session for v1.5, then verify run 3.
+
+## 2026-12-04 · Run 70 · The user's answers on the v1.5 wording; a leaving Brute stands with the Character on its head
+
+- **Goal:** act on the user's answers to the write-checks v1.5 wording file (relayed by the reviewer session in the user's own words).
+- **Produced:**
+  - **Fix (test first):** a leaving **Brute** with the **Character** on its head stops and stands at once (pride), like a chasing one; it never carries the **Character** home. New test in `tests/brute-brain.test.ts` failed first, then one check in `leave()`. Full suite 236 passed.
+  - **Answers matching the build, no code change:** the end spot after a pin (within about 1 m), the first second on a chasing **Brute**'s head (stands at once), the 4 m throw (to the first landing), a step-off (nothing).
+  - **Airborne target, answer B (where it would land as things stood at take-off): the build does not match.** Throwaway sim test (deleted): a **Character** that jumps and runs on at take-off is 3 m up at z -2.34; the **Brute** first touches down at z -2.55 (straight under the take-off spot) and the **Character** lands at z -8.59. The build aims at the ground under the **Character** at take-off, neither A nor B. Waits for the user before any code change.
+- **Accepted / rejected:** spec v1.6 waits until the airborne line is settled, so it is bumped once. Then a fresh write-checks session on the user's word.
+
+## 2026-12-04 · Run 71 · Airborne aim B; spec 005 v1.6
+
+- **Goal:** the user chose B for the airborne target ("predict where I land from my motion at take-off; change the code, test first"), then spec v1.6 and a fresh write-checks run.
+- **Produced:**
+  - **Code (test first):** `leapSpot` steps an airborne **Character** forward from its speed at take-off under gravity until it would come down on the ground or a box top. Three new tests (predicted spot; jump-and-run is landed near; a double jump away after take-off dodges it) failed first where they should, then passed. Full suite 239 passed. Commit 80aebf0.
+  - **Spec v1.6:** item 7 (predicted landing, it commits at take-off), item 11 (stops moving at once), item 12 (a leaving **Brute** stands too), criterion 5 (airborne spot), and a new section "Readings (v1.6)" with the user's seven answers.
+- **Accepted / rejected:** next a fresh write-checks session for v1.6 (Opus), then verify run 3 on the user's word.
+
+## 2026-12-04 · Run 72 · Write-checks v1.6; spec 005 v1.7
+
+- **Goal:** settle the 8 two-way lines from the write-checks v1.6 wording file before verify run 3.
+- **Produced:** write-checks v1.6 (48 checks) found 8 lines; in 2 of them the checks applied a reading the build does not follow. The user chose the build's side on both (line 1: a pure arc from the speed at take-off; line 2: the first surface the arc meets) and approved lines 3-8 as the tester applied them. Spec v1.7 adds "Readings (v1.7)". No code changed.
+- **Accepted / rejected:** next a fresh write-checks session for v1.7, then verify run 3.
+
+## 2026-12-04 · Run 73 · Verify run 3 FAIL: 1 pin in 5 not thrown; fixed
+
+- **Goal:** verify run 3 (commit a42f15d, spec v1.7) failed on one defect: 16 of 80 pins dealt the 10 HP but did not throw the **Character**, and the **Brute** came down 2.0-2.6 m off the spot. The user allowed a fourth round for this one bug.
+- **Produced:**
+  - **Cause (traced in the sim):** after the pin the push sets the knockback speed; the first step moves about 0.2 m; on the second step the push's lift meets the **Brute**'s rounded underside and Rapier blocks the whole move, sideways too. `dropBlockedVelocity` then zeroes the flat speed while the lift is held, so the **Character** stays put and the **Brute** slides off beside it. It depends on the angle (15°, 75°, 105°, 345° from 13 m).
+  - **Test first:** a sweep of 24 approach angles at 9 m and 13 m in `tests/brute-leap-world.test.ts` checks every pin throws the **Character** at least 3 m and the **Brute** first touches down within 1 m of the spot. It failed on 4 angles before the fix (0.22-0.74 m thrown).
+  - **Fix:** `Simulation.knockbackOutFromUnder`: during a knockback, a move whose rise is blocked is tried again flat, so the **Character** slides out from under. Full suite 240 passed, tsc clean. Commit 3ff5ec8.
+  - The three 005 FAIL reports are copied to `docs/evidence/005-brute-feel-1.md`, `-2.md`, `-3.md`.
+  - **Pre-tester gate (/code-review high on the fix):** one real finding: the flat retry also fired when only the sideways part was blocked, so a push into a wall paused its rise for 2 steps. New test in `tests/knockback-respawn.test.ts` failed first (pauses on steps 5 and 6), then the retry was limited to a blocked rise. Tester-side test: the 24-angle sweep above checks what the player sees for criterion 6 (thrown clear, the **Brute** down on the spot). Full suite 241 passed, tsc clean.
+- **Accepted / rejected:** next verify run 4 in a fresh session.
+
+## 2026-12-04 · Run 74 · Verify run 4 FAIL on one step-off defect; accepted as a known issue
+
+- **Goal:** verify run 4 (commit a017396, spec v1.7) after the pin fix.
+- **Produced:**
+  - **Run 3's pin defect is gone on open ground:** 101 of 103 pins good. The other 2 were beside a Stage corner and a box face, where the throw itself is blocked.
+  - **FAIL on one defect:** after a step-off from the 3 m box, the **Brute** can stay standing on the **Character**'s head (2 times in about 95 step-offs, same box face, **Character** 0.9-1.1 m from it). It does not slide off (item 2); walking away frees it.
+  - **Still unverified:** blocked leaving (criterion 11), fourth run; only the unit tests cover it.
+- **Accepted / rejected:** the user accepted the step-off defect as a known issue and waived the PASS rule for 005 this once (`docs/unfinished.md`, Known issues). The user's call on the tester's open question: when a wall or box blocks the throw after a pin, the **Brute**'s end spot is not judged. Round 4 report copied to `docs/evidence/005-brute-feel-4.md`; README has a 005 section. Next: /code-review, then the PR against `feat/004-combat-brute` with the FAIL verdict stated.
+
+## 2026-12-04 · Run 75 · Two code review fixes for the 005 PR
+
+- **Goal:** fix two findings of the high /code-review on the 005 branch, as the user chose (the others stay as they are).
+- **Produced:**
+  - The log no longer names the user's private play folder (repo CLAUDE.md: no personal paths from outside the repo).
+  - `syncCollisionLookup` throws on a world with gravity or a dynamic body, where its extra `world.step()` would move things. New test `tests/collision-lookup.test.ts` failed first (2 of 3), then passed.
+- **Gate:** 244 of 244 tests pass, `tsc --noEmit` clean.
+- **Accepted / rejected:** not changed, by the user's choice: the step-off known issue, the leap cooldown pausing during a pin, and the "rides along" comments on `moveWithRider` and `carry`.
+
+## Hand-over: spec 005 for a fresh builder session
+
+The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
+
+### Where 005 stands
+- [Spec 005](specs/005-brute-feel.md) v1 is approved by the user, including every builder's call in it. The `feature_list.json` entry `005-brute-feel` exists.
+- The tester's write-checks session for 005 has finished (Run 59). Its checks are hidden from the builder.
+- No build code yet. The only 005 code is `tests/brute-overlap.test.ts`, which holds two `it.fails` tests.
+- Suite: 169 pass plus 2 expected fails (`npm test`).
+
+### The overlap bug: fix this first
+- **Cause:** Rapier 0.21 refreshes its collision lookup only in `world.step()`. The game calls `world.step()` once, when the Stage is built (`src/sim/world.ts:67`).
+- **How it goes wrong:** every body is then moved with `setTranslation` plus `propagateModifiedBodyPositionsToColliders`, which does not refresh the lookup. Character-controller queries see moving bodies where they were at build time. The **Brute**, created after the build, is never in the lookup at all. Static boxes are fine.
+- **Evidence:** one extra `world.step()` before the drop made the controller see the **Character**. The **Brute** stopped on its head (y about 3.197) and slid off.
+- **Fix:** refresh the lookup once every fixed step, without changing how anything moves. Check in Context7 how to do that in Rapier 0.21. A plain `world.step()` also moves bodies; with only kinematic and fixed bodies that may be harmless, but confirm it.
+- **Done when:** both tests in `tests/brute-overlap.test.ts` pass as plain `it` (change `it.fails` to `it`; do not change what they assert), and the rest of the suite still passes.
+
+### Approved answers to the spec's open questions (also in the spec)
+- **2a:** a leap landing makes the same shockwave as a jump landing.
+- **2b:** before leaping, check the path. Leap only if it is clear and the target is no more than about 4 m up. Otherwise walk, and keep the leap ready.
+- **2c:** the leap lands within about 1 m (measured flat) of where the **Character** stood at take-off.
+- **D:** the **Character** rides along on the **Brute**'s head.
+
+### Next step
+1. Build loop step 1: read `products.md`, this log, `git log` and the tester status file. Run `init.ps1`.
+2. Settle the open question below with the user before planning.
+3. `superpowers:writing-plans` for 005. Build test-first in this order: the overlap fix, the leaving **Brute** fix, the leap, the head, the punch knockback, the box blocking the shockwave.
+4. The pre-tester gate (`/code-review` at high, plus player-side tests for each criterion). Then the user plays the build (see "Working with the user"). Then verify rounds.
+
+### Open question: can the tester read every 005 number? (ask the user before changing the spec)
+Spec 001 lost a round because the tester could not read a number it had to judge. Spec 005 item 16 only adds the states "leaping" and "noticing" to the F3 panel. Today the panel shows:
+- for the **Character**: speed, feet height, on ground, position x and z;
+- for the **Brute**: HP, position x and z, and state.
+
+It refreshes 20 times a second. Checked against the 005 numbers:
+
+| Number | Readable today? |
+|---|---|
+| Landing spot within about 1 m of the take-off spot | Yes: **Brute** x and z when "leaping" ends, **Character** x and z when it starts. |
+| Leap cooldown about 8 s | Yes: time between "leaping" states. |
+| Leap path within about 1 m of the straight line | Yes: **Brute** x and z while "leaping". |
+| Notice time about 1 s | Yes: the **Character** stops falling on the head, then "noticing" starts. |
+| Knockback about 8 m, more lift than the shockwave push | Yes: **Character** position and feet height. |
+| Leap peak about 4 to 5 m | **No.** The panel has no **Brute** height. |
+| Pinned about 0.2 s | **Not directly.** No pinned line; only a frozen **Character** position hints at it. |
+| No overlap beyond about 0.05 m (criterion 1) | **Not fully.** With no **Brute** height, an overlap on top of the **Character** cannot be measured. |
+
+The tester's write-checks report (Run 59) says its world reader tracks both figures frame by frame, so these gaps may not block it. Still, the user should decide.
+
+Proposed: add a **Brute** height line (feet height, like the **Character**'s) and a "pinned: yes/no" line for the **Character** to item 16. This changes the approved spec, so ask the user first. If they agree, bump the spec version. A fresh write-checks session must then update the checks.
+
+### Operational facts
+1. **Branches.** PR 4 (004) is open and not merged. `feat/005-brute-feel` is stacked on `feat/004-combat-brute`. Once PR 4 is merged, the 005 PR must target `main`. Never merge any PR and never push to `main`. 004 is closed: do not change it.
+2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. No dev server in the project folder while a verify round runs.
+3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it. On a turn that another session started, ask the user and wait for their click or word.
+4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
+5. **Environment traps that cost time before:**
+   - A hook denies the first write of each new file until the facts are stated. State them and retry.
+   - The guard hook blocks any text that names the tester's hidden folders, even a "do not read" sentence. Refer to them only in general words.
+   - Copying out of the tester's reports folder with a shell copy is denied. Read the report and write its content again.
+   - Repo files have mixed line endings, mostly CRLF, and must stay UTF-8. Keep each file's own line endings when editing.
+   - In PowerShell 5.1, redirecting stderr makes Vite's chunk-size warning look like a failed build step in `init.ps1`. It is a warning, not a failure.
+6. **Cost.** Cost for 005 (builder and tester, from `/usage`) is not noted yet. Note it after the feature.
+
+### Working with the user (the user's own requests in chat)
+1. Ask short questions, also read aloud through INS (see "Asking me a question (also by voice)" in the executor CLAUDE.md). A picture only when the choice is about space (an arc, a distance), and then one small image. This replaces the earlier "one picture per question", which produced a whole page for a one-line question (2026-12-03).
+2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
+3. Use a fresh agent for each role on each feature, starting from a written hand-over (2026-12-02).
+4. Do not ask the user for the exact numbers of a feature that does not exist yet. Put the recommended value in the tuning file; the user plays and adjusts afterwards (2026-12-03).

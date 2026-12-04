@@ -25,7 +25,7 @@ import {
   speedOf,
   type Vec2,
 } from "./movement";
-import { createStageWorld, initPhysics, type StageWorld } from "./world";
+import { createStageWorld, initPhysics, syncCollisionLookup, type StageWorld } from "./world";
 
 export interface Vec3 {
   readonly x: number;
@@ -41,6 +41,8 @@ export interface CharacterState {
   readonly grounded: boolean;
   readonly dashCharges: number;
   readonly dashing: boolean;
+  /** Spec 005 item 9: held under a Brute that leapt onto it; it cannot move or act. */
+  readonly pinned: boolean;
 }
 
 export interface SimulationOptions {
@@ -52,6 +54,8 @@ const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
 const SETTLE_LIFT = 0.02;
 /** If the controller allowed less than this share of the wanted move on an axis, that axis counts as blocked. */
 const BLOCKED_FRACTION = 0.5;
+/** How far off a steep contact a blocked fall is moved, so the slide along it is not blocked too (metres). */
+const SLIDE_CLEARANCE = 0.02;
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
@@ -77,6 +81,9 @@ export class Simulation {
   private groundedNow = false;
   /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
   private knockbackLeft = 0;
+  private pinnedNow = false;
+  /** The collider the Character stands on (its footing), or null in the air. */
+  private standingOnHandle: number | null = null;
   /** Enemy bodies: solid for the Character, but camera and slash rays pass through them. */
   private readonly enemyColliders = new Set<number>();
   private readonly startPosition: Vec3;
@@ -94,6 +101,7 @@ export class Simulation {
       grounded: false,
       dashCharges: this.dash.charges,
       dashing: false,
+      pinned: false,
     };
   }
 
@@ -125,10 +133,46 @@ export class Simulation {
     this.publishState();
   }
 
+  /** Spec 005 item 9: holds the Character still where it is (no keys, no gravity, no speed) until `unpin`. */
+  pin(): void {
+    this.pinnedNow = true;
+    this.horizontal = { x: 0, z: 0 };
+    this.verticalSpeed = 0;
+    this.knockbackLeft = 0;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.publishState();
+  }
+
+  /** It stands on this collider (spec 005 item 12: a Brute carries a Character standing on its head). */
+  isStandingOn(collider: RAPIER.Collider): boolean {
+    return this.groundedNow && this.standingOnHandle === collider.handle;
+  }
+
+  /**
+   * Spec 005 item 12: moves the Character by `delta` with the body carrying it, like a moving platform. The carrier
+   * itself is ignored (it moves the same way right after); anything else still stops the Character. Returns the
+   * move the Character really made.
+   */
+  carry(delta: Vec3, carrier: RAPIER.Collider): Vec3 {
+    const { controller, characterCollider, body, world } = this.stage;
+    controller.computeColliderMovement(characterCollider, delta, undefined, undefined, (other) => other.handle !== carrier.handle);
+    const move = controller.computedMovement();
+    const from = body.translation();
+    body.setTranslation({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z }, true);
+    syncCollisionLookup(world);
+    this.publishState();
+    return { x: move.x, y: move.y, z: move.z };
+  }
+
+  unpin(): void {
+    this.pinnedNow = false;
+    this.publishState();
+  }
+
   /** Back to the start after Run over: still, on the ground, every jump and dash charge back. */
   respawn(): void {
     this.stage.body.setTranslation(this.startPosition, true);
-    this.stage.world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(this.stage.world);
     this.horizontal = { x: 0, z: 0 };
     this.verticalSpeed = 0;
     this.airJumpsLeft = AIR_JUMPS;
@@ -137,6 +181,7 @@ export class Simulation {
     this.dash = INITIAL_DASH;
     this.knockbackLeft = 0;
     this.groundedNow = false;
+    this.pinnedNow = false;
     this.publishState();
   }
 
@@ -161,6 +206,7 @@ export class Simulation {
 
   /** Advances the game by `dt` seconds. The render loop and the tests both call this with a fixed `dt`. */
   step(input: SimInput, dt: number): void {
+    if (this.pinnedNow) return;
     const wasGrounded = this.current.grounded;
     this.applyDash(input);
     this.updateHorizontalVelocity(input, dt);
@@ -224,25 +270,82 @@ export class Simulation {
   }
 
   private moveCharacter(dt: number): void {
-    const { controller, characterCollider } = this.stage;
+    const { controller } = this.stage;
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
-    controller.computeColliderMovement(characterCollider, desired);
-    const move = controller.computedMovement();
+    const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, this.computeMove(desired)));
 
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
     this.stage.body.setTranslation(next, true);
-    this.stage.world.propagateModifiedBodyPositionsToColliders();
+    syncCollisionLookup(this.stage.world);
     // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom
     // rests on it from the side; only count it when the middle of the Character is (about) over the surface.
-    const grounded = controller.computedGrounded() && this.hasFooting();
+    const footing = this.footing();
+    const grounded = controller.computedGrounded() && footing !== null;
+    this.standingOnHandle = grounded ? footing : null;
 
     this.horizontal = this.dropBlockedVelocity(desired, move, dt);
     if (grounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     // Bumped a ceiling: most of the upward move was blocked. (Equal moves can differ by float rounding,
-    // so a tiny difference must not count; that used to stop jumps against a wall.)
-    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
+    // so a tiny difference must not count; that used to stop jumps against a wall.) A knockback holds
+    // its lift until it is free: after a pin the Brute is still overhead for the first steps of the
+    // push, and the push must lift the Character as any shockwave does (spec 005 item 9).
+    const bumped = this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION;
+    if (bumped) this.verticalSpeed = this.knockbackLeft > 0 ? this.verticalSpeed + GRAVITY * dt : 0;
     this.groundedNow = grounded;
+  }
+
+  /**
+   * Verify run 3: after a pin the Brute still rests on the Character's head. On some angles the push's lift runs
+   * into the Brute's rounded underside and Rapier blocks the whole move, sideways too, which then cost the push all
+   * its speed. While a knockback lasts, a move whose rise is blocked is tried again flat, so the Character slides
+   * out from under; the lift is held until it is free (see `moveCharacter`).
+   */
+  private knockbackOutFromUnder(desired: Vec3, move: Vec3): Vec3 {
+    if (this.knockbackLeft <= 0 || desired.y <= 0 || move.y >= desired.y * BLOCKED_FRACTION) return move;
+    const wantedFlat = Math.hypot(desired.x, desired.z);
+    if (Math.hypot(move.x, move.z) >= wantedFlat * BLOCKED_FRACTION) return move;
+    return this.computeMove({ x: desired.x, y: 0, z: desired.z });
+  }
+
+  private computeMove(desired: Vec3): Vec3 {
+    const { controller, characterCollider } = this.stage;
+    controller.computeColliderMovement(characterCollider, desired);
+    const move = controller.computedMovement();
+    return { x: move.x, y: move.y, z: move.z };
+  }
+
+  /**
+   * Rapier stops, and does not slide, a straight-down move against a contact steeper than the climb
+   * angle (the rounded side of a Brute's head). With the middle past the edge the footing check says
+   * "in the air", so the Character would hang there for good. When most of a fall is blocked, move
+   * along the contact instead: the blocked part of the move is dropped, so the Character slides off.
+   */
+  private slideOffSteepContact(desired: Vec3, move: Vec3): Vec3 {
+    if (desired.y >= 0 || move.y < desired.y * BLOCKED_FRACTION) return move;
+    const normal = this.steepestContactNormal();
+    if (!normal) return move;
+    const into = desired.x * normal.x + desired.y * normal.y + desired.z * normal.z;
+    if (into >= 0) return move;
+    // Along the surface, lifted a hair off it: a move exactly along it still counts as blocked.
+    const lift = SLIDE_CLEARANCE - into;
+    const along = { x: desired.x + lift * normal.x, y: desired.y + lift * normal.y, z: desired.z + lift * normal.z };
+    return this.computeMove(along);
+  }
+
+  /** The contact normal (pointing up, away from the surface) of the last move's steepest contact, if any. */
+  private steepestContactNormal(): Vec3 | null {
+    const { controller } = this.stage;
+    let best: Vec3 | null = null;
+    for (let i = 0; i < controller.numComputedCollisions(); i++) {
+      const hit = controller.computedCollision(i);
+      if (!hit) continue;
+      const sign = hit.normal1.y < 0 ? -1 : 1;
+      const n = { x: hit.normal1.x * sign, y: hit.normal1.y * sign, z: hit.normal1.z * sign };
+      if (Math.hypot(n.x, n.z) < 1e-3) continue;
+      if (!best || n.y < best.y) best = n;
+    }
+    return best;
   }
 
   /**
@@ -250,7 +353,7 @@ export class Simulation {
    * from the centre. Resting on an edge with the middle past it does not count, so the Character
    * slides off. The column is a little wider than the strip of edge too flat to slide off.
    */
-  private hasFooting(): boolean {
+  private footing(): number | null {
     const centre = this.stage.body.translation();
     const hit = this.stage.world.castShape(
       centre,
@@ -264,7 +367,7 @@ export class Simulation {
       undefined,
       this.stage.characterCollider,
     );
-    return hit !== null;
+    return hit ? hit.collider.handle : null;
   }
 
   /** Keeps the wanted speed on each axis unless a wall blocked most of it, so pushing into a wall leaves no stored speed. */
@@ -289,6 +392,7 @@ export class Simulation {
       grounded: this.groundedNow,
       dashCharges: this.dash.charges,
       dashing: isDashing(this.dash),
+      pinned: this.pinnedNow,
     };
   }
 }

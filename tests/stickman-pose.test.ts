@@ -1,0 +1,43 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { createStickman, poseCrouch, posePressed, poseWalk, PRESSED_SQUASH } from "../src/render/stickman";
+
+const HEIGHT = 2;
+
+function box(figure: ReturnType<typeof createStickman>): THREE.Box3 {
+  figure.group.updateMatrixWorld(true);
+  return new THREE.Box3().setFromObject(figure.group);
+}
+
+describe("the leap poses (spec 005 items 4 and 9)", () => {
+  it("the crouch lowers the head and keeps the feet on the ground", () => {
+    const figure = createStickman(HEIGHT, 0xffffff);
+    poseWalk(figure, 0, 0);
+    const standing = box(figure);
+    poseCrouch(figure, 1, HEIGHT);
+    const crouched = box(figure);
+    expect(crouched.min.y).toBeCloseTo(standing.min.y, 1);
+    expect(crouched.max.y).toBeLessThan(standing.max.y - 0.3);
+  });
+
+  it("pressed down: the head drops by the squash, the feet stay, the arms spread", () => {
+    const figure = createStickman(HEIGHT, 0xffffff);
+    poseWalk(figure, 0, 0);
+    const standing = box(figure);
+    posePressed(figure, HEIGHT);
+    const pressed = box(figure);
+    expect(pressed.min.y).toBeCloseTo(standing.min.y, 1);
+    expect(pressed.max.y).toBeLessThan(standing.max.y - (1 - PRESSED_SQUASH) * HEIGHT * 0.8);
+    expect(pressed.max.x - pressed.min.x).toBeGreaterThan(standing.max.x - standing.min.x);
+  });
+
+  it("the next walk pose stands it back up", () => {
+    const figure = createStickman(HEIGHT, 0xffffff);
+    posePressed(figure, HEIGHT);
+    figure.group.position.set(0, 0, 0);
+    poseWalk(figure, 0, 0);
+    expect(figure.group.scale.toArray()).toEqual([1, 1, 1]);
+    expect(figure.leftArm.rotation.z).toBe(0);
+    expect(figure.rightArm.rotation.z).toBe(0);
+  });
+});
