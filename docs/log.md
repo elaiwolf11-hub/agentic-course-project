@@ -675,6 +675,18 @@ One entry per agent run, written as it happens.
 - **Still open:** the night tester's browser count (4 of 10 at 2.7 to 3.2 m) and the user's own feel. Two causes that are not in the aim: a right click is ignored unless the mouse is locked to the game, and the 1.5 s slash cooldown has no sign on screen, so a second click within 1.5 s does nothing. Only a browser run can tell which, if any.
 - **Accepted / rejected:** no code change; asked the user how to go on.
 
+## 2026-12-04 · Run 80 · The night Ninja brought over; four Pillar sizes; the stalk spot moved off solids
+
+- **Goal:** bring the night run's 006 code onto `feat/006-ninja` (the user's call: all of it, without 007), then the two changes the new specs add over the night draft, while a headless browser run checks the close-slash question apart from this branch.
+- **Produced:**
+  - The night run's 006 code commits, cherry-picked from `night/2026-12-03` in order: 220b1db (sim, from 11751ff), 6615b7c (screen, 6204fb0), 12c6adb (review fixes, 562e0b7), 08bac88 (headless check script, 458a9fb), 32a6b02 (e1ac199), 221c7a1 (9c1a8f0), 787e47f (83811cc) and 6090c6a (72fe864). Only their code and tests came over: the night docs (its single 006 spec, `night-decisions.md`, its log lines and screenshots) were left out, so the messages of 32a6b02 and 221c7a1 still name a spec version and a log that are not on this branch. One conflict, on a comment in `src/sim/world.ts`, kept `assertStepMovesNothing` and took the **Pillars** comment. The check script now uses port 4173 (the night copy used 4273).
+  - GLOSSARY: the **Ninja** and **Pillar** terms (801e8d7).
+  - 006a: four **Pillars**, each with its own footprint and height, all at most 11 m, with `tests/pillars.test.ts` (2c7c63d).
+  - 006b items 7 and 8: a stalk spot inside or on a box, **Pillar** or platform moves to the nearest point outside every solid by the **Ninja**'s radius plus 0.3 m (8746c47). A world test failed first: a ready **Ninja** that hooked onto the **Pillar** at (10, 8), with the **Character** standing still 8 m from it and the camera facing away, sat on its top for all 10 s. After the fix it steps off.
+  - `docs/unfinished.md`: the view and shadow reaction rows are gone (006 fills them for the **Ninja**).
+- **Gate:** `init.ps1` passes: install, 300 of 300 tests, build and smoke test. `tsc --noEmit` clean. One full run before it had a single failure, the **Brute**'s slanted-face test in `tests/brute-chase.test.ts` at 5.3 s, over the 5 s test time limit under load; it passed alone twice and in the next full run.
+- **Still open:** the close-slash browser run (spec 004-fix); the pre-tester gate and the tester sessions for 006a to 006d.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
