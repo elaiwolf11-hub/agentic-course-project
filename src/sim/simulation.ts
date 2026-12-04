@@ -302,7 +302,7 @@ export class Simulation {
    * out from under; the lift is held until it is free (see `moveCharacter`).
    */
   private knockbackOutFromUnder(desired: Vec3, move: Vec3): Vec3 {
-    if (this.knockbackLeft <= 0 || desired.y <= 0) return move;
+    if (this.knockbackLeft <= 0 || desired.y <= 0 || move.y >= desired.y * BLOCKED_FRACTION) return move;
     const wantedFlat = Math.hypot(desired.x, desired.z);
     if (Math.hypot(move.x, move.z) >= wantedFlat * BLOCKED_FRACTION) return move;
     return this.computeMove({ x: desired.x, y: 0, z: desired.z });
