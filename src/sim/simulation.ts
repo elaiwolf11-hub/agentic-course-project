@@ -272,7 +272,7 @@ export class Simulation {
   private moveCharacter(dt: number): void {
     const { controller } = this.stage;
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
-    const move = this.slideOffSteepContact(desired, this.computeMove(desired));
+    const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, this.computeMove(desired)));
 
     const from = this.stage.body.translation();
     const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
@@ -293,6 +293,19 @@ export class Simulation {
     const bumped = this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION;
     if (bumped) this.verticalSpeed = this.knockbackLeft > 0 ? this.verticalSpeed + GRAVITY * dt : 0;
     this.groundedNow = grounded;
+  }
+
+  /**
+   * Verify run 3: after a pin the Brute still rests on the Character's head. On some angles the push's lift runs
+   * into the Brute's rounded underside and Rapier blocks the whole move, sideways too, which then cost the push all
+   * its speed. While a knockback lasts, a move whose rise is blocked is tried again flat, so the Character slides
+   * out from under; the lift is held until it is free (see `moveCharacter`).
+   */
+  private knockbackOutFromUnder(desired: Vec3, move: Vec3): Vec3 {
+    if (this.knockbackLeft <= 0 || desired.y <= 0) return move;
+    const wantedFlat = Math.hypot(desired.x, desired.z);
+    if (Math.hypot(move.x, move.z) >= wantedFlat * BLOCKED_FRACTION) return move;
+    return this.computeMove({ x: desired.x, y: 0, z: desired.z });
   }
 
   private computeMove(desired: Vec3): Vec3 {

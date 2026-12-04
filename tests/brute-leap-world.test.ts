@@ -172,6 +172,34 @@ describe("the leap in the Stage (spec 005 items 3 to 7)", () => {
     expect(Math.abs(p.z - pinnedAt!.z)).toBeLessThan(0.5);
   });
 
+  it("every pin throws the Character clear and the Brute comes down on the spot, from any direction (verify run 3)", async () => {
+    const wrong: string[] = [];
+    let pins = 0;
+    for (const distance of [9, 13]) {
+      for (let a = 0; a < 24; a++) {
+        const angle = (a / 24) * Math.PI * 2;
+        const f = await fight({ x: Math.cos(angle) * distance, z: Math.sin(angle) * distance });
+        let pinnedAt: { x: number; z: number } | null = null;
+        let bruteDown: { x: number; z: number } | null = null;
+        let afterPin = 0;
+        for (let i = 0; i < 400 && afterPin < 30; i++) {
+          act(f);
+          if (f.sim.state.pinned) pinnedAt ??= { ...f.sim.state.position };
+          else if (pinnedAt) afterPin++;
+          if (pinnedAt && !f.sim.state.pinned && !bruteDown && feet(f) < 0.05) bruteDown = { ...f.combat.brute!.position };
+        }
+        if (!pinnedAt) continue;
+        pins++;
+        const where = `${distance} m, ${a * 15}°`;
+        const thrown = flat(f.sim.state.position, pinnedAt);
+        if (thrown < 3) wrong.push(`${where}: thrown ${thrown.toFixed(2)} m`);
+        if (!bruteDown || flat(bruteDown, pinnedAt) > 1) wrong.push(`${where}: Brute down ${bruteDown ? flat(bruteDown, pinnedAt).toFixed(2) : "never"} m off`);
+      }
+    }
+    expect(pins).toBeGreaterThan(30);
+    expect(wrong).toEqual([]);
+  }, 120000);
+
   it("the pin's push lifts the Character like any shockwave push (item 9: the same push)", async () => {
     const f = await fight({ x: 10, z: 0 });
     untilLeaping(f);
