@@ -1,6 +1,6 @@
 # 006c · Shurikens
 
-Status: **v1 draft**, written 2026-12-04 for the user's OK.
+Status: **v1.1**, written 2026-12-04. v1.1 (2026-12-04, the user's answer to a tester's wording question): a shuriken also stops at the ground (item 2).
 Source: part three of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006b. Nothing changed from the night draft.
 Builds on: [006a](006a-ninja-body.md) and [006b · Seen, hiding and the assassination](006b-ninja-hiding.md).
 Design source: the **Enemy** designs the user approved on 2026-12-02 (when seen, the Ninja keeps its distance and throws shurikens).
@@ -13,7 +13,7 @@ A **Ninja** the player has found must still be a threat, and must not walk up to
 ## Behaviour
 
 1. **Throwing:** whenever it is seen (006b items 2 and 3) and not lunging, it stops hiding or stalking and throws shurikens. It keeps about 8 to 25 m from the **Character**, flat: closer than 8 m it moves away, farther than 25 m it moves closer, in between it stands still.
-2. A shuriken is a small visible spinning star. It is thrown about once per second, flies straight at where the **Character**'s centre was at the throw, at about 25 m/s (slower than the 40 m/s slash, still fast), and does not steer. It takes 8 HP from the **Character** if it touches it, and stops at the first box, **Pillar**, platform, wall or the **Character**, or after about 40 m. It passes through **Enemies**.
+2. A shuriken is a small visible spinning star. It is thrown about once per second, flies straight at where the **Character**'s centre was at the throw, at about 25 m/s (slower than the 40 m/s slash, still fast), and does not steer. It takes 8 HP from the **Character** if it touches it, and stops at the first box, **Pillar**, platform, wall, the ground or the **Character**, or after about 40 m. It passes through **Enemies**.
 3. After about 2 s in a row of not being seen, it stops throwing and goes back to hiding (or stalking, if its assassination is ready).
 4. Shurikens in flight disappear with the **Ninja**: on its defeat, on Insert and on "Run over".
 

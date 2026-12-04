@@ -216,6 +216,23 @@ describe("shurikens (items 13 and 14)", () => {
     // The first box spans z -15 to -9: it stops there, about 10 m from the throw.
     expect(alive * FIXED_DT * T.shurikenSpeed).toBeLessThan(11);
   });
+
+  it("stops at the ground when it misses downward (spec 006c v1.1 item 2)", async () => {
+    const sim = await makeSim();
+    const obstacle = (f: V3, d: V3, m: number): number => sim.freeDistance(f, d, m);
+    const far = { id: 0, position: { x: 0, y: 0.9, z: 200 }, radius: 0.4, halfHeight: 0.9 };
+    // Open ground at x 30: from 1 m up, aimed 1 m down over 5 m ahead, it meets the ground about 5 m out.
+    let s = throwShuriken(1, { x: 30, y: 1, z: 20 }, { x: 30, y: 0, z: 25 });
+    let lowest = s!.position.y;
+    let steps = 0;
+    while (s) {
+      s = stepShuriken(s, FIXED_DT, far, obstacle).shuriken;
+      if (s) lowest = Math.min(lowest, s.position.y);
+      steps += 1;
+    }
+    expect(lowest).toBeGreaterThanOrEqual(-0.01);
+    expect(steps * FIXED_DT * T.shurikenSpeed).toBeLessThan(7);
+  });
 });
 
 describe("test keys and spawns (items 19 and 20)", () => {
