@@ -122,6 +122,8 @@ export function stepNinjaBrain(previous: NinjaBrainState, s: NinjaSenses, dt: nu
   const seen = s.seen || s.wasHit;
   if (seen) return stepThrowing(state.mode === "throwing" ? { ...state, unseenFor: 0 } : startThrowing(state), s);
   if (state.mode === "throwing") {
+    // Reading 28: unseen and every lunge condition holds, so it lunges instead of throwing out the 2 s.
+    if (canLunge(state, s)) return lunge({ ...state, unseenFor: 0 });
     const unseenFor = state.unseenFor + dt;
     if (unseenFor < T.backToHidingAfter - TIMER_EPSILON) return stepThrowing({ ...state, unseenFor }, s);
     return stepWaiting({ ...state, mode: waitingMode(state, s), unseenFor: 0, hideSpot: null }, s);

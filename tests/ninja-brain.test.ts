@@ -151,6 +151,24 @@ describe("throwing (items 8, 13 to 15)", () => {
   });
 });
 
+describe("a lunge during the 2 s unseen (Reading 28)", () => {
+  const NEAR = { self: { x: 0, y: 0.9, z: -6 } };
+  it("a ready Ninja that loses sight while throwing within 9 m lunges on the first unseen step", () => {
+    const throwing = run({ ...initialNinjaBrain() }, { ...NEAR, seen: true }, 0.3).state;
+    expect(throwing.mode).toBe("throwing");
+    const first = stepNinjaBrain(throwing, { ...BASE, ...NEAR }, FIXED_DT);
+    expect(first.startLunge).toBe(true);
+    expect(first.state.mode).toBe("assassinating");
+  });
+
+  it("farther than 9 m, or not ready, it keeps throwing through the 2 s (Reading 26)", () => {
+    const ready = run({ ...initialNinjaBrain() }, { seen: true }, 0.3).state;
+    expect(run(ready, {}, 1.5).decisions.every((d) => d.state.mode === "throwing" && !d.startLunge)).toBe(true);
+    const notReady = run(NOT_READY, { ...NEAR, seen: true }, 0.3).state;
+    expect(run(notReady, NEAR, 1.5).decisions.every((d) => d.state.mode === "throwing" && !d.startLunge)).toBe(true);
+  });
+});
+
 describe("hiding spots on the real Stage (item 9)", () => {
   let sim: Simulation;
   beforeAll(async () => {
