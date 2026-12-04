@@ -637,6 +637,15 @@ One entry per agent run, written as it happens.
   - **Still unverified:** blocked leaving (criterion 11), fourth run; only the unit tests cover it.
 - **Accepted / rejected:** the user accepted the step-off defect as a known issue and waived the PASS rule for 005 this once (`docs/unfinished.md`, Known issues). The user's call on the tester's open question: when a wall or box blocks the throw after a pin, the **Brute**'s end spot is not judged. Round 4 report copied to `docs/evidence/005-brute-feel-4.md`; README has a 005 section. Next: /code-review, then the PR against `feat/004-combat-brute` with the FAIL verdict stated.
 
+## 2026-12-04 · Run 75 · Two code review fixes for the 005 PR
+
+- **Goal:** fix two findings of the high /code-review on the 005 branch, as the user chose (the others stay as they are).
+- **Produced:**
+  - The log no longer names the user's private play folder (repo CLAUDE.md: no personal paths from outside the repo).
+  - `syncCollisionLookup` throws on a world with gravity or a dynamic body, where its extra `world.step()` would move things. New test `tests/collision-lookup.test.ts` failed first (2 of 3), then passed.
+- **Gate:** 244 of 244 tests pass, `tsc --noEmit` clean.
+- **Accepted / rejected:** not changed, by the user's choice: the step-off known issue, the leap cooldown pausing during a pin, and the "rides along" comments on `moveWithRider` and `carry`.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
