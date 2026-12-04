@@ -172,6 +172,8 @@ function worthAnotherTry(spot: GiveUpSpot | null, p: Perception): boolean {
 
 function leave(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
   if (worthAnotherTry(brain.gaveUpAt, p)) return { brain: initialBrain(), intent: IDLE };
+  // Pride (spec 005 v1.6): it never walks off carrying the Character; it stands, like a chasing Brute.
+  if (overHead(p.self, p.player)) return { brain, intent: IDLE };
   // Blocked on the way home: it jumps at it for a while, then stops and stands where it is.
   if (brain.homeBlocked >= BRUTE_TUNING.giveUpAfter) return { brain, intent: IDLE };
   // Only walking freely on the ground resets it: a jump at what blocks it keeps counting in the air.

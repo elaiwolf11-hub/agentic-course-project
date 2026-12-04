@@ -158,6 +158,20 @@ describe("a leaving Brute that cannot get past something stops jumping (spec 005
     expect(late.intents.every((i) => !i.jump && i.move.x === 0 && i.move.z === 0)).toBe(true);
   });
 
+  it("with the Character on its head it stops and stands at once; it never carries it home (spec 005 v1.6, pride)", () => {
+    const gaveUp = runBrain(4.5, unreachable).brain;
+    expect(gaveUp.mode).toBe("leaving");
+    // Near the spot where it gave up (so this is not a fresh try), far from its spawn spot (so it would walk home).
+    const onHead = perception({
+      self: { x: 1, y: BRUTE_CENTRE_Y, z: -2 },
+      player: { x: 1, y: BRUTE.height + PLAYER_CENTRE_Y, z: -2 },
+      playerOnHead: true,
+      spawnPoint: { x: 10, z: 10 },
+    });
+    const first = runBrain(0.5, onHead, gaveUp);
+    expect(first.intents.every((i) => !i.jump && i.move.x === 0 && i.move.z === 0)).toBe(true);
+  });
+
   it("comes again from standing once the Character is on reachable ground", () => {
     const gaveUp = runBrain(4.5, unreachable).brain;
     const standing = runBrain(5, blockedHome, gaveUp).brain;

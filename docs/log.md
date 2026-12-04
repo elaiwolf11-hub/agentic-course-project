@@ -594,6 +594,15 @@ One entry per agent run, written as it happens.
   - **Build check before any code change:** all match. Measured in a throwaway sim test (deleted): ordinary shockwave push lifts 0.46 m and first lands 4.4 m away; a pin's throw lifts 0.47 m and lands 4.5 m away, from 3 spawn spots. The pin starts when the falling **Brute** first touches a standing **Character** with its feet above the **Character**'s middle. No code changed.
 - **Accepted / rejected:** spec only. Next: a fresh write-checks session for v1.5, then verify run 3.
 
+## 2026-12-04 · Run 70 · The user's answers on the v1.5 wording; a leaving Brute stands with the Character on its head
+
+- **Goal:** act on the user's answers to the write-checks v1.5 wording file (relayed by the reviewer session in the user's own words).
+- **Produced:**
+  - **Fix (test first):** a leaving **Brute** with the **Character** on its head stops and stands at once (pride), like a chasing one; it never carries the **Character** home. New test in `tests/brute-brain.test.ts` failed first, then one check in `leave()`. Full suite 236 passed.
+  - **Answers matching the build, no code change:** the end spot after a pin (within about 1 m), the first second on a chasing **Brute**'s head (stands at once), the 4 m throw (to the first landing), a step-off (nothing).
+  - **Airborne target, answer B (where it would land as things stood at take-off): the build does not match.** Throwaway sim test (deleted): a **Character** that jumps and runs on at take-off is 3 m up at z -2.34; the **Brute** first touches down at z -2.55 (straight under the take-off spot) and the **Character** lands at z -8.59. The build aims at the ground under the **Character** at take-off, neither A nor B. Waits for the user before any code change.
+- **Accepted / rejected:** spec v1.6 waits until the airborne line is settled, so it is bumped once. Then a fresh write-checks session on the user's word.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
