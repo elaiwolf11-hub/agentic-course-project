@@ -328,3 +328,97 @@ One entry per agent run, written as it happens.
 - **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for 003 at commit b6ff98b, with the full rules list. The user: "Yes, start round 2".
 - **Produced:** PASS on all 12 spec criteria and run 1's README check ([report](evidence/003-tester-verdict-run2.md); run 1 is [here](evidence/003-tester-verdict-run1.md)). The tester ran `init.ps1` in a separate clone, so this checkout's `node_modules` was not touched. Spec readings it states: criterion 9 read per gap; a plate triggers when the Character is over it, not on any body contact (under the other reading the finish-pad edge case would fail criterion 5). The scripted full route sometimes fell or stopped short of the finish pad; the tester judged that its own fixed key timings, not the game. Not tested: real mouse, hidden tab, desktop Chrome, shortcuts, criterion 9's other reading. Cost from `/usage` was not available to the builder session.
 - **Accepted / rejected:** the tester's PASS. Next: final code review, then a PR with the user's OK to push.
+
+## 2026-12-02 · Run 44 · Grill and spec 004 v1 draft (combat, health, the Brute)
+
+- **Goal:** settle and write spec 004: basic attacks, **Character** health, restart at zero health, the shared **Enemy** base and the **Brute**.
+- **Prompt / spec:** the Enemy designs the user approved earlier today (Brute: fixed numbers, pride, head-on, jumps straight up, leaves if it cannot reach), then four grill rounds with the user. User answers: attacks depend on the **Character** ("for testing give me a basic ranged slash and punches"); health in the top-left corner after an example screenshot; regen while out of combat and later lifesteal; on death lose the **Run Tree** and keep the **Mastery Tree**; the **Brute** tuned so "I am where I need to be to match the brute or a bit weaker"; random **Brute** spawns; a bigger **Brute** jump "with more force behind" it; Del erases the **Brute**, End pauses spawning; out of combat after 15 s, not 5 s; "make a list of unfinished mechanics".
+- **Produced:** [spec 004 v1 draft](specs/004-combat-brute.md), [docs/unfinished.md](unfinished.md) (10 mechanics that wait on later work), two glossary terms (**Brute**, **Out of Combat**) and the `004-combat-brute` entry in `feature_list.json`. Branch `feat/004-combat-brute` from main after PR #3 was merged. `init.ps1` passed on main first (90 tests, build, smoke test).
+- **Accepted / rejected:** waiting for the user's OK on the spec text.
+- **Update (same day):** while reviewing the draft the user asked: "make my character also a stick man instead of the red bag". Added item 21 and criterion 16: the **Character** becomes a red stickman of separate parts; its height, physics body and movement stay the same. Still waiting for the user's OK.
+- **Update (same day):** the user approved spec 004 v1: "Approve spec". Next: a fresh Opus write-checks tester session, then the build.
+
+## 2026-12-02 · Run 45 · Tester write-checks for spec 004
+
+- **Goal:** the blind tester writes its hidden checks for spec 004 v1 while the builder builds.
+- **Prompt / spec:** a fresh Opus tester session, `MODE=write-checks` for `004-combat-brute` with the full rules list (no sound, headless Chromium with a temporary profile, faked pointer lock, one script at a time, say when the spec can be read two ways). The user: "Start tester checks".
+- **Produced:** the tester's checks, kept in the tester's own folder. The builder does not read them.
+- **Accepted / rejected:** accepted as the basis for the verify runs.
+
+## 2026-12-02 · Run 46 · Build spec 004 (combat, health, the Brute)
+
+- **Goal:** build spec 004 v1 test-first on `feat/004-combat-brute`.
+- **Prompt / spec:** [spec 004 v1](specs/004-combat-brute.md). The user: "Start building".
+- **Produced:**
+  - Sim (plain logic, test-first): attacks and cooldowns, health with Out of Combat and regen, the **Enemy** base with its four empty slots, the **Brute**'s brain (chase, wind-up, strike, jump, give up and come back), its physics body, random spawns with Del and End, knockback, respawn, Run over and the F3 combat lines.
+  - Screen: red stickman **Character**, purple stickman **Brute** with a health bar over its head and a glowing wind-up, the top-left health bar with a recent-damage strip, crescents, shockwave rings, hit flashes, camera shake, the "Run over" and "Brute spawns: paused" labels.
+  - Checks: 163 tests pass, `tsc` is clean, `init.ps1` passed, and a headless player-side script (`scripts/check-004-combat.py`, fake pointer lock, no sound) passed 13 of 13 with [screenshots](evidence/).
+- **Code review (pre-tester gate, `/code-review` high):** 8 findings, all fixed with a test first where it was logic:
+  1. The **Brute** could move into the **Character** or land on its head.
+  2. The health bar and F3 rounded HP differently.
+  3. Del and End were dropped while "Run over" showed.
+  4. The slash flash showed short of the hit.
+  5. A jump could cancel a knockback.
+  6. A new **Brute** was drawn sliding from the old one's spot.
+  7. The click that captures the mouse also punched.
+  8. This log was missing Runs 45 and 46.
+- **Spec readings the spec does not settle (told to the user):**
+  - Punch reach "about 1.5 m" is read from the **Character**'s centre to the **Enemy**'s body surface: a **Brute** whose centre is up to about 2.1 m away is hit, one 2.5 m away is not.
+  - The **Brute**'s strike reach is a 0.8 m gap between the two bodies, inside the punch reach.
+  - The shockwave's 3 m is measured sideways from where the **Brute** landed, with feet within 1.5 m in height.
+  - F3 shows "chasing" while the **Brute** recovers after a strike.
+- **Accepted / rejected:** the builder's self-check passed. Waiting for the tester's blind verdict (verify run 1). Cost from `/usage` is not available to the builder session.
+
+## 2026-12-02 · Run 47 · Tester verify run 1 for spec 004: FAIL
+
+- **Goal:** the tester's blind verdict on spec 004 v1 at commit 0b9bc35.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute` with the full rules list (one check script at a time). It ran for about 79 minutes (17:58 to 19:17).
+- **Produced:** FAIL ([report](evidence/004-tester-verdict-run1.md); the garbled first line of the tester's file is left out). 42 of 45 checks passed. Failures:
+  1. The **Brute**'s jump reached 5.2 to 6.6 m in 9 of 13 jumps (spec: about 4 m, within 10%).
+  2. In 2 of 60 approaches it slid along a box face and round its corner without jumping. The tester named two readings of "no detour" and noted the verdict does not depend on it.
+  3. The README did not list the combat controls or health rules.
+- **Observations without a verdict:** a hit lands at 1.78 m between centres (the reading from Run 46); at the default camera angle the crosshair lies on the ground short of a far **Brute**; the **Brute** attacks while the mouse is not captured; F3 shows "jumping" for about 0.2 s when it walks off a ledge; its wind-up glow is close to the **Character**'s red.
+- **Accepted / rejected:** all three failures accepted as real. Fixed in Run 48.
+
+## 2026-12-02 · Run 48 · Fix spec 004 after verify run 1
+
+- **Goal:** fix the causes of verify run 1's three failures.
+- **Prompt / spec:** the build loop's FAIL step: "read the evidence, fix the cause (not the symptom)". [Spec 004 v1](specs/004-combat-brute.md) unchanged.
+- **Produced (test-first, a real-physics test red before each fix):**
+  1. Jump height. Rising against a box face, the physics briefly reported ground contact and the **Brute** jumped again in mid-air (6.65 m reproduced). A rising **Brute** no longer counts as on the ground. A landing on a box top also counted as "blocked" and set off an instant second jump (7.2 m reproduced); the landing step no longer changes "blocked".
+  2. Sliding. "Blocked" measured any movement, so a slide along a slanted face counted as progress. It now measures progress along the line to the **Character**, and a blocked **Brute** moves only straight up or down instead of sliding, on the ground and in the air. In a sweep of 300 chases from the game's own spawn spots, none strayed more than 1 m from its line (13 of 150 did before), and none gave up.
+  3. README: combat controls, health rules and the **Brute**.
+- **Code review (pre-tester gate, `/code-review` high):** found two regressions from fix 2, both reproduced and fixed with a red test first: the **Brute** never gave up behind the 7 m platform P4 (its give-up count reset every jump), and after giving up it stood still against platform P1 on its way home. A blocked **Brute** now jumps in every mode, and "blocked" also counts in the air. Commit 79565a9 bundled three behaviour changes in one commit; noted, history not rewritten.
+- **Checks:** 169 tests pass, `tsc` is clean, `init.ps1` passed, and `scripts/check-004-combat.py` passed 13 of 13 again.
+- **Accepted / rejected:** waiting for verify run 2. From here on the tester may run up to 3 check scripts at once (a rule change from the executor's workflow audit); run 2's time is logged for comparison with run 1's 79 minutes.
+
+## 2026-12-03 · Run 49 · Tester verify run 2 for spec 004: FAIL on one wording question
+
+- **Goal:** the tester's blind verdict on spec 004 v1 at commit 6a311cb, after the Run 48 fixes.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute`, with the new rules: up to 3 check scripts at once, and a timing check that fails while others run is re-run alone.
+- **Produced:** FAIL ([report](evidence/004-tester-verdict-run2.md)). All three run 1 failures are fixed: 22 jumps all 4.18 to 4.19 m, 60 of 60 chases on the straight line, README complete. One open item: a **Brute** landing on a 3 m box right beside a **Character** on the ground does no shockwave damage. Under "within 3 m measured flat" that fails; under straight-line distance it passes. The spec did not say, so the tester returned FAIL and asked the user.
+- **Round times:** verify run 1 took about 79 minutes (one check script at a time); verify run 2 took about 67 minutes (04:24 to 05:31 UTC, up to 3 scripts at once). Run 2 also re-ran one crashed script alone.
+- **Accepted / rejected:** accepted as a real gap in the spec, not in the build. The user decided neither reading: "It makes sense that height protects you from shockwave". The rule is the one the build already has: within 3 m measured flat and the **Character**'s feet within about 1.5 m of the landing height. Spec change in Run 50.
+
+## 2026-12-03 · Run 50 · Spec 004 v1.1: the shockwave height rule
+
+- **Goal:** write the user's shockwave decision into spec 004, with no code change, so round 3 judges the rule the user wants.
+- **Prompt / spec:** the user's decision, relayed by the workflow-review session. Four further playtest changes from the user (the box blocks the shockwave, standing on the **Brute**'s head, knockback on its hits, leaping at the **Character**) go into a new spec 005 after 004 is closed; the Ninja moves to 006.
+- **Produced:** [spec 004](specs/004-combat-brute.md) v1.1: item 15, criterion 9 and the numbers table now say the shockwave counts flat distance and only reaches a **Character** within about 1.5 m of the landing height.
+- **Accepted / rejected:** the user approved v1.1 ("Approve v1.1"). Next: a fresh write-checks session updates the check, then verify round 3 (the last of 3) in a brand-new session.
+
+## 2026-12-03 · Run 51 · Tester verify run 3 for spec 004: PASS
+
+- **Goal:** the tester's blind verdict on spec 004 v1.1 at commit bfc3aec, after a fresh write-checks session updated the shockwave check for v1.1.
+- **Prompt / spec:** a fresh Sonnet tester session, `MODE=verify` for `004-combat-brute`, with the full rules list (up to 3 check scripts at once; timing checks re-run alone).
+- **Produced:** PASS ([report](evidence/004-tester-verdict-run3.md)). Run 2's open item passes under v1.1: box-top landings 1.5 to 3.2 m away do nothing. The run first came back FAIL on one new question: the **Brute** stepping off a box and dropping beside the **Character** makes no ring and no damage. The user ruled in the tester session that a step off an edge is not a landing; only the end of a jump the **Brute** took counts. The tester changed the verdict to PASS.
+- **Round times:** run 1 about 79 minutes, run 2 about 67 minutes, run 3 about 126 minutes (06:06 to 08:12 UTC, including the wait for the user's ruling).
+- **Still open, not part of the verdict:** after a step-off the **Brute** can end up standing inside the **Character**. The user has not decided what to do with it.
+- **Accepted / rejected:** PASS accepted. The ruling goes into spec 004 v1.2 as a wording change after the user's OK; the tester's stored check still treats a step-off as a landing, so a fresh write-checks session updates it after that.
+
+## 2026-12-03 · Run 52 · Close spec 004: code review and spec v1.2
+
+- **Goal:** close spec 004 after the verify run 3 PASS (build loop step 7).
+- **Prompt / spec:** `/code-review` at high effort on the code changed since the pre-tester review (`47e093a..HEAD`); the user's step-off ruling from verify run 3.
+- **Produced:** five review findings. Important: a leaving **Brute** blocked by a platform it cannot clear jumps in place forever (leave mode has no give-up time); this needs the **Brute** on the far side of a tall course platform from its spawn spot. Pre-existing: after a step-off the **Brute** can stand inside the **Character**. Minor: the real-physics give-up test allows 10 s for an "about 4 s" rule; Run 47 was logged after the Run 48 fixes; the spec lacked the step-off ruling. [Spec 004](specs/004-combat-brute.md) v1.2: only the end of a jump the **Brute** took is a landing; stepping off an edge makes no ring and no damage.
+- **Accepted / rejected:** v1.2 approved by the user ("Approve v1.2"); wording only, no code change. The two behaviour findings are not fixed in 004: a code change now would need another verify round after the last of 3. The leave-mode loop is proposed for spec 005, which rewrites how the **Brute** moves; the overlap waits for the user's decision. A fresh write-checks session updates the tester's step-off check.

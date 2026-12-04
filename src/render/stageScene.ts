@@ -1,8 +1,6 @@
 import * as THREE from "three";
 import {
   BODY_HEIGHT,
-  CAPSULE_HALF_SEGMENT,
-  CHARACTER_RADIUS,
   OBSTACLES,
   STAGE_HALF_SIZE,
   STAGE_SIZE,
@@ -11,6 +9,7 @@ import {
 } from "../sim/config";
 import { COURSE_PLATES, COURSE_PLATFORMS, PLATE_SIZE } from "../sim/course";
 import type { PlateKind } from "../sim/courseTimer";
+import { createStickman, type Stickman } from "./stickman";
 
 const SKY_COLOR = 0x9ec5e8;
 const GROUND_COLOR = 0x5d7a4a;
@@ -28,8 +27,8 @@ const PLATE_THICKNESS = 0.04;
 
 export interface StageScene {
   readonly scene: THREE.Scene;
-  /** Group holding the placeholder Character; its origin is the capsule centre. */
-  readonly character: THREE.Group;
+  /** The placeholder Character (a stickman); its group's origin is the body's centre. */
+  readonly character: Stickman;
 }
 
 function box(width: number, height: number, depth: number, color: number): THREE.Mesh {
@@ -66,18 +65,6 @@ function addCourse(scene: THREE.Scene): void {
   }
 }
 
-function createCharacter(): THREE.Group {
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(CHARACTER_RADIUS, 2 * CAPSULE_HALF_SEGMENT, 8, 16),
-    new THREE.MeshStandardMaterial({ color: CHARACTER_COLOR }),
-  );
-  const nose = box(0.2, 0.2, 0.3, 0xffffff); // shows which way the Character faces (-z)
-  nose.position.set(0, BODY_HEIGHT / 2 - CHARACTER_RADIUS - 0.2, -CHARACTER_RADIUS);
-  group.add(body, nose);
-  return group;
-}
-
 /** Draws the Stage (ground, edge walls, obstacles, the Test Course) and a placeholder Character. */
 export function createStageScene(): StageScene {
   const scene = new THREE.Scene();
@@ -98,8 +85,8 @@ export function createStageScene(): StageScene {
   }
   addCourse(scene);
 
-  const character = createCharacter();
-  scene.add(character);
+  const character = createStickman(BODY_HEIGHT, CHARACTER_COLOR);
+  scene.add(character.group);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5);
   sun.position.set(30, 60, 20);

@@ -1,19 +1,31 @@
 import * as THREE from "three";
 import { browserStorage, loadBestTime, saveBestIfChanged } from "./render/bestTimeStore";
 import { CameraRig } from "./render/cameraRig";
+import { CombatControls } from "./render/combatControls";
+import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
 import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
+import { Combat, type Aim } from "./sim/combat";
+import { combatDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
+import { NO_INPUT } from "./sim/input";
 import { createSimulation } from "./sim/simulation";
 
 const MAX_FRAME_SECONDS = 0.1; // avoids a long catch-up after the tab was in the background
 const FIELD_OF_VIEW = 70;
 const MIN_TURN_SPEED = 0.5; // below this speed the Character keeps its last facing
+
+/** The camera's line of sight through the crosshair (the centre of the screen). */
+function readAim(camera: THREE.Camera): Aim {
+  const d = camera.getWorldDirection(new THREE.Vector3());
+  const o = camera.position;
+  return { origin: { x: o.x, y: o.y, z: o.z }, direction: { x: d.x, y: d.y, z: d.z } };
+}
 
 function requireElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -33,6 +45,18 @@ async function main(): Promise<void> {
   const sim = await createSimulation();
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
+  const combat = new Combat(sim);
+  const controls = new CombatControls(canvas, window);
+  const view = new CombatView(scene, character, {
+    health: {
+      name: requireElement("health-name"),
+      fill: requireElement("health-fill"),
+      trail: requireElement("health-trail"),
+      text: requireElement("health-text"),
+    },
+    runOver: requireElement("run-over"),
+    spawnPaused: requireElement("spawn-paused"),
+  });
 
   const resize = (): void => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -51,16 +75,28 @@ async function main(): Promise<void> {
   let accumulator = 0;
   let last = performance.now();
   let previous = sim.state.position;
+  let previousBrute = combat.brute?.position ?? null;
   let heading = 0;
 
   const frame = (now: number): void => {
     requestAnimationFrame(frame);
-    accumulator += Math.min((now - last) / 1000, MAX_FRAME_SECONDS);
+    const frameSeconds = Math.min((now - last) / 1000, MAX_FRAME_SECONDS);
+    accumulator += frameSeconds;
     last = now;
 
     while (accumulator >= FIXED_DT) {
       previous = sim.state.position;
-      sim.step(keyboard.read(rig.yaw), FIXED_DT);
+      previousBrute = combat.brute?.position ?? null;
+      const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
+      const actions = controls.read(rig.yaw, readAim(camera));
+      sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
+      const events = combat.step(actions, FIXED_DT);
+      view.onEvents(events, combat.brute?.position ?? null);
+      if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
+      if (events.respawned) {
+        previous = sim.state.position;
+        course = initialCourseProgress(course.timer.best);
+      }
       const next = advanceCourse(course, sim.state, FIXED_DT);
       saveBestIfChanged(browserStorage, course.timer.best, next.timer.best);
       course = next;
@@ -70,20 +106,25 @@ async function main(): Promise<void> {
     // Draw between the last two simulation states so motion stays smooth on any display rate.
     const alpha = accumulator / FIXED_DT;
     const current = sim.state.position;
-    character.position.set(
+    character.group.position.set(
       previous.x + (current.x - previous.x) * alpha,
       previous.y + (current.y - previous.y) * alpha,
       previous.z + (current.z - previous.z) * alpha,
     );
     const { x: vx, z: vz } = sim.state.velocity;
-    if (Math.hypot(vx, vz) > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
-    character.rotation.y = heading;
+    const speed = Math.hypot(vx, vz);
+    if (view.facingAim) heading = rig.yaw;
+    else if (speed > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
+    character.group.rotation.y = heading;
 
-    rig.follow(sim, character.position);
+    rig.follow(sim, character.group.position);
+    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed);
+    camera.position.add(shake);
     renderer.render(scene, camera);
+    camera.position.sub(shake); // the aim ray uses the steady camera
     courseHud.render(course.timer);
     fps.tick(now);
-    debugPanel.tick(now, sim.state, rig.yaw);
+    debugPanel.tick(now, sim.state, rig.yaw, () => combatDebugLines(combat.health, combat.brute, combat.spawnPaused));
   };
   requestAnimationFrame(frame);
 }

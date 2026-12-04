@@ -46,5 +46,23 @@
       "Try a gap with a single jump, then with a double jump; cross the dash gap",
       "Run the plate and timer logic tests without a browser"
     ]
+  },
+  {
+    "id": "004-combat-brute",
+    "description": "The test Character punches (left click) and fires a ranged slash (right click), has 100 HP in a top-left health bar, heals when Out of Combat, and respawns after 'Run over'. A shared Enemy base and the first Enemy, the Brute, which spawns at random spots and comes head-on; Del erases it and End pauses spawning.",
+    "spec": "docs/specs/004-combat-brute.md",
+    "steps": [
+      "Punch a Brute in reach and out of reach, and spam punches faster than the cooldown",
+      "Fire the ranged slash at a Brute inside and beyond 20 m, and twice within the cooldown",
+      "Take a hit and watch the health bar and its recent-damage strip; wait 15 s and watch it heal",
+      "Let the Brute bring the Character to 0 HP and see 'Run over' and the respawn",
+      "Watch the Brute's size, parts, health bar, straight-line chase and visible wind-up",
+      "Stand where the Brute must jump; measure its jump and its landing shockwave",
+      "Stand on a spot it cannot reach and see it give up and walk back",
+      "Defeat and erase (Del) the Brute, check the respawn spots, then pause and resume spawning (End)",
+      "Press F3 and read the Character and Brute values",
+      "See the Character as a red stickman of parts and check its height and movement numbers are unchanged",
+      "Run the combat, health and Brute logic tests without a browser"
+    ]
   }
 ]

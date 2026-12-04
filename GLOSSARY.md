@@ -36,6 +36,14 @@ _Avoid_: Unlocked, learned
 A hostile figure the **Character** fights.
 _Avoid_: Monster, mob, creep
 
+**Brute**:
+A big, strong **Enemy** with no special ability and fixed numbers all game, so the player can measure their growth against it. Out of pride it always comes head-on and never looks for a detour.
+_Avoid_: Hulk, tank, giant
+
+**Out of Combat**:
+The **Character**'s state once 15 s have passed since it last dealt or took damage. While **Out of Combat** it heals.
+_Avoid_: Resting, safe, idle
+
 **Stage**:
 A bounded open area the **Character** moves through freely. It feels open but has edges.
 _Avoid_: Level, map, room, wave
