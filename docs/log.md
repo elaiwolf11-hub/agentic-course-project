@@ -646,72 +646,49 @@ One entry per agent run, written as it happens.
 - **Gate:** 244 of 244 tests pass, `tsc --noEmit` clean.
 - **Accepted / rejected:** not changed, by the user's choice: the step-off known issue, the leap cooldown pausing during a pin, and the "rides along" comments on `moveWithRider` and `carry`.
 
-## Hand-over: spec 005 for a fresh builder session
+## 2026-12-04 · Run 76 · 004 and 005 merged; hand-over to the 006 builder
 
-The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
+- **Goal:** merge the open PRs on the user's word, then hand 006 to a fresh builder session.
+- **Produced:** PR 4 (004) merged into `main` (784ec40). PR 5 (005) retargeted to `main` and merged (7259107), with its round-4 FAIL and the step-off known issue stated in the PR text. Branch `feat/006-ninja` made from `main`. The hand-over below replaces the 005 one.
+- **Accepted / rejected:** the user merged 005 without a tester PASS, as they decided in run 74.
 
-### Where 005 stands
-- [Spec 005](specs/005-brute-feel.md) v1 is approved by the user, including every builder's call in it. The `feature_list.json` entry `005-brute-feel` exists.
-- The tester's write-checks session for 005 has finished (Run 59). Its checks are hidden from the builder.
-- No build code yet. The only 005 code is `tests/brute-overlap.test.ts`, which holds two `it.fails` tests.
-- Suite: 169 pass plus 2 expected fails (`npm test`).
+## Hand-over: spec 006 for a fresh builder session
 
-### The overlap bug: fix this first
-- **Cause:** Rapier 0.21 refreshes its collision lookup only in `world.step()`. The game calls `world.step()` once, when the Stage is built (`src/sim/world.ts:67`).
-- **How it goes wrong:** every body is then moved with `setTranslation` plus `propagateModifiedBodyPositionsToColliders`, which does not refresh the lookup. Character-controller queries see moving bodies where they were at build time. The **Brute**, created after the build, is never in the lookup at all. Static boxes are fine.
-- **Evidence:** one extra `world.step()` before the drop made the controller see the **Character**. The **Brute** stopped on its head (y about 3.197) and slid off.
-- **Fix:** refresh the lookup once every fixed step, without changing how anything moves. Check in Context7 how to do that in Rapier 0.21. A plain `world.step()` also moves bodies; with only kinematic and fixed bodies that may be harmless, but confirm it.
-- **Done when:** both tests in `tests/brute-overlap.test.ts` pass as plain `it` (change `it.fails` to `it`; do not change what they assert), and the rest of the suite still passes.
+The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
 
-### Approved answers to the spec's open questions (also in the spec)
-- **2a:** a leap landing makes the same shockwave as a jump landing.
-- **2b:** before leaping, check the path. Leap only if it is clear and the target is no more than about 4 m up. Otherwise walk, and keep the leap ready.
-- **2c:** the leap lands within about 1 m (measured flat) of where the **Character** stood at take-off.
-- **D:** the **Character** rides along on the **Brute**'s head.
+### Where things stand
+- `main` holds 001 to 005. All PRs are merged; no PR is open.
+- **005 leftovers** (not to fix unless the user asks):
+  - Known issue: after a step-off from the 3 m box the **Brute** can stay on the **Character**'s head ([unfinished.md](unfinished.md), Known issues). Likely cause: in `stepOff` all three ways off are blocked, so the move is zero.
+  - Code review findings the user chose to leave: the leap cooldown does not tick during a pin (`holdPin` in `src/sim/combat.ts`); the comments on `moveWithRider` and `Simulation.carry` still say the rider "rides along like on a moving platform", which spec 005 v1.5 item 12 no longer says.
+  - Blocked leaving (005 criterion 11) was never verified by the tester (4 rounds); only unit tests cover it.
+- **006:** the work branch is `feat/006-ninja`, made from `main`, with no commits of its own yet except this hand-over. It has no PR and is not pushed.
+- **Spec 006** is a **draft, not approved**: `docs/specs/006-ninja.md`, still uncommitted (the user said not to commit it before approval). It has 8 open questions with recommended answers, a draft of behaviour and 10 draft acceptance criteria. No `feature_list.json` entry, no tester checks, no code.
 
-### Next step
-1. Build loop step 1: read `products.md`, this log, `git log` and the tester status file. Run `init.ps1`.
-2. Settle the open question below with the user before planning.
-3. `superpowers:writing-plans` for 005. Build test-first in this order: the overlap fix, the leaving **Brute** fix, the leap, the head, the punch knockback, the box blocking the shockwave.
-4. The pre-tester gate (`/code-review` at high, plus player-side tests for each criterion). Then the user plays the build (see "Working with the user"). Then verify rounds.
-
-### Open question: can the tester read every 005 number? (ask the user before changing the spec)
-Spec 001 lost a round because the tester could not read a number it had to judge. Spec 005 item 16 only adds the states "leaping" and "noticing" to the F3 panel. Today the panel shows:
-- for the **Character**: speed, feet height, on ground, position x and z;
-- for the **Brute**: HP, position x and z, and state.
-
-It refreshes 20 times a second. Checked against the 005 numbers:
-
-| Number | Readable today? |
-|---|---|
-| Landing spot within about 1 m of the take-off spot | Yes: **Brute** x and z when "leaping" ends, **Character** x and z when it starts. |
-| Leap cooldown about 8 s | Yes: time between "leaping" states. |
-| Leap path within about 1 m of the straight line | Yes: **Brute** x and z while "leaping". |
-| Notice time about 1 s | Yes: the **Character** stops falling on the head, then "noticing" starts. |
-| Knockback about 8 m, more lift than the shockwave push | Yes: **Character** position and feet height. |
-| Leap peak about 4 to 5 m | **No.** The panel has no **Brute** height. |
-| Pinned about 0.2 s | **Not directly.** No pinned line; only a frozen **Character** position hints at it. |
-| No overlap beyond about 0.05 m (criterion 1) | **Not fully.** With no **Brute** height, an overlap on top of the **Character** cannot be measured. |
-
-The tester's write-checks report (Run 59) says its world reader tracks both figures frame by frame, so these gaps may not block it. Still, the user should decide.
-
-Proposed: add a **Brute** height line (feet height, like the **Character**'s) and a "pinned: yes/no" line for the **Character** to item 16. This changes the approved spec, so ask the user first. If they agree, bump the spec version. A fresh write-checks session must then update the checks.
+### The plan the user saw for 006 (2026-12-04)
+1. The user runs `/grill-with-docs` on the 8 open questions (the executor rules ask for it: several modules). Do not start it yourself; ask.
+2. Fold the answers into the spec, add the `feature_list.json` entry, get the user's OK. Commit the spec as the first commit of the branch.
+3. A fresh Opus tester session writes the checks and the wording file; bring the user its two-way readings.
+4. Build test-first, in this order: pillars and the shadow rule; the Ninja's body, running, spawn keys and F3 lines; the "seen" rule; hiding; assassination; shurikens; wall run, then the grappling hook.
+5. Pre-tester gate (`/code-review` at high, player-side tests per criterion). The user plays the build before any tester call.
+6. Verify rounds, each a fresh tester session (at most 3). Then the PR against `main`.
 
 ### Operational facts
-1. **Branches.** PR 4 (004) is open and not merged. `feat/005-brute-feel` is stacked on `feat/004-combat-brute`. Once PR 4 is merged, the 005 PR must target `main`. Never merge any PR and never push to `main`. 004 is closed: do not change it.
-2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. No dev server in the project folder while a verify round runs.
-3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it. On a turn that another session started, ask the user and wait for their click or word.
+1. **Branches.** Never merge and never push to `main` on your own. The user merged PRs 4 and 5 themselves by asking in chat; that does not carry over to 006.
+2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. It may still run 004 until the user pulls `main` into it. No dev server in the project folder while a verify round runs.
+3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it.
 4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
 5. **Environment traps that cost time before:**
-   - A hook denies the first write of each new file until the facts are stated. State them and retry.
+   - A hook asks for facts (importers, affected functions, the user's instruction) before the first edit of a file. State them and retry.
    - The guard hook blocks any text that names the tester's hidden folders, even a "do not read" sentence. Refer to them only in general words.
    - Copying out of the tester's reports folder with a shell copy is denied. Read the report and write its content again.
-   - Repo files have mixed line endings, mostly CRLF, and must stay UTF-8. Keep each file's own line endings when editing.
+   - Repo files have mixed line endings and must stay UTF-8.
    - In PowerShell 5.1, redirecting stderr makes Vite's chunk-size warning look like a failed build step in `init.ps1`. It is a warning, not a failure.
-6. **Cost.** Cost for 005 (builder and tester, from `/usage`) is not noted yet. Note it after the feature.
+   - `syncCollisionLookup` (`src/sim/world.ts`) runs `world.step()` and throws on a world with gravity or a dynamic body. A shuriken or hook must not be a dynamic Rapier body; move it in the simulation's own code, or change this design first.
+6. **Cost.** The cost of 005 (builder and tester, from `/usage`) was not noted. Note 006's after the feature.
 
 ### Working with the user (the user's own requests in chat)
-1. Ask short questions, also read aloud through INS (see "Asking me a question (also by voice)" in the executor CLAUDE.md). A picture only when the choice is about space (an arc, a distance), and then one small image. This replaces the earlier "one picture per question", which produced a whole page for a one-line question (2026-12-03).
+1. Ask short questions with a voice the user can play (see "Asking me a question (also by voice)" in the executor rules). A picture only when the choice is about space, and then one small image.
 2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
-3. Use a fresh agent for each role on each feature, starting from a written hand-over (2026-12-02).
+3. Use a fresh agent for each role on each feature. Each one hands its work to its successor in a written hand-over (2026-12-02, restated 2026-12-04).
 4. Do not ask the user for the exact numbers of a feature that does not exist yet. Put the recommended value in the tuning file; the user plays and adjusts afterwards (2026-12-03).
