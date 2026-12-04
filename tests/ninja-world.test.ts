@@ -34,8 +34,8 @@ interface NinjaFightSetup {
 }
 
 /** A fight with the Ninja only (the Brute erased and its spawns paused at once); the first Ninja spawns at `spot`. */
-async function ninjaFight(spot: Vec2): Promise<NinjaFightSetup> {
-  const sim = await makeSim();
+async function ninjaFight(spot: Vec2, start?: Vec2): Promise<NinjaFightSetup> {
+  const sim = await makeSim(start ? { start } : undefined);
   let first = true;
   const combat = new Combat(sim, {
     random: seeded(3),
@@ -171,6 +171,21 @@ describe("hiding after a lunge (item 9, verify round 1 C2)", () => {
     expect(ninja.inShadow).toBe(true);
     // The nearest shadow at least 10 m from the start is about 10 m away (behind the Pillar at (10, 8)).
     expect(Math.hypot(ninja.position.x - me.x, ninja.position.z - me.z)).toBeLessThan(14);
+  });
+
+  it("it stands in the thin shadow beside a box when that is the nearest (verify round 2)", async () => {
+    const away: CameraView = { origin: { x: 0, y: 2.5, z: -40 }, forward: { x: 0, y: 0, z: -1 }, halfFovY: VIEW_AHEAD.halfFovY, aspect: VIEW_AHEAD.aspect };
+    const look: CombatInput = { ...NO_ACTION, view: away, aim: { origin: away.origin, direction: away.forward } };
+    const { sim, combat } = await ninjaFight({ x: 0, z: 25 }, { x: 2.6, z: 5.2 });
+    const hitAt = stepAll(sim, combat, look, 6).findIndex((e) => e.assassinationHit);
+    expect(hitAt).toBeGreaterThanOrEqual(0);
+    stepAll(sim, combat, look, 6);
+    const ninja = combat.ninja!;
+    const me = sim.state.position;
+    expect(ninja.state).toBe("hiding");
+    expect(ninja.inShadow).toBe(true);
+    // The shadow on the west side of the box at (0, -12) is about 15 to 17 m away; the Pillars are 30 m.
+    expect(Math.hypot(ninja.position.x - me.x, ninja.position.z - me.z)).toBeLessThan(18);
   });
 });
 

@@ -20,10 +20,16 @@ const EDGE_MARGIN = 1.5;
 /** The head-height point checked for shadow sits this far below the top of the head (metres). */
 const HEAD_CHECK_DROP = 0.05;
 /**
- * How far from a spot the Ninja may stop (metres); the shadow must cover that much around it.
- * A little more than the body's arrive distance (0.3 m in ninjaBody).
+ * How far from a spot the Ninja may stop (metres); the shadow must cover that much around it. A little more
+ * than the body's arrive distance (0.08 m in ninjaBody). Small, because the shadow beside a 3 m box is only
+ * about 0.6 m wide at head height (verify round 2, C2).
  */
-export const ARRIVE_SLACK = 0.35;
+export const ARRIVE_SLACK = 0.1;
+/**
+ * Room kept between a spot and a box, Pillar or platform beyond the Ninja's own radius (metres). Only enough for
+ * its body to stand there: the Brute's roomy spawn clearance (1 m) ruled out every shadow beside a box.
+ */
+const HIDE_CLEARANCE = 0.05;
 const AROUND: readonly (readonly [number, number])[] = [[ARRIVE_SLACK, 0], [-ARRIVE_SLACK, 0], [0, ARRIVE_SLACK], [0, -ARRIVE_SLACK]];
 
 /** Every spot on open ground (Ninja-sized) whose head-height point is in shadow. */
@@ -33,7 +39,7 @@ export function shadowSpots(free: FreeDistance): Vec2[] {
   for (let x = -reach; x <= reach; x += GRID_STEP) {
     for (let z = -reach; z <= reach; z += GRID_STEP) {
       const spot = { x, z };
-      if (!isOpenGround(spot, NINJA.radius)) continue;
+      if (!isOpenGround(spot, NINJA.radius, HIDE_CLEARANCE)) continue;
       const y = BODY_HEIGHT - HEAD_CHECK_DROP;
       if (!inShadow({ x, y, z }, free)) continue;
       // Also in shadow a little around it: the Ninja stops near the spot, not exactly on it.

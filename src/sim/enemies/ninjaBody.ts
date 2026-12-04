@@ -30,8 +30,11 @@ export interface HookLine {
 const HALF_HEIGHT = NINJA.height / 2;
 const HALF_SEGMENT = HALF_HEIGHT - NINJA.radius;
 const SETTLE_LIFT = 0.02;
-/** It counts as arrived this close to its goal (metres, flat). */
-const ARRIVE_DISTANCE = 0.3;
+/**
+ * It counts as arrived this close to its goal (metres, flat). Small, so it really stands in the thin shadow
+ * beside a box (ninjaSpots ARRIVE_SLACK); its last step is cut to the distance left, so it never overshoots.
+ */
+const ARRIVE_DISTANCE = 0.08;
 /** Less than this share of the wanted move along its line: it ran into something. */
 const BLOCKED_PROGRESS = 0.9;
 const MOVE_EPSILON = 1e-6;

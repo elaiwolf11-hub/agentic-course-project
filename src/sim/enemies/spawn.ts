@@ -44,8 +44,8 @@ function inObstacle(p: Vec2, o: ObstacleSpec, margin: number): boolean {
 }
 
 /** Outside the Test Course corner and clear of every box, Pillar (spec 006) and platform by `radius` plus a margin. */
-export function isOpenGround(p: Vec2, radius: number = BRUTE.radius): boolean {
-  const margin = radius + CLEARANCE;
+export function isOpenGround(p: Vec2, radius: number = BRUTE.radius, clearance: number = CLEARANCE): boolean {
+  const margin = radius + clearance;
   return !inArea(p, TEST_COURSE_AREA) && ![...OBSTACLES, ...PILLARS, ...COURSE_PLATFORMS].some((o) => inObstacle(p, o, margin));
 }
 

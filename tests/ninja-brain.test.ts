@@ -151,6 +151,34 @@ describe("throwing (items 8, 13 to 15)", () => {
   });
 });
 
+describe("hiding spots across the Stage (item 9, before verify round 3)", () => {
+  it("from Character spots all over the open ground, the chosen spot is about as near as the nearest shadow", async () => {
+    const sim = await createSimulation();
+    const free = (from: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, max: number): number =>
+      sim.freeDistance(from, d, max);
+    const find = createHideSpotFinder(free);
+    const misses: string[] = [];
+    for (let px = -42; px <= 42; px += 12) {
+      for (let pz = -42; pz <= 42; pz += 12) {
+        const player = { x: px, z: pz };
+        if (!isOpenGround(player, 0.4, 0.05)) continue;
+        const spot = find(player);
+        let nearestShadow = Infinity;
+        for (let x = -48; x <= 48; x += 0.25) {
+          for (let z = -48; z <= 48; z += 0.25) {
+            const d = Math.hypot(x - px, z - pz);
+            if (d < T.hideMinDistance || d >= nearestShadow || !isOpenGround({ x, z }, 0.4, 0.05)) continue;
+            if (inShadow({ x, y: BODY_HEIGHT - 0.05, z }, free)) nearestShadow = d;
+          }
+        }
+        const chosen = spot ? flatDistance(spot, player) : Infinity;
+        if (chosen > nearestShadow + 1.5) misses.push(`(${px}, ${pz}): chose ${chosen.toFixed(1)}, shadow at ${nearestShadow.toFixed(1)}`);
+      }
+    }
+    expect(misses).toEqual([]);
+  }, 120_000);
+});
+
 describe("a lunge during the 2 s unseen (Reading 28)", () => {
   const NEAR = { self: { x: 0, y: 0.9, z: -6 } };
   it("a ready Ninja that loses sight while throwing within 9 m lunges on the first unseen step", () => {
@@ -181,7 +209,8 @@ describe("hiding spots on the real Stage (item 9)", () => {
     const spots = shadowSpots(free);
     expect(spots.length).toBeGreaterThan(20);
     for (const s of spots) {
-      expect(isOpenGround(s, 0.4)).toBe(true);
+      // Room for the Ninja's body only (verify round 2): shadows beside boxes count as hiding spots.
+      expect(isOpenGround(s, 0.4, 0.05)).toBe(true);
       expect(inShadow({ x: s.x, y: BODY_HEIGHT - 0.05, z: s.z }, free)).toBe(true);
     }
   });
@@ -205,6 +234,9 @@ describe("hiding spots on the real Stage (item 9)", () => {
     { x: -3.2, z: -2.3 },
     { x: 20, z: 0 },
     { x: -20, z: -10 },
+    // Verify round 2 (C2): the thin shadow strip beside the box at (0, -12) was skipped for a Pillar 30 m away.
+    { x: 2.6, z: 5.2 },
+    { x: 2.1, z: 3.1 },
   ])("the chosen spot is about as near as the nearest shadow on open ground (Character at %o)", (player) => {
     const spot = createHideSpotFinder(free)(player)!;
     let nearestShadow = Infinity;
@@ -212,7 +244,9 @@ describe("hiding spots on the real Stage (item 9)", () => {
     for (let x = -48; x <= 48; x += DENSE_STEP) {
       for (let z = -48; z <= 48; z += DENSE_STEP) {
         const d = Math.hypot(x - player.x, z - player.z);
-        if (d < T.hideMinDistance || d >= nearestShadow || !isOpenGround({ x, z }, 0.4)) continue;
+        // Ground the Ninja's body can stand on (its radius plus a hair), not the Brute's roomier spawn rule:
+        // round 1's version of this test used the spawn rule and so missed the shadow beside the boxes.
+        if (d < T.hideMinDistance || d >= nearestShadow || !isOpenGround({ x, z }, 0.4, 0.05)) continue;
         if (inShadow({ x, y: BODY_HEIGHT - 0.05, z }, free)) nearestShadow = d;
       }
     }
