@@ -687,6 +687,14 @@ One entry per agent run, written as it happens.
 - **Gate:** `init.ps1` passes: install, 300 of 300 tests, build and smoke test. `tsc --noEmit` clean. One full run before it had a single failure, the **Brute**'s slanted-face test in `tests/brute-chase.test.ts` at 5.3 s, over the 5 s test time limit under load; it passed alone twice and in the next full run.
 - **Still open:** the close-slash browser run (spec 004-fix); the pre-tester gate and the tester sessions for 006a to 006d.
 
+## 2026-12-04 · Run 81 · The close-slash miss does not reproduce in a browser either
+
+- **Goal:** on the user's word, check the close-slash question (spec 004-fix) in a headless browser while the Ninja work went on.
+- **Produced:** a subagent ran the game at 52632f7 in its own worktree and port, in Playwright's bundled headless Chromium with a fake pointer lock and no sound. Every right-click slash at a **Brute** hit and took 15 HP: 24 of 24 in the final run (12 backing away with S held, 12 standing, 1.6 to 2.9 m, 38 to 58 FPS), 16 of 16 in an earlier run (up to 3.3 m). Also hits with the camera pulled in by a wall, and with the crosshair just past the **Brute**'s head (the slash is 0.3 m wide). Control: two clicks 0.25 s apart took 15 HP, not 30 (3 of 3), so a click inside the 1.5 s cooldown does nothing. Six shots at 11 to 26 FPS (CPU slowed 20×) all hit too.
+- **Likely causes of the night tester's 4 of 10 (not proven):** a click inside the cooldown, more so below about 7.5 FPS, where each frame is capped at 0.1 s and game time runs slower than the clock; a fake pointer lock without the `pointerLockElement` getter, which makes the game ignore every right click; a **Brute** in the air, where the crosshair line passes under it.
+- **Changed:** spec 004-fix's Why section corrected and the spec put on hold; no game code changed.
+- **Accepted / rejected:** what to do with spec 004-fix is the user's call.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.

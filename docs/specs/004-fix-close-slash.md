@@ -1,11 +1,13 @@
 # 004 fix · The slash hits a Brute up close
 
-Status: **v1 draft**, written 2026-12-04 for the user's OK. A bug fix to [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2, built before the Ninja (006) on the user's word.
+Status: **v1**, approved 2026-12-04; on hold, the miss is not reproduced (see the correction below). A bug fix to [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2, built before the Ninja (006) on the user's word.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
 
-004 item 2 says the slash flies toward the crosshair and stops at the first **Enemy** it hits. Up close it often does not. A night-run tester found it first (a right click at a chasing **Brute** 1 to 3 m away connected about 4 times in 10). The builder reproduced it in the simulation on `main`: with the **Character** backing away from a chasing **Brute** and the crosshair on the **Brute**, 5 slashes of 5 at 1.4 to 3.4 m did no damage. With the **Character** standing still, every one hit. A player feels this as "right click on a **Brute** almost on top of me does nothing".
+004 item 2 says the slash flies toward the crosshair and stops at the first **Enemy** it hits. Up close it often does not. A night-run tester found it first (a right click at a chasing **Brute** 1 to 3 m away connected about 4 times in 10). A player feels this as "right click on a **Brute** almost on top of me does nothing".
+
+**Correction (2026-12-04, log runs 79 and 81):** an earlier version of this section said the builder had reproduced the miss in the simulation on `main`. That repro was wrong: its stand-in camera stood outside the edge wall. With the game's own camera every slash hit in the simulation (24 of 24), and in a headless browser at commit 52632f7 every slash more than 1.5 s after the last one hit (40 of 40, at 1.6 to 3.3 m, standing and backing away). The miss is not reproduced. A click within the 1.5 s cooldown does nothing, and the cooldown has no sign on screen.
 
 ## Behaviour
 
