@@ -690,7 +690,7 @@ Proposed: add a **Brute** height line (feet height, like the **Character**'s) an
 
 ### Operational facts
 1. **Branches.** PR 4 (004) is open and not merged. `feat/005-brute-feel` is stacked on `feat/004-combat-brute`. Once PR 4 is merged, the 005 PR must target `main`. Never merge any PR and never push to `main`. 004 is closed: do not change it.
-2. **The user's play copy.** The user plays from a separate copy, the `play-004` folder next to this repo, on port 5199. No dev server in the project folder while a verify round runs.
+2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. No dev server in the project folder while a verify round runs.
 3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it. On a turn that another session started, ask the user and wait for their click or word.
 4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
 5. **Environment traps that cost time before:**
