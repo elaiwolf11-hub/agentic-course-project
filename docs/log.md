@@ -625,7 +625,8 @@ One entry per agent run, written as it happens.
   - **Test first:** a sweep of 24 approach angles at 9 m and 13 m in `tests/brute-leap-world.test.ts` checks every pin throws the **Character** at least 3 m and the **Brute** first touches down within 1 m of the spot. It failed on 4 angles before the fix (0.22-0.74 m thrown).
   - **Fix:** `Simulation.knockbackOutFromUnder`: during a knockback, a move whose rise is blocked is tried again flat, so the **Character** slides out from under. Full suite 240 passed, tsc clean. Commit 3ff5ec8.
   - The three 005 FAIL reports are copied to `docs/evidence/005-brute-feel-1.md`, `-2.md`, `-3.md`.
-- **Accepted / rejected:** next the pre-tester gate (/code-review high), then verify run 4 in a fresh session.
+  - **Pre-tester gate (/code-review high on the fix):** one real finding: the flat retry also fired when only the sideways part was blocked, so a push into a wall paused its rise for 2 steps. New test in `tests/knockback-respawn.test.ts` failed first (pauses on steps 5 and 6), then the retry was limited to a blocked rise. Tester-side test: the 24-angle sweep above checks what the player sees for criterion 6 (thrown clear, the **Brute** down on the spot). Full suite 241 passed, tsc clean.
+- **Accepted / rejected:** next verify run 4 in a fresh session.
 
 ## Hand-over: spec 005 for a fresh builder session
 
