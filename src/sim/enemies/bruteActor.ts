@@ -1,5 +1,5 @@
 /** Spec 004: one Brute on the Stage: its brain, its body and its HP together. */
-import { BODY_HEIGHT } from "../config";
+import { BODY_HEIGHT, GRAVITY } from "../config";
 import { KNOCKBACK_LIFT, KNOCKBACK_SPEED } from "../combatConfig";
 import type { Target, Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
@@ -31,6 +31,9 @@ export interface BruteStepResult {
 /** How far down to look for the ground or box top under a Character in the air, in metres. */
 const SURFACE_PROBE = 200;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
+/** Spec 005 v1.6 item 7: how an airborne Character's landing spot is worked out (time step and limit, seconds). */
+const PREDICT_STEP = 1 / 30;
+const PREDICT_MAX_TIME = 3;
 
 /** The landing shockwave only reaches a Character standing about level with the Brute's feet. */
 const SHOCKWAVE_HEIGHT = 1.5;
@@ -152,11 +155,25 @@ export class BruteActor {
   }
 
   /**
-   * Spec 005 item 7: where a leap at this Character would aim: the ground or box top under its middle (its feet
-   * spot when it stands; the surface below when it is in the air).
+   * Spec 005 item 7 (v1.6): where a leap at this Character would aim: its feet spot when it stands; when it is in
+   * the air, where it would come down as things stand now (its present speed and gravity, no later key presses).
    */
   leapSpot(player: CharacterState): Vec3 {
-    const p = player.position;
+    if (player.grounded) return this.surfaceUnder(player.position);
+    let p = player.position;
+    let vy = player.velocity.y;
+    for (let t = 0; t < PREDICT_MAX_TIME; t += PREDICT_STEP) {
+      p = { x: p.x + player.velocity.x * PREDICT_STEP, y: p.y + vy * PREDICT_STEP, z: p.z + player.velocity.z * PREDICT_STEP };
+      vy -= GRAVITY * PREDICT_STEP;
+      if (vy > 0) continue;
+      const below = this.sim.freeDistance(p, DOWN, SURFACE_PROBE);
+      if (below <= BODY_HEIGHT / 2) return { x: p.x, y: p.y - below, z: p.z };
+    }
+    return this.surfaceUnder(p);
+  }
+
+  /** The ground or box top under a Character centred at `p`. */
+  private surfaceUnder(p: Vec3): Vec3 {
     const below = this.sim.freeDistance(p, DOWN, SURFACE_PROBE);
     return { x: p.x, y: below < SURFACE_PROBE ? p.y - below : p.y - BODY_HEIGHT / 2, z: p.z };
   }

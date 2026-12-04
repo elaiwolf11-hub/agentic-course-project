@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT } from "../src/sim/config";
+import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT, GRAVITY } from "../src/sim/config";
 import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
 import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { BruteActor } from "../src/sim/enemies/bruteActor";
@@ -380,5 +380,58 @@ describe("where it aims (spec 005 item 7)", () => {
     run(sim, 0.3);
     const brute = new BruteActor(sim, { x: 0, z: 10 });
     expect(brute.leapSpot(sim.state).y).toBeCloseTo(0, 1);
+  });
+
+  it("at a Character moving through the air it aims where it would land as things stand (v1.6, answer B)", async () => {
+    const sim = await makeSim();
+    const brute = new BruteActor(sim, { x: 0, z: 10 });
+    const feetUp = 3 - BODY_HEIGHT / 2;
+    const fall = Math.sqrt((2 * feetUp) / GRAVITY);
+    const state = { ...sim.state, position: { x: 0, y: 3, z: 0 }, velocity: { x: 6, y: 0, z: 0 }, grounded: false };
+    const spot = brute.leapSpot(state);
+    expect(spot.x).toBeCloseTo(6 * fall, 0);
+    expect(spot.z).toBeCloseTo(0, 5);
+    expect(spot.y).toBeCloseTo(0, 1);
+  });
+
+  it("a Character that jumps and runs on at take-off: the Brute comes down within about 1.5 m of where it lands", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    let since = 0;
+    let airborne = false;
+    let bruteDown: { x: number; z: number } | null = null;
+    let landed: { x: number; z: number } | null = null;
+    let wasGrounded = f.sim.state.grounded;
+    for (let i = 0; i < 300 && !(bruteDown && landed); i++) {
+      act(f, input({ back: true, jump: since < FIXED_DT }));
+      since += FIXED_DT;
+      airborne ||= feet(f) > 0.3;
+      const p = f.sim.state.position;
+      if (airborne && !bruteDown && (f.sim.state.pinned || feet(f) < 0.05)) bruteDown = { ...f.combat.brute!.position };
+      if (!landed && since > 0.1 && f.sim.state.grounded && !wasGrounded) landed = { x: p.x, z: p.z };
+      wasGrounded = f.sim.state.grounded;
+    }
+    expect(bruteDown).not.toBeNull();
+    expect(landed).not.toBeNull();
+    expect(Math.abs(landed!.z)).toBeGreaterThan(3);
+    expect(flat(bruteDown!, landed!)).toBeLessThan(1.5);
+  });
+
+  it("it commits at take-off: a double jump away after take-off dodges it", async () => {
+    const f = await fight({ x: 10, z: 0 });
+    untilLeaping(f);
+    act(f, input({ jump: true }));
+    untilAirborne(f);
+    act(f, input({ jump: true, back: true }));
+    let pinned = false;
+    let bruteDown: { x: number; z: number } | null = null;
+    for (let i = 0; i < 200 && !bruteDown; i++) {
+      act(f, input({ back: true }));
+      pinned ||= f.sim.state.pinned;
+      if (feet(f) < 0.05) bruteDown = { ...f.combat.brute!.position };
+    }
+    expect(pinned).toBe(false);
+    expect(bruteDown).not.toBeNull();
+    expect(flat(bruteDown!, { x: 0, z: 0 })).toBeLessThan(1.5);
   });
 });
