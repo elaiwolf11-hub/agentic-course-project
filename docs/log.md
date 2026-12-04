@@ -582,6 +582,18 @@ One entry per agent run, written as it happens.
   - **Spec 006 draft:** [docs/specs/006-ninja.md](specs/006-ninja.md), open questions at the top. Not committed (kept out of the 005 PR), not built, no tester.
 - **Accepted / rejected:** waiting for the user. Not changed: the 3 new wording lines (the spec changes only with the user's OK).
 
+## 2026-12-04 · Run 69 · Spec 005 v1.5: the user settles the last wording
+
+- **Goal:** settle the 3 new two-way lines from write-checks v1.4, and make 3 old lines match the user's earlier decisions, before the last verify round.
+- **Prompt / spec:** the user's decisions in chat; [spec 005](specs/005-brute-feel.md) v1.5.
+- **Produced:**
+  - **Reading 1:** a leap whose feet come down on the head or shoulders is a pin, even if the **Brute** would slide off; walking off a box onto the **Character** still does nothing.
+  - **Reading 4:** a side hit and a pin's end throw with the ordinary shockwave's strength (about 4 m on open ground; farther from a box top is fine).
+  - **Reading 5:** during the pin the **Brute** rests anywhere on the head or shoulders, never inside, not necessarily centred.
+  - **Aligned:** criterion 3 says 5 to 15 m; item 7 aims at where an airborne **Character** comes down; item 12 says the **Brute** stands and punches with the **Character** on its head.
+  - **Build check before any code change:** all match. Measured in a throwaway sim test (deleted): ordinary shockwave push lifts 0.46 m and first lands 4.4 m away; a pin's throw lifts 0.47 m and lands 4.5 m away, from 3 spawn spots. The pin starts when the falling **Brute** first touches a standing **Character** with its feet above the **Character**'s middle. No code changed.
+- **Accepted / rejected:** spec only. Next: a fresh write-checks session for v1.5, then verify run 3.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
