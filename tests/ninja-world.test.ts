@@ -156,6 +156,24 @@ describe("the assassination in a fight (items 10 to 12)", () => {
   });
 });
 
+describe("hiding after a lunge (item 9, verify round 1 C2)", () => {
+  it("it settles in the shadow nearest the Character, not at a far Pillar", async () => {
+    // The camera looks away (-z from z = -40), so nothing near the Character is in the picture.
+    const away: CameraView = { origin: { x: 0, y: 2.5, z: -40 }, forward: { x: 0, y: 0, z: -1 }, halfFovY: VIEW_AHEAD.halfFovY, aspect: VIEW_AHEAD.aspect };
+    const look: CombatInput = { ...NO_ACTION, view: away, aim: { origin: away.origin, direction: away.forward } };
+    const { sim, combat } = await ninjaFight({ x: 0, z: 20 });
+    const hitAt = stepAll(sim, combat, look, 6).findIndex((e) => e.assassinationHit);
+    expect(hitAt).toBeGreaterThanOrEqual(0);
+    stepAll(sim, combat, look, 5);
+    const ninja = combat.ninja!;
+    const me = sim.state.position;
+    expect(ninja.state).toBe("hiding");
+    expect(ninja.inShadow).toBe(true);
+    // The nearest shadow at least 10 m from the start is about 10 m away (behind the Pillar at (10, 8)).
+    expect(Math.hypot(ninja.position.x - me.x, ninja.position.z - me.z)).toBeLessThan(14);
+  });
+});
+
 describe("shurikens (items 13 and 14)", () => {
   it("seen in sun, it throws instead of lunging and each hit takes 8 HP", async () => {
     const { sim, combat } = await ninjaFight({ x: 8, z: -20 });

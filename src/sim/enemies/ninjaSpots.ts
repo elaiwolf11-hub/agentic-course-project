@@ -62,9 +62,7 @@ export function nearestHideSpot(spots: readonly Vec2[], player: Vec2): Vec2 | nu
  * "not seen when chosen" (item 9) always holds for them.
  */
 export function createHideSpotFinder(free: FreeDistance): (player: Vec2) => Vec2 | null {
-  let spots: Vec2[] | null = null;
-  return (player) => {
-    spots ??= shadowSpots(free);
-    return nearestHideSpot(spots, player);
-  };
+  // Built now (at setup), not on the first hide: tens of thousands of sun rays would stall a frame mid-fight.
+  const spots = shadowSpots(free);
+  return (player) => nearestHideSpot(spots, player);
 }
