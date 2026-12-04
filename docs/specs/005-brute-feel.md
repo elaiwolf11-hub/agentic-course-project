@@ -1,6 +1,6 @@
 # 005 · Brute feel: the leap, the head, the knockback
 
-Status: v1.6 approved by the user on 2026-12-04 (v1.6: the user answered the seven lines the v1.5 wording file found two-way; see "Readings (v1.6)". Item 7 now aims at where an airborne **Character** would land as things stand at take-off, and a leaving **Brute** stands with the **Character** on its head). v1.5 approved by the user on 2026-12-04 (v1.5: the user settled the three lines the v1.4 wording file still found two-way (readings 1, 4 and 5 now say what touches, how strong the throw is and where the **Brute** rests), and made item 7, item 12 and criterion 3 match what the user had already decided). v1.4 approved by the user on 2026-12-03 (v1.4: the section "Readings (v1.4)" settles ten lines that read two ways; the user chose "Approve all"). v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
+Status: v1.7 approved by the user on 2026-12-04 (v1.7: the user answered the eight lines the v1.6 wording file found two-way; see "Readings (v1.7)"). v1.6 approved by the user on 2026-12-04 (v1.6: the user answered the seven lines the v1.5 wording file found two-way; see "Readings (v1.6)". Item 7 now aims at where an airborne **Character** would land as things stand at take-off, and a leaving **Brute** stands with the **Character** on its head). v1.5 approved by the user on 2026-12-04 (v1.5: the user settled the three lines the v1.4 wording file still found two-way (readings 1, 4 and 5 now say what touches, how strong the throw is and where the **Brute** rests), and made item 7, item 12 and criterion 3 match what the user had already decided). v1.4 approved by the user on 2026-12-03 (v1.4: the section "Readings (v1.4)" settles ten lines that read two ways; the user chose "Approve all"). v1.3 approved by the user on 2026-12-03 (v1.3: the leap does not adapt to a high target; it pins only a Character it can come down on from above, the user's call after verify run 2). v1.2 approved by the user on 2026-12-03 (v1.2: after playing the build, the user asked for a stronger knockback on the reach-up punch and chose "About 12 m"). v1: "Yes to all" (the recommended answers to 2a, 2b, 2c and D, and the builder's calls). v1.1: item 16 adds the **Brute** feet height and the **Character**'s "pinned" line to the F3 panel (the user chose "Add both lines"). Decisions come from the user's playtest of 004 and the brainstorm on 2026-12-03.
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2. This spec **rewrites** some 004 items; each one is listed under "What changes in 004". Nothing in 001, 002 or 003 changes.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The name stays **Brute** in the spec and the code; "like the Hulk" is only the feel the user wants.
 
@@ -175,6 +175,19 @@ The seven lines the v1.5 wording file found two-way, answered by the user on 202
 5. **The airborne target (item 7):** where the **Character** would land as things stood at take-off, not where it actually lands after a later change of course.
 6. **"Shoulders" (reading 1):** a touch anywhere on the upper half of the **Character**'s body counts as head or shoulders, so a leap coming down there is a pin.
 7. **A step-off (reading 1, criterion 2):** walking off a box onto the **Character** deals no damage, shows no ring and gives no pin.
+
+## Readings (v1.7)
+
+The eight lines the v1.6 wording file found two-way, answered by the user on 2026-12-04.
+
+1. **The airborne prediction (item 7):** a pure arc from the **Character**'s speed at take-off and gravity, as if every key were let go at take-off. A key already held does not count.
+2. **What the arc comes down on (item 7):** the first surface the arc meets, such as a box top or platform on the way down, not the height the **Character** jumped from.
+3. **The pin touch (v1.6 reading 6):** the **Brute**'s feet, its lowest point, come down on the **Character**'s upper half. Another part of the **Brute** touching there with its feet lower down is a touch on the side.
+4. **Where it rests during the pin:** anywhere on the **Character**'s upper half, never inside it.
+5. **"Stops moving the moment" (item 11):** at once, apart from its own step coming to a stop; no slowing over a short stop.
+6. **A crouch under way when the Character lands on its head (item 11):** a crouch is not a wind-up. It does not carry on into a leap.
+7. **"Does not react" (item 11):** no attack and no movement. Turning or looking does not count.
+8. **"Take-off" (item 7, criterion 5):** the moment the **Brute** leaves the ground at the end of its crouch.
 
 ## Left to the builder
 

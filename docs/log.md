@@ -611,6 +611,12 @@ One entry per agent run, written as it happens.
   - **Spec v1.6:** item 7 (predicted landing, it commits at take-off), item 11 (stops moving at once), item 12 (a leaving **Brute** stands too), criterion 5 (airborne spot), and a new section "Readings (v1.6)" with the user's seven answers.
 - **Accepted / rejected:** next a fresh write-checks session for v1.6 (Opus), then verify run 3 on the user's word.
 
+## 2026-12-04 · Run 72 · Write-checks v1.6; spec 005 v1.7
+
+- **Goal:** settle the 8 two-way lines from the write-checks v1.6 wording file before verify run 3.
+- **Produced:** write-checks v1.6 (48 checks) found 8 lines; in 2 of them the checks applied a reading the build does not follow. The user chose the build's side on both (line 1: a pure arc from the speed at take-off; line 2: the first surface the arc meets) and approved lines 3-8 as the tester applied them. Spec v1.7 adds "Readings (v1.7)". No code changed.
+- **Accepted / rejected:** next a fresh write-checks session for v1.7, then verify run 3.
+
 ## Hand-over: spec 005 for a fresh builder session
 
 The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
