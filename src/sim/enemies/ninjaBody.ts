@@ -237,7 +237,7 @@ export class NinjaBody {
   }
 
   private run(goal: Vec2 | null, dt: number): void {
-    if (goal && this.canAct && this.hookCooldown <= 0 && this.tryHook(goal)) return;
+    if (goal && this.canAct && this.hookCooldown <= 0 && this.tryHook(goal, dt)) return;
     const p = this.body.translation();
     const mantling = this.mantleLeft > 0;
     // Hanging on a top's edge is never standing: it steps off first, then walks back to its goal on the ground.
@@ -305,15 +305,29 @@ export class NinjaBody {
     }
   }
 
-  private tryHook(goal: Vec2): boolean {
+  private tryHook(goal: Vec2, dt: number): boolean {
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
     const target = hookTarget(this.position, goal, free);
-    if (!target) return false;
+    if (!target || this.pullBlockedAtOnce(target.end, dt)) return false;
     this.hook = { ...target, time: 0 };
     this.hookCooldown = T.grappleCooldown;
     this.motionNow = "grappling";
     this.verticalSpeed = 0;
     return true;
+  }
+
+  /**
+   * The Character or another Enemy right on the pull's line would stop it on its first step, so the hook would
+   * show "grappling" for one step and go nowhere (verify round 1: right after a lunge, touching the Character).
+   */
+  private pullBlockedAtOnce(end: Vec3, dt: number): boolean {
+    const p = this.body.translation();
+    const d = { x: end.x - p.x, y: end.y - p.y, z: end.z - p.z };
+    const left = Math.hypot(d.x, d.y, d.z);
+    if (left <= MOVE_EPSILON) return false;
+    const length = Math.min(T.grappleSpeed * dt, left);
+    const allowed = this.moveAgainstBodies({ x: (d.x / left) * length, y: (d.y / left) * length, z: (d.z / left) * length });
+    return Math.hypot(allowed.x, allowed.y, allowed.z) < length * BLOCKED_PROGRESS;
   }
 
   /**
