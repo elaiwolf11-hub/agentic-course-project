@@ -1,6 +1,6 @@
 # 006d · Wall-run and grappling hook
 
-Status: **v1 draft**, written 2026-12-04 for the user's OK.
+Status: **v1**, approved by the user on 2026-12-04 (`docs/log.md` run 78; its wording answers in run 82 changed no line).
 Source: part four of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified last, after 006c; then one PR for 006a to 006d. Nothing changed from the night draft, except that the **Pillars** now differ in height (006a): all four are at most 11 m, so all can be climbed.
 Builds on: [006a](006a-ninja-body.md), [006b](006b-ninja-hiding.md) and [006c](006c-ninja-shurikens.md).
 Design source: the **Enemy** designs the user approved on 2026-12-02 (the Ninja moves like a ninja: it runs up walls and uses a grappling hook).

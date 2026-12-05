@@ -1,6 +1,6 @@
 # 006b · Seen, hiding and the assassination
 
-Status: **v1.1**, written 2026-12-04. v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
+Status: **v1.1**, approved by the user on 2026-12-04 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82). v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
 Source: part two of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006a.
 Changed from the night draft: a stalk spot that falls on a box or **Pillar** is moved to open ground (items 7 and 8). The night tester's round 3 found a ready **Ninja** that climbed a **Pillar** to its stalk spot and sat on the top edge for good.
 The user's call on 2026-12-04: the assassination can end the **Run** of a **Character** with less than 35 HP, like any other hit (item 10).
