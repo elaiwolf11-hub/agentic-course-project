@@ -62,6 +62,13 @@ const PULL_INSET = 0.6;
 const MIN_HOOK_RISE = 0.5;
 /** Its own top: a top it stands on or over is never hooked (metres, flat). */
 const MIN_HOOK_FLAT = 1;
+/**
+ * Perched: standing with its feet this high or more (metres) while its centre is outside every top. Its rounded
+ * feet hang on a top's edge there (verify round 1: over a hiding spot beside a Pillar, in sun).
+ */
+const PERCH_MIN_FEET = 0.2;
+/** A top's edge this close to its body (metres, flat, beyond its radius) can hold it perched. */
+const PERCH_EDGE_REACH = 0.1;
 /** A lunge touches when the bodies are this close (metres between surfaces), plus the controller's gap. */
 const TOUCH_GAP = T.lungeTouchGap + CONTROLLER_OFFSET;
 
@@ -123,6 +130,26 @@ export function capsuleGap(a: Vec3, b: Vec3, otherRadius: number, otherHalfSegme
   const flat = Math.hypot(a.x - b.x, a.z - b.z);
   const along = Math.max(0, Math.abs(a.y - b.y) - (HALF_SEGMENT + otherHalfSegment));
   return Math.hypot(flat, along) - NINJA.radius - otherRadius;
+}
+
+/** Flat distance from `p` to the footprint of `o` (0 inside it), and the nearest footprint point. */
+function nearestOnFootprint(p: Vec2, o: ObstacleSpec): { point: Vec2; distance: number } {
+  const point = { x: clamp(p.x, o.x - o.width / 2, o.x + o.width / 2), z: clamp(p.z, o.z - o.depth / 2, o.z + o.depth / 2) };
+  return { point, distance: flatDistance(p, point) };
+}
+
+/**
+ * The way off a top's edge for a body whose feet hang on it (feet above the ground, centre outside every top),
+ * or null when it is not perched. Flat, unit length: straight away from the nearest edge.
+ */
+export function perchedStepOff(centre: Vec3, feet: number): Vec2 | null {
+  if (feet < PERCH_MIN_FEET) return null;
+  const flat = { x: centre.x, z: centre.z };
+  const near = CLIMBABLE.map((o) => ({ o, ...nearestOnFootprint(flat, o) }));
+  if (near.some((n) => n.distance <= MOVE_EPSILON)) return null; // its centre is over a top: it stands on it
+  const edge = near.find((n) => n.distance <= NINJA.radius + PERCH_EDGE_REACH && n.o.height >= feet - NINJA.radius);
+  if (!edge) return null;
+  return { x: (flat.x - edge.point.x) / edge.distance, z: (flat.z - edge.point.z) / edge.distance };
 }
 
 export class NinjaBody {
@@ -213,8 +240,10 @@ export class NinjaBody {
     if (goal && this.canAct && this.hookCooldown <= 0 && this.tryHook(goal)) return;
     const p = this.body.translation();
     const mantling = this.mantleLeft > 0;
-    const direction = mantling ? this.climbDirection : this.directionTo(goal);
-    const distance = goal && !mantling ? flatDistance(p, goal) : Infinity;
+    // Hanging on a top's edge is never standing: it steps off first, then walks back to its goal on the ground.
+    const stepOff = !mantling && this.groundedNow ? perchedStepOff(p, this.feetHeight) : null;
+    const direction = mantling ? this.climbDirection : (stepOff ?? this.directionTo(goal));
+    const distance = goal && !mantling && !stepOff ? flatDistance(p, goal) : Infinity;
     const step = Math.min(NINJA.speed * dt, distance);
     if (mantling) {
       this.mantleLeft -= dt;
@@ -222,7 +251,7 @@ export class NinjaBody {
     } else if (this.groundedNow && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= T.gravity * dt;
     const desired = { x: direction.x * step, y: this.verticalSpeed * dt, z: direction.z * step };
-    if (!mantling && this.blockedAlongLine(desired) && this.tryWallRun(direction)) return;
+    if (!mantling && !stepOff && this.blockedAlongLine(desired) && this.tryWallRun(direction)) return;
     this.moveBody(desired);
   }
 
