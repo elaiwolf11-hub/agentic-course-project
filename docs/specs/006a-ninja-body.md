@@ -1,6 +1,6 @@
 # 006a · Pillars, shadows and the Ninja's body
 
-Status: **v1 draft**, written 2026-12-04 for the user's OK.
+Status: **v1.1**, approved by the user on 2026-12-05 (v1.1: criterion 2 and Reading 3 judge only the **Ninja**'s ordinary run; its movement while it assassinates is judged in 006b, the user's call after verify run 2: "the faster closing run is fine for 006a"). v1 written 2026-12-04 and approved with the other 006 specs.
 Source: the night run of 2026-12-03 built the Ninja on a throwaway copy of this repo as one spec (night draft v1.2, 16 criteria; its calls are in that copy's `docs/night-decisions.md`). On 2026-12-04 the user played that build, chose to bring its code here, and split the spec into four: **006a** (this one), [006b · Seen, hiding and the assassination](006b-ninja-hiding.md), [006c · Shurikens](006c-ninja-shurikens.md) and [006d · Wall-run and grappling hook](006d-ninja-movement.md). They are verified in that order and go in one PR.
 Changed from the night draft: the four **Pillars** now differ in footprint and height (the user: every shadow had the same shape).
 Builds on: [004 · Basic combat, health and the Brute](004-combat-brute.md) v1.2, [005 · Brute feel](005-brute-feel.md) and [004 fix · The slash hits a Brute up close](004-fix-close-slash.md). Nothing in 001 to 005 changes, except the rows under "What changes in 004".
@@ -46,7 +46,7 @@ The **Brute** is head-on and always in view. The second **Enemy** is its opposit
 Each one must be checkable and able to fail.
 
 1. The **Ninja** is a near-black stickman of separate parts, within 10% of the **Character**'s height, with a health bar over its head. It starts at 60 HP; a punch takes 10, a slash 15. At 0 HP it disappears and a new one appears about 5 s later.
-2. On open ground it runs at about the **Character**'s run speed (within 10%).
+2. On open ground its ordinary run is about the **Character**'s run speed (within 10%). Its movement while it assassinates (state "assassinating") is not judged here (v1.1).
 3. Four **Pillars** stand on open ground with the footprints and heights in Numbers, no two the same. The **Character** cannot walk through them, and shadows of the **Pillars** and boxes are drawn on the ground.
 4. A **Ninja** whose head is inside a **Pillar**'s shadow (the line toward the sun crosses the **Pillar**) shows "in shadow: yes"; on open sunny ground, "in shadow: no".
 5. Insert removes the **Ninja** at once and a new one comes about 5 s later. Home then Insert: no new **Ninja** for at least 10 s, the "Ninja spawns: paused" label shows, and Home again brings one at once. Del and End still erase and pause only the **Brute**.
@@ -76,7 +76,7 @@ All **Ninja** numbers are fixed and live in one tuning file. The user tunes them
 
 1. **"In shadow" for a figure** uses the top of its head only. A **Ninja** with its head in shadow and its feet in sun is in shadow.
 2. **"Within 10% of the Character's height"** (criterion 1) is the body only, feet to the top of the head; the health bar does not count.
-3. **"About the Character's run speed"** is its normal run (W held), not a dash.
+3. **"About the Character's run speed"** is its normal run (W held), not a dash. For the **Ninja** it is its ordinary run; its closing run and lunge while it assassinates count like a dash and are judged with the assassination in 006b (v1.1, the user's call).
 4. **"Home again brings one at once"** (criterion 5): a **Ninja** appears within a step or two of the key, as End does for the **Brute** when no **Brute** is up.
 5. **"The spots are not all the same"** (criterion 6): spawn spots are random over the open ground; over 20 spawns at least several differ and no single spot repeats most of the time.
 6. **After Run over** (item 6), a **Ninja** appears as soon as the new run starts (unless paused), as the **Brute** does.

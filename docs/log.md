@@ -712,6 +712,16 @@ One entry per agent run, written as it happens.
 - **Next:** a short write-checks session on spec 005 v1.8 (criterion 2 only), then verify round 2 on 006a as 6 sessions, two of them running the 001-005 checks.
 - **Accepted / rejected:** all three rulings applied as given.
 
+## 2026-12-05 · Run 84 · 006a verify round 2 and spec 006a v1.1
+
+- **Goal:** the second 006a verify round (7 sessions: a write-checks session for spec 005 v1.8 plus a 6-way split, two slices running the 001-005 acceptance checks), then act on the verdict.
+- **Round 2:** commit bbc3618, 10:19 to 11:13, 54 minutes. FAIL on criterion 2 only: in the "assassinating" state the **Ninja** closed at 15.16 m/s against the **Character**'s 10.80; its ordinary run (11.3) passes. The **Brute** shadow fix passed. No 001-005 check failed, but some were not run or not judged: 004 slash at range and several others ("out of this slice's time"), and the 005 height checks (the tester's world reader miscounts the **Brute**'s parts with shadows drawn). The old checks ran with the **Ninja** erased. The two slices on the old checks set the round's length; the other four took 10 to 25 minutes.
+- **Model comparison (rounds 1 and 2):** no wrong verdict from either model. Opus at low effort was about twice as fast per criteria pair, but cut its own scope twice, gave thinner evidence on sampled checks, and one session edited the tester's check library during the round. The user: "they just weren't directed as well as the sonnets, they need better guardrails". The next tester prompts carry guardrail lines (no budget, never edit check scripts, keep sample sizes, an unrun check is not a PASS).
+- **The user's ruling:** "Yes, the faster closing run is fine for 006a". Spec 006a v1.1: criterion 2 and Reading 3 judge only the ordinary run; the closing run and lunge are judged in 006b.
+- **Open with the user:** a new **Ninja** sometimes appears up to about 1 m above the ground; whether a **Character** under a **Brute** standing on its head must be able to walk out (005 v1.8 wording).
+- **Next:** a write-checks session for the changed 006a lines, then a short re-check of criterion 2 and the old 004/005 checks still owed.
+- **Accepted / rejected:** the ruling applied as given.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
