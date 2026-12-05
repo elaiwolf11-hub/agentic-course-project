@@ -722,6 +722,11 @@ One entry per agent run, written as it happens.
 - **Next:** a write-checks session for the changed 006a lines, then a short re-check of criterion 2 and the old 004/005 checks still owed.
 - **Accepted / rejected:** the ruling applied as given.
 
+## Run 85: 006b, 006c and 006d verified in one parallel round (2026-12-05)
+- **The user's ruling (about 13:10, relayed by the review session):** "Yes, parallel round". 006b, 006c and 006d are verified together, not one after another: their code is already in the build and their checks are written, so one pass shows every failure at once. Cost named to the user: a code fix in one of them means a re-check of the others. The 006a spec's "verified in that order" line now says this.
+- **Round shape:** one build lead for all three features, slices per feature, one write of each feature's verdict, and the old 001-005 checks run once for the round by Haiku runners with one Opus-low judge (the user's 2026-12-05 experiment). Inputs: the executor's `006bcd-verify-1-sessions.md`.
+- 006a re-check 3 is still open (PENDING only because its old-checks slice is still running); the round's build waits until that slice has finished.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
