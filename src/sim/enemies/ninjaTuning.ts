@@ -40,6 +40,16 @@ export const NINJA_TUNING = {
   /** While throwing it keeps between these distances to the Character (m, flat). */
   throwMinDistance: 8,
   throwMaxDistance: 25,
+  /**
+   * 006c v1.2 item 1: with its line to the Character blocked it does not throw, but runs to a spot with a clear
+   * line. Spots are tried at these flat distances from the Character (m, all within 8 to 25 m), in this many
+   * directions, with this much room beyond its radius to every box, Pillar and platform (m, so it never hangs on
+   * an edge there). Within this flat distance of the spot (m) it counts as there.
+   */
+  throwSpotDistances: [16.5, 12, 20, 9, 24],
+  throwSpotDirections: 32,
+  throwSpotClearance: 0.3,
+  throwSpotArrive: 0.5,
   /** Seconds in a row unseen before a throwing Ninja goes back to hiding or stalking. */
   backToHidingAfter: 2,
   /** Wall-run: faces no taller than this (m), climbed at the run speed. */

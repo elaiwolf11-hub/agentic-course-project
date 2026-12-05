@@ -7,7 +7,8 @@ import type { Vec2 } from "../movement";
 import { inShadow, isSeen, lineClear, type CameraView } from "../sight";
 import type { Simulation } from "../simulation";
 import { initialNinjaBrain, stepNinjaBrain, type NinjaBrainState } from "./ninjaBrain";
-import { NinjaBody, type HookLine } from "./ninjaBody";
+import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
+import { findThrowSpot, hasThrowLine } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
 export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "wall-running" | "grappling";
@@ -26,8 +27,6 @@ export interface NinjaStepResult {
 
 /** The top of the head, where shadow is checked (reading 5): a hair below the very top. */
 const HEAD_DROP = 0.05;
-/** The hand sits this far above its centre. */
-const HAND_HEIGHT = 0.4;
 const EPSILON = 1e-9;
 
 /** Reading 6: a small push away from the Ninja, along the ground and a little up. */
@@ -124,6 +123,8 @@ export class NinjaActor {
         wasHit: this.hitSinceLastStep,
         canAct: this.body.canAct,
         lineToPlayer: lineClear(self, player, free),
+        throwLine: hasThrowLine(self, player, free),
+        findThrowSpot: (from, at) => findThrowSpot(from, at, free),
         cameraForward: flatUnit(view.forward),
         lungeTouched: this.touchedLastStep,
         findHideSpot: this.findHideSpot,

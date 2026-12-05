@@ -53,7 +53,7 @@ const MAX_PULL_TIME = 2;
 /** A climb step that gets less than this share of the wanted rise is stuck. */
 const CLIMB_STUCK_SHARE = 0.5;
 /** The hand sits this far above its centre. */
-const HAND_HEIGHT = 0.4;
+export const HAND_HEIGHT = 0.4;
 /** The hook's end sits this far above the top (metres), so its line clears the edge it grips. */
 const HOOK_LIFT = 0.02;
 /** The pull ends with its centre this far in from the edge, standing on the top (metres). */

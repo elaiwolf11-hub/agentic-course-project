@@ -22,6 +22,8 @@ export interface NinjaBrainState {
   readonly hideSpot: Vec2 | null;
   /** Seconds left of the current lunge. */
   readonly lungeLeft: number;
+  /** While throwing with its line blocked: the spot with a clear line it runs to, or null (006c item 1). */
+  readonly throwSpot: Vec2 | null;
 }
 
 export interface NinjaSenses {
@@ -37,12 +39,16 @@ export interface NinjaSenses {
   readonly canAct: boolean;
   /** Nothing of the Stage on the straight line between their centres. */
   readonly lineToPlayer: boolean;
+  /** It may throw from here: its lines to the Character's centre are clear (throwSpots.ts). Default: lineToPlayer. */
+  readonly throwLine?: boolean;
   /** Where the camera looks, flat, unit length. */
   readonly cameraForward: Vec2;
   /** The lunge touched the Character on the last step, so it is over. */
   readonly lungeTouched: boolean;
   /** Picks a hiding spot for the Character's current spot (item 9), or null if none exists. */
   readonly findHideSpot: (player: Vec2) => Vec2 | null;
+  /** Picks a spot 8 to 25 m from the Character with a clear throw line, nearest `self` (006c item 1). Default: none. */
+  readonly findThrowSpot?: (self: Vec2, player: Vec3) => Vec2 | null;
 }
 
 export interface NinjaDecision {
@@ -63,7 +69,7 @@ const THROW_KEEP_DISTANCE = (T.throwMinDistance + T.throwMaxDistance) / 2;
 const TIMER_EPSILON = 1e-9;
 
 export function initialNinjaBrain(): NinjaBrainState {
-  return { mode: "hiding", assassinateIn: 0, throwIn: 0, unseenFor: 0, hideSpot: null, lungeLeft: 0 };
+  return { mode: "hiding", assassinateIn: 0, throwIn: 0, unseenFor: 0, hideSpot: null, lungeLeft: 0, throwSpot: null };
 }
 
 export function flatDistance(a: { x: number; z: number }, b: { x: number; z: number }): number {
@@ -183,7 +189,7 @@ export function stepNinjaBrain(previous: NinjaBrainState, s: NinjaSenses, dt: nu
 }
 
 function startThrowing(state: NinjaBrainState): NinjaBrainState {
-  return { ...state, mode: "throwing", unseenFor: 0, throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
+  return { ...state, mode: "throwing", unseenFor: 0, throwSpot: null, throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
 }
 
 /** Item 11 and 12: the lunge runs until it touches or its time is up; then back to hiding. */
@@ -194,11 +200,29 @@ function stepLunge(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
   return { state, goal: null, throwAt: null, startLunge: false };
 }
 
-/** Item 13 and 14: keep 8 to 25 m and throw about once per second (only while standing: reading 9). */
-function stepThrowing(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+/**
+ * Item 13 and 14: keep 8 to 25 m and throw about once per second (only while standing: reading 9), and only along
+ * a clear line (006c v1.2 item 1): with the line blocked it runs to a spot with a clear line instead.
+ */
+function stepThrowing(previous: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+  if (!(s.throwLine ?? s.lineToPlayer)) return stepToThrowSpot(previous, s);
+  const state = { ...previous, throwSpot: null };
   const goal = throwingGoal(s.self, s.player);
   if (!s.canAct || state.throwIn > TIMER_EPSILON) return { state, goal, throwAt: null, startLunge: false };
   return { state: { ...state, throwIn: T.throwEvery }, goal, throwAt: s.player, startLunge: false };
+}
+
+/** It keeps running to its throw spot until it gets there or the spot leaves 8 to 25 m from the Character. */
+function keepsThrowSpot(spot: Vec2 | null, s: NinjaSenses): spot is Vec2 {
+  if (spot === null || flatDistance(s.self, spot) <= T.throwSpotArrive) return false;
+  const distance = flatDistance(spot, s.player);
+  return distance >= T.throwMinDistance && distance <= T.throwMaxDistance;
+}
+
+function stepToThrowSpot(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
+  const throwSpot = keepsThrowSpot(state.throwSpot, s) ? state.throwSpot : (s.findThrowSpot?.({ x: s.self.x, z: s.self.z }, s.player) ?? null);
+  const goal = throwSpot ?? throwingGoal(s.self, s.player);
+  return { state: { ...state, throwSpot }, goal, throwAt: null, startLunge: false };
 }
 
 /** Item 9 and 10: go to the hiding spot, or the stalk spot; lunge when everything allows it. */
