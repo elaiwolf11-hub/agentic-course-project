@@ -76,6 +76,10 @@ export function createStickman(height: number, color: number): Stickman {
   rightArm.position.set(SHOULDER_HALF_WIDTH * height, shoulderY, 0);
 
   group.add(torso, head, visor, leftLeg, rightLeg, leftArm, rightArm);
+  // Every figure (Character, Brute, Ninja) casts a ground shadow (spec 006a item 4).
+  group.traverse((o) => {
+    o.castShadow = true;
+  });
   return { group, materials: [material], leftArm, rightArm, leftLeg, rightLeg };
 }
 

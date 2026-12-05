@@ -122,9 +122,6 @@ export function createStageScene(): StageScene {
   addCourse(scene);
 
   const character = createStickman(BODY_HEIGHT, CHARACTER_COLOR);
-  character.group.traverse((o) => {
-    o.castShadow = true;
-  });
   scene.add(character.group);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 1.2));
   addSun(scene);

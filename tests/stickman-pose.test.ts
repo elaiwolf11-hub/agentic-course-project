@@ -41,3 +41,15 @@ describe("the leap poses (spec 005 items 4 and 9)", () => {
     expect(figure.rightArm.rotation.z).toBe(0);
   });
 });
+
+describe("figure shadows (spec 006a item 4)", () => {
+  it("every part of a stickman casts a ground shadow, so the Brute does too", () => {
+    const figure = createStickman(HEIGHT, 0xffffff);
+    const meshes: THREE.Mesh[] = [];
+    figure.group.traverse((o) => {
+      if (o instanceof THREE.Mesh) meshes.push(o);
+    });
+    expect(meshes.length).toBeGreaterThan(0);
+    expect(meshes.filter((m) => !m.castShadow)).toEqual([]);
+  });
+});

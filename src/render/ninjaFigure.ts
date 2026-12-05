@@ -30,9 +30,6 @@ export class NinjaFigure {
 
   constructor(private readonly scene: THREE.Scene) {
     this.figure = createStickman(NINJA.height, NINJA.color);
-    this.figure.group.traverse((o) => {
-      o.castShadow = true;
-    });
     const back = new THREE.Mesh(new THREE.PlaneGeometry(BAR_WIDTH, BAR_HEIGHT), new THREE.MeshBasicMaterial({ color: BAR_BACK_COLOR }));
     const fillGeometry = new THREE.PlaneGeometry(BAR_WIDTH, BAR_HEIGHT * 0.7);
     fillGeometry.translate(BAR_WIDTH / 2, 0, 0.001); // grow from the left edge
