@@ -727,6 +727,14 @@ One entry per agent run, written as it happens.
 - **Round shape:** one build lead for all three features, slices per feature, one write of each feature's verdict, and the old 001-005 checks run once for the round by Haiku runners with one Opus-low judge (the user's 2026-12-05 experiment). Inputs: the executor's `006bcd-verify-1-sessions.md`.
 - 006a re-check 3 is still open (PENDING only because its old-checks slice is still running); the round's build waits until that slice has finished.
 
+## Run 87: the user's answers after the round 1 fixes (2026-12-05)
+
+The fixes for rulings 1A-6A are commits 835a694, 5326d4d, 3c88c67, c13c786, f2c5406 and 771123e (321 tests). The fixer raised two questions and the round's write-checks session listed 10 two-way lines (`006bcd-wording.md`). The user's answers (question page `2026-12-05-006-fixes.html`):
+- 1A: the freeze during "Run over" is fine; the checks skip those 2 s. Spec 006b v1.3 Reading 13.
+- 2B: a new state while it runs to a spot with a clear line: "moving to throw". Spec 006c v1.3 item 1, criterion 1, Reading 9. Code to follow.
+- 3A: all 10 wording picks as proposed. Pick 8 (it may read "throwing" while it runs) is replaced by 2B. Picks 1-4 are 006b Readings 14-17; picks 5, 6, 7, 9 and 10 are 006c Readings 10-13.
+A fresh write-checks session updates the checks for the v1.3 lines.
+
 ## Run 86: the user's rulings on verify round 1 of 006b-d (2026-12-05)
 
 - Question page `agents/executor/question-pages/2026-12-05-006bcd-round1.html`; the user answered "all A" in the builder chat:
