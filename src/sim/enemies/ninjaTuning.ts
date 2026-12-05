@@ -23,6 +23,12 @@ export const NINJA_TUNING = {
   stalkBehind: 8,
   /** Hiding spots are at least this far from the Character (metres, flat). */
   hideMinDistance: 10,
+  /**
+   * A waiting Ninja picks a new hiding spot once the Character is this far or closer to its spot (m, flat): "about
+   * 10 m", a little under the pick distance, so a Character that only shifts a few centimetres does not make it
+   * hop to the next spot (verify round 1: drift of about 0.5 m while waiting).
+   */
+  hideRepickDistance: 9.5,
   /** Shurikens: damage, speed (m/s), seconds between throws, range (m), and the touch radius (reading 2). */
   shurikenDamage: 8,
   shurikenSpeed: 25,

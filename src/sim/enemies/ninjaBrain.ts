@@ -207,7 +207,7 @@ function stepWaiting(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
     if (canLunge(state, s)) return lunge(state);
     return { state: { ...state, hideSpot: null }, goal: stalkSpot(s.player, s.cameraForward), throwAt: null, startLunge: false };
   }
-  const keep = state.hideSpot !== null && flatDistance(state.hideSpot, s.player) >= T.hideMinDistance;
+  const keep = state.hideSpot !== null && flatDistance(state.hideSpot, s.player) > T.hideRepickDistance;
   const hideSpot = keep ? state.hideSpot : s.findHideSpot({ x: s.player.x, z: s.player.z });
   return { state: { ...state, hideSpot }, goal: hideSpot, throwAt: null, startLunge: false };
 }

@@ -262,3 +262,28 @@ describe("hiding spots on the real Stage (item 9)", () => {
     expect(flatDistance(spot, player)).toBeLessThanOrEqual(nearestShadow + 1.5);
   });
 });
+
+describe("standing still while it waits (006b item 5, verify round 1: drift of about 0.5 m)", () => {
+  // Shadow spots half a metre apart along +x, like the hiding-spot grid; the nearest at least 10 m from a
+  // Character at the origin lies at exactly 10 m.
+  const ROW = Array.from({ length: 20 }, (_, i) => ({ x: 10 + i * 0.5, z: 0 }));
+  const finder = (player: { x: number; z: number }): { x: number; z: number } | null => nearestHideSpot(ROW, player);
+
+  it("keeps its spot when the Character only shifts a few centimetres toward it", () => {
+    const first = stepNinjaBrain(NOT_READY, { ...BASE, self: { x: 10, y: 0.9, z: 0 }, findHideSpot: finder }, FIXED_DT);
+    expect(first.goal).toEqual({ x: 10, z: 0 });
+    let state = first.state;
+    for (const px of [0.01, 0.05, 0.2]) {
+      const d = stepNinjaBrain(state, { ...BASE, self: { x: 10, y: 0.9, z: 0 }, player: { x: px, y: 0.9, z: 0 }, findHideSpot: finder }, FIXED_DT);
+      expect(d.goal).toEqual({ x: 10, z: 0 });
+      state = d.state;
+    }
+  });
+
+  it("still picks a new spot when the Character comes clearly within 10 m of it", () => {
+    const first = stepNinjaBrain(NOT_READY, { ...BASE, findHideSpot: finder }, FIXED_DT);
+    const d = stepNinjaBrain(first.state, { ...BASE, player: { x: 1.5, y: 0.9, z: 0 }, findHideSpot: finder }, FIXED_DT);
+    expect(d.goal).not.toEqual({ x: 10, z: 0 });
+    expect(flatDistance(d.goal!, { x: 1.5, z: 0 })).toBeGreaterThanOrEqual(T.hideMinDistance);
+  });
+});
