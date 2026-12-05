@@ -703,6 +703,15 @@ One entry per agent run, written as it happens.
 - **Code review (high), 6 findings:** two real bugs fixed with failing tests first (d3386f8): a respawning **Brute** could land on the **Ninja** (now both spawns keep 4 m through one helper), and the grappling pull passed 0.77 m into a **Character** standing in its path (it now ends where it touches a body). One finding was not real: a still **Ninja** can act every step (test kept as a guard). Two small fixes (d4d6aa1): shurikens leave from the hand after the step's move, and hide spots check shadow at the **Ninja**'s own height. One conventions finding: this run was not yet logged; this entry fixes it.
 - **Accepted / rejected:** all five answers accepted as given; nothing rejected.
 
+## 2026-12-05 · Run 83 · 006a verify round 1 (first split round), the Brute shadow, spec 005 v1.8
+
+- **Goal:** the first verify round on 006a as a split round (Speed rule 6), with the Sonnet / Opus comparison inside the round, then act on the user's rulings.
+- **Round 1:** 4 sessions on commit 4518c5e, started 08:55, verdict 09:46: about 51 minutes against about 1 h 50 min for a one-session round. Nothing broke in the split (ready file, ports, the lead merging the slice reports). Lead (criteria 1-2) and slice 2 (3-4) on Sonnet took about 28 and 48 minutes; slices 3 (5-6) and 4 (7-8) on Opus at low effort took about 4 and 1 minutes. Slice 2 found the only real defect; slice 4 did not run the 001-005 acceptance checks, which the builder's prompt ("run the automated-test part") may have steered. No cost figures. Verdict FAIL on two lines that read two ways.
+- **The user's rulings:** the **Brute** gets a ground shadow like the other figures (Behaviour item 4, "figures"). Criterion 8's "All tests from 001 to 005 still pass" means the tester's 001-005 acceptance checks too ("I don't see a reason to let an update roll without certain tests"). A **Brute** that stays standing on the **Character**'s head after a step-off is fine: "the brute standing on top of the player is a non issue and both ways work".
+- **Changed:** every stickman now casts a shadow from `createStickman`, so the **Brute** does and no later figure can miss it (5e28623, test first). Spec 005 v1.8: item 2 and criterion 2 no longer judge where the **Brute** ends up after a step-off.
+- **Next:** a short write-checks session on spec 005 v1.8 (criterion 2 only), then verify round 2 on 006a as 6 sessions, two of them running the 001-005 checks.
+- **Accepted / rejected:** all three rulings applied as given.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
