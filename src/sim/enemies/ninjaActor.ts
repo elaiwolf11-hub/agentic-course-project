@@ -11,7 +11,7 @@ import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
 import { findThrowSpot, hasThrowLine } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
-export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "wall-running" | "grappling";
+export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling";
 
 /** The id the Ninja's body has for the Character's attacks (the Brute's is 1). */
 export const NINJA_TARGET_ID = 2;

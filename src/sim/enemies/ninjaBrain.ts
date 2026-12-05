@@ -8,7 +8,13 @@ import type { Vec2 } from "../movement";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 import { SOLIDS, isClearOfSolids } from "./spawn";
 
-export type NinjaMode = "hiding" | "stalking" | "throwing" | "assassinating";
+/** "moving to throw": throwing, but its line is blocked, so it runs to a spot with a clear line (006c v1.3 item 1). */
+export type NinjaMode = "hiding" | "stalking" | "throwing" | "moving to throw" | "assassinating";
+
+/** 006c Reading 9: "moving to throw" is part of throwing for being seen, the 2 s unseen rule and the lunge rule. */
+export function isThrowingMode(mode: NinjaMode): boolean {
+  return mode === "throwing" || mode === "moving to throw";
+}
 
 export interface NinjaBrainState {
   readonly mode: NinjaMode;
@@ -177,8 +183,8 @@ export function stepNinjaBrain(previous: NinjaBrainState, s: NinjaSenses, dt: nu
   const state = tickTimers(previous, dt);
   if (state.mode === "assassinating") return stepLunge(state, s);
   const seen = s.seen || s.wasHit;
-  if (seen) return stepThrowing(state.mode === "throwing" ? { ...state, unseenFor: 0 } : startThrowing(state), s);
-  if (state.mode === "throwing") {
+  if (seen) return stepThrowing(isThrowingMode(state.mode) ? { ...state, unseenFor: 0 } : startThrowing(state), s);
+  if (isThrowingMode(state.mode)) {
     // Reading 28: unseen and every lunge condition holds, so it lunges instead of throwing out the 2 s.
     if (canLunge(state, s)) return lunge({ ...state, unseenFor: 0 });
     const unseenFor = state.unseenFor + dt;
@@ -202,11 +208,12 @@ function stepLunge(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
 
 /**
  * Item 13 and 14: keep 8 to 25 m and throw about once per second (only while standing: reading 9), and only along
- * a clear line (006c v1.2 item 1): with the line blocked it runs to a spot with a clear line instead.
+ * a clear line (006c v1.2 item 1): with the line blocked it runs to a spot with a clear line instead, its state
+ * "moving to throw" (v1.3), and reads "throwing" again from the step it can throw.
  */
 function stepThrowing(previous: NinjaBrainState, s: NinjaSenses): NinjaDecision {
   if (!(s.throwLine ?? s.lineToPlayer)) return stepToThrowSpot(previous, s);
-  const state = { ...previous, throwSpot: null };
+  const state = { ...previous, mode: "throwing" as const, throwSpot: null };
   const goal = throwingGoal(s.self, s.player);
   if (!s.canAct || state.throwIn > TIMER_EPSILON) return { state, goal, throwAt: null, startLunge: false };
   return { state: { ...state, throwIn: T.throwEvery }, goal, throwAt: s.player, startLunge: false };
@@ -222,7 +229,7 @@ function keepsThrowSpot(spot: Vec2 | null, s: NinjaSenses): spot is Vec2 {
 function stepToThrowSpot(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
   const throwSpot = keepsThrowSpot(state.throwSpot, s) ? state.throwSpot : (s.findThrowSpot?.({ x: s.self.x, z: s.self.z }, s.player) ?? null);
   const goal = throwSpot ?? throwingGoal(s.self, s.player);
-  return { state: { ...state, throwSpot }, goal, throwAt: null, startLunge: false };
+  return { state: { ...state, mode: "moving to throw", throwSpot }, goal, throwAt: null, startLunge: false };
 }
 
 /** Item 9 and 10: go to the hiding spot, or the stalk spot; lunge when everything allows it. */

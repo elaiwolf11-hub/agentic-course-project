@@ -33,7 +33,7 @@ describe("throwing only along a clear line (006c item 1, plain logic)", () => {
     let state = initialNinjaBrain();
     for (let i = 0; i < 3 / FIXED_DT; i++) {
       const d = stepNinjaBrain(state, SENSES, FIXED_DT);
-      expect(d.state.mode).toBe("throwing");
+      expect(d.state.mode).toBe("moving to throw"); // v1.3: was "throwing" under v1.2
       expect(d.throwAt).toBeNull();
       expect(d.goal).toEqual({ x: 6, z: -10 });
       state = d.state;
@@ -51,6 +51,58 @@ describe("throwing only along a clear line (006c item 1, plain logic)", () => {
     expect(picks).toBe(1);
     const clear = stepNinjaBrain(state, { ...SENSES, self: { x: 6, y: 0.9, z: -10 }, lineToPlayer: true, throwLine: true }, FIXED_DT);
     expect(clear.throwAt).toEqual(SENSES.player);
+  });
+});
+
+describe('"moving to throw" while it runs to a spot with a clear line (006c v1.3 item 1, Reading 9)', () => {
+  const AT_SPOT = { ...SENSES, self: { x: 6, y: 0.9, z: -10 }, lineToPlayer: true, throwLine: true };
+
+  it('reads "moving to throw" while blocked and moving, releases no stars, then "throwing" at the first throw from the new spot', () => {
+    let state = initialNinjaBrain();
+    for (let i = 0; i < 2 / FIXED_DT; i++) {
+      const d = stepNinjaBrain(state, SENSES, FIXED_DT);
+      expect(d.state.mode).toBe("moving to throw");
+      expect(d.throwAt).toBeNull();
+      state = d.state;
+    }
+    const arrived = stepNinjaBrain(state, AT_SPOT, FIXED_DT);
+    expect(arrived.state.mode).toBe("throwing");
+    expect(arrived.throwAt).toEqual(SENSES.player);
+  });
+
+  it("counts as throwing for the 2 s unseen rule: unseen 2 s in a row ends it", () => {
+    let state = initialNinjaBrain();
+    for (let i = 0; i < 30; i++) state = stepNinjaBrain(state, SENSES, FIXED_DT).state;
+    expect(state.mode).toBe("moving to throw");
+    const unseen = { ...SENSES, seen: false };
+    const steps = Math.round(T.backToHidingAfter / FIXED_DT);
+    for (let i = 0; i < steps - 1; i++) {
+      const d = stepNinjaBrain(state, unseen, FIXED_DT);
+      expect(d.state.mode).toBe("moving to throw");
+      expect(d.throwAt).toBeNull();
+      state = d.state;
+    }
+    const after = stepNinjaBrain(state, unseen, FIXED_DT);
+    expect(["hiding", "stalking"]).toContain(after.state.mode);
+  });
+
+  it("the F3 state readout shows \"moving to throw\" on the Pillar top", async () => {
+    const pillar = PILLARS[1];
+    const sim = await makeSim({ start: { x: pillar.x, z: pillar.z + 8 } });
+    const free = (f: Vec3, d: Vec3, m: number): number => sim.freeDistance(f, d, m);
+    const ninja = new NinjaActor(sim, { x: pillar.x, z: pillar.z }, createHideSpotFinder(free), pillar.height);
+    const origin = { x: pillar.x, y: 2.5, z: pillar.z + 12 };
+    const aim = { x: 0, y: pillar.height + 0.9 - origin.y, z: pillar.z - origin.z };
+    const length = Math.hypot(aim.x, aim.y, aim.z);
+    const view: CameraView = { origin, forward: { x: aim.x / length, y: aim.y / length, z: aim.z / length }, halfFovY: (35 * Math.PI) / 180, aspect: 16 / 9 };
+    const states = new Set<string>();
+    for (let i = 0; i < 6 / FIXED_DT; i++) {
+      ninja.step(sim.state.position, view, FIXED_DT);
+      states.add(ninja.state);
+    }
+    expect(states).toContain("moving to throw");
+    expect(states).toContain("throwing");
+    ninja.dispose();
   });
 });
 
