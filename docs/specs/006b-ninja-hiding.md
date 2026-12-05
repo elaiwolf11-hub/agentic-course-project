@@ -1,6 +1,6 @@
 # 006b · Seen, hiding and the assassination
 
-Status: **v1.1**, approved by the user on 2026-12-04 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82). v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
+Status: **v1.2**, approved by the user on 2026-12-05 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 rulings in run 86). v1.2 (2026-12-05, the user's rulings after verify round 1): only a lunge shows "assassinating" (Reading 12). The rulings that a hiding **Ninja** stands in shadow, hides until its cooldown is over and stands fully still while it waits confirm items 5 and 9 as written; they change no line. v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
 Source: part two of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006a.
 Changed from the night draft: a stalk spot that falls on a box or **Pillar** is moved to open ground (items 7 and 8). The night tester's round 3 found a ready **Ninja** that climbed a **Pillar** to its stalk spot and sat on the top edge for good.
 The user's call on 2026-12-04: the assassination can end the **Run** of a **Character** with less than 35 HP, like any other hit (item 10).
@@ -71,6 +71,7 @@ All in the **Ninja**'s tuning file. The user tunes them after playing.
 9. **"Counts as being seen"** (item 3) is for the **Ninja**'s behaviour only. The F3 "seen" line keeps the meaning of criterion 1: on screen, in sun and with a clear line from the camera. So a **Ninja** hit while in shadow reacts as seen while its "seen" line still reads "no".
 10. **"Nearest open ground where its body fits"** (item 7) is measured flat from the first stalk spot; it lies outside every box, **Pillar** and platform by at least the **Ninja**'s body radius.
 11. **A new Ninja** has its assassination ready at once.
+12. **"Assassinating" shows during the lunge** (criterion 3) only for the lunge itself. Other fast moves (the hook's pull and the wall-run, 006d) show their own states, "grappling" and "wall-running", and are not lunges (the user, 2026-12-05).
 
 ## Out of scope
 

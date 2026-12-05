@@ -1,6 +1,6 @@
 # 006c · Shurikens
 
-Status: **v1.1**, approved by the user on 2026-12-04 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82). v1.1 (2026-12-04, the user's answer to a tester's wording question): a shuriken also stops at the ground (item 2).
+Status: **v1.2**, approved by the user on 2026-12-05 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 ruling in run 86). v1.2 (2026-12-05, the user's ruling after verify round 1): it never throws into a blocked line (item 1, criterion 1). v1.1 (2026-12-04, the user's answer to a tester's wording question): a shuriken also stops at the ground (item 2).
 Source: part three of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006b. Nothing changed from the night draft.
 Builds on: [006a](006a-ninja-body.md) and [006b · Seen, hiding and the assassination](006b-ninja-hiding.md).
 Design source: the **Enemy** designs the user approved on 2026-12-02 (when seen, the Ninja keeps its distance and throws shurikens).
@@ -12,7 +12,7 @@ A **Ninja** the player has found must still be a threat, and must not walk up to
 
 ## Behaviour
 
-1. **Throwing:** whenever it is seen (006b items 2 and 3) and not lunging, it stops hiding or stalking and throws shurikens. It keeps about 8 to 25 m from the **Character**, flat: closer than 8 m it moves away, farther than 25 m it moves closer, in between it stands still.
+1. **Throwing:** whenever it is seen (006b items 2 and 3) and not lunging, it stops hiding or stalking and throws shurikens. It keeps about 8 to 25 m from the **Character**, flat: closer than 8 m it moves away, farther than 25 m it moves closer, in between it stands still. It throws only when the straight line from it to the **Character**'s centre is clear of boxes, **Pillars**, platforms and walls. When that line is blocked (for example from a **Pillar** top, by the top's own edge) it does not throw: it moves (stepping off a top if needed) to a spot about 8 to 25 m from the **Character** with a clear line, and throws from there.
 2. A shuriken is a small visible spinning star. It is thrown about once per second, flies straight at where the **Character**'s centre was at the throw, at about 25 m/s (slower than the 40 m/s slash, still fast), and does not steer. It takes 8 HP from the **Character** if it touches it, and stops at the first box, **Pillar**, platform, wall, the ground or the **Character**, or after about 40 m. It passes through **Enemies**.
 3. After about 2 s in a row of not being seen, it stops throwing and goes back to hiding (or stalking, if its assassination is ready).
 4. Shurikens in flight disappear with the **Ninja**: on its defeat, on Insert and on "Run over".
@@ -21,7 +21,7 @@ A **Ninja** the player has found must still be a threat, and must not walk up to
 
 Each one must be checkable and able to fail.
 
-1. With the camera keeping the **Ninja** in view (in sun, clear line), it never lunges. Its state is "throwing", and it throws a visible shuriken about once per second. A shuriken flies at about 25 m/s (within 20%), takes 8 HP on a hit, stops at a box or **Pillar** in its way, and misses a **Character** that runs sideways after the throw.
+1. With the camera keeping the **Ninja** in view (in sun, clear line), it never lunges. Its state is "throwing", and it throws a visible shuriken about once per second. A shuriken flies at about 25 m/s (within 20%), takes 8 HP on a hit, stops at a box or **Pillar** in its way, and misses a **Character** that runs sideways after the throw. Standing on a **Pillar** top whose own edge blocks the line to a **Character** on the ground, it does not throw: within about 5 s it has moved to a spot with a clear line and throws from there.
 2. While throwing, the **Ninja** stays about 8 to 25 m from the **Character**, flat: it backs off from a **Character** that comes within 8 m.
 3. After about 2 s with the camera turned away from it, a throwing **Ninja** stops throwing (state "hiding" or "stalking").
 4. A hiding **Ninja** that is punched or slashed switches to "throwing" at once.
