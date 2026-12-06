@@ -5,10 +5,11 @@ import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
 import type { Vec3 } from "../src/sim/attacks";
 import { NinjaActor } from "../src/sim/enemies/ninjaActor";
-import { initialNinjaBrain, stepNinjaBrain, type NinjaSenses } from "../src/sim/enemies/ninjaBrain";
+import { initialNinjaBrain, stepNinjaBrain, throwingGoal, type NinjaSenses } from "../src/sim/enemies/ninjaBrain";
 import { HAND_HEIGHT } from "../src/sim/enemies/ninjaBody";
 import { createHideSpotFinder } from "../src/sim/enemies/ninjaSpots";
 import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
+import { SOLIDS } from "../src/sim/enemies/spawn";
 import { lineClear, type CameraView } from "../src/sim/sight";
 import { makeSim } from "./helpers";
 
@@ -115,5 +116,72 @@ describe("the throw-spot search is kept for a short while (code review: no searc
     const d = stepNinjaBrain(state, far, FIXED_DT);
     expect(calls).toBe(2);
     expect(d.state.mode).toBe("moving to throw");
+  });
+});
+
+describe("it stands at a reached throw spot while it throws (code review: no flip back)", () => {
+  const found = { ...BLOCKED, findThrowSpot: () => SPOT };
+  /** Its centre 0.3 m from the spot (within throwSpotArrive), with a clear line. */
+  const nearSpot = { ...found, self: { x: SPOT.x + 0.3, y: 3.8, z: SPOT.z }, lineToPlayer: true };
+
+  it("keeps the spot as its goal instead of stopping short where it stands", () => {
+    const moving = stepNinjaBrain(initialNinjaBrain(), found, FIXED_DT);
+    expect(moving.state.throwSpot).toEqual(SPOT);
+    const d = stepNinjaBrain(moving.state, nearSpot, FIXED_DT);
+    expect(d.state.mode).toBe("throwing");
+    expect(d.goal).toEqual(SPOT);
+    expect(d.state.throwSpot).toEqual(SPOT);
+    // It slips behind the edge for a step: still the same spot, no new search needed.
+    const slipped = stepNinjaBrain(d.state, { ...nearSpot, lineToPlayer: false }, FIXED_DT);
+    expect(slipped.goal).toEqual(SPOT);
+  });
+
+  it("lets the spot go when the Character leaves 8 to 25 m of it", () => {
+    const moving = stepNinjaBrain(initialNinjaBrain(), found, FIXED_DT);
+    const throwing = stepNinjaBrain(moving.state, nearSpot, FIXED_DT);
+    // The Character walks off: the spot is now about 25.7 m from it, so it closes in as usual (item 1).
+    const far = { ...nearSpot, player: { x: 0, y: 0.9, z: 15 } };
+    const d = stepNinjaBrain(throwing.state, far, FIXED_DT);
+    expect(d.state.mode).toBe("throwing");
+    expect(d.state.throwSpot).toBeNull();
+    expect(d.goal).toEqual(throwingGoal(far.self, far.player));
+  });
+
+  it("does not stop short of a spot it has not reached (item 1: in range it stands still)", () => {
+    const moving = stepNinjaBrain(initialNinjaBrain(), found, FIXED_DT);
+    const short = { ...nearSpot, self: { x: SPOT.x + 2, y: 3.8, z: SPOT.z } };
+    const d = stepNinjaBrain(moving.state, short, FIXED_DT);
+    expect(d.state.mode).toBe("throwing");
+    expect(d.goal).toBeNull();
+  });
+});
+
+describe("no flip back once it throws from its spot, in the world (code review)", () => {
+  it('stepping off a box top to its spot, it does not go back to "moving to throw" within 2 s', async () => {
+    const box = SOLIDS[0]; // (0, -12): 6 x 6 m, 3 m tall
+    expect(box).toMatchObject({ x: 0, z: -12, height: 3 });
+    // The Character stands still 6.5 m from the top's centre, on a diagonal: the top's edge blocks the line.
+    const sim = await makeSim({ start: { x: box.x + 6.5 * Math.SQRT1_2, z: box.z + 6.5 * Math.SQRT1_2 } });
+    const free = (f: Vec3, d: Vec3, m: number): number => sim.freeDistance(f, d, m);
+    const ninja = new NinjaActor(sim, { x: box.x, z: box.z }, createHideSpotFinder(free), box.height);
+    const player = sim.state.position;
+    let last = "";
+    let fromSpotAt = -1;
+    const flips: string[] = [];
+    let step = 0;
+    let spot: { x: number; z: number } | null = null; // the last throw spot it ran to
+    stepSeen(ninja, player, 3, () => {
+      const state = ninja.state;
+      spot = ninja["brain"].throwSpot ?? spot;
+      const p = ninja.position;
+      const atSpot = spot !== null && Math.hypot(p.x - spot.x, p.z - spot.z) <= T.throwSpotArrive;
+      if (fromSpotAt < 0 && state === "throwing" && atSpot) fromSpotAt = step;
+      if (fromSpotAt >= 0 && step - fromSpotAt <= 2 / FIXED_DT && last === "throwing" && state === "moving to throw") flips.push((step * FIXED_DT).toFixed(2));
+      last = state;
+      step += 1;
+    });
+    expect(fromSpotAt).toBeGreaterThanOrEqual(0);
+    expect(flips).toEqual([]);
+    ninja.dispose();
   });
 });

@@ -216,9 +216,21 @@ function stepLunge(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
  */
 function stepThrowing(previous: NinjaBrainState, s: NinjaSenses): NinjaDecision {
   if (!(s.throwLine ?? s.lineToPlayer)) return stepToThrowSpot(previous, s);
-  // A clear line ends the run to a spot: the next blocked step searches afresh.
-  const state = { ...previous, mode: "throwing" as const, throwSpot: null, throwSpotSearchIn: 0 };
-  const goal = throwingGoal(s.self, s.player);
+  const spot = previous.throwSpot;
+  if (standsAtThrowSpot(spot, s)) return throwFrom({ ...previous, mode: "throwing" }, spot, s);
+  // A clear line short of its spot ends the run there: the next blocked step searches afresh.
+  return throwFrom({ ...previous, mode: "throwing", throwSpot: null, throwSpotSearchIn: 0 }, throwingGoal(s.self, s.player), s);
+}
+
+/**
+ * Throwing from the throw spot it reached, it stands there (the spot is its goal, so it does not stop short on an
+ * edge and slip back behind it) until the Character leaves 8 to 25 m of the spot.
+ */
+function standsAtThrowSpot(spot: Vec2 | null, s: NinjaSenses): spot is Vec2 {
+  return spot !== null && flatDistance(s.self, spot) <= T.throwSpotArrive && inThrowRange(spot, s.player);
+}
+
+function throwFrom(state: NinjaBrainState, goal: Vec2 | null, s: NinjaSenses): NinjaDecision {
   if (!s.canAct || state.throwIn > TIMER_EPSILON) return { state, goal, throwAt: null, startLunge: false };
   return { state: { ...state, throwIn: T.throwEvery }, goal, throwAt: s.player, startLunge: false };
 }
