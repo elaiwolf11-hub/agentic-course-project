@@ -760,6 +760,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - The user approved all 4 proposals: (1) lunge speed over the flight only (Reading 21, W16-1 reading B); (2) "fast" judged over at least about 0.3 s (new Reading 25); (3) the builder checks the code for a one-frame "seen" lag; (4) a shadow edge is any change of the game's own "in shadow" line (Reading 23, W16-2 reading B). Spec 006b v1.7.
 - (3) was real: `NinjaActor.step` judged seen and in shadow before the move while the panel showed the position after it (a lunge or hide that starts unseen and moves into view showed "seen: no" for that step). Fix: seen and in shadow are judged again after the move; the brain still decides from the sense before it. New test in `tests/ninja-world.test.ts` (12 stale steps before, 0 after). 335/335 tests, build OK. Because `src/` changed, the next verify is a full round, not a short re-check.
 
+## Run 92: spec 006b v1.8, only the user's numbers are checked exactly (2026-12-06)
+- The tester updated C1.7, C3.6 and C3.7 to v1.7 (`006b-v17-checks.md`, no wording file). Round 3 was ready, but weekly usage is at 95%, so it waits for the Monday reset.
+- The user's ruling: a number the user did not set should not be held to a band. In 006b only the HP numbers are the user's (35 HP per touching lunge, never more in one hit, 35 HP or less left ends the **Run**); the lunge speed, length and range, the cooldown, the hiding and stalk distances and the 0.5 m were the builder's starting tuning values, yet checked to about ±15%.
+- Spec 006b v1.8: the Numbers table marks each number **User** or **Tuning**; new Reading 26 says tuning numbers are guides, failed only when the behaviour a player would notice is clearly off (the lunge no faster than running, lunges chaining, hiding beside the **Character** or in sun, visible wandering, staying on the **Pillar** top). No game code changed.
+- The user also approved a standing rule in `agents\executor\CLAUDE.md` (build loop step 2): every spec marks each number User or Tuning.
+- Next: a write-checks session for v1.8 (Reading 26), then full verify round 3 on 0bdf21f, after the weekly reset (Monday 2026-12-07 03:00).
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.

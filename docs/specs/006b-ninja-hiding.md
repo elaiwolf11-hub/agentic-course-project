@@ -1,6 +1,6 @@
 # 006b · Seen, hiding and the assassination
 
-Status: **v1.7**, approved by the user on 2026-12-06 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 rulings in run 86, v1.3 answers in run 87, v1.4 wording answers in run 88, v1.5 in run 89, v1.6 in run 90, v1.7 in run 91). v1.7 (2026-12-06, the user's approval of the builder's proposals on the v1.6 re-judge): Readings 21 and 23 made precise, Reading 25 added. v1.6 (2026-12-06, the user's rulings on verify round 2): Readings 21 to 24. v1.5 (2026-12-06, the user's wording answer on v1.4): "about 5 cm" in Reading 20 allows drift up to about 5.75 cm. v1.4 (2026-12-06, the user's wording answers on v1.3): Readings 18 to 20. v1.3 (2026-12-05, the user's answers after the round 1 fixes): Enemies stand frozen during "Run over" and no criterion is judged then (Reading 13); Readings 14 to 17 settle the tester's v1.2 wording questions. v1.2 (2026-12-05, the user's rulings after verify round 1): only a lunge shows "assassinating" (Reading 12). The rulings that a hiding **Ninja** stands in shadow, hides until its cooldown is over and stands fully still while it waits confirm items 5 and 9 as written; they change no line. v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
+Status: **v1.8**, approved by the user on 2026-12-06 (v1.8 in run 92; v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 rulings in run 86, v1.3 answers in run 87, v1.4 wording answers in run 88, v1.5 in run 89, v1.6 in run 90, v1.7 in run 91). v1.8 (2026-12-06, the user's ruling: a number the user did not set is not held to a band): Reading 26, and the Numbers table marks whose each number is. v1.7 (2026-12-06, the user's approval of the builder's proposals on the v1.6 re-judge): Readings 21 and 23 made precise, Reading 25 added. v1.6 (2026-12-06, the user's rulings on verify round 2): Readings 21 to 24. v1.5 (2026-12-06, the user's wording answer on v1.4): "about 5 cm" in Reading 20 allows drift up to about 5.75 cm. v1.4 (2026-12-06, the user's wording answers on v1.3): Readings 18 to 20. v1.3 (2026-12-05, the user's answers after the round 1 fixes): Enemies stand frozen during "Run over" and no criterion is judged then (Reading 13); Readings 14 to 17 settle the tester's v1.2 wording questions. v1.2 (2026-12-05, the user's rulings after verify round 1): only a lunge shows "assassinating" (Reading 12). The rulings that a hiding **Ninja** stands in shadow, hides until its cooldown is over and stands fully still while it waits confirm items 5 and 9 as written; they change no line. v1.1 (2026-12-04, the user's answers to the testers' wording questions): a new **Ninja** is ready at once (Reading 11); exactly 35 HP left also ends the **Run** (item 10, criterion 4); a **Character** within about 10 m of a hiding **Ninja** makes it pick a new spot (item 5).
 Source: part two of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006a.
 Changed from the night draft: a stalk spot that falls on a box or **Pillar** is moved to open ground (items 7 and 8). The night tester's round 3 found a ready **Ninja** that climbed a **Pillar** to its stalk spot and sat on the top edge for good.
 The user's call on 2026-12-04: the assassination can end the **Run** of a **Character** with less than 35 HP, like any other hit (item 10).
@@ -49,14 +49,16 @@ Each one must be checkable and able to fail.
 
 ## Numbers
 
-All in the **Ninja**'s tuning file. The user tunes them after playing.
+All in the **Ninja**'s tuning file. The user tunes them after playing. **User** = a number the user set, checked exactly. **Tuning** = the builder's starting value, checked only as behaviour (Reading 26).
 
-| What | Value |
-|---|---|
-| Assassination | 35 damage, small push; lunge at about 25 m/s for up to about 0.6 s, starts within about 9 m |
-| Assassination cooldown | about 8 s from lunge start |
-| Stalk range | about 25 m, flat; stalk spot about 8 m behind the **Character** on the camera's side |
-| Hiding spot | in shadow, at least about 10 m from the **Character** |
+| What | Value | Whose |
+|---|---|---|
+| Assassination damage | 35 HP per touching lunge; never more in one hit; 35 HP or less left ends the **Run** | **User** |
+| Assassination push | small, away from the **Ninja** | Tuning |
+| Lunge | about 25 m/s for up to about 0.6 s, starts within about 9 m | Tuning |
+| Assassination cooldown | about 8 s from lunge start | Tuning |
+| Stalk range | about 25 m, flat; stalk spot about 8 m behind the **Character** on the camera's side | Tuning |
+| Hiding spot | in shadow, at least about 10 m from the **Character** | Tuning (in shadow is a rule, not a number) |
 
 ## Readings (settled now, so the checks and the build agree)
 
@@ -85,6 +87,15 @@ All in the **Ninja**'s tuning file. The user tunes them after playing.
 25. **"Fast"** (a speed check on any state, criterion 3) is judged over at least about 0.3 s of motion, not from one pair of panel rows (v1.7).
 23. **"Seen" at a shadow edge:** up to about 0.2 s of disagreement between "seen" and whether the **Ninja** is in sun is fine at the edge of a shadow. An edge is any moment the game's own "in shadow" line changes; platforms and walls cast shadows too, not only **Pillars** and boxes (v1.6, edge defined in v1.7).
 24. **Moving at most 0.5 m in a hiding spot** does not count the first about 1 s after it arrives (its arrival steps) (v1.6).
+
+26. **Numbers the user did not set are not held to a band** (the user, 2026-12-06, v1.8). Only the **User** numbers in the Numbers table are checked exactly: a touching lunge takes exactly 35 HP (100 to 65), never more in one hit, and with 35 HP or less left it ends the **Run**. Every other number in this spec, in the items, the criteria and the Readings, is a tuning starting value. It is a guide, and a check fails it only when the behaviour a player would notice is clearly off:
+    - **Lunge:** a short, straight dash at the **Character**, clearly faster than the **Ninja**'s own running, well under a second long, started from close by (clearly closer than the stalk range). Its exact speed, length and start distance are not judged (Reading 21 only says how speed is measured if it is reported).
+    - **Cooldown:** lunges do not chain: after a lunge there are several seconds without another. The exact gap is not judged (Reading 19 only says where the gap is counted from).
+    - **Hiding spot:** in shadow and clearly away from the **Character**, not beside it. "Nearest the **Character**" (item 5) is still a rule. A new spot is picked when the **Character** comes close. The exact distances are not judged.
+    - **Waiting still:** no wandering a player would see while it hides (Readings 17 and 20); the 0.5 m of Reading 24 is a guide, not a limit.
+    - **Stalking:** it starts stalking when the **Character** is at mid range, and it comes from behind the camera's side. The exact range and the 8 m are not judged.
+    - **Criterion 5's "within about 10 s":** it leaves the **Pillar** top on its own, or lunges, instead of staying there; about 10 s is a guide, and a wait up to about 20 s is fine.
+    - Numbers used to stage a scene (where the **Character** stands, how long a check runs) are set-up, not things to judge.
 
 ## Out of scope
 
