@@ -751,6 +751,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - 006b v1.5: Reading 20's "about 5 cm" allows drift up to about 5.75 cm (the user picked reading A of the tester's v1.4 wording file).
 - Old checks 001-005: the user chose "A plus C". A: the tester freezes the old acceptance checks into one automatic script that runs without an AI session. C: checks that need judgment become a core set of 3-5 per old feature, judged every round; the full judged set runs at milestones. Old checks still run every round.
 
+## Run 90: verify round 2 of 006a-d and the user's rulings (2026-12-06)
+- Round 2 on 0b5eada: 7 sessions (lead, 4 slices, old-check judge, Haiku script runner), about 1 h against round 1's 3 h. 006d's own checks PASS; 006a PENDING (unseen checks only); 006c no own FAIL, unrun F1-F3 and H1 plus unseen checks; 006b FAIL on C1.7, C2.1, C3.6, C3.7 (C3.6 and C3.7 also alone). Old checks: script 114 PASS after the lead's alone re-run of 002-18; core set 005-C5 and 002-16 not shown. Reports `006a-2.md` to `006d-2.md`, `006-2-old.md`.
+- The user's rulings (all A): lunge speed judged over the whole flight (C3.6); one panel row at a state change does not count (C3.7); up to about 0.2 s of seen/sun disagreement at a shadow edge is fine (C1.7); the first about 1 s after arriving in a hiding spot does not count toward the 0.5 m (C2.1); a short re-check of the failed, unrun and unseen checks, then the PR. Spec 006b v1.6, Readings 21-24. No code change.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
