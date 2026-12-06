@@ -9,7 +9,8 @@ import { stepShuriken, throwShuriken } from "../src/sim/enemies/shuriken";
 import { initialHealth, isDead, takeDamage } from "../src/sim/health";
 import { NO_INPUT } from "../src/sim/input";
 import type { Vec2 } from "../src/sim/movement";
-import type { CameraView } from "../src/sim/sight";
+import { inShadow, isSeen, type CameraView } from "../src/sim/sight";
+import { NINJA } from "../src/sim/enemies/ninjaTuning";
 import type { Simulation } from "../src/sim/simulation";
 import { makeSim } from "./helpers";
 
@@ -376,5 +377,30 @@ describe("a stalk spot on a Pillar (spec 006b items 7 and 8, criterion 5)", () =
     const events = stepAll(sim, combat, look, 10);
     const lunged = events.some((e) => e.ninjaLunged);
     expect(lunged || combat.ninja!.feetHeight < 0.5).toBe(true);
+  });
+});
+
+describe("the panel's seen and in-shadow match where the Ninja stands (006b C1.7, round 2)", () => {
+  it("after every step, seen and in shadow are judged at its position after that step's move", async () => {
+    const headDrop = 0.05;
+    let stale = 0;
+    let flips = 0;
+    for (const [spot, seconds] of [[{ x: 0, z: -9 }, 8], [{ x: 0, z: 20 }, 12], [{ x: 8, z: -20 }, 8], [{ x: -12, z: 4 }, 12]] as const) {
+      const { sim, combat } = await ninjaFight(spot);
+      const free = (from: V3, d: V3, max: number): number => sim.freeDistance(from, d, max);
+      let last: boolean | null = null;
+      for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) {
+        combat.step(LOOK, FIXED_DT);
+        const n = combat.ninja;
+        if (!n) continue;
+        const p = n.position;
+        const head = { x: p.x, y: p.y + NINJA.height / 2 - headDrop, z: p.z };
+        if (last !== null && last !== n.seen) flips++;
+        last = n.seen;
+        if (n.seen !== isSeen(p, VIEW_AHEAD, free, head) || n.inShadow !== inShadow(head, free)) stale++;
+      }
+    }
+    expect(flips).toBeGreaterThan(0);
+    expect(stale).toBe(0);
   });
 });

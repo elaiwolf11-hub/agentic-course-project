@@ -137,6 +137,10 @@ export class NinjaActor {
     const moved = this.body.step(decision.goal, player, dt);
     this.touchedLastStep = moved.lungeTouched;
     const now = this.body.position; // after this step's move, where the hand is drawn
+    // 006b C1.7: the panel shows where it stands now, so seen and in shadow are judged there too.
+    const nowHead = { x: now.x, y: now.y + NINJA.height / 2 - HEAD_DROP, z: now.z };
+    this.shadowNow = inShadow(nowHead, free);
+    this.seenNow = isSeen(now, view, free, nowHead);
     const hand = { x: now.x, y: now.y + HAND_HEIGHT, z: now.z };
     return {
       thrown: decision.throwAt ? { from: hand, at: decision.throwAt } : null,
