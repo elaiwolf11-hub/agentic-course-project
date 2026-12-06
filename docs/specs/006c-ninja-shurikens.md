@@ -1,6 +1,6 @@
 # 006c · Shurikens
 
-Status: **v1.3**, approved by the user on 2026-12-05 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 ruling in run 86, v1.3 answers in run 87). v1.3 (2026-12-05, the user's answers after the round 1 fixes): while it moves to a spot with a clear line its state is "moving to throw" (item 1, criterion 1); Readings 9 to 13 settle the tester's v1.2 wording questions. v1.2 (2026-12-05, the user's ruling after verify round 1): it never throws into a blocked line (item 1, criterion 1). v1.1 (2026-12-04, the user's answer to a tester's wording question): a shuriken also stops at the ground (item 2).
+Status: **v1.4**, approved by the user on 2026-12-06 (v1 in `docs/log.md` run 78, v1.1 wording answers in run 82, v1.2 ruling in run 86, v1.3 answers in run 87, v1.4 wording answer in run 88). v1.4 (2026-12-06, the user's wording answer on v1.3): Reading 14. v1.3 (2026-12-05, the user's answers after the round 1 fixes): while it moves to a spot with a clear line its state is "moving to throw" (item 1, criterion 1); Readings 9 to 13 settle the tester's v1.2 wording questions. v1.2 (2026-12-05, the user's ruling after verify round 1): it never throws into a blocked line (item 1, criterion 1). v1.1 (2026-12-04, the user's answer to a tester's wording question): a shuriken also stops at the ground (item 2).
 Source: part three of the night draft v1.2 of the Ninja, split into four on 2026-12-04 (see [006a](006a-ninja-body.md)). Verified after 006b. Nothing changed from the night draft.
 Builds on: [006a](006a-ninja-body.md) and [006b · Seen, hiding and the assassination](006b-ninja-hiding.md).
 Design source: the **Enemy** designs the user approved on 2026-12-02 (when seen, the Ninja keeps its distance and throws shurikens).
@@ -52,6 +52,7 @@ All in the **Ninja**'s tuning file. The user tunes them after playing.
 11. **"A spot with a clear line"** (item 1) is any spot with a clear line, also another spot on the same top (for example its near edge).
 12. **"About 8 to 25 m"** (item 1, blocked line) holds for the spot it throws from; on the way there it may pass closer or farther.
 13. **"Within about 5 s"** (criterion 1) counts from the moment the line becomes blocked while the **Ninja** is seen, and covers both the move and the first throw from the new spot.
+14. **A Ninja first seen with its line already blocked** (for example it climbed onto a top out of view) gets the same about 5 s, counted from the moment it is first seen with the line blocked (the user, 2026-12-06).
 
 ## Out of scope
 

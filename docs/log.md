@@ -742,6 +742,11 @@ The fixes for rulings 1A-6A are commits 835a694, 5326d4d, 3c88c67, c13c786, f2c5
 - 3A: all 10 wording picks as proposed. Pick 8 (it may read "throwing" while it runs) is replaced by 2B. Picks 1-4 are 006b Readings 14-17; picks 5, 6, 7, 9 and 10 are 006c Readings 10-13.
 A fresh write-checks session updates the checks for the v1.3 lines.
 
+## Run 88: the user's wording answers on 006b/006c v1.3 (2026-12-06)
+
+The v1.3 write-checks session listed 4 lines that still read two ways (`006bc-v13-wording.md`). The user approved all four picks (question page `2026-12-06-006-v13.html`): 1B timers pause during "Run over" (006b Reading 18); 2A the cooldown counts from the first "assassinating" (006b Reading 19); 3B "fully still" allows settling under about 5 cm (006b Reading 20); 4A a Ninja first seen already blocked gets the same 5 s from that moment (006c Reading 14). Specs bumped to v1.4; a fresh write-checks session updates the checks for these lines.
+Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.05 HP/s, punch pair 10, first punch 0) are test set-up, not code: Insert alone removes the Ninja for 5 s only (Home is needed too), the Brute's hit knocked the Character out of reach between two clicks, and the first click only captures the mouse. Game time matched wall time (1.00) on both a017396 and 7854407.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
