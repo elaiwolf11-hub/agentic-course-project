@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
 import type { Vec3 } from "../src/sim/attacks";
 import { NinjaActor } from "../src/sim/enemies/ninjaActor";
+import { initialNinjaBrain, stepNinjaBrain, type NinjaSenses } from "../src/sim/enemies/ninjaBrain";
 import { HAND_HEIGHT } from "../src/sim/enemies/ninjaBody";
 import { createHideSpotFinder } from "../src/sim/enemies/ninjaSpots";
+import { NINJA_TUNING as T } from "../src/sim/enemies/ninjaTuning";
 import { lineClear, type CameraView } from "../src/sim/sight";
 import { makeSim } from "./helpers";
 
@@ -51,5 +53,67 @@ describe('"the straight line from it" starts at its body centre (006c Reading 10
     expect(ninja.state).toBe("throwing");
     expect(throws).toBeGreaterThanOrEqual(1);
     ninja.dispose();
+  });
+});
+
+const BLOCKED: NinjaSenses = {
+  self: { x: 0, y: 7.9, z: -12 },
+  player: { x: 0, y: 0.9, z: 0 },
+  seen: true,
+  wasHit: false,
+  canAct: true,
+  lineToPlayer: false,
+  cameraForward: { x: 0, z: -1 },
+  lungeTouched: false,
+  findHideSpot: () => ({ x: 40, z: 40 }),
+};
+const SPOT = { x: 6, z: -10 };
+const ONE_SECOND = Math.round(1 / FIXED_DT);
+/** Searches in 1 s when it searches once every throwSpotSearchEvery (the first at once). */
+const MOST_SEARCHES = Math.ceil(1 / T.throwSpotSearchEvery) + 1;
+
+describe("the throw-spot search is kept for a short while (code review: no search every step)", () => {
+  function countSearches(senses: NinjaSenses, found: { x: number; z: number } | null, steps: number): number {
+    let calls = 0;
+    const findThrowSpot = (): { x: number; z: number } | null => {
+      calls += 1;
+      return found;
+    };
+    let state = initialNinjaBrain();
+    for (let i = 0; i < steps; i++) {
+      const d = stepNinjaBrain(state, { ...senses, findThrowSpot }, FIXED_DT);
+      expect(d.throwAt).toBeNull();
+      state = d.state;
+    }
+    return calls;
+  }
+
+  it("with no spot to find, 1 s of blocked steps searches only a few times", () => {
+    const calls = countSearches(BLOCKED, null, ONE_SECOND);
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(calls).toBeLessThanOrEqual(MOST_SEARCHES);
+  });
+
+  it("standing on its spot with the line still blocked, 1 s searches only a few times", () => {
+    const calls = countSearches({ ...BLOCKED, self: { x: SPOT.x, y: 0.9, z: SPOT.z } }, SPOT, ONE_SECOND);
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(calls).toBeLessThanOrEqual(MOST_SEARCHES);
+  });
+
+  it("searches again at once when its kept spot leaves 8 to 25 m of the Character", () => {
+    let calls = 0;
+    const findThrowSpot = (): { x: number; z: number } => {
+      calls += 1;
+      return SPOT;
+    };
+    const atSpot = { ...BLOCKED, self: { x: SPOT.x, y: 0.9, z: SPOT.z }, findThrowSpot };
+    let state = stepNinjaBrain(initialNinjaBrain(), atSpot, FIXED_DT).state;
+    state = stepNinjaBrain(state, atSpot, FIXED_DT).state;
+    expect(calls).toBe(1);
+    // The Character walks off: the spot is now about 25.7 m from it.
+    const far = { ...atSpot, player: { x: 0, y: 0.9, z: 15 } };
+    const d = stepNinjaBrain(state, far, FIXED_DT);
+    expect(calls).toBe(2);
+    expect(d.state.mode).toBe("moving to throw");
   });
 });

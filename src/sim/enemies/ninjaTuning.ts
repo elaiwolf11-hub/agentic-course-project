@@ -50,6 +50,11 @@ export const NINJA_TUNING = {
   throwSpotDirections: 32,
   throwSpotClearance: 0.3,
   throwSpotArrive: 0.5,
+  /**
+   * The search for a throw spot tests many candidates, so its result (also "none found") is kept for this many
+   * seconds before it searches again; sooner only when the kept spot leaves 8 to 25 m of the Character.
+   */
+  throwSpotSearchEvery: 0.25,
   /** Seconds in a row unseen before a throwing Ninja goes back to hiding or stalking. */
   backToHidingAfter: 2,
   /** Wall-run: faces no taller than this (m), climbed at the run speed. */

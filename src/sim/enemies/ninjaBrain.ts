@@ -30,6 +30,8 @@ export interface NinjaBrainState {
   readonly lungeLeft: number;
   /** While throwing with its line blocked: the spot with a clear line it runs to, or null (006c item 1). */
   readonly throwSpot: Vec2 | null;
+  /** Seconds until it may search for a throw spot again; until then it keeps the last result, also "none". */
+  readonly throwSpotSearchIn: number;
 }
 
 export interface NinjaSenses {
@@ -75,7 +77,7 @@ const THROW_KEEP_DISTANCE = (T.throwMinDistance + T.throwMaxDistance) / 2;
 const TIMER_EPSILON = 1e-9;
 
 export function initialNinjaBrain(): NinjaBrainState {
-  return { mode: "hiding", assassinateIn: 0, throwIn: 0, unseenFor: 0, hideSpot: null, lungeLeft: 0, throwSpot: null };
+  return { mode: "hiding", assassinateIn: 0, throwIn: 0, unseenFor: 0, hideSpot: null, lungeLeft: 0, throwSpot: null, throwSpotSearchIn: 0 };
 }
 
 export function flatDistance(a: { x: number; z: number }, b: { x: number; z: number }): number {
@@ -165,6 +167,7 @@ function tickTimers(state: NinjaBrainState, dt: number): NinjaBrainState {
     assassinateIn: Math.max(0, state.assassinateIn - dt),
     throwIn: Math.max(0, state.throwIn - dt),
     lungeLeft: Math.max(0, state.lungeLeft - dt),
+    throwSpotSearchIn: Math.max(0, state.throwSpotSearchIn - dt),
   };
 }
 
@@ -195,7 +198,7 @@ export function stepNinjaBrain(previous: NinjaBrainState, s: NinjaSenses, dt: nu
 }
 
 function startThrowing(state: NinjaBrainState): NinjaBrainState {
-  return { ...state, mode: "throwing", unseenFor: 0, throwSpot: null, throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
+  return { ...state, mode: "throwing", unseenFor: 0, throwSpot: null, throwSpotSearchIn: 0, throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
 }
 
 /** Item 11 and 12: the lunge runs until it touches or its time is up; then back to hiding. */
@@ -213,23 +216,39 @@ function stepLunge(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
  */
 function stepThrowing(previous: NinjaBrainState, s: NinjaSenses): NinjaDecision {
   if (!(s.throwLine ?? s.lineToPlayer)) return stepToThrowSpot(previous, s);
-  const state = { ...previous, mode: "throwing" as const, throwSpot: null };
+  // A clear line ends the run to a spot: the next blocked step searches afresh.
+  const state = { ...previous, mode: "throwing" as const, throwSpot: null, throwSpotSearchIn: 0 };
   const goal = throwingGoal(s.self, s.player);
   if (!s.canAct || state.throwIn > TIMER_EPSILON) return { state, goal, throwAt: null, startLunge: false };
   return { state: { ...state, throwIn: T.throwEvery }, goal, throwAt: s.player, startLunge: false };
 }
 
-/** It keeps running to its throw spot until it gets there or the spot leaves 8 to 25 m from the Character. */
-function keepsThrowSpot(spot: Vec2 | null, s: NinjaSenses): spot is Vec2 {
-  if (spot === null || flatDistance(s.self, spot) <= T.throwSpotArrive) return false;
-  const distance = flatDistance(spot, s.player);
+function inThrowRange(spot: Vec2, player: Vec3): boolean {
+  const distance = flatDistance(spot, player);
   return distance >= T.throwMinDistance && distance <= T.throwMaxDistance;
 }
 
+/**
+ * It keeps running to its throw spot until it gets there or the spot leaves 8 to 25 m from the Character. Once
+ * there (or with none found) it keeps that result until the next search is due: each search tests many spots.
+ */
+function keepsThrowSpot(state: NinjaBrainState, s: NinjaSenses): boolean {
+  const spot = state.throwSpot;
+  if (spot !== null && !inThrowRange(spot, s.player)) return false;
+  if (spot !== null && flatDistance(s.self, spot) > T.throwSpotArrive) return true;
+  return state.throwSpotSearchIn > TIMER_EPSILON;
+}
+
+function searchThrowSpot(state: NinjaBrainState, s: NinjaSenses): Pick<NinjaBrainState, "throwSpot" | "throwSpotSearchIn"> {
+  if (keepsThrowSpot(state, s)) return { throwSpot: state.throwSpot, throwSpotSearchIn: state.throwSpotSearchIn };
+  const throwSpot = s.findThrowSpot?.({ x: s.self.x, z: s.self.z }, s.player) ?? null;
+  return { throwSpot, throwSpotSearchIn: T.throwSpotSearchEvery };
+}
+
 function stepToThrowSpot(state: NinjaBrainState, s: NinjaSenses): NinjaDecision {
-  const throwSpot = keepsThrowSpot(state.throwSpot, s) ? state.throwSpot : (s.findThrowSpot?.({ x: s.self.x, z: s.self.z }, s.player) ?? null);
-  const goal = throwSpot ?? throwingGoal(s.self, s.player);
-  return { state: { ...state, mode: "moving to throw", throwSpot }, goal, throwAt: null, startLunge: false };
+  const search = searchThrowSpot(state, s);
+  const goal = search.throwSpot ?? throwingGoal(s.self, s.player);
+  return { state: { ...state, mode: "moving to throw", ...search }, goal, throwAt: null, startLunge: false };
 }
 
 /** Item 9 and 10: go to the hiding spot, or the stalk spot; lunge when everything allows it. */
