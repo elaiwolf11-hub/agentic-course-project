@@ -747,6 +747,10 @@ A fresh write-checks session updates the checks for the v1.3 lines.
 The v1.3 write-checks session listed 4 lines that still read two ways (`006bc-v13-wording.md`). The user approved all four picks (question page `2026-12-06-006-v13.html`): 1B timers pause during "Run over" (006b Reading 18); 2A the cooldown counts from the first "assassinating" (006b Reading 19); 3B "fully still" allows settling under about 5 cm (006b Reading 20); 4A a Ninja first seen already blocked gets the same 5 s from that moment (006c Reading 14). Specs bumped to v1.4; a fresh write-checks session updates the checks for these lines.
 Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.05 HP/s, punch pair 10, first punch 0) are test set-up, not code: Insert alone removes the Ninja for 5 s only (Home is needed too), the Brute's hit knocked the Character out of reach between two clicks, and the first click only captures the mouse. Game time matched wall time (1.00) on both a017396 and 7854407.
 
+## Run 89: the user's wording answer on 006b v1.4, and a new way to run old checks (2026-12-06)
+- 006b v1.5: Reading 20's "about 5 cm" allows drift up to about 5.75 cm (the user picked reading A of the tester's v1.4 wording file).
+- Old checks 001-005: the user chose "A plus C". A: the tester freezes the old acceptance checks into one automatic script that runs without an AI session. C: checks that need judgment become a core set of 3-5 per old feature, judged every round; the full judged set runs at milestones. Old checks still run every round.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
