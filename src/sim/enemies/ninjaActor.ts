@@ -124,7 +124,7 @@ export class NinjaActor {
         canAct: this.body.canAct,
         // 006c Reading 10: it throws when the line from its body centre is clear (throwLine defaults to this).
         lineToPlayer: lineClear(self, player, free),
-        findThrowSpot: (from, at) => findThrowSpot(from, at, free),
+        findThrowSpot: (from, at, skip) => findThrowSpot(from, at, free, skip),
         cameraForward: flatUnit(view.forward),
         lungeTouched: this.touchedLastStep,
         findHideSpot: this.findHideSpot,

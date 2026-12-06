@@ -185,3 +185,45 @@ describe("no flip back once it throws from its spot, in the world (code review)"
     ninja.dispose();
   });
 });
+
+describe("a reached throw spot whose line is still blocked is dropped for good (006c criterion 1)", () => {
+  const OTHER = { x: 9, z: -6 };
+  /** Like findThrowSpot: SPOT is nearest, unless it is among the spots to skip. */
+  const finder = (_self: { x: number; z: number }, _player: Vec3, skip: readonly { x: number; z: number }[] = []): { x: number; z: number } =>
+    skip.some((p) => Math.hypot(p.x - SPOT.x, p.z - SPOT.z) <= T.throwSpotArrive) ? OTHER : SPOT;
+
+  it("standing 4 cm from its spot with the line blocked, it moves on to another spot and never picks the first again", () => {
+    const blocked = { ...BLOCKED, findThrowSpot: finder };
+    const first = stepNinjaBrain(initialNinjaBrain(), blocked, FIXED_DT);
+    expect(first.goal).toEqual(SPOT);
+    const arrived = { ...blocked, self: { x: SPOT.x + 0.04, y: 0.9, z: SPOT.z } };
+    let state = first.state;
+    // At most one search interval later it heads elsewhere, and never back.
+    const searchSteps = Math.ceil(T.throwSpotSearchEvery / FIXED_DT);
+    for (let i = 0; i < ONE_SECOND; i++) {
+      const d = stepNinjaBrain(state, arrived, FIXED_DT);
+      if (i >= searchSteps) expect(d.goal).toEqual(OTHER);
+      state = d.state;
+    }
+  });
+
+  it("in the world: off the box top at (-15, 10) it does not stand still in \"moving to throw\", it keeps throwing", async () => {
+    const box = SOLIDS.find((o) => o.x === -15 && o.z === 10)!;
+    // Its nearest spot's line just grazes the box's corner: 4 cm off that spot the line is blocked.
+    const sim = await makeSim({ start: { x: -11.5, z: 13.5 } });
+    const free = (f: Vec3, d: Vec3, m: number): number => sim.freeDistance(f, d, m);
+    const ninja = new NinjaActor(sim, { x: box.x, z: box.z }, createHideSpotFinder(free), box.height);
+    const player = sim.state.position;
+    const lastThrows: number[] = [];
+    for (let i = 0; i < 5 / FIXED_DT; i++) {
+      ninja.takeDamage(0); // a hit counts as being seen (006b item 3): it stays seen the whole time
+      const out = ninja.step(player, viewAt({ x: player.x, y: 20, z: player.z }, ninja.position), FIXED_DT);
+      const p = ninja.position;
+      const distance = Math.hypot(p.x - player.x, p.z - player.z);
+      if (out.thrown && distance >= T.throwMinDistance && distance <= T.throwMaxDistance && lineClear(p, player, free)) lastThrows.push(i * FIXED_DT);
+    }
+    expect(ninja.state).toBe("throwing");
+    expect(lastThrows.filter((t) => t >= 3).length).toBeGreaterThanOrEqual(1);
+    ninja.dispose();
+  });
+});

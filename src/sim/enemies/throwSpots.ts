@@ -42,10 +42,14 @@ function candidates(player: Vec3): Vec2[] {
   );
 }
 
-/** The spot nearest `self` (flat) on open ground, 8 to 25 m from the Character, with a clear throw line; or null. */
-export function findThrowSpot(self: Vec2, player: Vec3, free: FreeDistance): Vec2 | null {
+/**
+ * The spot nearest `self` (flat) on open ground, 8 to 25 m from the Character, with a clear throw line; or null.
+ * Spots within throwSpotArrive of one in `skip` (reached, yet its line was blocked) are never picked.
+ */
+export function findThrowSpot(self: Vec2, player: Vec3, free: FreeDistance, skip: readonly Vec2[] = []): Vec2 | null {
+  const skipped = (p: Vec2): boolean => skip.some((q) => flatDistance(p, q) <= T.throwSpotArrive);
   const usable = candidates(player)
-    .filter((p) => insideStage(p) && isOpenGround(p, NINJA.radius, T.throwSpotClearance))
+    .filter((p) => insideStage(p) && !skipped(p) && isOpenGround(p, NINJA.radius, T.throwSpotClearance))
     .sort((a, b) => flatDistance(a, self) - flatDistance(b, self));
   return usable.find((p) => hasThrowLine({ x: p.x, y: GROUND_CENTRE, z: p.z }, player, free)) ?? null;
 }
