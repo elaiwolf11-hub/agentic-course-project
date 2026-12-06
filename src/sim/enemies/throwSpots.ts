@@ -18,9 +18,9 @@ const EDGE_MARGIN = 2;
 const GROUND_CENTRE = NINJA.height / 2;
 
 /**
- * It may throw from `centre`: the line from its centre to the Character's centre is clear of the Stage, and so is
- * the line from its hand, where the star leaves. One rule for throwing and for picking a spot, so a picked spot is
- * always one it throws from.
+ * A good spot to throw from at `centre`: the line from its centre to the Character's centre is clear of the Stage,
+ * and so is the line from its hand, where the star leaves. Used only for picking a spot; the throw itself needs
+ * only the centre line (006c Reading 10), so a picked spot is always one it throws from.
  */
 export function hasThrowLine(centre: Vec3, player: Vec3, free: FreeDistance): boolean {
   const hand = { x: centre.x, y: centre.y + HAND_HEIGHT, z: centre.z };

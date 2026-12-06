@@ -45,7 +45,7 @@ export interface NinjaSenses {
   readonly canAct: boolean;
   /** Nothing of the Stage on the straight line between their centres. */
   readonly lineToPlayer: boolean;
-  /** It may throw from here: its lines to the Character's centre are clear (throwSpots.ts). Default: lineToPlayer. */
+  /** It may throw from here (006c Reading 10: the line from its body centre is clear). Default: lineToPlayer. */
   readonly throwLine?: boolean;
   /** Where the camera looks, flat, unit length. */
   readonly cameraForward: Vec2;

@@ -8,7 +8,7 @@ import { inShadow, isSeen, lineClear, type CameraView } from "../sight";
 import type { Simulation } from "../simulation";
 import { initialNinjaBrain, stepNinjaBrain, type NinjaBrainState } from "./ninjaBrain";
 import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
-import { findThrowSpot, hasThrowLine } from "./throwSpots";
+import { findThrowSpot } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
 export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling";
@@ -122,8 +122,8 @@ export class NinjaActor {
         seen: this.seenNow,
         wasHit: this.hitSinceLastStep,
         canAct: this.body.canAct,
+        // 006c Reading 10: it throws when the line from its body centre is clear (throwLine defaults to this).
         lineToPlayer: lineClear(self, player, free),
-        throwLine: hasThrowLine(self, player, free),
         findThrowSpot: (from, at) => findThrowSpot(from, at, free),
         cameraForward: flatUnit(view.forward),
         lungeTouched: this.touchedLastStep,
