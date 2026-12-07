@@ -835,3 +835,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** question page with 5 cards (W1-W14), spec 007a-0 v2.
 - **Produced:** the user agreed with the recommended readings for W1-W11 except W14. W6 (only the capturing click asks for fullscreen) did not match the code, so it is fixed test-first: `FullscreenLock.onGameClick(wasMouseCaptured)`, 2 new tests that failed before the fix. 356/356 tests, build OK, `init.ps1` smoke test OK.
 - **Accepted / rejected:** W14 (are the two Characters' numbers exactly the same) and W12-W13 (console errors; how many choice tests) need a short clarification from the user; asked in chat. The spec's v3 with all rulings comes after that.
+
+## Run 103: spec 007a-0 v3 with the wording rulings (2026-12-07)
+- **Goal:** write the user's rulings on the tester's two-way lines into the spec before the verify round.
+- **Prompt / spec:** the user's answers to the wording question page, plus a clarification on W14: "Spirit Warrior is its own character he only starts as a copy to make it easier to create".
+- **Produced:** spec 007a-0 v3, new section "Wording rulings" for W1-W11 and W14.
+- **Accepted / rejected:** W14 ruled as exact same numbers in this slice only; 007a and 007b change them. W12-W13 (console warnings; which choice tests) still wait for the user, so the verify round waits too.
