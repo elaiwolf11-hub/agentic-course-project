@@ -10,6 +10,7 @@ import type { Vec2 } from "../movement";
 import type { Simulation } from "../simulation";
 import { syncCollisionLookup } from "../world";
 import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
+import { KNOCK_LIFT, advanceKnock, knockMove, startKnock, type KnockState } from "./knock";
 
 export interface BodyIntent {
   /** Unit direction to walk in, or zero. */
@@ -81,6 +82,8 @@ export class BruteBody {
   private pinDropLeft = 0;
   /** This leap already touched the Character while it was in the air: it can no longer pin it (spec 005 notes: Pin). */
   private pinMissed = false;
+  /** Spec 007a: the knock-away push while it lasts, or null. */
+  private knockNow: KnockState | null = null;
   private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
   /** `feetHeight`: where its feet start (default the ground; tests put it on a box top). */
@@ -179,8 +182,37 @@ export class BruteBody {
     return this.leapFlight !== null;
   }
 
+  /** Spec 007a reading 5: pushed by the knock-away, from the knock until it stands again after the push. */
+  get knocked(): boolean {
+    return this.knockNow !== null;
+  }
+
+  /** Spec 007a: the knock-away pushes it along `direction` (flat) for `distance` m; a leap, step-off or pin drop ends. */
+  knock(direction: Vec2, distance: number): void {
+    this.knockNow = startKnock(direction, distance);
+    this.leapFlight = null;
+    this.steppingOff = false;
+    this.droppingFromPin = false;
+    this.blockedNow = false;
+    this.verticalSpeed = KNOCK_LIFT;
+    this.jumped = false; // not its own jump: coming down from a push is no landing (no shockwave)
+  }
+
+  /** One pushed step through its controller (the Character solid): its own gravity, no steering, no landing. */
+  private flyKnocked(knock: KnockState, dt: number): BodyStepResult {
+    this.updateVerticalSpeed(false, dt);
+    const push = knockMove(knock, dt);
+    const desired = { x: push.x, y: this.verticalSpeed * dt, z: push.z };
+    const move = this.moveBody(desired);
+    if (this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION) this.verticalSpeed = 0;
+    if (this.groundedNow && this.verticalSpeed <= 0) this.verticalSpeed = 0;
+    this.knockNow = advanceKnock(knock, dt, this.grounded);
+    return { landed: false, landedOnCharacter: false };
+  }
+
   /** Moves the Brute for `dt` seconds. `landed` is true on the step it comes down from its own jump or leap. */
   step(intent: BodyIntent, dt: number): BodyStepResult {
+    if (this.knockNow) return this.flyKnocked(this.knockNow, dt);
     if (intent.leap && this.grounded) this.launch(intent.leap);
     else if (this.leapFlight) this.verticalSpeed -= BRUTE_TUNING.jumpGravity * dt;
     if (this.leapFlight) return this.fly(this.leapFlight, dt);

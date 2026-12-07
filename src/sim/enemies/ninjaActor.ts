@@ -6,7 +6,7 @@ import type { Target, Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
 import { inShadow, isSeen, lineClear, type CameraView } from "../sight";
 import type { Simulation } from "../simulation";
-import { initialNinjaBrain, stepNinjaBrain, type NinjaBrainState } from "./ninjaBrain";
+import { endLunge, initialNinjaBrain, stepNinjaBrain, type NinjaBrainState } from "./ninjaBrain";
 import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
 import { findThrowSpot } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
@@ -107,6 +107,20 @@ export class NinjaActor {
     this.hitSinceLastStep = true;
   }
 
+  /** Spec 007a reading 5: pushed by the knock-away; it cannot move on its own, throw or lunge meanwhile. */
+  get knocked(): boolean {
+    return this.body.knocked;
+  }
+
+  /**
+   * Spec 007a criteria 3 and 4: pushed `distance` m along `direction` (flat unit vector, away from the Character).
+   * A wall-run, hook pull, lunge or perch ends; its plan carries on once it stands again. HP is untouched.
+   */
+  knock(direction: Vec2, distance: number): void {
+    this.body.knock(direction, distance);
+    this.brain = endLunge(this.brain);
+  }
+
   /** One fixed step: sense, plan, move. */
   step(player: Vec3, view: CameraView, dt: number): NinjaStepResult {
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
@@ -133,6 +147,7 @@ export class NinjaActor {
     );
     this.brain = decision.state;
     this.hitSinceLastStep = false;
+    // A knocked body cannot act (canAct is false), so the plan never throws or lunges while it is pushed.
     if (decision.startLunge) this.body.startLunge();
     const moved = this.body.step(decision.goal, player, dt);
     this.touchedLastStep = moved.lungeTouched;
