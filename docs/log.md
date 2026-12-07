@@ -889,3 +889,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** question page with 5 cards (W1-W13) on spec 007a v2.
 - **Produced:** the user chose the recommended reading on all 5 cards, which is what the build already does, so no code changes. Spec 007a v3 holds the rulings, and its reading 12 now names the edge limit (run 110) instead of the taller wall.
 - **Accepted / rejected:** accepted. Next: a full verify round in a fresh tester session.
+
+## Run 112: verify round 1 of 007a (2026-12-07)
+- **Goal:** the first full blind verify of 007a on the final code.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v3, commit 1a9b591, in a fresh tester session (Opus, low effort), with the old-check, INCOMPLETE and browser-guardrail lines.
+- **Produced:** (pending: the tester's report).
+- **Accepted / rejected:** (pending).
