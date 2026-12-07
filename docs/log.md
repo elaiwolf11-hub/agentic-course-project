@@ -883,3 +883,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** spec 007a v2. The builder wrote the jump, the combo logic and the Combat wiring; an Opus subagent wrote the knock-away push in the Brute's and the Ninja's bodies (`src/sim/enemies/knock.ts`, `knock(direction, distance)` and `knocked`), with its own tests, to a fixed API.
 - **Produced:** per-Character jump height (`SimulationOptions.jumpHeight`, 4 m for Spirit Warrior); the combo and knock-away as plain logic (`spiritMoves.ts`, 13 tests); Combat's `moves` option, `comboCount` and `BruteView.knocked` (7 integration tests); the F3 lines `combo: N`, `Brute knocked`, `Ninja knocked` at the very end (4 tests); simple poses (blows alternate arms, both arms for the knock-away). Decided alone: the Stage edge is a clamp on the Character's move (`keepInsideStage`) instead of a taller wall, because a taller wall would change the camera and aim rays for the Test Character; a new test showed the old wall let Spirit Warrior out (86 m from the centre) before the fix.
 - **Accepted / rejected:** (pending: the subagent's review, self-check and verify).
+
+## Run 111: spec 007a v3 with the wording rulings (2026-12-07)
+- **Goal:** settle the tester's 13 two-way lines before the first verify round.
+- **Prompt / spec:** question page with 5 cards (W1-W13) on spec 007a v2.
+- **Produced:** the user chose the recommended reading on all 5 cards, which is what the build already does, so no code changes. Spec 007a v3 holds the rulings, and its reading 12 now names the edge limit (run 110) instead of the taller wall.
+- **Accepted / rejected:** accepted. Next: a full verify round in a fresh tester session.
