@@ -776,43 +776,86 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - Round 3 on bc30ef9 (7 sessions). Slices: 006d PASS; 006a FAIL (the Ninja sinks up to 0.6 m into a Pillar top while grappling); 006b FAIL (C5.4 moved stalk spot; C3.10/C3.11 wait on cooldown-across-Run-over wording; C3.12 missed lunge not seen); 006c FAIL (B6: one shuriken stopped 5 m above the ground). Old checks: script 114 PASS, core set PASS except 005-C5 not staged.
 - None traps the player, crashes the game or breaks a User number. The user: "Yes, accept all 3". They are accepted as known issues; no fix round. 006 ships as one PR; 007 goes to the new sessions.
 
-## Hand-over: spec 006 for a fresh builder session
+## Run 95: repo prep for the new builder workflow (2026-12-07)
+- **Goal:** prepare the repo for feature 007 and the new builder setup, before the 007a-0 spec. Branch `feat/007a-0-spirit-warrior` from `origin/main` (006 merged); the tree was clean at `origin/main`, so the commit-before rule was already met.
+- **Prompt / spec:** the approved 007 design (public copy below): hand-over in a git-ignored folder, graded workflow parts in `CLAUDE.md`, public copy of the game parts.
+- **Produced:**
+  - `.gitignore` ignores `.scratch/`, where the hand-over between builder sessions now lives (7c19535).
+  - The "Hand-over" section at the end of this log is removed; the log holds only the course log (4966f78).
+  - `CLAUDE.md`: two new rules under "Working with other agent setups": the INCOMPLETE tester verdict, ruled on by the user and written into the spec with a version bump; the hand-over in `.scratch/handover.md`. Every earlier rule is kept (008cb87).
+  - `docs/superpowers/specs/2026-12-07-007-moveset-design.md`: the game parts of the design and the tester-verdict spec rules; the inspiration is named only as "a shonen martial-artist power fantasy" (6462879).
+- **Accepted / rejected:** decided alone (cheap to undo, not seen in the game): the public copy leaves out the design's tooling details and names no other game. Checked with a text search that the new files hold no anime names and no personal paths.
 
-The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
+## Run 96: spec 007a-0 v1 draft (2026-12-07)
+- **Goal:** write the spec of 007a-0, the first slice of 007 and the pilot of the new builder workflow, and get the user's OK before any build.
+- **Prompt / spec:** the 007 design, sections 4.1, 4.5 and 4.6 item 1 of the public copy; the builder's spec template (behaviours, criteria, User/Tuning numbers, readings).
+- **Produced:** `docs/specs/007a-0-spirit-warrior.md` v1 (3 behaviours, 8 criteria, no new number), its `feature_list.json` entry, and the glossary terms **Spirit Warrior** and **Test Character** (4021c66).
+- **Accepted / rejected:** decided alone (cheap to undo, not seen in the game):
+  - the switch is the address option `?character=test`, not an F3 key: it applies before the first frame and needs no key press, so the frozen old-check script can use it;
+  - the observable difference is the name the health bar already shows, plus F3 lines for the **Character**, fullscreen and the Keyboard Lock;
+  - the draft is committed on the unpushed branch before the OK, as a visible turn of the spec spiral.
+- **Waiting for the user:** the OK on the spec, and the Esc behaviour (reading 4: every key locked except Esc, so one Esc press frees the mouse and leaves fullscreen).
 
-### Where things stand
-- `main` holds 001 to 005. All PRs are merged; no PR is open.
-- **005 leftovers** (not to fix unless the user asks):
-  - Known issue: after a step-off from the 3 m box the **Brute** can stay on the **Character**'s head ([unfinished.md](unfinished.md), Known issues). Likely cause: in `stepOff` all three ways off are blocked, so the move is zero.
-  - Code review findings the user chose to leave: the leap cooldown does not tick during a pin (`holdPin` in `src/sim/combat.ts`); the comments on `moveWithRider` and `Simulation.carry` still say the rider "rides along like on a moving platform", which spec 005 v1.5 item 12 no longer says.
-  - Blocked leaving (005 criterion 11) was never verified by the tester (4 rounds); only unit tests cover it.
-- **006:** the work branch is `feat/006-ninja`, made from `main`, with no commits of its own yet except this hand-over. It has no PR and is not pushed.
-- **Spec 006** is a **draft, not approved**: `docs/specs/006-ninja.md`, still uncommitted (the user said not to commit it before approval). It has 8 open questions with recommended answers, a draft of behaviour and 10 draft acceptance criteria. No `feature_list.json` entry, no tester checks, no code.
+## Run 97: spec 007a-0 approved, write-checks session started (2026-12-07)
+- **Goal:** record the user's OK on spec 007a-0, then start the tester's write-checks for it.
+- **Prompt / spec:** the user's answers on the question page: "Spec 007a-0 v1: approved as is" and "Esc: one press frees the mouse and leaves fullscreen (lock every key except Esc)".
+- **Produced:** spec 007a-0 v2 (b218835): the approval and the Esc ruling in the version line, and reading 8, which spells out that "as before 007" means the **Test Character**'s moves and numbers while fullscreen and the Keyboard Lock are new for both **Characters**. A fresh tester session (Opus) writes the checks and a wording file for v2; the build starts in parallel.
+- **Accepted / rejected:** reading 8 was added without a new question: it only states what v1 already implied (cheap to undo, nothing changes in the game).
 
-### The plan the user saw for 006 (2026-12-04)
-1. The user runs `/grill-with-docs` on the 8 open questions (the executor rules ask for it: several modules). Do not start it yourself; ask.
-2. Fold the answers into the spec, add the `feature_list.json` entry, get the user's OK. Commit the spec as the first commit of the branch.
-3. A fresh Opus tester session writes the checks and the wording file; bring the user its two-way readings.
-4. Build test-first, in this order: pillars and the shadow rule; the Ninja's body, running, spawn keys and F3 lines; the "seen" rule; hiding; assassination; shurikens; wall run, then the grappling hook.
-5. Pre-tester gate (`/code-review` at high, player-side tests per criterion). The user plays the build before any tester call.
-6. Verify rounds, each a fresh tester session (at most 3). Then the PR against `main`.
+## Run 98: build 007a-0 (2026-12-07)
+- **Goal:** build spec 007a-0 v2 while the tester writes its checks.
+- **Prompt / spec:** `docs/specs/007a-0-spirit-warrior.md` v2.
+- **Produced:**
+  - 6828f4e: `src/sim/characters.ts` picks **Spirit Warrior** unless the address says exactly `character=test`; the health bar shows the chosen name; the F3 panel ends with `character: <name>`. Tests: `tests/character-choice.test.ts` (5).
+  - 3f92114: `src/render/fullscreenLock.ts`: the capture click asks for the mouse lock, then fullscreen, then the Keyboard Lock on every key except Esc; fullscreen ends whenever the mouse lock ends; a refused fullscreen or lock only logs a warning. F3 adds `fullscreen: yes/no` and `keyboard lock: on/off`. Tests: `tests/fullscreen-lock.test.ts` (10, with a fake page and keyboard).
+  - 9ac64ed: README names fullscreen, the Keyboard Lock and the switch.
+- **Self-check:** 350/350 tests, build OK, `init.ps1` smoke test OK. In a local preview (no click, so no mouse capture), the health bar read "Spirit Warrior" and "Test Character" with `?character=test`, the F3 lines matched, and the console had no errors. Fullscreen and Ctrl+W were not tried by hand: that needs a real click and mouse capture.
+- **Accepted / rejected:** decided alone: the new F3 lines go last, so the old lines keep their places for the old checks; fullscreen covers the whole page so the HUD stays visible.
 
-### Operational facts
-1. **Branches.** Never merge and never push to `main` on your own. The user merged PRs 4 and 5 themselves by asking in chat; that does not carry over to 006.
-2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. It may still run 004 until the user pulls `main` into it. No dev server in the project folder while a verify round runs.
-3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it.
-4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
-5. **Environment traps that cost time before:**
-   - A hook asks for facts (importers, affected functions, the user's instruction) before the first edit of a file. State them and retry.
-   - The guard hook blocks any text that names the tester's hidden folders, even a "do not read" sentence. Refer to them only in general words.
-   - Copying out of the tester's reports folder with a shell copy is denied. Read the report and write its content again.
-   - Repo files have mixed line endings and must stay UTF-8.
-   - In PowerShell 5.1, redirecting stderr makes Vite's chunk-size warning look like a failed build step in `init.ps1`. It is a warning, not a failure.
-   - `syncCollisionLookup` (`src/sim/world.ts`) runs `world.step()` and throws on a world with gravity or a dynamic body. A shuriken or hook must not be a dynamic Rapier body; move it in the simulation's own code, or change this design first.
-6. **Cost.** The cost of 005 (builder and tester, from `/usage`) was not noted. Note 006's after the feature.
+## Run 99: Ctrl shortcuts do nothing in the game (2026-12-07)
+- **Goal:** make spec 007a-0 reading 5 hold: under the Keyboard Lock, Ctrl+W reaches the page, and its W started walking forward.
+- **Prompt / spec:** spec 007a-0 v2, reading 5 ("Ctrl+W does nothing in the game").
+- **Produced:** 8f0bafa: a key pressed with Ctrl or Cmd held starts no move, jump or dash; a key already held stays held. Tests: `tests/keyboard-input.test.ts` (4; the two shortcut cases failed before the fix). 354/354 tests, build OK, `init.ps1` smoke test OK.
+- **Accepted / rejected:** decided alone (cheap to undo, and nobody walks with Ctrl held today): the rule covers every movement, jump and dash key, not only W. The tester's update prompt (outside the repo) now names the switch `?character=test`, so the frozen old-check script can use it.
 
-### Working with the user (the user's own requests in chat)
-1. Ask short questions with a voice the user can play (see "Asking me a question (also by voice)" in the executor rules). A picture only when the choice is about space, and then one small image.
-2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
-3. Use a fresh agent for each role on each feature. Each one hands its work to its successor in a written hand-over (2026-12-02, restated 2026-12-04).
-4. Do not ask the user for the exact numbers of a feature that does not exist yet. Put the recommended value in the tuning file; the user plays and adjusts afterwards (2026-12-03).
+## Run 100: tester workflow update pasted by the user (2026-12-07)
+- **Goal:** bring the tester in line with the 007 workflow before 007a-0's first verify round.
+- **Prompt / spec:** the builder's update prompt, run by the user in a fresh tester session: the INCOMPLETE verdict; old checks only from the frozen old-check script; only the 006a-d checks that passed in round 3 (bc30ef9) are frozen, the rest listed as known issues; every old check opens the game with `?character=test`; how a failing old check is reported; the browser guardrails.
+- **Produced:** changes in the tester's own folder (outside this repo). The builder does not read them; the next verify report shows the effect.
+- **Accepted / rejected:** the user confirmed the paste. The verify gate for 007a-0 is open once the write-checks session ends and its wording questions are answered.
+
+## Run 101: tester wrote the 007a-0 checks (2026-12-07)
+- **Goal:** blind checks for spec 007a-0 v2 before the first verify round.
+- **Prompt / spec:** the tester in write-checks mode on spec 007a-0 v2 (started in Run 97).
+- **Produced:** 44 checks (2 manual) in the tester's folder, and a wording report with 14 spec lines that read two ways (W1-W14). Status PENDING. Nothing was left running.
+- **Accepted / rejected:** accepted. The 14 lines went to the user on one question page in 5 groups, each with a recommended reading. W6 (fullscreen asked only on the capturing click) does not match today's code: every click asks again when fullscreen was refused. If the user picks that reading, the code gets a small fix before the verify round.
+
+## Run 102: user's wording rulings, part 1, and the W6 fix (2026-12-07)
+- **Goal:** settle the tester's 14 two-way lines for 007a-0 before the first verify round.
+- **Prompt / spec:** question page with 5 cards (W1-W14), spec 007a-0 v2.
+- **Produced:** the user agreed with the recommended readings for W1-W11 except W14. W6 (only the capturing click asks for fullscreen) did not match the code, so it is fixed test-first: `FullscreenLock.onGameClick(wasMouseCaptured)`, 2 new tests that failed before the fix. 356/356 tests, build OK, `init.ps1` smoke test OK.
+- **Accepted / rejected:** W14 (are the two Characters' numbers exactly the same) and W12-W13 (console errors; how many choice tests) need a short clarification from the user; asked in chat. The spec's v3 with all rulings comes after that.
+
+## Run 103: spec 007a-0 v3 with the wording rulings (2026-12-07)
+- **Goal:** write the user's rulings on the tester's two-way lines into the spec before the verify round.
+- **Prompt / spec:** the user's answers to the wording question page, plus a clarification on W14: "Spirit Warrior is its own character he only starts as a copy to make it easier to create".
+- **Produced:** spec 007a-0 v3, new section "Wording rulings" for W1-W11 and W14.
+- **Accepted / rejected:** W14 ruled as exact same numbers in this slice only; 007a and 007b change them. W12-W13 (console warnings; which choice tests) still wait for the user, so the verify round waits too.
+
+## Run 104: spec 007a-0 v4, and verify round 1 (2026-12-07)
+- **Goal:** rule the last two-way lines, then run the first blind verify of 007a-0.
+- **Prompt / spec:** the user agreed with the recommended W12 (only uncaught errors count) and W13 (tests cover every case the spec names). Verify prompt: `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-0-spirit-warrior` on spec v4, in a fresh tester session, with the old-check, INCOMPLETE and browser-guardrail lines.
+- **Produced:** spec 007a-0 v4. Verify run 1 on e379fa4: PASS-PENDING-RULINGS, 0 FAIL. Feature checks all PASS except C4, C5-real-esc and D4, which are INCOMPLETE because headless Chromium has no real fullscreen or tab (reading 7). Old checks: PASS 101, FAIL 0; 13 old checks got no result because the frozen script resizes the window after the capture click and the browser refuses to resize a fullscreen window. The tester also noted that Ctrl+A selects the page's text while the keyboard is locked.
+- **Accepted / rejected:** the 3 INCOMPLETE checks, the 13 old checks and the Ctrl+A note go to the user on one question page (old-check report outside the repo). The report is copied to `docs/evidence/` once the rulings make it a PASS.
+
+## Run 105: rulings after verify run 1, and the Ctrl+A fix (2026-12-07)
+- **Goal:** act on the user's rulings on verify run 1 (PASS-PENDING-RULINGS).
+- **Prompt / spec:** the user's answers: C4, C5-real-esc, D4 pass (checked by hand in Chrome); the 13 old checks with no result are a frozen script out of date (leave fullscreen before the resize); Ctrl+A must do nothing in the browser while the mouse is captured.
+- **Produced:** spec 007a-0 v5 (rulings 13 and 14). Fix test-first: `KeyboardInput` blocks the browser's own action for Ctrl or Cmd plus a key while the mouse is captured; 3 new tests, one failed before the fix. 359/359 tests, build OK, `init.ps1` smoke test OK (the first try failed in `npm ci` with EPERM while a dev server for the hand check held `node_modules`; passed once it stopped).
+- **Accepted / rejected:** the frozen old-check script is updated by the tester, outside this repo. A short re-check of the Ctrl checks follows in a fresh tester session.
+
+## Run 106: re-check run 2 of 007a-0 is PASS (2026-12-07)
+- **Goal:** close verify run 1 after the user's rulings and the Ctrl+A fix.
+- **Prompt / spec:** short re-check on b8609de, spec 007a-0 v5: the Ctrl checks under ruling 13, D3, D5, E1-E6, F1, and the 13 old checks after the tester updated its frozen script's resize step per the user's ruling.
+- **Produced:** verdict PASS: 0 FAIL, 0 INCOMPLETE left. Old checks: PASS 106, FAIL 0. Reports copied to `docs/evidence/007a-0-spirit-warrior-1.md` and `-2.md`.
+- **Accepted / rejected:** accepted. One flaky result is noted, not hidden: E4 (no Keyboard Lock API) once moved the Character 0 m on W while 3 scripts ran at once, then passed twice, the second time alone. Next: a PR, after the user's OK to push.

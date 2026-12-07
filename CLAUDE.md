@@ -25,6 +25,8 @@ If a builder, tester or research agent is used on this project, these rules stil
 3. **One interview, not two.** Use a single interview to produce `docs/framing.md`, a glossary and decision records. Do not run a second one.
 4. **One progress log.** If a `progress.md` is kept, it only points to `docs/log.md`. The course log is the source of truth.
 5. **No personal paths or data** from outside the repo in any committed file.
+6. **Tester verdicts PASS, FAIL and INCOMPLETE.** A check the tester cannot confirm as pass or fail is INCOMPLETE; it does not fail the round. The user rules on each INCOMPLETE check (pass or fail). The ruling is written into the spec with its date, the spec's version is bumped, and the change is committed. A passing report is copied into `docs/evidence/`.
+7. **Hand-over between sessions.** A session that hands its work to the next writes `.scratch/handover.md`, which is git-ignored and never committed. `docs/log.md` holds only the course log, never a hand-over.
 
 ## Out of bounds
 

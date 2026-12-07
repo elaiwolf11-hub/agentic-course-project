@@ -6,7 +6,11 @@ export class KeyboardInput {
   private jumpPressed = false;
   private dashPressed = false;
 
-  constructor(target: Window) {
+  /** `isMouseCaptured` says whether the game holds the mouse; only then are browser shortcuts blocked. */
+  constructor(
+    target: Window,
+    private readonly isMouseCaptured: () => boolean = () => false,
+  ) {
     target.addEventListener("keydown", (event) => this.onKeyDown(event));
     target.addEventListener("keyup", (event) => this.held.delete(event.code));
     target.addEventListener("blur", () => this.held.clear());
@@ -15,6 +19,12 @@ export class KeyboardInput {
   private onKeyDown(event: KeyboardEvent): void {
     if (event.code === "Space") event.preventDefault();
     if (event.repeat) return;
+    // Spec 007a-0 reading 5 and ruling 13: under the Keyboard Lock, browser shortcuts such as Ctrl+W reach the page.
+    // They do nothing in the game, and while the mouse is captured nothing in the browser either (Ctrl+A selects no text).
+    if (event.ctrlKey || event.metaKey) {
+      if (this.isMouseCaptured()) event.preventDefault();
+      return;
+    }
     this.held.add(event.code);
     if (event.code === "Space") this.jumpPressed = true;
     if (event.code === "ShiftLeft" || event.code === "ShiftRight") this.dashPressed = true;

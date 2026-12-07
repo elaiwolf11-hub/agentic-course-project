@@ -14,7 +14,9 @@ npm install
 npm run dev
 ```
 
-Open the URL that Vite prints (usually http://localhost:5173). Click the page to capture the mouse.
+Open the URL that Vite prints (usually http://localhost:5173). Click the page to capture the mouse; the same click puts the game in fullscreen and, in Chrome and Edge, locks the keyboard so shortcuts such as Ctrl+W don't close the tab. You play **Spirit Warrior**.
+
+For developers: add `?character=test` to the address (for example http://localhost:5173/?character=test) to play the old **Test Character**, which the old checks use.
 
 ## Controls
 
@@ -29,7 +31,7 @@ Open the URL that Vite prints (usually http://localhost:5173). Click the page to
 | Delete | Test key: erase the Brute (a new one comes about 5 s later) |
 | End | Test key: pause or resume Brute spawns ("Brute spawns: paused" shows while paused) |
 | F3 | Show or hide the debug panel (speed, feet height, on ground, dash charges, position, camera direction, HP, Out of Combat, and the Brute's HP, position and state) |
-| Esc | Release the mouse |
+| Esc | Release the mouse and leave fullscreen |
 
 The frame-rate readout (frames per second, refreshed about every half second) is always visible in the top-left corner.
 

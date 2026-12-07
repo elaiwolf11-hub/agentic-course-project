@@ -75,3 +75,11 @@ _Avoid_: Button, trigger, checkpoint
 **Pillar**:
 A tall, solid column on the **Stage** whose shadow an **Enemy** can hide in (spec 006).
 _Avoid_: Column, tower, post
+
+**Spirit Warrior**:
+The first real **Character** and the default one: an original shonen martial-artist power fantasy (spec 007).
+_Avoid_: Hero, fighter, main character
+
+**Test Character**:
+The old placeholder figure, kept only as a debug tool so the old checks have a fixed target. A hidden switch picks it; it is not one of the roster's **Characters** (spec 007a-0).
+_Avoid_: Placeholder, default character, dummy

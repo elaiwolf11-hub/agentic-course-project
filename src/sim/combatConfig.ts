@@ -1,7 +1,6 @@
 /** Spec 004: the test Character's combat and health numbers. The Brute's numbers live in enemies/bruteTuning.ts. */
 
 export const CHARACTER_MAX_HP = 100;
-export const CHARACTER_NAME = "Test Character";
 
 /** Seconds after the last damage dealt or taken until the Character is Out of Combat. */
 export const OUT_OF_COMBAT_DELAY = 15;

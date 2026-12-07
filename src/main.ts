@@ -6,9 +6,11 @@ import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
+import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
+import { characterDebugLine, chooseCharacter } from "./sim/characters";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
@@ -41,6 +43,7 @@ function requireElement<T extends HTMLElement>(id: string): T {
 }
 
 async function main(): Promise<void> {
+  const characterChoice = chooseCharacter(window.location.search); // spec 007a-0, read once at load
   const canvas = requireElement<HTMLCanvasElement>("app");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; // spec 006 item 5
@@ -48,7 +51,7 @@ async function main(): Promise<void> {
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
   const rig = new CameraRig(camera);
-  const keyboard = new KeyboardInput(window);
+  const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
   const sim = await createSimulation();
@@ -66,7 +69,7 @@ async function main(): Promise<void> {
     runOver: requireElement("run-over"),
     spawnPaused: requireElement("spawn-paused"),
     ninjaSpawnPaused: requireElement("ninja-spawn-paused"),
-  });
+  }, characterChoice.name);
 
   const resize = (): void => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -77,7 +80,18 @@ async function main(): Promise<void> {
   window.addEventListener("resize", resize);
   resize();
 
-  canvas.addEventListener("click", () => void lockMouse(canvas));
+  // Spec 007a-0 behaviour 3: the capture click also asks for fullscreen and the Keyboard Lock (mouse first,
+  // while the click still counts as a user gesture). When the mouse is freed, fullscreen ends too.
+  const keyboardLock = (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
+  const screenLock = new FullscreenLock(document, document.documentElement, keyboardLock);
+  canvas.addEventListener("click", () => {
+    const wasMouseCaptured = document.pointerLockElement === canvas;
+    void lockMouse(canvas);
+    void screenLock.onGameClick(wasMouseCaptured);
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (document.pointerLockElement !== canvas) screenLock.onMouseFreed();
+  });
   document.addEventListener("mousemove", (event) => {
     if (document.pointerLockElement === canvas) rig.look(event.movementX, event.movementY);
   });
@@ -140,6 +154,8 @@ async function main(): Promise<void> {
     debugPanel.tick(now, sim.state, rig.yaw, () => [
       ...combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned),
       ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
+      characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
+      ...screenLock.debugLines(),
     ]);
   };
   requestAnimationFrame(frame);
