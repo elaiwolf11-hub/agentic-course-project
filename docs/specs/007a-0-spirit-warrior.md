@@ -1,5 +1,5 @@
 # 007a-0: Spirit Warrior as the default, and fullscreen with the Keyboard Lock
-Version 4 (2026-12-07): the user's rulings on W12-W13 added to "Wording rulings"; every two-way line from the tester is now ruled. v3: rulings on W1-W11 and W14. v2: approved as is; Esc ruling (reading 4); reading 8 added.
+Version 5 (2026-12-07): the user's rulings after verify run 1: C4, C5 (real Esc) and D4 pass, checked by hand in Chrome; ruling 13 added (Ctrl plus a key does nothing in the browser while the mouse is captured). v4: rulings W12-W13. v3: rulings W1-W11 and W14. v2: approved as is; Esc ruling (reading 4); reading 8 added.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.1, 4.5 and 4.6 item 1. This is the first slice of 007 and the pilot of the new builder workflow.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -56,6 +56,9 @@ The tester's wording report listed lines that read two ways. The user ruled:
 
 11. **W12: only uncaught errors count.** An uncaught exception or an unhandled promise rejection fails criterion 7. A warning the game catches and writes to the console on purpose (for example when fullscreen is refused) is allowed.
 12. **W13: the tests cover every case the spec names.** The automated tests of the **Character** choice cover no option, `test`, another value, and the case-sensitive `Test`.
+
+13. **Ctrl plus a key does nothing in the browser either, while the mouse is captured** (the user, after verify run 1). Ctrl+A selects no page text, and no other Ctrl or Cmd shortcut the page can catch runs. While the mouse is free, the browser keeps its shortcuts. Esc is not affected.
+14. **Checked by hand (the user, 2026-12-07, verify run 1):** in a real Chrome, fullscreen shows no browser bar (C4), one press of Esc frees the mouse and leaves fullscreen together (C5), and Ctrl+W leaves the tab open (D4). All three pass. Reading 7 still applies to later rounds in a headless browser.
 
 ## Out of scope
 - **Spirit Warrior**'s own moves, combo, knock-away, higher jump (007a); ki, ki blast, supers and the faster walk (007b); the dash look (its own slice).
