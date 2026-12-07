@@ -845,5 +845,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 104: spec 007a-0 v4, and verify round 1 (2026-12-07)
 - **Goal:** rule the last two-way lines, then run the first blind verify of 007a-0.
 - **Prompt / spec:** the user agreed with the recommended W12 (only uncaught errors count) and W13 (tests cover every case the spec names). Verify prompt: `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-0-spirit-warrior` on spec v4, in a fresh tester session, with the old-check, INCOMPLETE and browser-guardrail lines.
-- **Produced:** spec 007a-0 v4. The verdict is added to this entry when the report comes back.
-- **Accepted / rejected:** pending the tester's report.
+- **Produced:** spec 007a-0 v4. Verify run 1 on e379fa4: PASS-PENDING-RULINGS, 0 FAIL. Feature checks all PASS except C4, C5-real-esc and D4, which are INCOMPLETE because headless Chromium has no real fullscreen or tab (reading 7). Old checks: PASS 101, FAIL 0; 13 old checks got no result because the frozen script resizes the window after the capture click and the browser refuses to resize a fullscreen window. The tester also noted that Ctrl+A selects the page's text while the keyboard is locked.
+- **Accepted / rejected:** the 3 INCOMPLETE checks, the 13 old checks and the Ctrl+A note go to the user on one question page (old-check report outside the repo). The report is copied to `docs/evidence/` once the rulings make it a PASS.
