@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
   const rig = new CameraRig(camera);
-  const keyboard = new KeyboardInput(window);
+  const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
   const sim = await createSimulation();

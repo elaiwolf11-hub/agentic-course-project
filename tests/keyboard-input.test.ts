@@ -52,3 +52,28 @@ describe("keyboard input with browser shortcuts (spec 007a-0 reading 5)", () => 
     expect(keys.read(0).forward).toBe(true);
   });
 });
+
+describe("Ctrl plus a key does nothing in the browser while the mouse is captured (spec 007a-0 ruling on Ctrl+A)", () => {
+  function pressCounting(captured: boolean, event: Partial<KeyboardEvent>): number {
+    const { window, fire } = fakeWindow();
+    new KeyboardInput(window, () => captured);
+    let prevented = 0;
+    fire("keydown", { ...event, preventDefault: () => { prevented += 1; } });
+    return prevented;
+  }
+
+  it("blocks the browser's own action for Ctrl+A, Ctrl+S and Cmd+P while captured", () => {
+    expect(pressCounting(true, { code: "KeyA", ctrlKey: true })).toBe(1);
+    expect(pressCounting(true, { code: "KeyS", ctrlKey: true })).toBe(1);
+    expect(pressCounting(true, { code: "KeyP", metaKey: true })).toBe(1);
+  });
+
+  it("leaves browser shortcuts alone while the mouse is free", () => {
+    expect(pressCounting(false, { code: "KeyA", ctrlKey: true })).toBe(0);
+  });
+
+  it("leaves plain keys and Esc to the browser", () => {
+    expect(pressCounting(true, { code: "KeyW" })).toBe(0);
+    expect(pressCounting(true, { code: "Escape" })).toBe(0);
+  });
+});
