@@ -841,3 +841,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answers to the wording question page, plus a clarification on W14: "Spirit Warrior is its own character he only starts as a copy to make it easier to create".
 - **Produced:** spec 007a-0 v3, new section "Wording rulings" for W1-W11 and W14.
 - **Accepted / rejected:** W14 ruled as exact same numbers in this slice only; 007a and 007b change them. W12-W13 (console warnings; which choice tests) still wait for the user, so the verify round waits too.
+
+## Run 104: spec 007a-0 v4, and verify round 1 (2026-12-07)
+- **Goal:** rule the last two-way lines, then run the first blind verify of 007a-0.
+- **Prompt / spec:** the user agreed with the recommended W12 (only uncaught errors count) and W13 (tests cover every case the spec names). Verify prompt: `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-0-spirit-warrior` on spec v4, in a fresh tester session, with the old-check, INCOMPLETE and browser-guardrail lines.
+- **Produced:** spec 007a-0 v4. The verdict is added to this entry when the report comes back.
+- **Accepted / rejected:** pending the tester's report.
