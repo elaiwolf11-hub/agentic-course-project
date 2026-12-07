@@ -795,3 +795,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - the observable difference is the name the health bar already shows, plus F3 lines for the **Character**, fullscreen and the Keyboard Lock;
   - the draft is committed on the unpushed branch before the OK, as a visible turn of the spec spiral.
 - **Waiting for the user:** the OK on the spec, and the Esc behaviour (reading 4: every key locked except Esc, so one Esc press frees the mouse and leaves fullscreen).
+
+## Run 97: spec 007a-0 approved, write-checks session started (2026-12-07)
+- **Goal:** record the user's OK on spec 007a-0, then start the tester's write-checks for it.
+- **Prompt / spec:** the user's answers on the question page: "Spec 007a-0 v1: approved as is" and "Esc: one press frees the mouse and leaves fullscreen (lock every key except Esc)".
+- **Produced:** spec 007a-0 v2 (b218835): the approval and the Esc ruling in the version line, and reading 8, which spells out that "as before 007" means the **Test Character**'s moves and numbers while fullscreen and the Keyboard Lock are new for both **Characters**. A fresh tester session (Opus) writes the checks and a wording file for v2; the build starts in parallel.
+- **Accepted / rejected:** reading 8 was added without a new question: it only states what v1 already implied (cheap to undo, nothing changes in the game).
