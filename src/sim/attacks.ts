@@ -121,6 +121,55 @@ export function launchSlash(position: Vec3, direction: Vec3): SlashState {
 /** How far a straight line can go from `from` along `direction` before it hits the Stage, up to `max`. */
 export type ObstacleDistance = (from: Vec3, direction: Vec3, max: number) => number;
 
+/** Something that flies in a straight line: the slash's crescent, or spec 007b's ki blast. */
+export interface StraightShot {
+  readonly position: Vec3;
+  /** Unit direction of flight. */
+  readonly direction: Vec3;
+  /** Metres flown since launch. */
+  readonly traveled: number;
+}
+
+/** How a straight shot flies: metres per second, how far before it fades, and how wide it is. */
+export interface Flight {
+  readonly speed: number;
+  readonly range: number;
+  readonly radius: number;
+}
+
+/**
+ * Flies a straight shot for `dt` seconds. It stops at the first target or obstacle on its way (`hitId` is
+ * the target hit and `hitAt` where it touched it, if any) or after `flight.range` metres; then `shot` is null.
+ */
+export function flyStraight<T extends StraightShot>(
+  shot: T,
+  flight: Flight,
+  dt: number,
+  targets: readonly Target[],
+  obstacleDistance: ObstacleDistance,
+): { shot: T | null; hitId: number | null; hitAt: Vec3 | null } {
+  const stepLength = Math.min(flight.speed * dt, flight.range - shot.traveled);
+  const wall = obstacleDistance(shot.position, shot.direction, stepLength);
+  let hitId: number | null = null;
+  let nearest = wall;
+  for (const target of targets) {
+    const t = rayHitsTarget(shot.position, shot.direction, stepLength, target, flight.radius);
+    if (t !== null && t <= nearest) {
+      nearest = t;
+      hitId = target.id;
+    }
+  }
+  const { position: p, direction: d } = shot;
+  const along = (distance: number): Vec3 => ({ x: p.x + d.x * distance, y: p.y + d.y * distance, z: p.z + d.z * distance });
+  if (hitId !== null) return { shot: null, hitId, hitAt: along(nearest) };
+  if (wall < stepLength) return { shot: null, hitId: null, hitAt: null };
+  const traveled = shot.traveled + stepLength;
+  if (traveled >= flight.range) return { shot: null, hitId: null, hitAt: null };
+  return { shot: { ...shot, position: along(stepLength), traveled }, hitId: null, hitAt: null };
+}
+
+const SLASH_FLIGHT: Flight = { speed: SLASH_SPEED, range: SLASH_RANGE, radius: SLASH_RADIUS };
+
 /**
  * Flies the crescent for `dt` seconds. It stops at the first target or obstacle on its way (`hitId` is
  * the target hit and `hitAt` where it touched it, if any) or after SLASH_RANGE metres; then `slash` is null.
@@ -131,22 +180,6 @@ export function stepSlash(
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
 ): { slash: SlashState | null; hitId: number | null; hitAt: Vec3 | null } {
-  const stepLength = Math.min(SLASH_SPEED * dt, SLASH_RANGE - slash.traveled);
-  const wall = obstacleDistance(slash.position, slash.direction, stepLength);
-  let hitId: number | null = null;
-  let nearest = wall;
-  for (const target of targets) {
-    const t = rayHitsTarget(slash.position, slash.direction, stepLength, target, SLASH_RADIUS);
-    if (t !== null && t <= nearest) {
-      nearest = t;
-      hitId = target.id;
-    }
-  }
-  const { position: p, direction: d } = slash;
-  const along = (distance: number): Vec3 => ({ x: p.x + d.x * distance, y: p.y + d.y * distance, z: p.z + d.z * distance });
-  if (hitId !== null) return { slash: null, hitId, hitAt: along(nearest) };
-  if (wall < stepLength) return { slash: null, hitId: null, hitAt: null };
-  const traveled = slash.traveled + stepLength;
-  if (traveled >= SLASH_RANGE) return { slash: null, hitId: null, hitAt: null };
-  return { slash: { ...slash, position: along(stepLength), traveled }, hitId: null, hitAt: null };
+  const { shot, hitId, hitAt } = flyStraight(slash, SLASH_FLIGHT, dt, targets, obstacleDistance);
+  return { slash: shot, hitId, hitAt };
 }
