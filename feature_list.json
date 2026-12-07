@@ -127,5 +127,20 @@
       "Check two hooks start at least about 3 s apart",
       "Run the wall-run and grapple logic tests without a browser"
     ]
+  },
+  {
+    "id": "007a-0-spirit-warrior",
+    "description": "Spirit Warrior is the default Character, the old figure is a hidden Test Character behind ?character=test, and the mouse-capture click also turns on fullscreen and the Keyboard Lock.",
+    "spec": "docs/specs/007a-0-spirit-warrior.md",
+    "steps": [
+      "Open the game with no option and read the health bar's name and the F3 character line",
+      "Open the game with ?character=test and read the health bar's name and the F3 character line",
+      "Open the game with ?character= and another value and see Spirit Warrior",
+      "Click the game and see it go fullscreen; read the F3 fullscreen and keyboard lock lines",
+      "While fullscreen, press Ctrl+W and see the tab stay open and the Run go on",
+      "Press Esc and see the mouse freed and fullscreen left; click again and see both come back",
+      "In a browser that refuses fullscreen or has no Keyboard Lock, see the game still play with no uncaught error",
+      "Run the Character-choice logic tests without a browser"
+    ]
   }
 ]
