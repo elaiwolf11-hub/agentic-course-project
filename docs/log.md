@@ -817,3 +817,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** spec 007a-0 v2, reading 5 ("Ctrl+W does nothing in the game").
 - **Produced:** 8f0bafa: a key pressed with Ctrl or Cmd held starts no move, jump or dash; a key already held stays held. Tests: `tests/keyboard-input.test.ts` (4; the two shortcut cases failed before the fix). 354/354 tests, build OK, `init.ps1` smoke test OK.
 - **Accepted / rejected:** decided alone (cheap to undo, and nobody walks with Ctrl held today): the rule covers every movement, jump and dash key, not only W. The tester's update prompt (outside the repo) now names the switch `?character=test`, so the frozen old-check script can use it.
+
+## Run 100: tester workflow update pasted by the user (2026-12-07)
+- **Goal:** bring the tester in line with the 007 workflow before 007a-0's first verify round.
+- **Prompt / spec:** the builder's update prompt, run by the user in a fresh tester session: the INCOMPLETE verdict; old checks only from the frozen old-check script; only the 006a-d checks that passed in round 3 (bc30ef9) are frozen, the rest listed as known issues; every old check opens the game with `?character=test`; how a failing old check is reported; the browser guardrails.
+- **Produced:** changes in the tester's own folder (outside this repo). The builder does not read them; the next verify report shows the effect.
+- **Accepted / rejected:** the user confirmed the paste. The verify gate for 007a-0 is open once the write-checks session ends and its wording questions are answered.
