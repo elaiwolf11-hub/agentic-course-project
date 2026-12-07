@@ -142,3 +142,22 @@ describe("fullscreen and the Keyboard Lock (spec 007a-0 behaviour 3)", () => {
     expect(root.requests).toBe(1);
   });
 });
+
+describe("only the click that captures the mouse asks for fullscreen (spec 007a-0 reading 6, wording W6)", () => {
+  it("asks on a click while the mouse is free", async () => {
+    const { root, doc } = fakePage();
+    const screen = new FullscreenLock(doc, root, fakeKeyboard());
+    await screen.onGameClick(false);
+    expect(root.requests).toBe(1);
+  });
+
+  it("never asks again on punches while the mouse is captured, even after a refusal", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { root, doc } = fakePage({ refuse: true });
+    const screen = new FullscreenLock(doc, root, fakeKeyboard());
+    await screen.onGameClick(false);
+    await screen.onGameClick(true);
+    await screen.onGameClick(true);
+    expect(root.requests).toBe(1);
+  });
+});

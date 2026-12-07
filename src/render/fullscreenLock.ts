@@ -79,6 +79,15 @@ export class FullscreenLock {
     await this.lockKeys();
   }
 
+  /**
+   * Call on every click on the game, with whether the mouse was already captured before it.
+   * Only the click that captures the mouse asks (spec 007a-0 reading 6): a punch never does, even after a refusal.
+   */
+  async onGameClick(wasMouseCaptured: boolean): Promise<void> {
+    if (wasMouseCaptured) return;
+    await this.enter();
+  }
+
   /** The mouse lock ended (Esc, or the browser took it back): leave fullscreen too. */
   onMouseFreed(): void {
     if (!this.isFullscreen) return;

@@ -85,8 +85,9 @@ async function main(): Promise<void> {
   const keyboardLock = (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
   const screenLock = new FullscreenLock(document, document.documentElement, keyboardLock);
   canvas.addEventListener("click", () => {
+    const wasMouseCaptured = document.pointerLockElement === canvas;
     void lockMouse(canvas);
-    void screenLock.enter();
+    void screenLock.onGameClick(wasMouseCaptured);
   });
   document.addEventListener("pointerlockchange", () => {
     if (document.pointerLockElement !== canvas) screenLock.onMouseFreed();
