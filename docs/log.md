@@ -772,6 +772,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - The user: "006 is developed very inefficiently, don't be strict on its result." Both settled the lenient way: W18-1 reading B (every non-User number is a guide), W18-2 reading B (up to about 23 s is fine). Spec 006b v1.9, no game code changed. Round 3's 006b sessions are told to judge by these readings; no extra checks session.
 - After round 3, the builder fixes only what traps the player, crashes the game or breaks a User number; everything else is brought to the user as a proposal to accept.
 
+## Run 94: verify round 3 of 006a-d, the user accepts the remaining failures (2026-12-07)
+- Round 3 on bc30ef9 (7 sessions). Slices: 006d PASS; 006a FAIL (the Ninja sinks up to 0.6 m into a Pillar top while grappling); 006b FAIL (C5.4 moved stalk spot; C3.10/C3.11 wait on cooldown-across-Run-over wording; C3.12 missed lunge not seen); 006c FAIL (B6: one shuriken stopped 5 m above the ground). Old checks: script 114 PASS, core set PASS except 005-C5 not staged.
+- None traps the player, crashes the game or breaks a User number. The user: "Yes, accept all 3". They are accepted as known issues; no fix round. 006 ships as one PR; 007 goes to the new sessions.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
