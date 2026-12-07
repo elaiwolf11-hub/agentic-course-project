@@ -871,3 +871,15 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** question page with 3 cards on spec 007a v1.
 - **Produced:** the user approved the spec as is; the finisher pushes about twice as far and hits harder (20 damage), as recommended; the Brute is pushed the same distance as the Ninja (not the recommended half). Spec 007a v2 holds both rulings.
 - **Accepted / rejected:** accepted. Next: tester write-checks on v2 in a fresh session, and the build on `feat/007a-spirit-warrior-moves` meanwhile.
+
+## Run 109: tester write-checks for 007a (2026-12-07)
+- **Goal:** the blind tester writes its checks for spec 007a v2 while the build runs.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v2, in a fresh tester session.
+- **Produced:** (pending: the tester's wording report).
+- **Accepted / rejected:** (pending).
+
+## Run 110: build 007a on `feat/007a-spirit-warrior-moves`, with a subagent for the Enemy push (2026-12-07)
+- **Goal:** build behaviours 1-3 test-first.
+- **Prompt / spec:** spec 007a v2. The builder wrote the jump, the combo logic and the Combat wiring; an Opus subagent wrote the knock-away push in the Brute's and the Ninja's bodies (`src/sim/enemies/knock.ts`, `knock(direction, distance)` and `knocked`), with its own tests, to a fixed API.
+- **Produced:** per-Character jump height (`SimulationOptions.jumpHeight`, 4 m for Spirit Warrior); the combo and knock-away as plain logic (`spiritMoves.ts`, 13 tests); Combat's `moves` option, `comboCount` and `BruteView.knocked` (7 integration tests); the F3 lines `combo: N`, `Brute knocked`, `Ninja knocked` at the very end (4 tests); simple poses (blows alternate arms, both arms for the knock-away). Decided alone: the Stage edge is a clamp on the Character's move (`keepInsideStage`) instead of a taller wall, because a taller wall would change the camera and aim rays for the Test Character; a new test showed the old wall let Spirit Warrior out (86 m from the centre) before the fix.
+- **Accepted / rejected:** (pending: the subagent's review, self-check and verify).
