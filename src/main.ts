@@ -6,6 +6,7 @@ import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
+import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
@@ -79,7 +80,17 @@ async function main(): Promise<void> {
   window.addEventListener("resize", resize);
   resize();
 
-  canvas.addEventListener("click", () => void lockMouse(canvas));
+  // Spec 007a-0 behaviour 3: the capture click also asks for fullscreen and the Keyboard Lock (mouse first,
+  // while the click still counts as a user gesture). When the mouse is freed, fullscreen ends too.
+  const keyboardLock = (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
+  const screenLock = new FullscreenLock(document, document.documentElement, keyboardLock);
+  canvas.addEventListener("click", () => {
+    void lockMouse(canvas);
+    void screenLock.enter();
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (document.pointerLockElement !== canvas) screenLock.onMouseFreed();
+  });
   document.addEventListener("mousemove", (event) => {
     if (document.pointerLockElement === canvas) rig.look(event.movementX, event.movementY);
   });
@@ -143,6 +154,7 @@ async function main(): Promise<void> {
       ...combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned),
       ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
       characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
+      ...screenLock.debugLines(),
     ]);
   };
   requestAnimationFrame(frame);
