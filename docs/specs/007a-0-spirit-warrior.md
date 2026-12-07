@@ -1,5 +1,5 @@
 # 007a-0: Spirit Warrior as the default, and fullscreen with the Keyboard Lock
-Version 2 (2026-12-07): approved by the user as is (v1 was the draft). The user's Esc ruling: one press frees the mouse and leaves fullscreen, every other key locked (reading 4, unchanged). Added reading 8, which only spells out what "as before 007" covers.
+Version 3 (2026-12-07): the user's rulings on the tester's two-way lines W1-W11 and W14 (section "Wording rulings"). W12-W13 wait for the user. v2: approved as is; Esc ruling (reading 4); reading 8 added.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.1, 4.5 and 4.6 item 1. This is the first slice of 007 and the pilot of the new builder workflow.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -40,6 +40,19 @@ running"), never a band around the number.
 6. **Fullscreen is asked for only on the click that captures the mouse**, never on page load. If fullscreen is refused, the mouse is still captured.
 7. **Headless browsers:** if the tester's browser cannot show a real fullscreen or Keyboard Lock, criteria 5 and 6 are INCOMPLETE, not FAIL, and the user rules on them.
 8. **"As before 007"** (behaviour 2) means the **Test Character**'s moves and numbers. Fullscreen and the Keyboard Lock (behaviour 3) are new for both **Characters**.
+
+## Wording rulings (the user, 2026-12-07)
+The tester's wording report listed lines that read two ways. The user ruled:
+1. **W1, W2: exact text.** The health bar's name is exactly "Spirit Warrior" (or "Test Character"), and the F3 lines are exactly `character: ...`, `fullscreen: ...` and `keyboard lock: ...`, with no extra words.
+2. **W3: anywhere in the address.** `character=test` counts wherever it sits among the address options (`?x=1&character=test` too).
+3. **W4: the value the browser reads.** An encoded value is decoded (`te%73t` is `test`); when the option appears twice, the first one decides.
+4. **W5: the whole game goes fullscreen,** with the health bar, timer, frame-rate readout and F3 panel over the 3D view.
+5. **W6: only the capturing click asks.** A click while the mouse is already captured (a punch or slash) never asks for fullscreen, even after a refusal.
+6. **W7: the capturing click does not punch.** The click that brings back the mouse capture and fullscreen after Esc is not a left-click attack.
+7. **W8, W9: Ctrl plus a key does nothing in the game.** Ctrl+W, Ctrl+A, Ctrl+S and Ctrl+D neither move the **Character** nor trigger anything else.
+8. **W10: after Esc, `keyboard lock: off`,** since the lock only works in fullscreen.
+9. **W11: the keys of a normal keyboard are locked.** Letters, digits, F1-F12, Tab, arrows, modifiers and the like; browser, media and launch keys (Back, Volume, Play/Pause, Mail) may stay free.
+10. **W14: exactly the same numbers, in this slice.** **Spirit Warrior** is its own **Character**; it starts as an exact copy of the **Test Character** only to make it easier to build. So in 007a-0 every speed, height, distance, damage and timing is exactly the same. 007a and 007b then give it its own moves and numbers, and their specs say which ones change.
 
 ## Out of scope
 - **Spirit Warrior**'s own moves, combo, knock-away, higher jump (007a); ki, ki blast, supers and the faster walk (007b); the dash look (its own slice).
