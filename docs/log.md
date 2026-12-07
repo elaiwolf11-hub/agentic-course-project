@@ -875,8 +875,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 109: tester write-checks for 007a (2026-12-07)
 - **Goal:** the blind tester writes its checks for spec 007a v2 while the build runs.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v2, in a fresh tester session.
-- **Produced:** (pending: the tester's wording report).
-- **Accepted / rejected:** (pending).
+- **Produced:** the tester's check files (hidden from the builder), status PENDING, and a wording report with 13 two-way lines (W1-W13): reach, combo count after blow 5, held button, buffered click, right click at nothing, "several metres", finisher ratio, Brute = Ninja distance, Test jump tolerance, "about 1 m", landing on a box, when `knocked` turns `no`, which high places.
+- **Accepted / rejected:** all 13 go to the user on one question page (5 cards); the recommended reading in each is what the build already does. The verify round waits for the rulings.
 
 ## Run 110: build 007a on `feat/007a-spirit-warrior-moves`, with a subagent for the Enemy push (2026-12-07)
 - **Goal:** build behaviours 1-3 test-first.
