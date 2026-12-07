@@ -801,3 +801,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answers on the question page: "Spec 007a-0 v1: approved as is" and "Esc: one press frees the mouse and leaves fullscreen (lock every key except Esc)".
 - **Produced:** spec 007a-0 v2 (b218835): the approval and the Esc ruling in the version line, and reading 8, which spells out that "as before 007" means the **Test Character**'s moves and numbers while fullscreen and the Keyboard Lock are new for both **Characters**. A fresh tester session (Opus) writes the checks and a wording file for v2; the build starts in parallel.
 - **Accepted / rejected:** reading 8 was added without a new question: it only states what v1 already implied (cheap to undo, nothing changes in the game).
+
+## Run 98: build 007a-0 (2026-12-07)
+- **Goal:** build spec 007a-0 v2 while the tester writes its checks.
+- **Prompt / spec:** `docs/specs/007a-0-spirit-warrior.md` v2.
+- **Produced:**
+  - 6828f4e: `src/sim/characters.ts` picks **Spirit Warrior** unless the address says exactly `character=test`; the health bar shows the chosen name; the F3 panel ends with `character: <name>`. Tests: `tests/character-choice.test.ts` (5).
+  - 3f92114: `src/render/fullscreenLock.ts`: the capture click asks for the mouse lock, then fullscreen, then the Keyboard Lock on every key except Esc; fullscreen ends whenever the mouse lock ends; a refused fullscreen or lock only logs a warning. F3 adds `fullscreen: yes/no` and `keyboard lock: on/off`. Tests: `tests/fullscreen-lock.test.ts` (10, with a fake page and keyboard).
+  - 9ac64ed: README names fullscreen, the Keyboard Lock and the switch.
+- **Self-check:** 350/350 tests, build OK, `init.ps1` smoke test OK. In a local preview (no click, so no mouse capture), the health bar read "Spirit Warrior" and "Test Character" with `?character=test`, the F3 lines matched, and the console had no errors. Fullscreen and Ctrl+W were not tried by hand: that needs a real click and mouse capture.
+- **Accepted / rejected:** decided alone: the new F3 lines go last, so the old lines keep their places for the old checks; fullscreen covers the whole page so the HUD stays visible.
