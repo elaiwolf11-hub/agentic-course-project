@@ -1,5 +1,5 @@
 # 007a-0: Spirit Warrior as the default, and fullscreen with the Keyboard Lock
-Version 3 (2026-12-07): the user's rulings on the tester's two-way lines W1-W11 and W14 (section "Wording rulings"). W12-W13 wait for the user. v2: approved as is; Esc ruling (reading 4); reading 8 added.
+Version 4 (2026-12-07): the user's rulings on W12-W13 added to "Wording rulings"; every two-way line from the tester is now ruled. v3: rulings on W1-W11 and W14. v2: approved as is; Esc ruling (reading 4); reading 8 added.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.1, 4.5 and 4.6 item 1. This is the first slice of 007 and the pilot of the new builder workflow.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -53,6 +53,9 @@ The tester's wording report listed lines that read two ways. The user ruled:
 8. **W10: after Esc, `keyboard lock: off`,** since the lock only works in fullscreen.
 9. **W11: the keys of a normal keyboard are locked.** Letters, digits, F1-F12, Tab, arrows, modifiers and the like; browser, media and launch keys (Back, Volume, Play/Pause, Mail) may stay free.
 10. **W14: exactly the same numbers, in this slice.** **Spirit Warrior** is its own **Character**; it starts as an exact copy of the **Test Character** only to make it easier to build. So in 007a-0 every speed, height, distance, damage and timing is exactly the same. 007a and 007b then give it its own moves and numbers, and their specs say which ones change.
+
+11. **W12: only uncaught errors count.** An uncaught exception or an unhandled promise rejection fails criterion 7. A warning the game catches and writes to the console on purpose (for example when fullscreen is refused) is allowed.
+12. **W13: the tests cover every case the spec names.** The automated tests of the **Character** choice cover no option, `test`, another value, and the case-sensitive `Test`.
 
 ## Out of scope
 - **Spirit Warrior**'s own moves, combo, knock-away, higher jump (007a); ki, ki blast, supers and the faster walk (007b); the dash look (its own slice).
