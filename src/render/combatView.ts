@@ -53,7 +53,12 @@ export class CombatView {
 
   /** Reacts to one step's events (several steps can run per frame). */
   onEvents(events: CombatEvents, bruteAt: Vec3 | null): void {
-    if (events.punched || events.slashLaunched || events.knockAway) this.faceAimLeft = FACE_AIM_SECONDS;
+    if (events.punched || events.slashLaunched || events.knockAway || events.kiBlastFired || events.wave) this.faceAimLeft = FACE_AIM_SECONDS;
+    // Spec 007b: the ki blast leaves one hand, the wave both (the same poses as a punch and the knock-away).
+    if (events.kiBlastFired) this.punchShowLeft = PUNCH_SHOW_SECONDS;
+    if (events.wave) this.pushShowLeft = PUNCH_SHOW_SECONDS;
+    if (events.kiBlastHitAt) this.effects.flash(events.kiBlastHitAt);
+    if (events.wave?.hit) this.effects.flash(events.wave.to);
     if (events.punched) {
       this.punchShowLeft = PUNCH_SHOW_SECONDS;
       this.leftArmPunch = events.blow !== undefined && events.blow % 2 === 0;

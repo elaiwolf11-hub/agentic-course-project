@@ -67,6 +67,72 @@
         font-variant-numeric: tabular-nums;
         text-shadow: 0 0 2px #000;
       }
+      /* Spec 007b (DRAFT): Spirit Warrior's ki bar sits under the health bar. */
+      #ki-bar {
+        position: relative;
+        height: 10px;
+        margin-top: 4px;
+        background: #2a2a2a;
+        border: 1px solid #000;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #ki-bar[hidden],
+      #super-menu[hidden] {
+        display: none;
+      }
+      #ki-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #4fc3f7;
+      }
+      #ki-text {
+        position: absolute;
+        inset: 0;
+        text-align: center;
+        font-size: 9px;
+        line-height: 10px;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 0 2px #000;
+      }
+      /* With the ki bar the health box is taller: the FPS and F3 boxes move down to stay clear of it. */
+      body.has-ki #fps {
+        top: 86px;
+      }
+      body.has-ki #debug {
+        top: 118px;
+      }
+      #super-menu {
+        top: 60%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 6px;
+      }
+      .super-slot {
+        width: 96px;
+        padding: 4px 6px;
+        border: 1px solid #4fc3f7;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 12px;
+      }
+      .super-slot b {
+        display: block;
+        color: #4fc3f7;
+      }
+      .super-slot.soon,
+      .super-slot.empty {
+        border-color: #666;
+        color: #999;
+      }
+      .super-slot.soon b,
+      .super-slot.empty b {
+        color: #999;
+      }
       #fps {
         top: 70px;
         left: 8px;
@@ -142,6 +208,10 @@
         <div id="health-fill"></div>
         <div id="health-text"></div>
       </div>
+      <div id="ki-bar" hidden>
+        <div id="ki-fill"></div>
+        <div id="ki-text"></div>
+      </div>
     </div>
     <div id="fps" class="overlay">-- FPS</div>
     <div id="debug" class="overlay" hidden></div>
@@ -150,6 +220,12 @@
       <div>Best <span id="best-time">--</span></div>
     </div>
     <div id="crosshair"></div>
+    <div id="super-menu" class="overlay" hidden>
+      <div class="super-slot"><b>Left click</b>Energy wave 33 ki</div>
+      <div class="super-slot soon"><b>Space</b>Feet blast (soon)</div>
+      <div class="super-slot empty"><b>-</b>Empty</div>
+      <div class="super-slot empty"><b>-</b>Empty</div>
+    </div>
     <div id="run-over" class="overlay" hidden>Run over</div>
     <div id="spawn-paused" class="overlay" hidden>Brute spawns: paused</div>
     <div id="ninja-spawn-paused" class="overlay" hidden>Ninja spawns: paused</div>
