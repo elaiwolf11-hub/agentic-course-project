@@ -767,6 +767,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - The user also approved a standing rule in `agents\executor\CLAUDE.md` (build loop step 2): every spec marks each number User or Tuning.
 - Next: a write-checks session for v1.8 (Reading 26), then full verify round 3 on 0bdf21f, after the weekly reset (Monday 2026-12-07 03:00).
 
+## Run 93: spec 006b v1.9, lenient readings (2026-12-07)
+- The tester updated the 006b checks to v1.8 (`006b-v18-checks.md`) and asked two wording questions (`006b-v18-wording.md`): W18-1, do the earlier allowances (5 cm, 0.2 s, 1 s) become guides too; W18-2, is criterion 5's 20 s a hard line.
+- The user: "006 is developed very inefficiently, don't be strict on its result." Both settled the lenient way: W18-1 reading B (every non-User number is a guide), W18-2 reading B (up to about 23 s is fine). Spec 006b v1.9, no game code changed. Round 3's 006b sessions are told to judge by these readings; no extra checks session.
+- After round 3, the builder fixes only what traps the player, crashes the game or breaks a User number; everything else is brought to the user as a proposal to accept.
+
 ## Hand-over: spec 006 for a fresh builder session
 
 The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
