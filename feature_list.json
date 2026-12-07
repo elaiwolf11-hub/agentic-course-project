@@ -142,5 +142,20 @@
       "In a browser that refuses fullscreen or has no Keyboard Lock, see the game still play with no uncaught error",
       "Run the Character-choice logic tests without a browser"
     ]
+  },
+  {
+    "id": "007a-spirit-warrior-moves",
+    "description": "Spirit Warrior's own moves: a left-click combo of up to 5 blows that resets when you stop, a right-click knock-away that pushes an Enemy away (no slash), and a higher jump; the Test Character keeps today's punch, slash and jump.",
+    "spec": "docs/specs/007a-spirit-warrior-moves.md",
+    "steps": [
+      "As Spirit Warrior, click left again and again next to a Brute and read the F3 combo line count 1 to 5, with blow 5 taking more HP",
+      "Stop clicking for a moment and see the combo line go back to 0",
+      "Right-click next to a Ninja and a Brute and see each pushed away, its knocked line yes in flight and no after landing",
+      "Push an Enemy toward a box, a Pillar and the Stage wall and see it stop there",
+      "Right-click straight after a few blows and see the combo line go to 0",
+      "Jump as Spirit Warrior and as the Test Character and compare the F3 feet height peaks",
+      "Open with ?character=test and see the punch, the slash and the jump as before",
+      "Run the combo, knock-away and jump logic tests without a browser"
+    ]
   }
 ]

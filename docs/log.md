@@ -859,3 +859,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** short re-check on b8609de, spec 007a-0 v5: the Ctrl checks under ruling 13, D3, D5, E1-E6, F1, and the 13 old checks after the tester updated its frozen script's resize step per the user's ruling.
 - **Produced:** verdict PASS: 0 FAIL, 0 INCOMPLETE left. Old checks: PASS 106, FAIL 0. Reports copied to `docs/evidence/007a-0-spirit-warrior-1.md` and `-2.md`.
 - **Accepted / rejected:** accepted. One flaky result is noted, not hidden: E4 (no Keyboard Lock API) once moved the Character 0 m on W while 3 scripts ran at once, then passed twice, the second time alone. Next: a PR, after the user's OK to push.
+
+## Run 107: spec 007a v1, Spirit Warrior's combo, knock-away and higher jump (2026-12-07)
+- **Goal:** the second slice of 007: Spirit Warrior's own moves, per the 007 moveset design (sections 4.2, 4.3, 4.6 item 2).
+- **Prompt / spec:** builder session on the merged 007a-0 (`origin/main` 0f1620f); the write-spec skill. A read-only subagent mapped today's punch, slash, Enemy bodies and jump code first.
+- **Produced:** `docs/specs/007a-spirit-warrior-moves.md` v1 (3 behaviours, 9 criteria, 12 readings, all numbers Tuning) and its `feature_list.json` entry. Decided alone: new F3 lines go after every existing line; the Character options default to the Test Character's numbers so the old tests stay untouched; the Stage wall gets an invisible solid extension, since two 4 m jumps from the 13 m Test Course finish reach above the 20 m wall.
+- **Accepted / rejected:** waiting for the user's OK on a question page, with two design questions: how the knock-away finisher differs from a lone knock-away, and how far the Brute is pushed.
