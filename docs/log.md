@@ -853,3 +853,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answers: C4, C5-real-esc, D4 pass (checked by hand in Chrome); the 13 old checks with no result are a frozen script out of date (leave fullscreen before the resize); Ctrl+A must do nothing in the browser while the mouse is captured.
 - **Produced:** spec 007a-0 v5 (rulings 13 and 14). Fix test-first: `KeyboardInput` blocks the browser's own action for Ctrl or Cmd plus a key while the mouse is captured; 3 new tests, one failed before the fix. 359/359 tests, build OK, `init.ps1` smoke test OK (the first try failed in `npm ci` with EPERM while a dev server for the hand check held `node_modules`; passed once it stopped).
 - **Accepted / rejected:** the frozen old-check script is updated by the tester, outside this repo. A short re-check of the Ctrl checks follows in a fresh tester session.
+
+## Run 106: re-check run 2 of 007a-0 is PASS (2026-12-07)
+- **Goal:** close verify run 1 after the user's rulings and the Ctrl+A fix.
+- **Prompt / spec:** short re-check on b8609de, spec 007a-0 v5: the Ctrl checks under ruling 13, D3, D5, E1-E6, F1, and the 13 old checks after the tester updated its frozen script's resize step per the user's ruling.
+- **Produced:** verdict PASS: 0 FAIL, 0 INCOMPLETE left. Old checks: PASS 106, FAIL 0. Reports copied to `docs/evidence/007a-0-spirit-warrior-1.md` and `-2.md`.
+- **Accepted / rejected:** accepted. One flaky result is noted, not hidden: E4 (no Keyboard Lock API) once moved the Character 0 m on W while 3 scripts ran at once, then passed twice, the second time alone. Next: a PR, after the user's OK to push.
