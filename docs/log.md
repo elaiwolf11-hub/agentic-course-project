@@ -1152,3 +1152,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's OK in chat: "Yes, push and open". The PR body follows the pr-evidence template: summary, before and after evidence, and merge danger.
 - **Produced:** branch `feat/007a-4-debug-hooks` pushed, and a PR against `main`.
 - **Accepted / rejected:** accepted. The user merges; the builder never merges.
+
+## Run 007b-1: one-time exception, spec 007b written and built before the user's OK (2026-12-08)
+- **Goal:** the user, asleep, granted a one-time exception on 2026-12-08: write spec 007b and build it overnight without waiting for their spec OK; they review it by playing in the morning and change the spec after. No tester runs tonight. Runs on this branch are numbered 007b-N so they do not clash with the 007a session's run numbers on its own branch.
+- **Prompt / spec:** the task from the 007a builder session, with guardrails (new worktree on `feat/007b-ki-and-supers` from `feat/007a-spirit-warrior-moves`, no tester calls, no push or merge, every number Tuning, 2-3 behaviours). Design source: the 007 moveset design, section 4.
+- **Produced:** spec `docs/specs/007b-ki-and-supers.md` v1, marked DRAFT, and its `feature_list.json` entry. The design's 007b holds 5 behaviours, so this spec is a first slice of 3 (ki bar and refill, ki blast on Q, super menu and energy wave on Ctrl + left click); the feet blast and the faster walk are left for the next slice. A Sonnet subagent mapped the code paths to hook into (input, Combat, HUD, F3, projectiles; read-only).
+- **Accepted / rejected:** accepted as a draft; the user rules on it after playing.
