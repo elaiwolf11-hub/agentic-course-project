@@ -1,5 +1,5 @@
 # 007a: Spirit Warrior's combo, knock-away and higher jump
-Version 2 (2026-12-07): approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
+Version 3 (2026-12-07): the user's rulings on the tester's 13 two-way lines (section "Wording rulings"); reading 12 now says how the build keeps every jump inside the Stage (an edge limit on the Character, not a taller wall). v2: approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.2 (jump), 4.3 (left click, right click, no slashes) and 4.6 item 2. Builds on [007a-0](007a-0-spirit-warrior.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -52,10 +52,26 @@ running"), never a band around the number.
 5. **Knocked lines.** `Brute knocked: yes|no` and `Ninja knocked: yes|no` come at the very end of the F3 panel, each only while that **Enemy** is on the **Stage**. While knocked, an **Enemy** cannot move on its own, attack or throw; a **Ninja** that is running up a wall, grappling or hiding is knocked out of it and falls. A second knock-away during a push starts a new push.
 6. **The finisher** (ruled by the user, 2026-12-07): a knock-away within the combo's reset pause after at least one blow. It pushes about twice as far and hits harder (20 damage) than a knock-away alone, and it ends the chain.
 7. **The Brute** (ruled by the user, 2026-12-07): pushed the same distance as the **Ninja**, alone and as a finisher.
-8. **"Clearly higher"** (criterion 7): a player sees the difference at once; the peak is at least about 1 m above the **Test Character**'s 2.5 m. Both the ground jump and the air jump use **Spirit Warrior**'s height.9. **The knock-away cooldown** also applies when it is a finisher. A right click during the cooldown does nothing and does not end the chain.
+8. **"Clearly higher"** (criterion 7): a player sees the difference at once; the peak is at least about 1 m above the **Test Character**'s 2.5 m. Both the ground jump and the air jump use **Spirit Warrior**'s height.
+9. **The knock-away cooldown** also applies when it is a finisher. A right click during the cooldown does nothing and does not end the chain.
 10. **While pinned** by the **Brute**, neither **Character** can attack, as today.
 11. **Old checks** run on the **Test Character** (`?character=test`) and are judged by the frozen old-check script, as in 007a-0. New F3 lines are added only after the existing ones.
-12. **The Stage wall stops every jump.** From the **Test Course**'s 13 m finish platform, two 4 m jumps reach 21 m, above the drawn 20 m wall. The wall's solid part therefore reaches higher than its drawn top (an invisible extension), so no jump at any height leaves the **Stage**. The drawn wall does not change.
+12. **The Stage wall stops every jump.** From the **Test Course**'s 13 m finish platform, two 4 m jumps reach 21 m, above the drawn 20 m wall. The **Character** is therefore held inside the **Stage** edge at any height (an invisible limit on its own move), so no jump leaves the **Stage**. The drawn wall, the camera and the aim do not change.
+
+## Wording rulings (the user, 2026-12-07, on the tester's write-checks)
+- **W1 Reach:** the 1.5 m punch reach is measured to the **Enemy**'s body (its edge), as today's punch; a **Brute** is in reach from a little farther than a **Ninja**.
+- **W2 Count after blow 5:** the F3 line keeps showing `combo: 5` until the next click (then `combo: 1`) or the reset pause (then `combo: 0`).
+- **W3 Right click at nothing:** any knock-away ends the chain, also one that hits nothing. A right click during the cooldown is no knock-away and ends nothing (reading 9).
+- **W4 Held button:** holding the left button down is one click: one blow.
+- **W5 "Several metres":** 3 m or more.
+- **W6 Finisher distance:** at least 1.5 times the push of a knock-away alone.
+- **W7 Brute and Ninja:** pushed the same distance within measuring error.
+- **W8 Test Character's jump:** the same as before 007 within a few centimetres of F3 `feet height`.
+- **W9 "About 1 m":** **Spirit Warrior**'s peak is 1 m or more above the **Test Character**'s.
+- **W10 Boxes:** a pushed **Enemy** that ends on top of a low box has not passed through it: allowed.
+- **W11 `knocked` back to `no`:** once the **Enemy** has landed and the push is over (not while it still slides).
+- **W12 Click during the wait after blow 5:** remembered; it throws blow 1 when the wait ends.
+- **W13 High places:** every high place is checked on its own, **Pillars** included, not only the 13 m finish platform.
 
 ## Out of scope
 - Ki, the ki blast, the supers, the faster walk (007b) and the dash look (its own slice).
