@@ -829,3 +829,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the tester in write-checks mode on spec 007a-0 v2 (started in Run 97).
 - **Produced:** 44 checks (2 manual) in the tester's folder, and a wording report with 14 spec lines that read two ways (W1-W14). Status PENDING. Nothing was left running.
 - **Accepted / rejected:** accepted. The 14 lines went to the user on one question page in 5 groups, each with a recommended reading. W6 (fullscreen asked only on the capturing click) does not match today's code: every click asks again when fullscreen was refused. If the user picks that reading, the code gets a small fix before the verify round.
+
+## Run 102: user's wording rulings, part 1, and the W6 fix (2026-12-07)
+- **Goal:** settle the tester's 14 two-way lines for 007a-0 before the first verify round.
+- **Prompt / spec:** question page with 5 cards (W1-W14), spec 007a-0 v2.
+- **Produced:** the user agreed with the recommended readings for W1-W11 except W14. W6 (only the capturing click asks for fullscreen) did not match the code, so it is fixed test-first: `FullscreenLock.onGameClick(wasMouseCaptured)`, 2 new tests that failed before the fix. 356/356 tests, build OK, `init.ps1` smoke test OK.
+- **Accepted / rejected:** W14 (are the two Characters' numbers exactly the same) and W12-W13 (console errors; how many choice tests) need a short clarification from the user; asked in chat. The spec's v3 with all rulings comes after that.
