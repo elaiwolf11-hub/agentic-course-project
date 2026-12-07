@@ -31,3 +31,36 @@ export const FINISHER_DISTANCE = 12;
 export const STUN_TIME = 0.5;
 /** Spec 007a-2: how far blow 5 (the last blow) pushes an Enemy, in metres: just out of punch reach. */
 export const LAST_BLOW_PUSH_DISTANCE = 2;
+
+/*
+ * Spec 007b (DRAFT, one-time exception): ki, the ki blast and the energy wave. All Tuning.
+ */
+
+/** The ki bar's maximum; a Run starts full. */
+export const KI_MAX = 100;
+/** Ki per second while charging (C held, standing still on the ground). */
+export const KI_CHARGE_RATE = 35;
+/** Ki per combo blow or knock-away that hits at least one Enemy. */
+export const KI_PER_MELEE_HIT = 5;
+/** Ki per second that comes back by itself. */
+export const KI_PASSIVE_RATE = 2;
+/** Below this flat speed (m/s) on the ground the Character counts as standing still for the charge. */
+export const KI_STILL_SPEED = 0.3;
+
+export const KI_BLAST_COST = 0;
+export const KI_BLAST_DAMAGE = 6;
+export const KI_BLAST_SPEED = 30;
+export const KI_BLAST_COOLDOWN = 0.35;
+/** Metres a ki blast flies before it fades. */
+export const KI_BLAST_RANGE = 40;
+/** The ball's radius, in metres: it hits an Enemy body it passes this close to. */
+export const KI_BLAST_RADIUS = 0.25;
+
+export const WAVE_COST = 33;
+export const WAVE_DAMAGE = 40;
+export const WAVE_RANGE = 60;
+export const WAVE_COOLDOWN = 0.6;
+/** The beam's radius, in metres. */
+export const WAVE_RADIUS = 0.4;
+/** Seconds the beam stays drawn. */
+export const WAVE_SHOW_TIME = 0.4;
