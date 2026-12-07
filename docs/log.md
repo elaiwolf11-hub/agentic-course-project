@@ -865,3 +865,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** builder session on the merged 007a-0 (`origin/main` 0f1620f); the write-spec skill. A read-only subagent mapped today's punch, slash, Enemy bodies and jump code first.
 - **Produced:** `docs/specs/007a-spirit-warrior-moves.md` v1 (3 behaviours, 9 criteria, 12 readings, all numbers Tuning) and its `feature_list.json` entry. Decided alone: new F3 lines go after every existing line; the Character options default to the Test Character's numbers so the old tests stay untouched; the Stage wall gets an invisible solid extension, since two 4 m jumps from the 13 m Test Course finish reach above the 20 m wall.
 - **Accepted / rejected:** waiting for the user's OK on a question page, with two design questions: how the knock-away finisher differs from a lone knock-away, and how far the Brute is pushed.
+
+## Run 108: spec 007a v2, the user's OK and two rulings (2026-12-07)
+- **Goal:** settle spec 007a before write-checks and the build.
+- **Prompt / spec:** question page with 3 cards on spec 007a v1.
+- **Produced:** the user approved the spec as is; the finisher pushes about twice as far and hits harder (20 damage), as recommended; the Brute is pushed the same distance as the Ninja (not the recommended half). Spec 007a v2 holds both rulings.
+- **Accepted / rejected:** accepted. Next: tester write-checks on v2 in a fresh session, and the build on `feat/007a-spirit-warrior-moves` meanwhile.

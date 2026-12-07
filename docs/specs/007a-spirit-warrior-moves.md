@@ -1,5 +1,5 @@
 # 007a: Spirit Warrior's combo, knock-away and higher jump
-Version 1 (2026-12-07): first version.
+Version 2 (2026-12-07): approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.2 (jump), 4.3 (left click, right click, no slashes) and 4.6 item 2. Builds on [007a-0](007a-0-spirit-warrior.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -36,8 +36,8 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 | Knock-away damage | 12 | Tuning |
 | Knock-away cooldown | 1 s | Tuning |
 | Knock-away push distance | about 6 m | Tuning |
-| Finisher push and damage | see reading 6 (question on the spec page) | Tuning |
-| Push on the **Brute** | see reading 7 (question on the spec page) | Tuning |
+| Finisher push distance and damage | about 12 m (twice the knock-away alone), 20 damage | Tuning |
+| Push on the **Brute** | the same as on the **Ninja** | Tuning |
 | **Spirit Warrior**'s jump peak (each jump) | 4 m (the **Test Character**'s: 2.5 m) | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
@@ -50,8 +50,8 @@ running"), never a band around the number.
 3. **Every blow and the knock-away hit every Enemy in reach**, like today's punch, including from on top of the **Brute** (spec 005 item 10).
 4. **`combo: N`** is the number of the last blow thrown in the current chain; `0` means no chain is going. The line sits at the end of the F3 panel, after every line that exists today, and shows for both **Characters**.
 5. **Knocked lines.** `Brute knocked: yes|no` and `Ninja knocked: yes|no` come at the very end of the F3 panel, each only while that **Enemy** is on the **Stage**. While knocked, an **Enemy** cannot move on its own, attack or throw; a **Ninja** that is running up a wall, grappling or hiding is knocked out of it and falls. A second knock-away during a push starts a new push.
-6. **The finisher** (question on the spec page): a knock-away within the combo's reset pause after at least one blow. Recommended: it pushes about twice as far and hits harder (20 damage) than a knock-away alone. The other option: the same push and damage as alone; it only ends the chain.
-7. **The Brute** (question on the spec page). Recommended: pushed half as far as the **Ninja**, since it is big and heavy. The other options: pushed the same as the **Ninja**, or not pushed at all (it only takes the damage).
+6. **The finisher** (ruled by the user, 2026-12-07): a knock-away within the combo's reset pause after at least one blow. It pushes about twice as far and hits harder (20 damage) than a knock-away alone, and it ends the chain.
+7. **The Brute** (ruled by the user, 2026-12-07): pushed the same distance as the **Ninja**, alone and as a finisher.
 8. **"Clearly higher"** (criterion 7): a player sees the difference at once; the peak is at least about 1 m above the **Test Character**'s 2.5 m. Both the ground jump and the air jump use **Spirit Warrior**'s height.9. **The knock-away cooldown** also applies when it is a finisher. A right click during the cooldown does nothing and does not end the chain.
 10. **While pinned** by the **Brute**, neither **Character** can attack, as today.
 11. **Old checks** run on the **Test Character** (`?character=test`) and are judged by the frozen old-check script, as in 007a-0. New F3 lines are added only after the existing ones.
