@@ -811,3 +811,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - 9ac64ed: README names fullscreen, the Keyboard Lock and the switch.
 - **Self-check:** 350/350 tests, build OK, `init.ps1` smoke test OK. In a local preview (no click, so no mouse capture), the health bar read "Spirit Warrior" and "Test Character" with `?character=test`, the F3 lines matched, and the console had no errors. Fullscreen and Ctrl+W were not tried by hand: that needs a real click and mouse capture.
 - **Accepted / rejected:** decided alone: the new F3 lines go last, so the old lines keep their places for the old checks; fullscreen covers the whole page so the HUD stays visible.
+
+## Run 99: Ctrl shortcuts do nothing in the game (2026-12-07)
+- **Goal:** make spec 007a-0 reading 5 hold: under the Keyboard Lock, Ctrl+W reaches the page, and its W started walking forward.
+- **Prompt / spec:** spec 007a-0 v2, reading 5 ("Ctrl+W does nothing in the game").
+- **Produced:** 8f0bafa: a key pressed with Ctrl or Cmd held starts no move, jump or dash; a key already held stays held. Tests: `tests/keyboard-input.test.ts` (4; the two shortcut cases failed before the fix). 354/354 tests, build OK, `init.ps1` smoke test OK.
+- **Accepted / rejected:** decided alone (cheap to undo, and nobody walks with Ctrl held today): the rule covers every movement, jump and dash key, not only W. The tester's update prompt (outside the repo) now names the switch `?character=test`, so the frozen old-check script can use it.
