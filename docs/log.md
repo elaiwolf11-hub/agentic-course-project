@@ -882,7 +882,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** build behaviours 1-3 test-first.
 - **Prompt / spec:** spec 007a v2. The builder wrote the jump, the combo logic and the Combat wiring; an Opus subagent wrote the knock-away push in the Brute's and the Ninja's bodies (`src/sim/enemies/knock.ts`, `knock(direction, distance)` and `knocked`), with its own tests, to a fixed API.
 - **Produced:** per-Character jump height (`SimulationOptions.jumpHeight`, 4 m for Spirit Warrior); the combo and knock-away as plain logic (`spiritMoves.ts`, 13 tests); Combat's `moves` option, `comboCount` and `BruteView.knocked` (7 integration tests); the F3 lines `combo: N`, `Brute knocked`, `Ninja knocked` at the very end (4 tests); simple poses (blows alternate arms, both arms for the knock-away). Decided alone: the Stage edge is a clamp on the Character's move (`keepInsideStage`) instead of a taller wall, because a taller wall would change the camera and aim rays for the Test Character; a new test showed the old wall let Spirit Warrior out (86 m from the centre) before the fix.
-- **Accepted / rejected:** (pending: the subagent's review, self-check and verify).
+- **Accepted / rejected:** accepted after the builder read the subagent's code and the self-check passed (407 tests, build, init.ps1 smoke test). Verify round 1 (run 112) found no FAIL in the 007a checks.
 
 ## Run 111: spec 007a v3 with the wording rulings (2026-12-07)
 - **Goal:** settle the tester's 13 two-way lines before the first verify round.
@@ -893,5 +893,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 112: verify round 1 of 007a (2026-12-07)
 - **Goal:** the first full blind verify of 007a on the final code.
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v3, commit 1a9b591, in a fresh tester session (Opus, low effort), with the old-check, INCOMPLETE and browser-guardrail lines.
-- **Produced:** (pending: the tester's report).
-- **Accepted / rejected:** (pending).
+- **Produced:** verdict FAIL (tester report `007a-spirit-warrior-moves-1.md`, on 55fee32 = 1a9b591 plus a log commit). No 007a check failed; every check with a verdict passed, including the combo, the knock-away push and finisher on the Brute, the higher jump and the edge limit. 16 checks are INCOMPLETE because the tester's kit could not set the scene: the whole Ninja side (it never stood calm at arm's length), the Brute-vs-Ninja push (W7), the 13 m platform, pinned, the Brute's head, and a few more. The FAIL is one old check, 004-36 (spawns paused, a Test Character standing next to the Brute: no Run over within 40 s), in both runs, last passed on b8609de. Four other old checks failed once each and passed in the other run (003-10, 003-12, 003-21, 004-45).
+- **Accepted / rejected:** accepted as the round's result. Next: the old-check report for 004-36, then the user's rulings on it and on the INCOMPLETE checks.
