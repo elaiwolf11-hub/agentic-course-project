@@ -15,12 +15,13 @@ import {
   type Vec3,
 } from "./attacks";
 import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE, SLASH_LAUNCH_HEIGHT } from "./combatConfig";
-import { BruteActor, pinPush, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
+import { BRUTE_TARGET_ID, BruteActor, pinPush, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
 import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
 import {
   bruteGone,
   initialSpawner,
   randomSpawnPoint,
+  spawnClearOf,
   runOverRespawn,
   tickSpawner,
   togglePause,
@@ -28,6 +29,11 @@ import {
 } from "./enemies/spawn";
 import { dealtDamage, initialHealth, isDead, takeDamage, tickHealth, tickRecentDamage, type HealthState } from "./health";
 import { cameraForward, type Vec2 } from "./movement";
+import { NinjaFight, type NinjaView } from "./ninjaFight";
+import { NINJA_TARGET_ID } from "./enemies/ninjaActor";
+import type { ShurikenState } from "./enemies/shuriken";
+import type { CameraView } from "./sight";
+import type { Target } from "./attacks";
 import type { Simulation } from "./simulation";
 
 /** The camera's line of sight through the crosshair. */
@@ -48,6 +54,12 @@ export interface CombatInput {
   /** Camera yaw: the punch goes where the camera faces. */
   readonly yaw: number;
   readonly aim: Aim;
+  /** Spec 006: Insert, erase the Ninja. */
+  readonly eraseNinja?: boolean;
+  /** Spec 006: Home, pause or resume Ninja spawns. */
+  readonly toggleNinjaPause?: boolean;
+  /** Spec 006: the camera as the Ninja's "seen" check uses it (default: the aim, with the game's opening and a 16:9 screen). */
+  readonly view?: CameraView;
 }
 
 export const NO_ACTION: CombatInput = {
@@ -82,6 +94,13 @@ export interface CombatEvents {
   readonly bruteDefeated: boolean;
   readonly runOverStarted: boolean;
   readonly respawned: boolean;
+  /** Spec 006 (present only when they happen). */
+  readonly ninjaSpawned?: boolean;
+  readonly ninjaDefeated?: boolean;
+  readonly ninjaLunged?: boolean;
+  readonly assassinationHit?: boolean;
+  readonly shurikenThrown?: boolean;
+  readonly shurikenHit?: boolean;
 }
 
 const NO_EVENTS: CombatEvents = {
@@ -117,6 +136,10 @@ export interface CombatOptions {
   readonly random?: () => number;
   /** Where the next Brute spawns (default: a random open spot at least 15 m away). */
   readonly pickSpawn?: (random: () => number, player: Vec2) => Vec2;
+  /** Spec 006: a Ninja fights too (the game: yes; default no, so the Brute's own tests meet the Brute alone). */
+  readonly withNinja?: boolean;
+  /** Where the next Ninja spawns (default: a random open spot at least 15 m away). */
+  readonly pickNinjaSpawn?: (random: () => number, player: Vec2) => Vec2;
 }
 
 /** What made a shockwave: a leap or jump landing, the end of a pin, or a leap touching the Character's side. */
@@ -128,6 +151,9 @@ const PIN_EPSILON = 1e-9;
 const AIM_MAX_DISTANCE = 100;
 /** Closer than this to the launch point, the aim point gives no useful direction; fly along the sight line. */
 const MIN_AIM_LENGTH = 0.5;
+/** The camera's vertical opening (render/cameraRig: 70 degrees) and the screen shape when none is given. */
+const DEFAULT_HALF_FOV_Y = (35 * Math.PI) / 180;
+const DEFAULT_ASPECT = 16 / 9;
 
 export class Combat {
   private healthNow: HealthState = initialHealth();
@@ -143,6 +169,7 @@ export class Combat {
   private leapHitDone = false;
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
+  private readonly ninjaFight: NinjaFight | null;
 
   constructor(
     private readonly sim: Simulation,
@@ -150,6 +177,37 @@ export class Combat {
   ) {
     this.random = options.random ?? Math.random;
     this.pickSpawn = options.pickSpawn ?? randomSpawnPoint;
+    this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.actor?.position ?? null) : null;
+  }
+
+  /** Spec 006: the Ninja, or null when there is none. */
+  get ninja(): NinjaView | null {
+    return this.ninjaFight?.view ?? null;
+  }
+
+  get ninjaSpawnPaused(): boolean {
+    return this.ninjaFight?.spawnPaused ?? false;
+  }
+
+  get shurikens(): readonly ShurikenState[] {
+    return this.ninjaFight?.shurikens ?? [];
+  }
+
+  /** Every Enemy body the Character's attacks can reach. */
+  private targets(): Target[] {
+    const list: Target[] = [];
+    if (this.actor) list.push(this.actor.target);
+    const ninja = this.ninjaFight?.target;
+    if (ninja) list.push(ninja);
+    return list;
+  }
+
+  private hitTarget(id: number, damage: number): void {
+    if (id === BRUTE_TARGET_ID) this.hitBrute(damage);
+    if (id === NINJA_TARGET_ID) {
+      this.ninjaFight?.hit(damage);
+      this.healthNow = dealtDamage(this.healthNow);
+    }
   }
 
   get health(): HealthState {
@@ -197,6 +255,8 @@ export class Combat {
     events = { ...events, ...this.attack(input) };
     events = { ...events, ...this.flySlashes(dt) };
     events = { ...events, ...this.stepBrute(dt) };
+    // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
+    if (!isDead(this.healthNow)) events = { ...events, ...this.stepNinja(input, dt) };
     if (this.actor?.defeated) {
       this.removeBrute();
       this.spawner = bruteGone(this.spawner);
@@ -215,6 +275,30 @@ export class Combat {
       this.spawner = bruteGone(this.spawner);
     }
     if (input.togglePause) this.spawner = togglePause(this.spawner, this.actor !== null);
+    this.ninjaFight?.handleKeys(input.eraseNinja === true, input.toggleNinjaPause === true);
+  }
+
+  /** Spec 006: the Ninja's step; its lunge and shurikens land on the Character here. */
+  private stepNinja(input: CombatInput, dt: number): Partial<CombatEvents> {
+    if (!this.ninjaFight) return {};
+    const out = this.ninjaFight.step(input.view ?? this.viewFromAim(input.aim), dt);
+    if (out.damage > 0) this.healthNow = takeDamage(this.healthNow, out.damage);
+    // Pinned under the Brute, the Character takes the damage but is not pushed (the pin's own shockwave throws it).
+    if (out.push && !this.sim.state.pinned) this.sim.knockback(out.push);
+    const events: Partial<CombatEvents> = {};
+    const flags: [keyof CombatEvents, boolean][] = [
+      ["ninjaSpawned", out.spawned],
+      ["ninjaDefeated", out.defeated],
+      ["ninjaLunged", out.lunged],
+      ["assassinationHit", out.assassinationHit],
+      ["shurikenThrown", out.shurikenThrown],
+      ["shurikenHit", out.shurikenHit],
+    ];
+    return flags.reduce((acc, [key, on]) => (on ? { ...acc, [key]: true } : acc), events);
+  }
+
+  private viewFromAim(aim: Aim): CameraView {
+    return { origin: aim.origin, forward: aim.direction, halfFovY: DEFAULT_HALF_FOV_Y, aspect: DEFAULT_ASPECT };
   }
 
   private tickSpawns(dt: number): Partial<CombatEvents> {
@@ -222,7 +306,8 @@ export class Combat {
     this.spawner = state;
     if (!spawnNow) return {};
     const { x, z } = this.sim.state.position;
-    this.actor = new BruteActor(this.sim, this.pickSpawn(this.random, { x, z }));
+    const ninja = this.ninjaFight?.target?.position ?? null;
+    this.actor = new BruteActor(this.sim, spawnClearOf(this.pickSpawn, this.random, { x, z }, ninja));
     this.leapHitDone = false;
     return { bruteSpawned: true };
   }
@@ -234,8 +319,10 @@ export class Combat {
       const punch = tryAttack(this.cooldowns, "punch");
       this.cooldowns = punch.cooldowns;
       if (punch.fired) {
-        const hit = this.actor !== null && punchTargets(this.sim.state.position, cameraForward(input.yaw), [this.actor.target]).length > 0;
-        if (hit) this.hitBrute(PUNCH_DAMAGE);
+        // Spec 006 item 21: the punch hits every Enemy in its reach.
+        const ids = punchTargets(this.sim.state.position, cameraForward(input.yaw), this.targets());
+        for (const id of ids) this.hitTarget(id, PUNCH_DAMAGE);
+        const hit = ids.length > 0;
         events = { punched: true, punchHit: hit };
       }
     }
@@ -259,8 +346,8 @@ export class Combat {
   /** From the Character toward what the crosshair is on: the first obstacle or Enemy along the camera's sight line. */
   private slashDirection(from: Vec3, aim: Aim): Vec3 {
     const wall = this.sim.freeDistance(aim.origin, aim.direction, AIM_MAX_DISTANCE);
-    const enemy = this.actor ? rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, this.actor.target, 0) : null;
-    const distance = Math.min(wall, enemy ?? Infinity);
+    const enemy = Math.min(...this.targets().map((t) => rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, t, 0) ?? Infinity));
+    const distance = Math.min(wall, enemy);
     const point = {
       x: aim.origin.x + aim.direction.x * distance,
       y: aim.origin.y + aim.direction.y * distance,
@@ -272,14 +359,14 @@ export class Combat {
   }
 
   private flySlashes(dt: number): Partial<CombatEvents> {
-    const targets = this.actor ? [this.actor.target] : [];
+    const targets = this.targets();
     const obstacle = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
     let hitAt: Vec3 | null = null;
     const flying: SlashState[] = [];
     for (const slash of this.slashList) {
       const result = stepSlash(slash, dt, targets, obstacle);
-      if (result.hitId !== null && this.actor) {
-        this.hitBrute(SLASH_DAMAGE);
+      if (result.hitId !== null) {
+        this.hitTarget(result.hitId, SLASH_DAMAGE);
         hitAt = result.hitAt;
       }
       if (result.slash) flying.push(result.slash);
@@ -384,5 +471,6 @@ export class Combat {
     this.slashList = [];
     this.removeBrute();
     this.spawner = runOverRespawn(this.spawner);
+    this.ninjaFight?.runOver();
   }
 }

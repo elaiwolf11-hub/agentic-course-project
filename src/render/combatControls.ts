@@ -1,17 +1,21 @@
 /**
  * Spec 004 items 1, 2, 18 and 19: left click punches, right click slashes, Del erases the Brute, End pauses
- * or resumes Brute spawns. Presses are latched so a quick click is never missed between steps.
+ * or resumes Brute spawns. Spec 006 item 20: Insert erases the Ninja, Home pauses or resumes Ninja spawns.
+ * Presses are latched so a quick click is never missed between steps.
  */
 import { NO_ACTION, type Aim, type CombatInput } from "../sim/combat";
 
 const LEFT_BUTTON = 0;
 const RIGHT_BUTTON = 2;
+const TEST_KEYS: ReadonlySet<string> = new Set(["Delete", "End", "Insert", "Home"]);
 
 export class CombatControls {
   private punch = false;
   private slash = false;
   private erase = false;
   private togglePause = false;
+  private eraseNinja = false;
+  private toggleNinjaPause = false;
 
   constructor(canvas: HTMLElement, keys: Window) {
     canvas.addEventListener("mousedown", (event) => {
@@ -26,11 +30,13 @@ export class CombatControls {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.code !== "Delete" && event.code !== "End") return;
+    if (!TEST_KEYS.has(event.code)) return;
     event.preventDefault();
     if (event.repeat) return;
     if (event.code === "Delete") this.erase = true;
-    else this.togglePause = true;
+    else if (event.code === "End") this.togglePause = true;
+    else if (event.code === "Insert") this.eraseNinja = true;
+    else this.toggleNinjaPause = true;
   }
 
   /** Input for one step. Presses are consumed: they count for exactly one step. */
@@ -41,6 +47,8 @@ export class CombatControls {
       slash: this.slash,
       erase: this.erase,
       togglePause: this.togglePause,
+      eraseNinja: this.eraseNinja,
+      toggleNinjaPause: this.toggleNinjaPause,
       yaw,
       aim,
     };
@@ -48,6 +56,8 @@ export class CombatControls {
     this.slash = false;
     this.erase = false;
     this.togglePause = false;
+    this.eraseNinja = false;
+    this.toggleNinjaPause = false;
     return input;
   }
 }

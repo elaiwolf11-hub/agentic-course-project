@@ -79,5 +79,53 @@
       "Make a leaving Brute meet a platform it cannot clear: it stops jumping after about 4 s and stands",
       "Run the leap, shockwave-line, head and knockback logic tests without a browser"
     ]
+  },
+  {
+    "id": "006a-ninja-body",
+    "description": "Ninja part 1: four Pillars of different sizes, drawn shadows, the Ninja's body and HP, spawns, Insert and Home keys, F3 lines",
+    "spec": "docs/specs/006a-ninja-body.md",
+    "steps": [
+      "See four Pillars of different footprints and heights and their shadows on the ground; walk into one and be stopped",
+      "Find the near-black Ninja stickman with a health bar; punch and slash it to 0 HP and see a new one about 5 s later",
+      "Stand a Ninja in a Pillar's shadow and in sun and read 'in shadow' in F3",
+      "Press Insert, then Home and Insert; check the paused label, then Home again; Del and End still act only on the Brute",
+      "Run the shadow and spawn logic tests without a browser; check the frame rate with shadows and both Enemies"
+    ]
+  },
+  {
+    "id": "006b-ninja-hiding",
+    "description": "Ninja part 2: seen by the camera, hiding in shadow, stalking from behind the camera, the 35 HP assassination, and the stalk-on-a-Pillar fix",
+    "spec": "docs/specs/006b-ninja-hiding.md",
+    "steps": [
+      "Turn the camera toward, away from and past a Pillar at the Ninja and read 'seen' in F3",
+      "Wait while its assassination is not ready and see it hide in shadow at least 10 m away",
+      "Stand still facing away: it comes from outside the picture and lunges; 100 HP becomes 65; two lunges at least 8 s apart",
+      "With less than 35 HP, take a lunge and see Run over",
+      "Stand about 8 m from the Pillar at (10, 8) facing away from it: the Ninja does not stay on the Pillar top",
+      "Run the seen, hiding, stalk and assassination logic tests without a browser"
+    ]
+  },
+  {
+    "id": "006c-ninja-shurikens",
+    "description": "Ninja part 3: when seen it keeps 8 to 25 m away and throws shurikens; after 2 s unseen it goes back to hiding",
+    "spec": "docs/specs/006c-ninja-shurikens.md",
+    "steps": [
+      "Keep the Ninja in view: it throws a visible shuriken about once per second; measure its speed and the 8 HP hit",
+      "Run sideways after a throw and see it miss; put a box or Pillar between and see it stop",
+      "Walk toward a throwing Ninja and see it back off to 8 to 25 m",
+      "Turn away for about 2 s and see it stop throwing; punch a hiding Ninja and see it throw at once",
+      "Run the shuriken logic tests without a browser"
+    ]
+  },
+  {
+    "id": "006d-ninja-movement",
+    "description": "Ninja part 4: it runs up box and Pillar faces up to about 12 m and fires a visible grappling hook to tops",
+    "spec": "docs/specs/006d-ninja-movement.md",
+    "steps": [
+      "Make a box or Pillar block the Ninja's way and watch it run up the face and stand on the top",
+      "Give it a long way to go with a top on the way and watch the hook line, the 30 m/s pull and the landing",
+      "Check two hooks start at least about 3 s apart",
+      "Run the wall-run and grapple logic tests without a browser"
+    ]
   }
 ]

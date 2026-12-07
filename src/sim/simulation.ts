@@ -123,6 +123,11 @@ export class Simulation {
     this.enemyColliders.delete(collider.handle);
   }
 
+  /** Spec 006: the collider is an Enemy body (the Ninja only climbs the Stage, never another Enemy). */
+  isEnemyCollider(collider: RAPIER.Collider): boolean {
+    return this.enemyColliders.has(collider.handle);
+  }
+
   /** A hit throws the Character: `push` is its new velocity (m/s) for a short while, whatever keys are held. It ends a dash. */
   knockback(push: Vec3): void {
     this.horizontal = { x: push.x, z: push.z };

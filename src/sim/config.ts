@@ -54,6 +54,24 @@ export const OBSTACLES: readonly ObstacleSpec[] = [
   { x: 30, z: 25, width: 6, depth: 6, height: 3 },
 ];
 
+/**
+ * Spec 006a: tall Pillars on open ground, away from the start, the Test Course corner and the boxes.
+ * Solid like the boxes; their shadows are where the Ninja hides. Each has its own footprint and height,
+ * so each shadow has its own shape.
+ */
+export const PILLARS: readonly ObstacleSpec[] = [
+  { x: 10, z: 8, width: 1.5, depth: 1.5, height: 10 },
+  { x: -12, z: -25, width: 3, depth: 3, height: 7 },
+  { x: 35, z: -5, width: 1, depth: 1, height: 11 },
+  { x: 10, z: 38, width: 4, depth: 2, height: 6 },
+];
+
+/** Spec 006: unit direction from the ground toward the sun. The drawn sun light shines along it (light at 30, 60, 20). */
+export const SUN_DIRECTION = (() => {
+  const length = Math.hypot(30, 60, 20);
+  return { x: 30 / length, y: 60 / length, z: 20 / length } as const;
+})();
+
 /** Where the Character starts, as a point on the ground. */
 export const START_POSITION = { x: 0, z: 0 } as const;
 

@@ -5,6 +5,7 @@ import {
   CONTROLLER_OFFSET,
   MIN_SLIDE_ANGLE,
   OBSTACLES,
+  PILLARS,
   STAGE_HALF_SIZE,
   WALL_HEIGHT,
   WALL_THICKNESS,
@@ -60,7 +61,7 @@ function assertStepMovesNothing(world: RAPIER.World): void {
   });
 }
 
-/** Flat ground, four solid edge walls, the box obstacles, the Test Course platforms, and the Character's capsule. */
+/** Flat ground, four solid edge walls, the box obstacles, the Pillars (spec 006), the Test Course platforms, and the Character's capsule. */
 export function createStageWorld(start: { x: number; y: number; z: number }): StageWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 }); // gravity is applied by the simulation itself
   const edge = STAGE_HALF_SIZE + WALL_THICKNESS;
@@ -74,7 +75,7 @@ export function createStageWorld(start: { x: number; y: number; z: number }): St
   addBox(world, { x: 0, y: wallY, z: wallCentre }, { x: edge, y: wallY, z: wallHalf });
   addBox(world, { x: 0, y: wallY, z: -wallCentre }, { x: edge, y: wallY, z: wallHalf });
 
-  for (const o of [...OBSTACLES, ...COURSE_PLATFORMS]) {
+  for (const o of [...OBSTACLES, ...PILLARS, ...COURSE_PLATFORMS]) {
     addBox(world, { x: o.x, y: o.height / 2, z: o.z }, { x: o.width / 2, y: o.height / 2, z: o.depth / 2 });
   }
 

@@ -117,8 +117,13 @@
         top: 70px;
         right: 8px;
       }
+      #ninja-spawn-paused {
+        top: 100px;
+        right: 8px;
+      }
       #run-over[hidden],
-      #spawn-paused[hidden] {
+      #spawn-paused[hidden],
+      #ninja-spawn-paused[hidden] {
         display: none;
       }
       #hint {
@@ -147,9 +152,10 @@
     <div id="crosshair"></div>
     <div id="run-over" class="overlay" hidden>Run over</div>
     <div id="spawn-paused" class="overlay" hidden>Brute spawns: paused</div>
+    <div id="ninja-spawn-paused" class="overlay" hidden>Ninja spawns: paused</div>
     <div id="hint" class="overlay">
       Click to look around · WASD move · Space jump · Shift dash · Left click punch · Right click slash · Del erase Brute ·
-      End pause Brute spawns · F3 debug panel
+      End pause Brute spawns · Insert erase Ninja · Home pause Ninja spawns · F3 debug panel
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

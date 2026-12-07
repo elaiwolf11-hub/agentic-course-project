@@ -646,72 +646,173 @@ One entry per agent run, written as it happens.
 - **Gate:** 244 of 244 tests pass, `tsc --noEmit` clean.
 - **Accepted / rejected:** not changed, by the user's choice: the step-off known issue, the leap cooldown pausing during a pin, and the "rides along" comments on `moveWithRider` and `carry`.
 
-## Hand-over: spec 005 for a fresh builder session
+## 2026-12-04 · Run 76 · 004 and 005 merged; hand-over to the 006 builder
 
-The builder session that planned 005 has ended because it grew too long. A fresh builder picks up from here, from [spec 005](specs/005-brute-feel.md) and from the tester status file. This section holds what was only said in chat.
+- **Goal:** merge the open PRs on the user's word, then hand 006 to a fresh builder session.
+- **Produced:** PR 4 (004) merged into `main` (784ec40). PR 5 (005) retargeted to `main` and merged (7259107), with its round-4 FAIL and the step-off known issue stated in the PR text. Branch `feat/006-ninja` made from `main`. The hand-over below replaces the 005 one.
+- **Accepted / rejected:** the user merged 005 without a tester PASS, as they decided in run 74.
 
-### Where 005 stands
-- [Spec 005](specs/005-brute-feel.md) v1 is approved by the user, including every builder's call in it. The `feature_list.json` entry `005-brute-feel` exists.
-- The tester's write-checks session for 005 has finished (Run 59). Its checks are hidden from the builder.
-- No build code yet. The only 005 code is `tests/brute-overlap.test.ts`, which holds two `it.fails` tests.
-- Suite: 169 pass plus 2 expected fails (`npm test`).
+## 2026-12-04 · Run 77 · Fresh 006 builder: bearings, a trial port of the night Ninja, the close-slash bug reproduced
 
-### The overlap bug: fix this first
-- **Cause:** Rapier 0.21 refreshes its collision lookup only in `world.step()`. The game calls `world.step()` once, when the Stage is built (`src/sim/world.ts:67`).
-- **How it goes wrong:** every body is then moved with `setTranslation` plus `propagateModifiedBodyPositionsToColliders`, which does not refresh the lookup. Character-controller queries see moving bodies where they were at build time. The **Brute**, created after the build, is never in the lookup at all. Static boxes are fine.
-- **Evidence:** one extra `world.step()` before the drop made the controller see the **Character**. The **Brute** stopped on its head (y about 3.197) and slid off.
-- **Fix:** refresh the lookup once every fixed step, without changing how anything moves. Check in Context7 how to do that in Rapier 0.21. A plain `world.step()` also moves bodies; with only kinematic and fixed bodies that may be harmless, but confirm it.
-- **Done when:** both tests in `tests/brute-overlap.test.ts` pass as plain `it` (change `it.fails` to `it`; do not change what they assert), and the rest of the suite still passes.
+- **Goal:** start 006 from the hand-over below and the review session's notes; check whether the Ninja built during the night run of 2026-12-03 (on a throwaway copy of this repo, branch `night/2026-12-03`) can be brought here, as the user wishes.
+- **Produced:**
+  - `init.ps1` on `feat/006-ninja`: install, 244 of 244 tests, build and smoke test pass.
+  - A trial port in a scratch worktree (not on this branch): the night run's seven 006 code commits, without the 007 moveset commits, apply on top of `main` with one conflict on a comment line in `src/sim/world.ts`. After it, 295 of 295 tests pass and `tsc --noEmit` is clean.
+  - A scratch test reproduces the night tester's close-slash finding: a right-click slash at a **Brute** chasing a **Character** who backs away misses every time at 1.4 to 3.4 m (5 of 5), on `main` and on the port alike; with the **Character** standing still it hits. So it is a bug in `main` since 004, not a 006 regression.
+- **Accepted / rejected:** nothing is committed from the trial; the real port waits for the user's OK on the 006 specs.
 
-### Approved answers to the spec's open questions (also in the spec)
-- **2a:** a leap landing makes the same shockwave as a jump landing.
-- **2b:** before leaping, check the path. Leap only if it is clear and the target is no more than about 4 m up. Otherwise walk, and keep the leap ready.
-- **2c:** the leap lands within about 1 m (measured flat) of where the **Character** stood at take-off.
-- **D:** the **Character** rides along on the **Brute**'s head.
+## 2026-12-04 · Run 78 · The 006 specs, split in four, and the close-slash fix spec
 
-### Next step
-1. Build loop step 1: read `products.md`, this log, `git log` and the tester status file. Run `init.ps1`.
-2. Settle the open question below with the user before planning.
-3. `superpowers:writing-plans` for 005. Build test-first in this order: the overlap fix, the leaving **Brute** fix, the leap, the head, the punch knockback, the box blocking the shockwave.
-4. The pre-tester gate (`/code-review` at high, plus player-side tests for each criterion). Then the user plays the build (see "Working with the user"). Then verify rounds.
+- **Goal:** write the specs from the user's answers to the five planning questions (split the Ninja into four small specs, verify them in order a to d with one PR; skip the grill; the assassination may end the **Run** below 35 HP; four **Pillars** of different sizes; fix the close-range slash first).
+- **Produced:** `docs/specs/004-fix-close-slash.md`, `006a-ninja-body.md`, `006b-ninja-hiding.md`, `006c-ninja-shurikens.md`, `006d-ninja-movement.md` (all v1 drafts, taken from the night draft v1.2 with its readings), and their five entries in `feature_list.json`. New beyond the night draft: varied **Pillar** sizes (006a) and the stalk spot moved off solids (006b items 7 and 8, criterion 5).
+- **Accepted / rejected:** waiting for the user's OK; nothing committed yet.
+- **Update:** the user approved all five as written; committed in 52632f7 with the old single-spec draft removed.
 
-### Open question: can the tester read every 005 number? (ask the user before changing the spec)
-Spec 001 lost a round because the tester could not read a number it had to judge. Spec 005 item 16 only adds the states "leaping" and "noticing" to the F3 panel. Today the panel shows:
-- for the **Character**: speed, feet height, on ground, position x and z;
-- for the **Brute**: HP, position x and z, and state.
+## 2026-12-04 · Run 79 · The close-slash miss does not reproduce in the simulation
 
-It refreshes 20 times a second. Checked against the 005 numbers:
+- **Goal:** find the root cause of the close-range slash miss (spec 004-fix) before writing the failing test.
+- **Produced:** the Run 77 repro was wrong. Its stand-in camera sat 5.5 m behind the **Character**, and after the long backward chase the **Character** stood at the edge wall (z = 49.6), so the camera was outside the wall and the slash flew into the wall. Rebuilt with the game's own camera (`placeCamera`, the crosshair on the camera's centre line, the camera from the step before): every slash hit, 24 of 24, backing away in open ground and against the edge wall, standing, walking toward and strafing, at 1.5 to 3.5 m. So the "reproduced on main" line in spec 004-fix and in Run 77 is wrong.
+- **Still open:** the night tester's browser count (4 of 10 at 2.7 to 3.2 m) and the user's own feel. Two causes that are not in the aim: a right click is ignored unless the mouse is locked to the game, and the 1.5 s slash cooldown has no sign on screen, so a second click within 1.5 s does nothing. Only a browser run can tell which, if any.
+- **Accepted / rejected:** no code change; asked the user how to go on.
 
-| Number | Readable today? |
-|---|---|
-| Landing spot within about 1 m of the take-off spot | Yes: **Brute** x and z when "leaping" ends, **Character** x and z when it starts. |
-| Leap cooldown about 8 s | Yes: time between "leaping" states. |
-| Leap path within about 1 m of the straight line | Yes: **Brute** x and z while "leaping". |
-| Notice time about 1 s | Yes: the **Character** stops falling on the head, then "noticing" starts. |
-| Knockback about 8 m, more lift than the shockwave push | Yes: **Character** position and feet height. |
-| Leap peak about 4 to 5 m | **No.** The panel has no **Brute** height. |
-| Pinned about 0.2 s | **Not directly.** No pinned line; only a frozen **Character** position hints at it. |
-| No overlap beyond about 0.05 m (criterion 1) | **Not fully.** With no **Brute** height, an overlap on top of the **Character** cannot be measured. |
+## 2026-12-04 · Run 80 · The night Ninja brought over; four Pillar sizes; the stalk spot moved off solids
 
-The tester's write-checks report (Run 59) says its world reader tracks both figures frame by frame, so these gaps may not block it. Still, the user should decide.
+- **Goal:** bring the night run's 006 code onto `feat/006-ninja` (the user's call: all of it, without 007), then the two changes the new specs add over the night draft, while a headless browser run checks the close-slash question apart from this branch.
+- **Produced:**
+  - The night run's 006 code commits, cherry-picked from `night/2026-12-03` in order: 220b1db (sim, from 11751ff), 6615b7c (screen, 6204fb0), 12c6adb (review fixes, 562e0b7), 08bac88 (headless check script, 458a9fb), 32a6b02 (e1ac199), 221c7a1 (9c1a8f0), 787e47f (83811cc) and 6090c6a (72fe864). Only their code and tests came over: the night docs (its single 006 spec, `night-decisions.md`, its log lines and screenshots) were left out, so the messages of 32a6b02 and 221c7a1 still name a spec version and a log that are not on this branch. One conflict, on a comment in `src/sim/world.ts`, kept `assertStepMovesNothing` and took the **Pillars** comment. The check script now uses port 4173 (the night copy used 4273).
+  - GLOSSARY: the **Ninja** and **Pillar** terms (801e8d7).
+  - 006a: four **Pillars**, each with its own footprint and height, all at most 11 m, with `tests/pillars.test.ts` (2c7c63d).
+  - 006b items 7 and 8: a stalk spot inside or on a box, **Pillar** or platform moves to the nearest point outside every solid by the **Ninja**'s radius plus 0.3 m (8746c47). A world test failed first: a ready **Ninja** that hooked onto the **Pillar** at (10, 8), with the **Character** standing still 8 m from it and the camera facing away, sat on its top for all 10 s. After the fix it steps off.
+  - `docs/unfinished.md`: the view and shadow reaction rows are gone (006 fills them for the **Ninja**).
+- **Gate:** `init.ps1` passes: install, 300 of 300 tests, build and smoke test. `tsc --noEmit` clean. One full run before it had a single failure, the **Brute**'s slanted-face test in `tests/brute-chase.test.ts` at 5.3 s, over the 5 s test time limit under load; it passed alone twice and in the next full run.
+- **Still open:** the close-slash browser run (spec 004-fix); the pre-tester gate and the tester sessions for 006a to 006d.
 
-Proposed: add a **Brute** height line (feet height, like the **Character**'s) and a "pinned: yes/no" line for the **Character** to item 16. This changes the approved spec, so ask the user first. If they agree, bump the spec version. A fresh write-checks session must then update the checks.
+## 2026-12-04 · Run 81 · The close-slash miss does not reproduce in a browser either
+
+- **Goal:** on the user's word, check the close-slash question (spec 004-fix) in a headless browser while the Ninja work went on.
+- **Produced:** a subagent ran the game at 52632f7 in its own worktree and port, in Playwright's bundled headless Chromium with a fake pointer lock and no sound. Every right-click slash at a **Brute** hit and took 15 HP: 24 of 24 in the final run (12 backing away with S held, 12 standing, 1.6 to 2.9 m, 38 to 58 FPS), 16 of 16 in an earlier run (up to 3.3 m). Also hits with the camera pulled in by a wall, and with the crosshair just past the **Brute**'s head (the slash is 0.3 m wide). Control: two clicks 0.25 s apart took 15 HP, not 30 (3 of 3), so a click inside the 1.5 s cooldown does nothing. Six shots at 11 to 26 FPS (CPU slowed 20×) all hit too.
+- **Likely causes of the night tester's 4 of 10 (not proven):** a click inside the cooldown, more so below about 7.5 FPS, where each frame is capped at 0.1 s and game time runs slower than the clock; a fake pointer lock without the `pointerLockElement` getter, which makes the game ignore every right click; a **Brute** in the air, where the crosshair line passes under it.
+- **Changed:** spec 004-fix's Why section corrected; no game code changed.
+- **Accepted / rejected:** the user's answer to the slash question (option A: "if it hits, drop the fix and go on to the Ninja port") settles it: spec 004-fix is withdrawn and its `feature_list.json` entry removed; the spec file stays as the record.
+
+## 2026-12-04 · Run 82 · Wording answers, specs 006b and 006c v1.1, and the pre-tester code review
+
+- **Goal:** settle the two-way readings the four write-checks sessions (Opus, one per spec 006a to 006d) listed in their wording files, then pass the pre-tester gate (code review at high) before the first verify round.
+- **Wording:** the testers listed 55 two-way lines. The builder settled 50 that change nothing (the game already does them) and brought the user the five that matter. The user's answers: a new **Ninja** is ready to assassinate at once; a shuriken stops at the ground; a lunge on a **Character** with exactly 35 HP ends the **Run** ("if you get hit by 35 HP when you have 35 HP you die"); a hiding **Ninja** picks a new spot when the **Character** comes within about 10 m; 006a re-runs the acceptance checks of 001 to 005.
+- **Changed:** specs 006b and 006c bumped to v1.1 with those answers (09df32f). The shuriken already stopped at the ground (the ground is a solid box); the builder's earlier claim that it flew through was wrong, and a test now guards it. A unit test for exactly 35 HP (c9c9e45), since the browser check may not reach exactly 35. A fresh write-checks session (Opus) updated only the checks behind the changed lines: 006b 51 checks, 006c 34; all four 006 features PENDING.
+- **Code review (high), 6 findings:** two real bugs fixed with failing tests first (d3386f8): a respawning **Brute** could land on the **Ninja** (now both spawns keep 4 m through one helper), and the grappling pull passed 0.77 m into a **Character** standing in its path (it now ends where it touches a body). One finding was not real: a still **Ninja** can act every step (test kept as a guard). Two small fixes (d4d6aa1): shurikens leave from the hand after the step's move, and hide spots check shadow at the **Ninja**'s own height. One conventions finding: this run was not yet logged; this entry fixes it.
+- **Accepted / rejected:** all five answers accepted as given; nothing rejected.
+
+## 2026-12-05 · Run 83 · 006a verify round 1 (first split round), the Brute shadow, spec 005 v1.8
+
+- **Goal:** the first verify round on 006a as a split round (Speed rule 6), with the Sonnet / Opus comparison inside the round, then act on the user's rulings.
+- **Round 1:** 4 sessions on commit 4518c5e, started 08:55, verdict 09:46: about 51 minutes against about 1 h 50 min for a one-session round. Nothing broke in the split (ready file, ports, the lead merging the slice reports). Lead (criteria 1-2) and slice 2 (3-4) on Sonnet took about 28 and 48 minutes; slices 3 (5-6) and 4 (7-8) on Opus at low effort took about 4 and 1 minutes. Slice 2 found the only real defect; slice 4 did not run the 001-005 acceptance checks, which the builder's prompt ("run the automated-test part") may have steered. No cost figures. Verdict FAIL on two lines that read two ways.
+- **The user's rulings:** the **Brute** gets a ground shadow like the other figures (Behaviour item 4, "figures"). Criterion 8's "All tests from 001 to 005 still pass" means the tester's 001-005 acceptance checks too ("I don't see a reason to let an update roll without certain tests"). A **Brute** that stays standing on the **Character**'s head after a step-off is fine: "the brute standing on top of the player is a non issue and both ways work".
+- **Changed:** every stickman now casts a shadow from `createStickman`, so the **Brute** does and no later figure can miss it (5e28623, test first). Spec 005 v1.8: item 2 and criterion 2 no longer judge where the **Brute** ends up after a step-off.
+- **Next:** a short write-checks session on spec 005 v1.8 (criterion 2 only), then verify round 2 on 006a as 6 sessions, two of them running the 001-005 checks.
+- **Accepted / rejected:** all three rulings applied as given.
+
+## 2026-12-05 · Run 84 · 006a verify round 2 and spec 006a v1.1
+
+- **Goal:** the second 006a verify round (7 sessions: a write-checks session for spec 005 v1.8 plus a 6-way split, two slices running the 001-005 acceptance checks), then act on the verdict.
+- **Round 2:** commit bbc3618, 10:19 to 11:13, 54 minutes. FAIL on criterion 2 only: in the "assassinating" state the **Ninja** closed at 15.16 m/s against the **Character**'s 10.80; its ordinary run (11.3) passes. The **Brute** shadow fix passed. No 001-005 check failed, but some were not run or not judged: 004 slash at range and several others ("out of this slice's time"), and the 005 height checks (the tester's world reader miscounts the **Brute**'s parts with shadows drawn). The old checks ran with the **Ninja** erased. The two slices on the old checks set the round's length; the other four took 10 to 25 minutes.
+- **Model comparison (rounds 1 and 2):** no wrong verdict from either model. Opus at low effort was about twice as fast per criteria pair, but cut its own scope twice, gave thinner evidence on sampled checks, and one session edited the tester's check library during the round. The user: "they just weren't directed as well as the sonnets, they need better guardrails". The next tester prompts carry guardrail lines (no budget, never edit check scripts, keep sample sizes, an unrun check is not a PASS).
+- **The user's ruling:** "Yes, the faster closing run is fine for 006a". Spec 006a v1.1: criterion 2 and Reading 3 judge only the ordinary run; the closing run and lunge are judged in 006b.
+- **Open with the user:** a new **Ninja** sometimes appears up to about 1 m above the ground; whether a **Character** under a **Brute** standing on its head must be able to walk out (005 v1.8 wording).
+- **Next:** a write-checks session for the changed 006a lines, then a short re-check of criterion 2 and the old 004/005 checks still owed.
+- **Accepted / rejected:** the ruling applied as given.
+
+## Run 85: 006b, 006c and 006d verified in one parallel round (2026-12-05)
+- **The user's ruling (about 13:10, relayed by the review session):** "Yes, parallel round". 006b, 006c and 006d are verified together, not one after another: their code is already in the build and their checks are written, so one pass shows every failure at once. Cost named to the user: a code fix in one of them means a re-check of the others. The 006a spec's "verified in that order" line now says this.
+- **Round shape:** one build lead for all three features, slices per feature, one write of each feature's verdict, and the old 001-005 checks run once for the round by Haiku runners with one Opus-low judge (the user's 2026-12-05 experiment). Inputs: the executor's `006bcd-verify-1-sessions.md`.
+- 006a re-check 3 is still open (PENDING only because its old-checks slice is still running); the round's build waits until that slice has finished.
+
+## Run 86: the user's rulings on verify round 1 of 006b-d (2026-12-05)
+
+- Question page `agents/executor/question-pages/2026-12-05-006bcd-round1.html`; the user answered "all A" in the builder chat:
+  1A a hiding Ninja stands in shadow (fix: it stood "hiding" on the sunny top of Pillar A after a grapple); 2A it hides until the 8 s cooldown is over (fix: "stalking" within 6.8 s); 3A it stands fully still while hiding (fix: 0.53 m drift); 4A only a lunge shows "assassinating" (spec 006b v1.2, Reading 12); 5A no throwing into a blocked line (spec 006c v1.2, item 1 and criterion 1); 6A fix the one-frame "grappling" right after a lunge.
+- The builder also fixes without a ruling: 006c named tests for four shuriken rules; the testers' Pillar/box probe and the missing outer-wall scene go to a write-checks session.
+- Fixes are built on branch `feat/006-ninja-r1fix` (worktree) while round 1 finishes on `a0ef930`.
+
+## Run 87: the user's answers after the round 1 fixes (2026-12-05)
+
+The fixes for rulings 1A-6A are commits 835a694, 5326d4d, 3c88c67, c13c786, f2c5406 and 771123e (321 tests). The fixer raised two questions and the round's write-checks session listed 10 two-way lines (`006bcd-wording.md`). The user's answers (question page `2026-12-05-006-fixes.html`):
+- 1A: the freeze during "Run over" is fine; the checks skip those 2 s. Spec 006b v1.3 Reading 13.
+- 2B: a new state while it runs to a spot with a clear line: "moving to throw". Spec 006c v1.3 item 1, criterion 1, Reading 9. Code to follow.
+- 3A: all 10 wording picks as proposed. Pick 8 (it may read "throwing" while it runs) is replaced by 2B. Picks 1-4 are 006b Readings 14-17; picks 5, 6, 7, 9 and 10 are 006c Readings 10-13.
+A fresh write-checks session updates the checks for the v1.3 lines.
+
+## Run 88: the user's wording answers on 006b/006c v1.3 (2026-12-06)
+
+The v1.3 write-checks session listed 4 lines that still read two ways (`006bc-v13-wording.md`). The user approved all four picks (question page `2026-12-06-006-v13.html`): 1B timers pause during "Run over" (006b Reading 18); 2A the cooldown counts from the first "assassinating" (006b Reading 19); 3B "fully still" allows settling under about 5 cm (006b Reading 20); 4A a Ninja first seen already blocked gets the same 5 s from that moment (006c Reading 14). Specs bumped to v1.4; a fresh write-checks session updates the checks for these lines.
+Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.05 HP/s, punch pair 10, first punch 0) are test set-up, not code: Insert alone removes the Ninja for 5 s only (Home is needed too), the Brute's hit knocked the Character out of reach between two clicks, and the first click only captures the mouse. Game time matched wall time (1.00) on both a017396 and 7854407.
+
+## Run 89: the user's wording answer on 006b v1.4, and a new way to run old checks (2026-12-06)
+- 006b v1.5: Reading 20's "about 5 cm" allows drift up to about 5.75 cm (the user picked reading A of the tester's v1.4 wording file).
+- Old checks 001-005: the user chose "A plus C". A: the tester freezes the old acceptance checks into one automatic script that runs without an AI session. C: checks that need judgment become a core set of 3-5 per old feature, judged every round; the full judged set runs at milestones. Old checks still run every round.
+
+## Run 90: verify round 2 of 006a-d and the user's rulings (2026-12-06)
+- Round 2 on 0b5eada: 7 sessions (lead, 4 slices, old-check judge, Haiku script runner), about 1 h against round 1's 3 h. 006d's own checks PASS; 006a PENDING (unseen checks only); 006c no own FAIL, unrun F1-F3 and H1 plus unseen checks; 006b FAIL on C1.7, C2.1, C3.6, C3.7 (C3.6 and C3.7 also alone). Old checks: script 114 PASS after the lead's alone re-run of 002-18; core set 005-C5 and 002-16 not shown. Reports `006a-2.md` to `006d-2.md`, `006-2-old.md`.
+- The user's rulings (all A): lunge speed judged over the whole flight (C3.6); one panel row at a state change does not count (C3.7); up to about 0.2 s of seen/sun disagreement at a shadow edge is fine (C1.7); the first about 1 s after arriving in a hiding spot does not count toward the 0.5 m (C2.1); a short re-check of the failed, unrun and unseen checks, then the PR. Spec 006b v1.6, Readings 21-24. No code change.
+
+## Run 91: v1.6 re-judge, spec 006b v1.7 and the seen fix (2026-12-06)
+- The tester updated C1.7, C2.1, C3.6, C3.7 to v1.6 and re-judged round 2's saved runs (`006b-v16-checks.md`): C2.1 PASS (the 0.54 m was the check reading the first "stalking" row as the stay's end); C1.7, C3.6 (reading A of W16-1) and C3.7 still FAIL. Each had failed twice in a row, so the builder stopped and asked.
+- The user approved all 4 proposals: (1) lunge speed over the flight only (Reading 21, W16-1 reading B); (2) "fast" judged over at least about 0.3 s (new Reading 25); (3) the builder checks the code for a one-frame "seen" lag; (4) a shadow edge is any change of the game's own "in shadow" line (Reading 23, W16-2 reading B). Spec 006b v1.7.
+- (3) was real: `NinjaActor.step` judged seen and in shadow before the move while the panel showed the position after it (a lunge or hide that starts unseen and moves into view showed "seen: no" for that step). Fix: seen and in shadow are judged again after the move; the brain still decides from the sense before it. New test in `tests/ninja-world.test.ts` (12 stale steps before, 0 after). 335/335 tests, build OK. Because `src/` changed, the next verify is a full round, not a short re-check.
+
+## Run 92: spec 006b v1.8, only the user's numbers are checked exactly (2026-12-06)
+- The tester updated C1.7, C3.6 and C3.7 to v1.7 (`006b-v17-checks.md`, no wording file). Round 3 was ready, but weekly usage is at 95%, so it waits for the Monday reset.
+- The user's ruling: a number the user did not set should not be held to a band. In 006b only the HP numbers are the user's (35 HP per touching lunge, never more in one hit, 35 HP or less left ends the **Run**); the lunge speed, length and range, the cooldown, the hiding and stalk distances and the 0.5 m were the builder's starting tuning values, yet checked to about ±15%.
+- Spec 006b v1.8: the Numbers table marks each number **User** or **Tuning**; new Reading 26 says tuning numbers are guides, failed only when the behaviour a player would notice is clearly off (the lunge no faster than running, lunges chaining, hiding beside the **Character** or in sun, visible wandering, staying on the **Pillar** top). No game code changed.
+- The user also approved a standing rule in `agents\executor\CLAUDE.md` (build loop step 2): every spec marks each number User or Tuning.
+- Next: a write-checks session for v1.8 (Reading 26), then full verify round 3 on 0bdf21f, after the weekly reset (Monday 2026-12-07 03:00).
+
+## Run 93: spec 006b v1.9, lenient readings (2026-12-07)
+- The tester updated the 006b checks to v1.8 (`006b-v18-checks.md`) and asked two wording questions (`006b-v18-wording.md`): W18-1, do the earlier allowances (5 cm, 0.2 s, 1 s) become guides too; W18-2, is criterion 5's 20 s a hard line.
+- The user: "006 is developed very inefficiently, don't be strict on its result." Both settled the lenient way: W18-1 reading B (every non-User number is a guide), W18-2 reading B (up to about 23 s is fine). Spec 006b v1.9, no game code changed. Round 3's 006b sessions are told to judge by these readings; no extra checks session.
+- After round 3, the builder fixes only what traps the player, crashes the game or breaks a User number; everything else is brought to the user as a proposal to accept.
+
+## Run 94: verify round 3 of 006a-d, the user accepts the remaining failures (2026-12-07)
+- Round 3 on bc30ef9 (7 sessions). Slices: 006d PASS; 006a FAIL (the Ninja sinks up to 0.6 m into a Pillar top while grappling); 006b FAIL (C5.4 moved stalk spot; C3.10/C3.11 wait on cooldown-across-Run-over wording; C3.12 missed lunge not seen); 006c FAIL (B6: one shuriken stopped 5 m above the ground). Old checks: script 114 PASS, core set PASS except 005-C5 not staged.
+- None traps the player, crashes the game or breaks a User number. The user: "Yes, accept all 3". They are accepted as known issues; no fix round. 006 ships as one PR; 007 goes to the new sessions.
+
+## Hand-over: spec 006 for a fresh builder session
+
+The 005 builder session ended after 005 was merged. Every session hands its work to the next in a written hand-over like this one; the next builder starts here, not from chat. This section holds what was only said in chat.
+
+### Where things stand
+- `main` holds 001 to 005. All PRs are merged; no PR is open.
+- **005 leftovers** (not to fix unless the user asks):
+  - Known issue: after a step-off from the 3 m box the **Brute** can stay on the **Character**'s head ([unfinished.md](unfinished.md), Known issues). Likely cause: in `stepOff` all three ways off are blocked, so the move is zero.
+  - Code review findings the user chose to leave: the leap cooldown does not tick during a pin (`holdPin` in `src/sim/combat.ts`); the comments on `moveWithRider` and `Simulation.carry` still say the rider "rides along like on a moving platform", which spec 005 v1.5 item 12 no longer says.
+  - Blocked leaving (005 criterion 11) was never verified by the tester (4 rounds); only unit tests cover it.
+- **006:** the work branch is `feat/006-ninja`, made from `main`, with no commits of its own yet except this hand-over. It has no PR and is not pushed.
+- **Spec 006** is a **draft, not approved**: `docs/specs/006-ninja.md`, still uncommitted (the user said not to commit it before approval). It has 8 open questions with recommended answers, a draft of behaviour and 10 draft acceptance criteria. No `feature_list.json` entry, no tester checks, no code.
+
+### The plan the user saw for 006 (2026-12-04)
+1. The user runs `/grill-with-docs` on the 8 open questions (the executor rules ask for it: several modules). Do not start it yourself; ask.
+2. Fold the answers into the spec, add the `feature_list.json` entry, get the user's OK. Commit the spec as the first commit of the branch.
+3. A fresh Opus tester session writes the checks and the wording file; bring the user its two-way readings.
+4. Build test-first, in this order: pillars and the shadow rule; the Ninja's body, running, spawn keys and F3 lines; the "seen" rule; hiding; assassination; shurikens; wall run, then the grappling hook.
+5. Pre-tester gate (`/code-review` at high, player-side tests per criterion). The user plays the build before any tester call.
+6. Verify rounds, each a fresh tester session (at most 3). Then the PR against `main`.
 
 ### Operational facts
-1. **Branches.** PR 4 (004) is open and not merged. `feat/005-brute-feel` is stacked on `feat/004-combat-brute`. Once PR 4 is merged, the 005 PR must target `main`. Never merge any PR and never push to `main`. 004 is closed: do not change it.
-2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. No dev server in the project folder while a verify round runs.
-3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it. On a turn that another session started, ask the user and wait for their click or word.
+1. **Branches.** Never merge and never push to `main` on your own. The user merged PRs 4 and 5 themselves by asking in chat; that does not carry over to 006.
+2. **The user's play copy.** The user plays from a separate copy of this repo, not from the project folder. It may still run 004 until the user pulls `main` into it. No dev server in the project folder while a verify round runs.
+3. **Starting a tester session.** It can only be started when the user's own message in that turn asked for it.
 4. **Rulings in tester sessions.** A ruling the user gives inside a tester session does not reach the builder. Read the tester status file and the report before assuming a round is open, or what its verdict is.
 5. **Environment traps that cost time before:**
-   - A hook denies the first write of each new file until the facts are stated. State them and retry.
+   - A hook asks for facts (importers, affected functions, the user's instruction) before the first edit of a file. State them and retry.
    - The guard hook blocks any text that names the tester's hidden folders, even a "do not read" sentence. Refer to them only in general words.
    - Copying out of the tester's reports folder with a shell copy is denied. Read the report and write its content again.
-   - Repo files have mixed line endings, mostly CRLF, and must stay UTF-8. Keep each file's own line endings when editing.
+   - Repo files have mixed line endings and must stay UTF-8.
    - In PowerShell 5.1, redirecting stderr makes Vite's chunk-size warning look like a failed build step in `init.ps1`. It is a warning, not a failure.
-6. **Cost.** Cost for 005 (builder and tester, from `/usage`) is not noted yet. Note it after the feature.
+   - `syncCollisionLookup` (`src/sim/world.ts`) runs `world.step()` and throws on a world with gravity or a dynamic body. A shuriken or hook must not be a dynamic Rapier body; move it in the simulation's own code, or change this design first.
+6. **Cost.** The cost of 005 (builder and tester, from `/usage`) was not noted. Note 006's after the feature.
 
 ### Working with the user (the user's own requests in chat)
-1. Ask short questions, also read aloud through INS (see "Asking me a question (also by voice)" in the executor CLAUDE.md). A picture only when the choice is about space (an arc, a distance), and then one small image. This replaces the earlier "one picture per question", which produced a whole page for a one-line question (2026-12-03).
+1. Ask short questions with a voice the user can play (see "Asking me a question (also by voice)" in the executor rules). A picture only when the choice is about space, and then one small image.
 2. The user wants to play the build before a tester call or a PR. Give them a short list of what to look for and how to start it. Do not call the tester until they say so.
-3. Use a fresh agent for each role on each feature, starting from a written hand-over (2026-12-02).
+3. Use a fresh agent for each role on each feature. Each one hands its work to its successor in a written hand-over (2026-12-02, restated 2026-12-04).
 4. Do not ask the user for the exact numbers of a feature that does not exist yet. Put the recommended value in the tuning file; the user plays and adjusts afterwards (2026-12-03).
