@@ -37,7 +37,9 @@ import type { Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
-import { COMBO_BLOWS, LAST_BLOW_PUSH_DISTANCE, STUN_TIME } from "./spiritConfig";
+import { initialKi, stepKi, type KiFired, type KiState } from "./spiritKi";
+import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
+import { COMBO_BLOWS, KI_BLAST_DAMAGE, KI_STILL_SPEED, LAST_BLOW_PUSH_DISTANCE, STUN_TIME, WAVE_DAMAGE } from "./spiritConfig";
 
 /** The camera's line of sight through the crosshair. */
 export interface Aim {
@@ -63,6 +65,15 @@ export interface CombatInput {
   readonly toggleNinjaPause?: boolean;
   /** Spec 006: the camera as the Ninja's "seen" check uses it (default: the aim, with the game's opening and a 16:9 screen). */
   readonly view?: CameraView;
+  /** Spec 007b (DRAFT): Q pressed (ki blast), C held (charge). */
+  readonly kiBlast?: boolean;
+  readonly charge?: boolean;
+  /**
+   * Spec 007b: a left or right click made with Ctrl held (then `punch` and `slash` are false for it). Spirit Warrior:
+   * Ctrl + left click is the energy wave, Ctrl + right click nothing. The Test Character treats them as plain clicks.
+   */
+  readonly ctrlLeft?: boolean;
+  readonly ctrlRight?: boolean;
 }
 
 export const NO_ACTION: CombatInput = {
@@ -108,6 +119,17 @@ export interface CombatEvents {
   readonly blow?: number;
   readonly knockAway?: boolean;
   readonly finisher?: boolean;
+  /** Spec 007b (present only when they happen): a ki blast left the hand, a ki blast hit an Enemy there, a wave fired. */
+  readonly kiBlastFired?: boolean;
+  readonly kiBlastHitAt?: Vec3;
+  readonly wave?: WaveEvent;
+}
+
+/** Spec 007b: the energy wave's beam, from the hand to where it stopped. */
+export interface WaveEvent {
+  readonly from: Vec3;
+  readonly to: Vec3;
+  readonly hit: boolean;
 }
 
 const NO_EVENTS: CombatEvents = {
@@ -199,6 +221,10 @@ export class Combat {
   private spirit: SpiritMovesState = initialSpiritMoves();
   /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
   private lastBlowPushed: readonly number[] = [];
+  /** Spec 007b: Spirit Warrior's ki and the ki blasts in flight. */
+  private kiNow: KiState = initialKi();
+  private kiBlastList: readonly KiBlastState[] = [];
+  private nextKiBlastId = 1;
 
   constructor(
     private readonly sim: Simulation,
@@ -243,6 +269,15 @@ export class Combat {
   /** Spec 007a: blows in the current combo (F3 `combo: N`); always 0 for the Test Character. */
   get comboCount(): number {
     return this.spirit.combo.count;
+  }
+
+  /** Spec 007b: Spirit Warrior's ki bar; null for the Test Character, which has none. */
+  get ki(): KiState | null {
+    return this.moves === "combo-knock" ? this.kiNow : null;
+  }
+
+  get kiBlasts(): readonly KiBlastState[] {
+    return this.kiBlastList;
   }
 
   get health(): HealthState {
@@ -337,6 +372,7 @@ export class Combat {
     events = { ...events, ...this.tickSpawns(dt) };
     events = { ...events, ...this.attack(input, dt) };
     events = { ...events, ...this.flySlashes(dt) };
+    events = { ...events, ...this.flyKiBlasts(dt) };
     events = { ...events, ...this.stepBrute(dt) };
     // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
     if (!isDead(this.healthNow)) events = { ...events, ...this.stepNinja(input, dt) };
@@ -399,7 +435,8 @@ export class Combat {
     if (this.moves === "combo-knock") return this.spiritAttack(input, dt);
     let events: Partial<CombatEvents> = {};
     if (this.sim.state.pinned) return events;
-    if (input.punch) {
+    // Spec 007b: Ctrl changes nothing for the Test Character; a Ctrl click is a plain click.
+    if (input.punch || input.ctrlLeft === true) {
       const punch = tryAttack(this.cooldowns, "punch");
       this.cooldowns = punch.cooldowns;
       if (punch.fired) {
@@ -410,7 +447,7 @@ export class Combat {
         events = { punched: true, punchHit: hit };
       }
     }
-    if (input.slash) {
+    if (input.slash || input.ctrlRight === true) {
       const slash = tryAttack(this.cooldowns, "slash");
       this.cooldowns = slash.cooldowns;
       if (slash.fired) {
@@ -422,13 +459,68 @@ export class Combat {
     return events;
   }
 
-  /** Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned. */
+  /**
+   * Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned.
+   * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
+   */
   private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
     const canAct = !this.sim.state.pinned;
     const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
     this.spirit = state;
     this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
-    return strikes.reduce<Partial<CombatEvents>>((events, strike) => ({ ...events, ...this.spiritStrike(strike, input.yaw) }), {});
+    const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));
+    const meleeHits = struck.filter((e) => e.punchHit === true).length;
+    const kiInput = { charge: input.charge === true, still: this.standingStill(), canAct, blast: input.kiBlast === true, wave: input.ctrlLeft === true, meleeHits };
+    const ki = stepKi(this.kiNow, kiInput, dt);
+    this.kiNow = ki.state;
+    const melee = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
+    return { ...melee, ...this.fireKi(ki.fired, input.aim) };
+  }
+
+  /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
+  private standingStill(): boolean {
+    const { grounded, velocity } = this.sim.state;
+    return grounded && Math.hypot(velocity.x, velocity.z) < KI_STILL_SPEED;
+  }
+
+  /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */
+  private fireKi(fired: KiFired, aim: Aim): Partial<CombatEvents> {
+    if (!fired.blast && !fired.wave) return {};
+    const from = this.launchPoint();
+    const direction = this.slashDirection(from, aim);
+    let events: Partial<CombatEvents> = {};
+    if (fired.blast) {
+      this.kiBlastList = [...this.kiBlastList, launchKiBlast(this.nextKiBlastId++, from, direction)];
+      events = { kiBlastFired: true };
+    }
+    if (fired.wave) {
+      const beam = fireWave(from, direction, this.targets(), this.obstacleDistance());
+      if (beam.hitId !== null) this.hitTarget(beam.hitId, WAVE_DAMAGE);
+      events = { ...events, wave: { from, to: beam.end, hit: beam.hitId !== null } };
+    }
+    return events;
+  }
+
+  private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
+    return (from, direction, max) => this.sim.freeDistance(from, direction, max);
+  }
+
+  private flyKiBlasts(dt: number): Partial<CombatEvents> {
+    if (this.kiBlastList.length === 0) return {};
+    const targets = this.targets();
+    const obstacle = this.obstacleDistance();
+    let hitAt: Vec3 | null = null;
+    const flying: KiBlastState[] = [];
+    for (const blast of this.kiBlastList) {
+      const result = stepKiBlast(blast, dt, targets, obstacle);
+      if (result.hitId !== null) {
+        this.hitTarget(result.hitId, KI_BLAST_DAMAGE);
+        hitAt = result.hitAt;
+      }
+      if (result.blast) flying.push(result.blast);
+    }
+    this.kiBlastList = flying;
+    return hitAt ? { kiBlastHitAt: hitAt } : {};
   }
 
   /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */
@@ -609,6 +701,8 @@ export class Combat {
     this.cooldowns = readyCooldowns();
     this.slashList = [];
     this.spirit = initialSpiritMoves();
+    this.kiNow = initialKi();
+    this.kiBlastList = [];
     this.removeBrute();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();
