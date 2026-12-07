@@ -785,3 +785,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - `CLAUDE.md`: two new rules under "Working with other agent setups": the INCOMPLETE tester verdict, ruled on by the user and written into the spec with a version bump; the hand-over in `.scratch/handover.md`. Every earlier rule is kept (008cb87).
   - `docs/superpowers/specs/2026-12-07-007-moveset-design.md`: the game parts of the design and the tester-verdict spec rules; the inspiration is named only as "a shonen martial-artist power fantasy" (6462879).
 - **Accepted / rejected:** decided alone (cheap to undo, not seen in the game): the public copy leaves out the design's tooling details and names no other game. Checked with a text search that the new files hold no anime names and no personal paths.
+
+## Run 96: spec 007a-0 v1 draft (2026-12-07)
+- **Goal:** write the spec of 007a-0, the first slice of 007 and the pilot of the new builder workflow, and get the user's OK before any build.
+- **Prompt / spec:** the 007 design, sections 4.1, 4.5 and 4.6 item 1 of the public copy; the builder's spec template (behaviours, criteria, User/Tuning numbers, readings).
+- **Produced:** `docs/specs/007a-0-spirit-warrior.md` v1 (3 behaviours, 8 criteria, no new number), its `feature_list.json` entry, and the glossary terms **Spirit Warrior** and **Test Character** (4021c66).
+- **Accepted / rejected:** decided alone (cheap to undo, not seen in the game):
+  - the switch is the address option `?character=test`, not an F3 key: it applies before the first frame and needs no key press, so the frozen old-check script can use it;
+  - the observable difference is the name the health bar already shows, plus F3 lines for the **Character**, fullscreen and the Keyboard Lock;
+  - the draft is committed on the unpushed branch before the OK, as a visible turn of the spec spiral.
+- **Waiting for the user:** the OK on the spec, and the Esc behaviour (reading 4: every key locked except Esc, so one Esc press frees the mouse and leaves fullscreen).
