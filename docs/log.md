@@ -823,3 +823,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the builder's update prompt, run by the user in a fresh tester session: the INCOMPLETE verdict; old checks only from the frozen old-check script; only the 006a-d checks that passed in round 3 (bc30ef9) are frozen, the rest listed as known issues; every old check opens the game with `?character=test`; how a failing old check is reported; the browser guardrails.
 - **Produced:** changes in the tester's own folder (outside this repo). The builder does not read them; the next verify report shows the effect.
 - **Accepted / rejected:** the user confirmed the paste. The verify gate for 007a-0 is open once the write-checks session ends and its wording questions are answered.
+
+## Run 101: tester wrote the 007a-0 checks (2026-12-07)
+- **Goal:** blind checks for spec 007a-0 v2 before the first verify round.
+- **Prompt / spec:** the tester in write-checks mode on spec 007a-0 v2 (started in Run 97).
+- **Produced:** 44 checks (2 manual) in the tester's folder, and a wording report with 14 spec lines that read two ways (W1-W14). Status PENDING. Nothing was left running.
+- **Accepted / rejected:** accepted. The 14 lines went to the user on one question page in 5 groups, each with a recommended reading. W6 (fullscreen asked only on the capturing click) does not match today's code: every click asks again when fullscreen was refused. If the user picks that reading, the code gets a small fix before the verify round.
