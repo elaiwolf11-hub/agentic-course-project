@@ -775,3 +775,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 94: verify round 3 of 006a-d, the user accepts the remaining failures (2026-12-07)
 - Round 3 on bc30ef9 (7 sessions). Slices: 006d PASS; 006a FAIL (the Ninja sinks up to 0.6 m into a Pillar top while grappling); 006b FAIL (C5.4 moved stalk spot; C3.10/C3.11 wait on cooldown-across-Run-over wording; C3.12 missed lunge not seen); 006c FAIL (B6: one shuriken stopped 5 m above the ground). Old checks: script 114 PASS, core set PASS except 005-C5 not staged.
 - None traps the player, crashes the game or breaks a User number. The user: "Yes, accept all 3". They are accepted as known issues; no fix round. 006 ships as one PR; 007 goes to the new sessions.
+
+## Run 95: repo prep for the new builder workflow (2026-12-07)
+- **Goal:** prepare the repo for feature 007 and the new builder setup, before the 007a-0 spec. Branch `feat/007a-0-spirit-warrior` from `origin/main` (006 merged); the tree was clean at `origin/main`, so the commit-before rule was already met.
+- **Prompt / spec:** the approved 007 design (public copy below): hand-over in a git-ignored folder, graded workflow parts in `CLAUDE.md`, public copy of the game parts.
+- **Produced:**
+  - `.gitignore` ignores `.scratch/`, where the hand-over between builder sessions now lives (7c19535).
+  - The "Hand-over" section at the end of this log is removed; the log holds only the course log (4966f78).
+  - `CLAUDE.md`: two new rules under "Working with other agent setups": the INCOMPLETE tester verdict, ruled on by the user and written into the spec with a version bump; the hand-over in `.scratch/handover.md`. Every earlier rule is kept (008cb87).
+  - `docs/superpowers/specs/2026-12-07-007-moveset-design.md`: the game parts of the design and the tester-verdict spec rules; the inspiration is named only as "a shonen martial-artist power fantasy" (6462879).
+- **Accepted / rejected:** decided alone (cheap to undo, not seen in the game): the public copy leaves out the design's tooling details and names no other game. Checked with a text search that the new files hold no anime names and no personal paths.
