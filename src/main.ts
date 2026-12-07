@@ -9,6 +9,7 @@ import { FpsCounter } from "./render/fpsCounter";
 import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
+import { characterDebugLine, chooseCharacter } from "./sim/characters";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
@@ -41,6 +42,7 @@ function requireElement<T extends HTMLElement>(id: string): T {
 }
 
 async function main(): Promise<void> {
+  const characterChoice = chooseCharacter(window.location.search); // spec 007a-0, read once at load
   const canvas = requireElement<HTMLCanvasElement>("app");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; // spec 006 item 5
@@ -66,7 +68,7 @@ async function main(): Promise<void> {
     runOver: requireElement("run-over"),
     spawnPaused: requireElement("spawn-paused"),
     ninjaSpawnPaused: requireElement("ninja-spawn-paused"),
-  });
+  }, characterChoice.name);
 
   const resize = (): void => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -140,6 +142,7 @@ async function main(): Promise<void> {
     debugPanel.tick(now, sim.state, rig.yaw, () => [
       ...combatDebugLines(combat.health, combat.brute, combat.spawnPaused, sim.state.pinned),
       ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
+      characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
     ]);
   };
   requestAnimationFrame(frame);

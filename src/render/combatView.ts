@@ -5,7 +5,6 @@
 import * as THREE from "three";
 import type { Vec3 } from "../sim/attacks";
 import type { Combat, CombatEvents } from "../sim/combat";
-import { CHARACTER_NAME } from "../sim/combatConfig";
 import { BODY_HEIGHT, RUN_SPEED } from "../sim/config";
 import { BruteFigure } from "./bruteFigure";
 import { CombatEffects } from "./combatEffects";
@@ -40,8 +39,9 @@ export class CombatView {
     scene: THREE.Scene,
     private readonly character: Stickman,
     private readonly el: CombatViewElements,
+    characterName: string, // spec 007a-0: Spirit Warrior or the Test Character
   ) {
-    this.hud = new HealthHud(el.health, CHARACTER_NAME);
+    this.hud = new HealthHud(el.health, characterName);
     this.brute = new BruteFigure(scene);
     this.effects = new CombatEffects(scene);
     this.ninja = new NinjaFigure(scene);
