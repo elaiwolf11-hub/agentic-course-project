@@ -906,5 +906,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 114: short re-check 2 of 007a (2026-12-08)
 - **Goal:** close round 1 with the user's rulings (run 113).
 - **Prompt / spec:** `MODE=verify` short re-check on deb862f, spec v4, in a fresh tester session (Opus, low effort): update and rerun old check 004-36 (script outdated), steady and rerun the four flaky old checks, list the delayed checks as DELAYED, plus install, tests, build and smoke.
-- **Produced:** (pending)
-- **Accepted / rejected:** (pending)
+- **Produced:** verdict FAIL, status PENDING (tester report `007a-spirit-warrior-moves-2.md`, on 66e11dd, no `src/` change since 55fee32). Install, 407 unit tests, build and smoke pass. With the updated script, 004-36, 003-10, 003-12 and 003-21 pass. 004-45 still failed once in two runs. New: seven old 004 checks from one long fight (004-11, 004-16, 004-17, 004-18, 004-24, 004-25, 004-38) failed in both runs. In that fight the Brute only chased, jumped and left (`leaving`), never struck, so health stayed 100. That is the same cause as the 004-36 ruling: the Brute gives up behind a Pillar. The tester gave two readings (script outdated, or the game changed) and picked neither. The delayed checks were listed and not run.
+- **Accepted / rejected:** accepted as the result. Next: the user rules on the seven fight checks; a playable 007a build runs on port 4300 for the user to try.
