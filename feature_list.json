@@ -157,5 +157,18 @@
       "Open with ?character=test and see the punch, the slash and the jump as before",
       "Run the combo, knock-away and jump logic tests without a browser"
     ]
+  },
+  {
+    "id": "007a-3-ctrl-moves",
+    "description": "Holding Ctrl no longer stops the Character: W, A, S, D, Space and Shift work with Ctrl held, in either press order, for Spirit Warrior and the Test Character, while the browser shortcuts stay blocked when the mouse is captured.",
+    "spec": "docs/specs/007a-3-ctrl-moves.md",
+    "steps": [
+      "Capture the mouse, hold Ctrl and then W, and see Spirit Warrior run forward as fast as with W alone; the same for A, S and D",
+      "With Ctrl held, press Space and Shift and see the jump and the dash",
+      "Hold W, then press and release Ctrl, and see the Character keep running",
+      "With the mouse captured, press Ctrl+W and Ctrl+A and see the tab stay open, no page text selected and the Run go on",
+      "Open with ?character=test and repeat the steps above",
+      "Run the key handling logic tests without a browser"
+    ]
   }
 ]

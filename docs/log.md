@@ -924,3 +924,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=verify` short re-check on 4c3ef9a plus this log commit, spec v5, in a fresh tester session (Opus, low effort): only the five unit-test count lines (001-27, 002-23, 003-33, 004-40, 005-H1) as ruled, plus install, tests, build and smoke.
 - **Produced:** report `007a-spirit-warrior-moves-4.md` on 9a033f6, verdict PASS. Install, 407/407 tests with no timeout, build and smoke passed in a fresh clone; the five ruled unit-test lines pass; no file under `src/` changed since the full run on 860a3ac.
 - **Accepted / rejected:** accepted. 007a is PASS. Reports 3 (the full round) and 4 (this re-check) are copied into `docs/evidence/`.
+
+## 007a-3: spec v1 (2026-12-08)
+- **Goal:** let the Character move while Ctrl is held (the user's report after playing 007a: Ctrl then W froze Spirit Warrior in place).
+- **Spec:** `docs/specs/007a-3-ctrl-moves.md` v1, approved by the user on 2026-12-08 (relayed by the advisor session). It replaces 007a-0 reading 7 (W8, W9); ruling 13 stays.
+- **Branch:** `feat/007a-3-ctrl-moves` from `origin/main`, built alongside 007a-2 (no overlap: 007a-2 changes enemy stun, 007a-3 changes key handling).
+- **Next:** tester write-checks, then build test-first.
