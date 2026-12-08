@@ -1,4 +1,5 @@
 # 007a-2: Hit stun on Spirit Warrior's combo blows
+Version 2 (2026-12-08): the user's rulings on the tester's 14 wording questions (W1-W14), added as readings 7-20. Spec otherwise unchanged.
 Version 1 (2026-12-08): first version, approved by the user on 2026-12-08 (draft 2: blow 5 ends the chain with a small knockback instead of a stun guard, as the user chose), from the user's request after playing 007a ("regular punches don't stun regular enemies, so it feels weird"; reference: the rush combos of an existing 3D fighting game, for feel only).
 
 Design source: the user's request on 2026-12-08. Builds on [007a](007a-spirit-warrior-moves.md), which listed "a stagger on combo blows" as out of scope.
@@ -39,6 +40,20 @@ running"), never a band around the number.
 4. **What "starts no attack" means:** the **Brute** starts no wind-up, crouch or leap; the **Ninja** throws no shuriken and starts no lunge. A shuriken already in flight keeps flying.
 5. **Blow 5 uses the knock-away's push** with a shorter distance, so it stops at walls, boxes and **Pillars** the same way (007a criterion 4).
 6. **A right click straight after blow 5** is still the finisher (007a), but blow 5 has already pushed the **Enemy** out of reach, so it lands only if the player steps in first. A finisher after blows 1-4 works as in 007a.
+7. **"At once" (W1, ruled by the user 2026-12-08):** `stunned: yes` shows in the same F3 panel update as the blow's HP drop.
+8. **No move while stunned (W2, ruled):** on flat ground the stunned **Enemy**'s position stays exactly the same; the flinch is drawing only.
+9. **Blow 5 and the stun line (W3, ruled):** at blow 5 `stunned` may show `yes` for a moment, then `no` as the push starts.
+10. **The 1 s after the last blow (W4, ruled):** counted from the moment the last blow lands (not the click), and it is 1 s or less.
+11. **Fights again (W5, ruled):** when `stunned` turns `no`, the **Enemy** moves or starts an attack at once.
+12. **Blow 5's push length (W6, ruled):** any push a player can clearly tell is shorter than the knock-away (the number is Tuning).
+13. **"Just out of punch reach" (W7, ruled):** any distance beyond punch reach.
+14. **Blow 5's path (W8, ruled):** the **Enemy** may leave the ground in a small arc, like the knock-away.
+15. **Knock-away on a stunned Enemy (W9, ruled):** after blows 1 to 4, a right click is the 007a finisher with its long push.
+16. **Stunned in the air (W10, ruled):** a stunned **Ninja** in the air drops straight down; it keeps no sideways speed.
+17. **"No gap" (W11, ruled):** not a single F3 panel update shows `stunned: no` between blow 1 and blow 5.
+18. **The stunned lines for both Characters (W12, ruled):** the lines show for every **Character**; with the **Test Character** they always say `no`.
+19. **The steady pace (W13, ruled):** the stun has to hold at about 3 clicks a second only.
+20. **"Starts no attack" lists examples (W14, ruled):** a stunned **Enemy** starts no action of its own at all; reading 4's list gives examples, not the full set.
 
 ## Out of scope
 - Stun from the ki blast and the energy wave (007b).
