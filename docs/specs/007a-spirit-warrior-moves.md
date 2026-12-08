@@ -1,5 +1,5 @@
 # 007a: Spirit Warrior's combo, knock-away and higher jump
-Version 3 (2026-12-07): the user's rulings on the tester's 13 two-way lines (section "Wording rulings"); reading 12 now says how the build keeps every jump inside the Stage (an edge limit on the Character, not a taller wall). v2: approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
+Version 4 (2026-12-08): the user delayed the checks the tester could not set up (section "Delayed checks"), until the tester has cheats to set those scenes. v3 (2026-12-07): the user's rulings on the tester's 13 two-way lines (section "Wording rulings"); reading 12 now says how the build keeps every jump inside the Stage (an edge limit on the Character, not a taller wall). v2: approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.2 (jump), 4.3 (left click, right click, no slashes) and 4.6 item 2. Builds on [007a-0](007a-0-spirit-warrior.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -72,6 +72,11 @@ running"), never a band around the number.
 - **W11 `knocked` back to `no`:** once the **Enemy** has landed and the push is over (not while it still slides).
 - **W12 Click during the wait after blow 5:** remembered; it throws blow 1 when the wait ends.
 - **W13 High places:** every high place is checked on its own, **Pillars** included, not only the 13 m finish platform.
+
+## Delayed checks (the user, 2026-12-08, after verify round 1)
+In round 1 the tester could not set up these scenes, so the checks were never run. They are delayed, not passed or failed: they are checked again once the tester has cheats that set these scenes (planned as their own slice). Until then they do not count toward this slice's verdict.
+- **The Ninja side** of criteria 1, 3 and 5 (blows, knock-away and finisher on a **Ninja**), the **Ninja** knocked out of its wall-run, grapple or hiding, and W7 (**Brute** and **Ninja** pushed the same distance). In play the **Ninja** keeps 8 to 25 m away and comes close only to lunge, so the tester never had it in reach.
+- **The Brute checks run only in part:** all 5 blows landing on a **Brute** in one chain, the **Test Character**'s right click at point blank, and a second knock-away while the **Enemy** still flies.
 
 ## Out of scope
 - Ki, the ki blast, the supers, the faster walk (007b) and the dash look (its own slice).
