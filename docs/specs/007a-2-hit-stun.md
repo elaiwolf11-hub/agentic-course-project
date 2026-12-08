@@ -1,4 +1,5 @@
 # 007a-2: Hit stun on Spirit Warrior's combo blows
+Version 3 (2026-12-08): the user's rulings on the 4 INCOMPLETE items of verify round 1 (I1-I4), added as readings 21-24. Spec otherwise unchanged.
 Version 2 (2026-12-08): the user's rulings on the tester's 14 wording questions (W1-W14), added as readings 7-20. Spec otherwise unchanged.
 Version 1 (2026-12-08): first version, approved by the user on 2026-12-08 (draft 2: blow 5 ends the chain with a small knockback instead of a stun guard, as the user chose), from the user's request after playing 007a ("regular punches don't stun regular enemies, so it feels weird"; reference: the rush combos of an existing 3D fighting game, for feel only).
 
@@ -54,6 +55,10 @@ running"), never a band around the number.
 18. **The stunned lines for both Characters (W12, ruled):** the lines show for every **Character**; with the **Test Character** they always say `no`.
 19. **The steady pace (W13, ruled):** the stun has to hold at about 3 clicks a second only.
 20. **"Starts no attack" lists examples (W14, ruled):** a stunned **Enemy** starts no action of its own at all; reading 4's list gives examples, not the full set.
+21. **A lunge hit and the `throwing` label in the stun's first F3 update (I1, verify 1, ruled by the user 2026-12-08: Pass):** a **Ninja** lunge that hits in the same F3 panel update as `stunned: yes` landed before the stun. The state label `throwing` during a stun is the **Ninja**'s plan only; no shuriken leaves while it is stunned. Neither counts as an action while stunned (reading 20).
+22. **The lunge's slide back (I2, verify 1, ruled: Pass):** a **Ninja** lunge that slides **Spirit Warrior** about 2 m back as blow 1 lands is 007a behaviour and is fine. To check a chain on a **Ninja**, the player steps back in after the slide.
+23. **A Ninja stunned in the air (I3, verify 1, ruled: Pass):** passes on the automated tests (a stunned **Ninja** lets go of a wall and of its hook and falls); no in-game sighting is needed.
+24. **Untested moments (I4, verify 1, ruled: Retry):** a blow that misses, stepping in after blow 5, and the **Test Character**'s punch at arm's length are checked again in the game in the re-check.
 
 ## Out of scope
 - Stun from the ki blast and the energy wave (007b).
