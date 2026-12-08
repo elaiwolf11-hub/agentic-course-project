@@ -160,11 +160,11 @@
   },
   {
     "id": "007a-3-ctrl-moves",
-    "description": "Holding Ctrl no longer stops the Character: W, A, S, D, Space and Shift work with Ctrl held, in either press order, for Spirit Warrior and the Test Character, while the browser shortcuts stay blocked when the mouse is captured.",
+    "description": "Holding Ctrl no longer stops the Character: W, A, S, D and Shift work with Ctrl held (Ctrl+Space stays free for a super attack slot), in either press order, for Spirit Warrior and the Test Character, while the browser shortcuts stay blocked when the mouse is captured.",
     "spec": "docs/specs/007a-3-ctrl-moves.md",
     "steps": [
       "Capture the mouse, hold Ctrl and then W, and see Spirit Warrior run forward as fast as with W alone; the same for A, S and D",
-      "With Ctrl held, press Space and Shift and see the jump and the dash",
+      "With Ctrl held, press Shift and see the dash, then press Space on the ground and in the air and see no jump",
       "Hold W, then press and release Ctrl, and see the Character keep running",
       "With the mouse captured, press Ctrl+W and Ctrl+A and see the tab stay open, no page text selected and the Run go on",
       "Open with ?character=test and repeat the steps above",
