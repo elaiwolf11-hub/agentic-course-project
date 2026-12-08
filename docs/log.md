@@ -925,3 +925,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** report `007a-spirit-warrior-moves-4.md` on 9a033f6, verdict PASS. Install, 407/407 tests with no timeout, build and smoke passed in a fresh clone; the five ruled unit-test lines pass; no file under `src/` changed since the full run on 860a3ac.
 - **Accepted / rejected:** accepted. 007a is PASS. Reports 3 (the full round) and 4 (this re-check) are copied into `docs/evidence/`.
 - **PR (the user approved the push, 2026-12-08):** branch pushed and PR #8 opened against `main`, body from the `pr-evidence` template. Not merged.
+
+
+## Run 117: tester write-checks for 007a-2 (2026-12-08)
+- **Goal:** the blind tester writes its checks for spec 007a-2 v1 (hit stun) while the build runs.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-2-hit-stun`, spec v1 (approved by the user as a draft on 2026-12-08, committed in a141830), in a fresh tester session (Opus), with the wording-file line.
+- **Setup note:** the build runs in its own worktree on `feat/007a-2-hit-stun` (branched from `origin/main` at 56bf243, with the 007a PR log line cherry-picked). In the main checkout `npm ci` could not replace `node_modules` while two Vite servers held a native module open, so the build uses a separate install; init.ps1 passed there (407 tests, build, smoke).
