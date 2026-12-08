@@ -2,7 +2,7 @@
 
 > **DRAFT, built under a one-time exception, not OK'd by the user.** The user allowed this spec to be written and built on 2026-12-08 before their OK; they will review it by playing and change it after. Every number is Tuning. No tester checks exist for it yet.
 
-Version 2 (2026-12-08, during the build): reading 2 says how "standing still" is measured (the Character has come to a stop, not only "no key held"), and reading 9 says the Ctrl click is read on the click itself. v1: first version.
+Version 3 (2026-12-08, after the build): the super menu gets the look the user approved (reading 11): a small list in the bottom-left corner, one slanted bar per slot with the real input on a round badge. It replaces the plain box. v2 (2026-12-08, during the build): reading 2 says how "standing still" is measured (the Character has come to a stop, not only "no key held"), and reading 9 says the Ctrl click is read on the click itself. v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.3 (Q, Ctrl), 4.4 (ki) and 4.6 item 3. Builds on [007a](007a-spirit-warrior-moves.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -15,7 +15,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 ## Behaviour
 1. **The ki bar.** **Spirit Warrior** starts a **Run** with a full ki bar, drawn under the health bar. Standing still on the ground while holding C fills it fast; each combo blow or knock-away that hits an **Enemy** adds a little; and it also fills slowly by itself, slower than fighting.
 2. **The ki blast (Q).** **Spirit Warrior** presses Q: a small ball of ki flies straight toward the aim, hits the first **Enemy** in its path for a little damage, and is stopped by the Stage wall, a box, a **Pillar** or the ground. It costs no ki.
-3. **The super menu and the energy wave (Ctrl + left click).** While Ctrl is held, a small super menu shows 4 slots: the energy wave on the left button, the feet blast on Space (not built yet), and two empty slots. Ctrl + left click fires the energy wave: a fast beam along the aim that hits the first **Enemy** in its path hard, stopped by the same things as the ki blast. It costs about a third of the ki bar; with too little ki nothing fires and the ki stays as it was. While Ctrl is held, the left button throws no combo blow.
+3. **The super menu and the energy wave (Ctrl + left click).** While Ctrl is held, a small super menu in the bottom-left corner lists 4 slots, one under the other: the energy wave on the left button, the feet blast on Space (not built yet), and two empty slots. Ctrl + left click fires the energy wave: a fast beam along the aim that hits the first **Enemy** in its path hard, stopped by the same things as the ki blast. It costs about a third of the ki bar; with too little ki nothing fires and the ki stays as it was. While Ctrl is held, the left button throws no combo blow.
 
 ## Acceptance criteria
 1. As **Spirit Warrior**, a new **Run** starts with the F3 line `ki: 100 / 100`, and a ki bar under the health bar is full.
@@ -60,9 +60,10 @@ running"), never a band around the number.
 8. **Old checks** run on the **Test Character** (`?character=test`) and are judged by the frozen old-check script, as in 007a.
 9. **A Ctrl click** is a click made with Ctrl down at the moment of the click; releasing Ctrl a moment later does not turn it into a combo blow. For the **Test Character** a Ctrl click is a plain click (it punches or slashes, as before 007).
 10. **The HUD:** for **Spirit Warrior** only, the FPS box and the F3 panel sit a little lower, to make room for the ki bar; for the **Test Character** nothing on screen moves.
+11. **The super menu's look** (approved by the user on 2026-12-08): a small vertical list in the bottom-left corner, above the hint line, with no header. Each slot is one row: a dark, see-through bar with a slanted right end, the move's name in white and its ki cost in ki blue near the right end. At the bar's left end sits a round, dark badge with a thin ki-blue ring that shows the real input: a small mouse with its left button lit for the energy wave, and a pill with the word "space" for the feet blast. The feet blast row is greyed and says "soon" (no cost yet). The two empty rows are faded, with a grey ring, an empty badge and the name "Empty"; their keys are not decided. Sizes (about 22 px per row, about a quarter of the screen wide) are Tuning. Flat drawing only: rings and fills, no copied game art.
 
 ## Out of scope
 - The feet blast (Ctrl+Space) and the faster walk: the next slice.
 - The dash look (its own slice) and the Alt ultimate menu.
-- New art: the blast is a simple glowing ball, the wave a simple glowing beam, the menu a plain on-screen box.
+- New art: the blast is a simple glowing ball, the wave a simple glowing beam, the menu flat bars and badges (reading 11), no images.
 - **Enemy** reactions to the blast and the wave other than losing HP (no push, no stagger).
