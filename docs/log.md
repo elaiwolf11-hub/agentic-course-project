@@ -936,3 +936,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** `KeyboardInput` no longer drops W, A, S, D, Space or Shift when Ctrl (or Cmd) is down; while the mouse is captured, Ctrl shortcuts are still blocked in the browser, now with one `preventDefault` per key press. Test-first: the two unit tests that asserted 007a-0 reading 7 (Ctrl+key does not move) are replaced by six tests for criteria 1-4, because the approved 007a-3 spec replaces that reading.
 - **Decided alone:** Cmd is treated like Ctrl (cheap to undo; no Mac player in scope). The smoke test ran by hand on a free port, because `init.ps1` uses port 4173, which other sessions may hold.
 - **Self-check:** 411/411 tests, build, and the smoke test (HTTP 200, canvas and frame-rate readout) passed.
+
+## 007a-3: tester write-checks (2026-12-08)
+- **Goal:** the blind tester writes its checks for spec 007a-3 v1.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-3-ctrl-moves`, spec v1 (d98a994), in a fresh tester session (Opus) started by the advisor session, with the wording-file line and the guardrails.
+- **Produced:** 68 checks, status PENDING, and a wording file with 10 two-way lines (W1-W10). Sent to the user on a question page; the builder's picks match what the code does.
