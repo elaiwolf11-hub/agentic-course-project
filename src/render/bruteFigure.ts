@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { Vec3 } from "../sim/attacks";
 import type { BruteView } from "../sim/combat";
 import { BRUTE } from "../sim/enemies/bruteTuning";
-import { createStickman, poseCrouch, posePunch, posePunchUp, poseReachUpWindUp, poseWalk, poseWindUp, type Stickman } from "./stickman";
+import { createStickman, poseCrouch, poseFlinch, posePunch, posePunchUp, poseReachUpWindUp, poseWalk, poseWindUp, type Stickman } from "./stickman";
 
 const BAR_WIDTH = 1.6;
 const BAR_HEIGHT = 0.18;
@@ -70,7 +70,7 @@ export class BruteFigure {
       from.y + (brute.position.y - from.y) * alpha - sink,
       from.z + (brute.position.z - from.z) * alpha,
     );
-    g.rotation.y = Math.atan2(-(player.x - g.position.x), -(player.z - g.position.z));
+    g.rotation.set(0, Math.atan2(-(player.x - g.position.x), -(player.z - g.position.z)), 0);
     this.pose(brute, dt);
     this.barFill.scale.x = Math.max(0.0001, brute.hp / brute.maxHp);
     // The bar always faces the camera: undo the body's turn, then take the camera's.
@@ -84,7 +84,8 @@ export class BruteFigure {
     this.strikeShow = Math.max(0, this.strikeShow - dt);
     const speed = dt > 0 ? moved / dt : 0;
     poseWalk(this.figure, this.walkPhase, Math.min(1, speed / BRUTE.speed));
-    if (brute.state === "winding up") poseWindUp(this.figure, brute.windUp);
+    if (brute.stunned) poseFlinch(this.figure);
+    else if (brute.state === "winding up") poseWindUp(this.figure, brute.windUp);
     else if (brute.state === "noticing") poseReachUpWindUp(this.figure, brute.windUp, BRUTE.height);
     else if (this.strikeShow > 0 && this.strikeUp) posePunchUp(this.figure);
     else if (this.strikeShow > 0) posePunch(this.figure, 1);

@@ -153,3 +153,20 @@ export function posePush(figure: Stickman): void {
 export function posePunchUp(figure: Stickman): void {
   figure.rightArm.rotation.x = Math.PI;
 }
+
+/** Spec 007a-2: how far a stunned figure leans back (radians) and how far its arms fly out to the sides. */
+const FLINCH_LEAN = 0.3;
+const FLINCH_ARM_SPREAD = 0.6;
+const FLINCH_ARM_BACK = -0.25;
+
+/**
+ * Spec 007a-2 behaviour 1: the small flinch of a stunned Enemy: leaning back, arms thrown out. Call after the figure
+ * is placed and turned with `rotation.set(0, yaw, 0)`, so the lean never piles up from frame to frame.
+ */
+export function poseFlinch(figure: Stickman): void {
+  figure.group.rotateX(FLINCH_LEAN);
+  figure.leftArm.rotation.set(FLINCH_ARM_BACK, 0, -FLINCH_ARM_SPREAD);
+  figure.rightArm.rotation.set(FLINCH_ARM_BACK, 0, FLINCH_ARM_SPREAD);
+  figure.leftLeg.rotation.x = 0;
+  figure.rightLeg.rotation.x = 0;
+}
