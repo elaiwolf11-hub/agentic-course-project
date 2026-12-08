@@ -947,3 +947,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Build (test first):** the criterion 2 test now expects no jump on Ctrl+Space and a dash on Ctrl+Shift; a new test keeps the jump for a Space pressed before Ctrl. It failed before the code change, then passed.
 - **Self-check:** 412/412 tests, build, and the smoke test by hand on a free port (HTTP 200, canvas and frame-rate readout).
 - **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v2 (write-checks), then the first full verify round.
+
+## 007a-3: tester write-checks update for spec v2 (2026-12-08)
+- **Goal:** the blind tester updates its checks for spec v2 (the W1-W10 rulings and the Ctrl+Space change).
+- **Prompt / spec:** `MODE=write-checks` for spec v2 (2fc01ac), in a fresh tester session (Opus) started by the advisor session, with the guardrails.
+- **Produced:** 81 checks, status PENDING, a clean kit dry run, and 3 new two-way lines (W11-W13: Ctrl + left click today, letting go of Ctrl while Space is held, and the slow-down to a stop). Sent to the user on a question page; verify round 1 waits for the rulings.
