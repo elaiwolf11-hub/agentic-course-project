@@ -952,3 +952,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** the blind tester updates its checks for spec v2 (the W1-W10 rulings and the Ctrl+Space change).
 - **Prompt / spec:** `MODE=write-checks` for spec v2 (2fc01ac), in a fresh tester session (Opus) started by the advisor session, with the guardrails.
 - **Produced:** 81 checks, status PENDING, a clean kit dry run, and 3 new two-way lines (W11-W13: Ctrl + left click today, letting go of Ctrl while Space is held, and the slow-down to a stop). Sent to the user on a question page; verify round 1 waits for the rulings.
+
+## 007a-3: wording rulings W11-W13 and spec v3 (2026-12-08)
+- **Rulings (the user, on a question page):** W11: Ctrl + left click is kept for 007b, like Ctrl+Space, so it does not punch today (the builder had suggested a normal punch). W12: a Space pressed while Ctrl is held is the super attack slot; releasing Ctrl while Space is still down does not turn it into a jump. W13: "the same in every way" also covers the slow-down to a stop. Written into spec v3 (0be4084) as readings 14-16; behaviour 1, criterion 2, readings 1 and 6 and the feature_list steps changed for Ctrl + left click.
+- **Decided alone:** Ctrl + right click was not ruled and still slashes (reading 14), as today; Cmd + left click is treated like Ctrl + left click, as for Space.
+- **Build (test first, 95e5bc0):** new `tests/combat-controls.test.ts` (Ctrl + left click gives no punch, plain left click punches, Ctrl + right click slashes, Ctrl+Delete erases); the Ctrl + left click test failed before the code change, then passed. A keyboard test for reading 15 passed with no code change.
+- **Self-check:** 417/417 tests, build, and the smoke test by hand on a free port (HTTP 200).
+- **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v3 (write-checks), then the first full verify round.
