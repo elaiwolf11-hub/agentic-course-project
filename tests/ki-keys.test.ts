@@ -15,7 +15,7 @@ function fakeWindow() {
 }
 
 describe("ki keys", () => {
-  it("Q is one ki blast per press; a held key's repeats and Ctrl+Q fire nothing", () => {
+  it("Q is one ki blast per press, also with Ctrl held (spec v4 reading 6); a held key's repeats fire nothing", () => {
     const { window, fire } = fakeWindow();
     const keys = new KiKeys(window);
     fire("keydown", { code: "KeyQ" });
@@ -24,7 +24,7 @@ describe("ki keys", () => {
     fire("keydown", { code: "KeyQ", repeat: true });
     expect(keys.read().kiBlast).toBe(false);
     fire("keydown", { code: "KeyQ", ctrlKey: true });
-    expect(keys.read().kiBlast).toBe(false);
+    expect(keys.read().kiBlast).toBe(true);
   });
 
   it("C charges while held, until it is released or the window loses focus", () => {

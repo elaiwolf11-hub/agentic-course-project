@@ -462,10 +462,11 @@ export class Combat {
   /**
    * Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned.
    * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
+   * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal knock-away.
    */
   private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
     const canAct = !this.sim.state.pinned;
-    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
+    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash || input.ctrlRight === true, canAct }, dt);
     this.spirit = state;
     this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
     const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));

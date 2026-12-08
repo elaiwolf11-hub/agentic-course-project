@@ -33,7 +33,8 @@ export class KiKeys {
     // A missed Ctrl key-up (focus lost mid-press) is corrected by the next key.
     this.ctrlHeld = event.ctrlKey;
     if (event.code === "KeyC") this.chargeHeld = true;
-    if (event.code === "KeyQ" && !event.repeat && !event.ctrlKey && !event.metaKey) this.blastPressed = true;
+    // Spec 007b v4 reading 6: Q has no super in its slot, so Ctrl + Q is the normal ki blast.
+    if (event.code === "KeyQ" && !event.repeat) this.blastPressed = true;
   }
 
   private onKeyUp(event: KeyboardEvent): void {
