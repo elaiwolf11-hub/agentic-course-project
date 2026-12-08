@@ -24,6 +24,8 @@ export interface NinjaView {
   readonly seen: boolean;
   readonly inShadow: boolean;
   readonly hookLine: HookLine | null;
+  /** Spec 007a reading 5: pushed by the knock-away (F3 `Ninja knocked: yes|no`). */
+  readonly knocked?: boolean;
 }
 
 /** What the Ninja did to the Character this step, for Combat to apply, and what happened, for the screen. */
@@ -78,6 +80,7 @@ export class NinjaFight {
       seen: a.seen,
       inShadow: a.inShadow,
       hookLine: a.hookLine,
+      knocked: a.knocked,
     };
   }
 
@@ -105,6 +108,11 @@ export class NinjaFight {
 
   hit(damage: number): void {
     this.actor?.takeDamage(damage);
+  }
+
+  /** Spec 007a: the knock-away pushes the Ninja `distance` m along `direction` (flat unit vector); no Ninja, no-op. */
+  knock(direction: Vec2, distance: number): void {
+    this.actor?.knock(direction, distance);
   }
 
   step(view: CameraView, dt: number): NinjaStepOutcome {

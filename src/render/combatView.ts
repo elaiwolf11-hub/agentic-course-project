@@ -11,7 +11,7 @@ import { CombatEffects } from "./combatEffects";
 import { HealthHud, type HealthHudElements } from "./healthHud";
 import { NinjaFigure } from "./ninjaFigure";
 import { ShurikenMeshes } from "./shurikenMeshes";
-import { posePressed, posePunch, poseWalk, PRESSED_SQUASH, type Stickman } from "./stickman";
+import { posePressed, posePunch, posePunchLeft, posePush, poseWalk, PRESSED_SQUASH, type Stickman } from "./stickman";
 
 /** After an attack the Character turns to where the camera looks for this long, in seconds. */
 const FACE_AIM_SECONDS = 0.4;
@@ -33,6 +33,9 @@ export class CombatView {
   private readonly shurikens: ShurikenMeshes;
   private faceAimLeft = 0;
   private punchShowLeft = 0;
+  /** Spec 007a: even combo blows punch with the left arm; the knock-away shows the push pose. */
+  private leftArmPunch = false;
+  private pushShowLeft = 0;
   private walkPhase = 0;
 
   constructor(
@@ -50,8 +53,12 @@ export class CombatView {
 
   /** Reacts to one step's events (several steps can run per frame). */
   onEvents(events: CombatEvents, bruteAt: Vec3 | null): void {
-    if (events.punched || events.slashLaunched) this.faceAimLeft = FACE_AIM_SECONDS;
-    if (events.punched) this.punchShowLeft = PUNCH_SHOW_SECONDS;
+    if (events.punched || events.slashLaunched || events.knockAway) this.faceAimLeft = FACE_AIM_SECONDS;
+    if (events.punched) {
+      this.punchShowLeft = PUNCH_SHOW_SECONDS;
+      this.leftArmPunch = events.blow !== undefined && events.blow % 2 === 0;
+    }
+    if (events.knockAway) this.pushShowLeft = PUNCH_SHOW_SECONDS;
     if (events.punchHit && bruteAt) this.effects.flash(bruteAt);
     if (events.slashHitAt) this.effects.flash(events.slashHitAt);
     if (events.bruteSpawned) this.brute.newBrute();
@@ -83,6 +90,7 @@ export class CombatView {
   ): THREE.Vector3 {
     this.faceAimLeft = Math.max(0, this.faceAimLeft - dt);
     this.punchShowLeft = Math.max(0, this.punchShowLeft - dt);
+    this.pushShowLeft = Math.max(0, this.pushShowLeft - dt);
     this.poseCharacter(speed, dt, pinned);
     this.hud.render(combat.health.hp, combat.health.maxHp, combat.recentDamage);
     this.el.runOver.hidden = !combat.runOver;
@@ -101,6 +109,8 @@ export class CombatView {
     this.walkPhase += speed * dt * WALK_PHASE_PER_METRE;
     poseWalk(this.character, this.walkPhase, Math.min(1, speed / RUN_SPEED));
     if (pinned) posePressed(this.character, BODY_HEIGHT);
+    else if (this.pushShowLeft > 0) posePush(this.character);
+    else if (this.punchShowLeft > 0 && this.leftArmPunch) posePunchLeft(this.character, 1);
     else if (this.punchShowLeft > 0) posePunch(this.character, 1);
   }
 }

@@ -1,16 +1,36 @@
 /**
  * Spec 007a-0: which Character the game starts with. Spirit Warrior is the default; the address option
  * `character=test` starts the Test Character, a debug tool the old checks run on. Read once at page load.
- * In 007a-0 both share the same moves and numbers; Spirit Warrior's own moves come in 007a and 007b.
+ * Spec 007a: each Character has its own kit: how high it jumps and which moves its mouse buttons throw.
  */
+import { JUMP_HEIGHT } from "./config";
+import { SPIRIT_JUMP_HEIGHT } from "./spiritConfig";
+
+/** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo and knock-away. */
+export type MoveSet = "punch-slash" | "combo-knock";
+
+export interface CharacterKit {
+  /** Peak height of each jump, in metres. */
+  readonly jumpHeight: number;
+  readonly moves: MoveSet;
+}
+
 export interface CharacterChoice {
   readonly id: "spirit-warrior" | "test";
   /** The name the health bar and the F3 panel show. */
   readonly name: string;
+  readonly kit: CharacterKit;
 }
 
-export const SPIRIT_WARRIOR: CharacterChoice = { id: "spirit-warrior", name: "Spirit Warrior" };
-export const TEST_CHARACTER: CharacterChoice = { id: "test", name: "Test Character" };
+/** Today's moves and numbers: what the game does when no Character is named (the old tests and checks). */
+export const TEST_KIT: CharacterKit = { jumpHeight: JUMP_HEIGHT, moves: "punch-slash" };
+
+export const SPIRIT_WARRIOR: CharacterChoice = {
+  id: "spirit-warrior",
+  name: "Spirit Warrior",
+  kit: { jumpHeight: SPIRIT_JUMP_HEIGHT, moves: "combo-knock" },
+};
+export const TEST_CHARACTER: CharacterChoice = { id: "test", name: "Test Character", kit: TEST_KIT };
 
 const OPTION = "character";
 const TEST_VALUE = "test";

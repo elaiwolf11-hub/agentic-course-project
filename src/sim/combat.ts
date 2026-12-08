@@ -35,6 +35,8 @@ import type { ShurikenState } from "./enemies/shuriken";
 import type { CameraView } from "./sight";
 import type { Target } from "./attacks";
 import type { Simulation } from "./simulation";
+import type { MoveSet } from "./characters";
+import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
 
 /** The camera's line of sight through the crosshair. */
 export interface Aim {
@@ -101,6 +103,10 @@ export interface CombatEvents {
   readonly assassinationHit?: boolean;
   readonly shurikenThrown?: boolean;
   readonly shurikenHit?: boolean;
+  /** Spec 007a (present only when they happen): Spirit Warrior's blow number (1 to 5), knock-away, and finisher. */
+  readonly blow?: number;
+  readonly knockAway?: boolean;
+  readonly finisher?: boolean;
 }
 
 const NO_EVENTS: CombatEvents = {
@@ -129,6 +135,8 @@ export interface BruteView {
   readonly windUp: number;
   /** Feet height above the ground plane, in metres (spec 005 item 16). */
   readonly feetHeight: number;
+  /** Spec 007a reading 5: pushed by the knock-away (F3 `Brute knocked: yes|no`). */
+  readonly knocked?: boolean;
 }
 
 export interface CombatOptions {
@@ -140,6 +148,8 @@ export interface CombatOptions {
   readonly withNinja?: boolean;
   /** Where the next Ninja spawns (default: a random open spot at least 15 m away). */
   readonly pickNinjaSpawn?: (random: () => number, player: Vec2) => Vec2;
+  /** Spec 007a: the Character's moves (default: the Test Character's punch and slash). */
+  readonly moves?: MoveSet;
 }
 
 /** What made a shockwave: a leap or jump landing, the end of a pin, or a leap touching the Character's side. */
@@ -151,6 +161,8 @@ const PIN_EPSILON = 1e-9;
 const AIM_MAX_DISTANCE = 100;
 /** Closer than this to the launch point, the aim point gives no useful direction; fly along the sight line. */
 const MIN_AIM_LENGTH = 0.5;
+/** Closer than this (flat), the knock-away pushes an Enemy the way the Character faces. */
+const MIN_PUSH_LENGTH = 0.05;
 /** The camera's vertical opening (render/cameraRig: 70 degrees) and the screen shape when none is given. */
 const DEFAULT_HALF_FOV_Y = (35 * Math.PI) / 180;
 const DEFAULT_ASPECT = 16 / 9;
@@ -170,6 +182,9 @@ export class Combat {
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
   private readonly ninjaFight: NinjaFight | null;
+  private readonly moves: MoveSet;
+  /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
+  private spirit: SpiritMovesState = initialSpiritMoves();
 
   constructor(
     private readonly sim: Simulation,
@@ -177,6 +192,7 @@ export class Combat {
   ) {
     this.random = options.random ?? Math.random;
     this.pickSpawn = options.pickSpawn ?? randomSpawnPoint;
+    this.moves = options.moves ?? "punch-slash";
     this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.actor?.position ?? null) : null;
   }
 
@@ -210,6 +226,11 @@ export class Combat {
     }
   }
 
+  /** Spec 007a: blows in the current combo (F3 `combo: N`); always 0 for the Test Character. */
+  get comboCount(): number {
+    return this.spirit.combo.count;
+  }
+
   get health(): HealthState {
     return this.healthNow;
   }
@@ -235,7 +256,7 @@ export class Combat {
   get brute(): BruteView | null {
     const a = this.actor;
     if (!a) return null;
-    return { position: a.position, hp: a.hp, maxHp: BRUTE.maxHp, state: a.state, windUp: a.windUp, feetHeight: a.feetHeight };
+    return { position: a.position, hp: a.hp, maxHp: BRUTE.maxHp, state: a.state, windUp: a.windUp, feetHeight: a.feetHeight, knocked: a.knocked };
   }
 
   step(input: CombatInput, dt: number): CombatEvents {
@@ -252,7 +273,7 @@ export class Combat {
     this.trail = tickRecentDamage(this.trail, this.healthNow.hp, dt);
     this.cooldowns = tickCooldowns(this.cooldowns, dt);
     events = { ...events, ...this.tickSpawns(dt) };
-    events = { ...events, ...this.attack(input) };
+    events = { ...events, ...this.attack(input, dt) };
     events = { ...events, ...this.flySlashes(dt) };
     events = { ...events, ...this.stepBrute(dt) };
     // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
@@ -312,7 +333,8 @@ export class Combat {
     return { bruteSpawned: true };
   }
 
-  private attack(input: CombatInput): Partial<CombatEvents> {
+  private attack(input: CombatInput, dt: number): Partial<CombatEvents> {
+    if (this.moves === "combo-knock") return this.spiritAttack(input, dt);
     let events: Partial<CombatEvents> = {};
     if (this.sim.state.pinned) return events;
     if (input.punch) {
@@ -336,6 +358,43 @@ export class Combat {
       }
     }
     return events;
+  }
+
+  /** Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned. */
+  private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
+    const canAct = !this.sim.state.pinned;
+    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
+    this.spirit = state;
+    return strikes.reduce<Partial<CombatEvents>>((events, strike) => ({ ...events, ...this.spiritStrike(strike, input.yaw) }), {});
+  }
+
+  /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */
+  private spiritStrike(strike: SpiritStrike, yaw: number): Partial<CombatEvents> {
+    const from = this.sim.state.position;
+    const facing = cameraForward(yaw);
+    const ids = punchTargets(from, facing, this.targets());
+    const pushed = ids.map((id) => ({ id, away: this.awayFrom(from, id, facing) }));
+    for (const id of ids) this.hitTarget(id, strike.damage);
+    if (strike.pushDistance !== null) {
+      for (const { id, away } of pushed) this.knockTarget(id, away, strike.pushDistance);
+    }
+    const punchHit = ids.length > 0;
+    if (strike.kind === "blow") return { punched: true, punchHit, blow: strike.blow ?? 0 };
+    return strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true };
+  }
+
+  /** The flat direction from the Character to an Enemy; its facing when the Enemy stands right on it. */
+  private awayFrom(from: Vec3, id: number, facing: Vec2): Vec2 {
+    const target = this.targets().find((t) => t.id === id);
+    if (!target) return facing;
+    const d = { x: target.position.x - from.x, z: target.position.z - from.z };
+    const length = Math.hypot(d.x, d.z);
+    return length < MIN_PUSH_LENGTH ? facing : { x: d.x / length, z: d.z / length };
+  }
+
+  private knockTarget(id: number, direction: Vec2, distance: number): void {
+    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.knock(direction, distance);
+    if (id === NINJA_TARGET_ID) this.ninjaFight?.knock(direction, distance);
   }
 
   private launchPoint(): Vec3 {
@@ -469,6 +528,7 @@ export class Combat {
     this.trail = CHARACTER_MAX_HP;
     this.cooldowns = readyCooldowns();
     this.slashList = [];
+    this.spirit = initialSpiritMoves();
     this.removeBrute();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();

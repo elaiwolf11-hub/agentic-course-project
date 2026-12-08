@@ -11,6 +11,7 @@ import { KeyboardInput } from "./render/keyboardInput";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { characterDebugLine, chooseCharacter } from "./sim/characters";
+import { spiritDebugLines } from "./sim/spiritReadout";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
@@ -54,10 +55,10 @@ async function main(): Promise<void> {
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
-  const sim = await createSimulation();
+  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight }); // spec 007a behaviour 3
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
-  const combat = new Combat(sim, { withNinja: true });
+  const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves });
   const controls = new CombatControls(canvas, window);
   const view = new CombatView(scene, character, {
     health: {
@@ -156,6 +157,7 @@ async function main(): Promise<void> {
       ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
       characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
       ...screenLock.debugLines(),
+      ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a: at the very end
     ]);
   };
   requestAnimationFrame(frame);

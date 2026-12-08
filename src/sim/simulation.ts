@@ -10,6 +10,7 @@ import {
   JUMP_SPEED,
   DASH_MULTIPLIER,
   RUN_SPEED,
+  STAGE_HALF_SIZE,
   START_POSITION,
 } from "./config";
 import { KNOCKBACK_DURATION } from "./combatConfig";
@@ -48,6 +49,8 @@ export interface CharacterState {
 export interface SimulationOptions {
   /** Starting spot (default: the Stage centre). `feetHeight` puts the feet on a raised top (default: the ground). */
   readonly start?: { readonly x: number; readonly z: number; readonly feetHeight?: number };
+  /** Spec 007a: peak height of each jump in metres (default: JUMP_HEIGHT, the Test Character's jump). */
+  readonly jumpHeight?: number;
 }
 
 const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
@@ -68,6 +71,18 @@ const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
 const FOOTING_MARGIN = 0.015;
 const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MARGIN;
 
+/** Farthest the Character's centre gets from the Stage centre on x or z: the walls' inner face less its radius. */
+const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
+
+/**
+ * Spec 007a reading 12: the walls are solid at any height, also above their drawn top, which a high jump can clear.
+ * Below the top the wall itself already stops the Character short of this limit, so there it changes nothing.
+ */
+function keepInsideStage(p: Vec3): Vec3 {
+  const clamp = (v: number): number => Math.min(STAGE_EDGE_LIMIT, Math.max(-STAGE_EDGE_LIMIT, v));
+  return { x: clamp(p.x), y: p.y, z: clamp(p.z) };
+}
+
 export class Simulation {
   private readonly stage: StageWorld;
   private horizontal: Vec2 = { x: 0, z: 0 };
@@ -87,6 +102,8 @@ export class Simulation {
   /** Enemy bodies: solid for the Character, but camera and slash rays pass through them. */
   private readonly enemyColliders = new Set<number>();
   private readonly startPosition: Vec3;
+  /** Upward speed of each jump (ground and air), from the Character's jump height. */
+  private readonly jumpSpeed: number;
   private current: CharacterState;
 
   constructor(options: SimulationOptions = {}) {
@@ -94,6 +111,7 @@ export class Simulation {
     const feetHeight = options.start?.feetHeight ?? 0;
     const position = { x: start.x, y: feetHeight + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
     this.startPosition = position;
+    this.jumpSpeed = options.jumpHeight === undefined ? JUMP_SPEED : Math.sqrt(2 * GRAVITY * options.jumpHeight);
     this.stage = createStageWorld(position);
     this.current = {
       position,
@@ -266,10 +284,10 @@ export class Simulation {
   private tryJump(wasGrounded: boolean): void {
     const inGraceWindow = !this.jumpedSinceGrounded && this.airTime <= EDGE_GRACE_TIME;
     if (wasGrounded || inGraceWindow) {
-      this.verticalSpeed = JUMP_SPEED;
+      this.verticalSpeed = this.jumpSpeed;
       this.jumpedSinceGrounded = true;
     } else if (this.airJumpsLeft > 0) {
-      this.verticalSpeed = JUMP_SPEED;
+      this.verticalSpeed = this.jumpSpeed;
       this.airJumpsLeft -= 1;
     }
   }
@@ -280,7 +298,7 @@ export class Simulation {
     const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, this.computeMove(desired)));
 
     const from = this.stage.body.translation();
-    const next = { x: from.x + move.x, y: from.y + move.y, z: from.z + move.z };
+    const next = keepInsideStage({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z });
     this.stage.body.setTranslation(next, true);
     syncCollisionLookup(this.stage.world);
     // Rapier also calls a contact with a box's top edge "grounded" when the capsule's rounded bottom

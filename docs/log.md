@@ -859,3 +859,68 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** short re-check on b8609de, spec 007a-0 v5: the Ctrl checks under ruling 13, D3, D5, E1-E6, F1, and the 13 old checks after the tester updated its frozen script's resize step per the user's ruling.
 - **Produced:** verdict PASS: 0 FAIL, 0 INCOMPLETE left. Old checks: PASS 106, FAIL 0. Reports copied to `docs/evidence/007a-0-spirit-warrior-1.md` and `-2.md`.
 - **Accepted / rejected:** accepted. One flaky result is noted, not hidden: E4 (no Keyboard Lock API) once moved the Character 0 m on W while 3 scripts ran at once, then passed twice, the second time alone. Next: a PR, after the user's OK to push.
+
+## Run 107: spec 007a v1, Spirit Warrior's combo, knock-away and higher jump (2026-12-07)
+- **Goal:** the second slice of 007: Spirit Warrior's own moves, per the 007 moveset design (sections 4.2, 4.3, 4.6 item 2).
+- **Prompt / spec:** builder session on the merged 007a-0 (`origin/main` 0f1620f); the write-spec skill. A read-only subagent mapped today's punch, slash, Enemy bodies and jump code first.
+- **Produced:** `docs/specs/007a-spirit-warrior-moves.md` v1 (3 behaviours, 9 criteria, 12 readings, all numbers Tuning) and its `feature_list.json` entry. Decided alone: new F3 lines go after every existing line; the Character options default to the Test Character's numbers so the old tests stay untouched; the Stage wall gets an invisible solid extension, since two 4 m jumps from the 13 m Test Course finish reach above the 20 m wall.
+- **Accepted / rejected:** waiting for the user's OK on a question page, with two design questions: how the knock-away finisher differs from a lone knock-away, and how far the Brute is pushed.
+
+## Run 108: spec 007a v2, the user's OK and two rulings (2026-12-07)
+- **Goal:** settle spec 007a before write-checks and the build.
+- **Prompt / spec:** question page with 3 cards on spec 007a v1.
+- **Produced:** the user approved the spec as is; the finisher pushes about twice as far and hits harder (20 damage), as recommended; the Brute is pushed the same distance as the Ninja (not the recommended half). Spec 007a v2 holds both rulings.
+- **Accepted / rejected:** accepted. Next: tester write-checks on v2 in a fresh session, and the build on `feat/007a-spirit-warrior-moves` meanwhile.
+
+## Run 109: tester write-checks for 007a (2026-12-07)
+- **Goal:** the blind tester writes its checks for spec 007a v2 while the build runs.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v2, in a fresh tester session.
+- **Produced:** the tester's check files (hidden from the builder), status PENDING, and a wording report with 13 two-way lines (W1-W13): reach, combo count after blow 5, held button, buffered click, right click at nothing, "several metres", finisher ratio, Brute = Ninja distance, Test jump tolerance, "about 1 m", landing on a box, when `knocked` turns `no`, which high places.
+- **Accepted / rejected:** all 13 go to the user on one question page (5 cards); the recommended reading in each is what the build already does. The verify round waits for the rulings.
+
+## Run 110: build 007a on `feat/007a-spirit-warrior-moves`, with a subagent for the Enemy push (2026-12-07)
+- **Goal:** build behaviours 1-3 test-first.
+- **Prompt / spec:** spec 007a v2. The builder wrote the jump, the combo logic and the Combat wiring; an Opus subagent wrote the knock-away push in the Brute's and the Ninja's bodies (`src/sim/enemies/knock.ts`, `knock(direction, distance)` and `knocked`), with its own tests, to a fixed API.
+- **Produced:** per-Character jump height (`SimulationOptions.jumpHeight`, 4 m for Spirit Warrior); the combo and knock-away as plain logic (`spiritMoves.ts`, 13 tests); Combat's `moves` option, `comboCount` and `BruteView.knocked` (7 integration tests); the F3 lines `combo: N`, `Brute knocked`, `Ninja knocked` at the very end (4 tests); simple poses (blows alternate arms, both arms for the knock-away). Decided alone: the Stage edge is a clamp on the Character's move (`keepInsideStage`) instead of a taller wall, because a taller wall would change the camera and aim rays for the Test Character; a new test showed the old wall let Spirit Warrior out (86 m from the centre) before the fix.
+- **Accepted / rejected:** accepted after the builder read the subagent's code and the self-check passed (407 tests, build, init.ps1 smoke test). Verify round 1 (run 112) found no FAIL in the 007a checks.
+
+## Run 111: spec 007a v3 with the wording rulings (2026-12-07)
+- **Goal:** settle the tester's 13 two-way lines before the first verify round.
+- **Prompt / spec:** question page with 5 cards (W1-W13) on spec 007a v2.
+- **Produced:** the user chose the recommended reading on all 5 cards, which is what the build already does, so no code changes. Spec 007a v3 holds the rulings, and its reading 12 now names the edge limit (run 110) instead of the taller wall.
+- **Accepted / rejected:** accepted. Next: a full verify round in a fresh tester session.
+
+## Run 112: verify round 1 of 007a (2026-12-07)
+- **Goal:** the first full blind verify of 007a on the final code.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-spirit-warrior-moves`, spec v3, commit 1a9b591, in a fresh tester session (Opus, low effort), with the old-check, INCOMPLETE and browser-guardrail lines.
+- **Produced:** verdict FAIL (tester report `007a-spirit-warrior-moves-1.md`, on 55fee32 = 1a9b591 plus a log commit). No 007a check failed; every check with a verdict passed, including the combo, the knock-away push and finisher on the Brute, the higher jump and the edge limit. 16 checks are INCOMPLETE because the tester's kit could not set the scene: the whole Ninja side (it never stood calm at arm's length), the Brute-vs-Ninja push (W7), the 13 m platform, pinned, the Brute's head, and a few more. The FAIL is one old check, 004-36 (spawns paused, a Test Character standing next to the Brute: no Run over within 40 s), in both runs, last passed on b8609de. Four other old checks failed once each and passed in the other run (003-10, 003-12, 003-21, 004-45).
+- **Accepted / rejected:** accepted as the round's result. Next: the old-check report for 004-36, then the user's rulings on it and on the INCOMPLETE checks.
+
+## Run 113: the user's rulings after verify round 1 of 007a (2026-12-08)
+- **Goal:** settle the round 1 FAIL and the INCOMPLETE checks.
+- **Prompt / spec:** question page with 5 cards; the old-check report on 004-36; spec 007a v3.
+- **Produced:** the user played the game by hand and saw a Brute spawn behind a Pillar and never attack. The code explains it: the Brute walks head-on and never round anything (spec 005), gives up after about 4 s, and comes again only when the Character moves more than 3 m, so a Character who stands still is never reached. The spawn rule (spec 004 item 17) does not ask for a clear path. Rulings: old check 004-36 is **script outdated**: the tester's frozen script must make sure the Brute can reach the Character (for example by moving it when the Brute gives up); no game change. The Ninja-side checks and the Brute checks run only in part are **delayed** until the tester has cheats to set those scenes; spec 007a v4 lists them. The four flaky old checks (card 2) and the scenes never reached (card 5) are still open.
+- **Accepted / rejected:** accepted. Next: the user's answer on cards 2 and 5, a plan for the tester's cheats, then a short re-check that includes the updated 004-36.
+- **Later the same run (the user's further rulings):** the four old checks that failed in one run only (003-10, 003-12, 003-21, 004-45) are **flaky script**: the tester makes them steadier, no game change. The scenes never reached (13 m platform, the Brute's head, pinned, finisher into a wall, the sky and ground screenshots) are **delayed** like the Ninja side; spec 007a v4 lists them too. The tester's cheats will be **debug hooks** behind `?debug=1`, called from the tester's browser script (chosen over cheat keys), built as their own slice after 007a's short re-check.
+
+## Run 114: short re-check 2 of 007a (2026-12-08)
+- **Goal:** close round 1 with the user's rulings (run 113).
+- **Prompt / spec:** `MODE=verify` short re-check on deb862f, spec v4, in a fresh tester session (Opus, low effort): update and rerun old check 004-36 (script outdated), steady and rerun the four flaky old checks, list the delayed checks as DELAYED, plus install, tests, build and smoke.
+- **Produced:** verdict FAIL, status PENDING (tester report `007a-spirit-warrior-moves-2.md`, on 66e11dd, no `src/` change since 55fee32). Install, 407 unit tests, build and smoke pass. With the updated script, 004-36, 003-10, 003-12 and 003-21 pass. 004-45 still failed once in two runs. New: seven old 004 checks from one long fight (004-11, 004-16, 004-17, 004-18, 004-24, 004-25, 004-38) failed in both runs. In that fight the Brute only chased, jumped and left (`leaving`), never struck, so health stayed 100. That is the same cause as the 004-36 ruling: the Brute gives up behind a Pillar. The tester gave two readings (script outdated, or the game changed) and picked neither. The delayed checks were listed and not run.
+- **Accepted / rejected:** accepted as the result. Next: the user rules on the seven fight checks; a playable 007a build runs on port 4300 for the user to try.
+- **The user's ruling on run 114 (2026-12-08, sent from the user's advisor session):** the seven old 004 fight checks (004-11, 004-16, 004-17, 004-18, 004-24, 004-25, 004-38) are **script outdated**, like 004-36. The user played the 007a build and said: "I played it, the Brute kills me in the open". The tester's frozen fight script must make sure the Brute can reach the Character (a Brute that gives up behind a Pillar comes back only after the Character moves more than 3 m). No game change. Next: a full verify round (round 2), because round 1's FAIL left a full run owed.
+
+## Run 115: verify round 2 of 007a (2026-12-08)
+- **Goal:** the full blind verify on the final code, with the frozen old-check script updated per the rulings in runs 113 and 114.
+- **Prompt / spec:** `MODE=verify` full round on e782e6c plus this log commit, spec v4, in a fresh tester session (Opus, low effort): update the 004 fight script so the Brute can reach the Character, make 004-45 steadier, run every non-delayed 007a check and the full old-check script, and list the delayed checks as DELAYED.
+- **Produced:** report `007a-spirit-warrior-moves-3.md` on 860a3ac, verdict PASS-PENDING-RULINGS. Every counted 007a check passes. Install, 407/407 tests, build and smoke pass in a fresh clone. The updated 004 fight checks, 004-36 and 004-45 pass with the walk never needed. Old checks: PASS 109, FAIL 0 after the re-run. INCOMPLETE: the five unit-test count lines (001-27, 002-23, 003-33, 004-40, 005-H1), because one test (`tests/double-jump.test.ts`, "never hangs on the side of a box below its top") timed out at 5 s once and passed 407/407 in four other runs.
+- **Accepted / rejected:** accepted. The five INCOMPLETE lines go to the user for a pass or fail ruling.
+- **New requests from the user while round 2 runs (2026-12-08):** after playing 007a, the user asked for hit stun on Spirit Warrior's combo blows, with blow 5 ending the chain with a small knockback, and for movement keys to work while Ctrl is held (today a key pressed with Ctrl down is dropped, which reverses 007a-0 reading 7). The user approved both draft specs, 007a-2 (hit stun) and 007a-3 (moving while Ctrl is held), to be built as their own slices after 007a. The specs are committed on their branch when the build starts. The user also approved a rule for 007b, sent to the 007b builder: while Ctrl is held, only an input with a super in its slot changes.
+- **007b draft frozen (the user, 2026-12-08):** "Freeze the draft no session should talk to it". No session messages the 007b draft builder or commits on its branch. The menu look and the Ctrl rule had already reached it as 6 local, unpushed commits; they stay as they are. New design decisions go into the main specs (007a-2, 007a-3, and 007b when its turn comes).
+- **Ruling on run 115 (the user, 2026-12-08):** the five INCOMPLETE unit-test count lines pass (a flaky one-time timeout). Written into spec 007a v5. A short re-check of those lines sets the final status; no file under `src/` changed since 860a3ac.
+
+## Run 116: short re-check 3 of 007a (2026-12-08)
+- **Goal:** set the final status of 007a after the user's ruling on the five unit-test count lines.
+- **Prompt / spec:** `MODE=verify` short re-check on 4c3ef9a plus this log commit, spec v5, in a fresh tester session (Opus, low effort): only the five unit-test count lines (001-27, 002-23, 003-33, 004-40, 005-H1) as ruled, plus install, tests, build and smoke.
+- **Produced:** report `007a-spirit-warrior-moves-4.md` on 9a033f6, verdict PASS. Install, 407/407 tests with no timeout, build and smoke passed in a fresh clone; the five ruled unit-test lines pass; no file under `src/` changed since the full run on 860a3ac.
+- **Accepted / rejected:** accepted. 007a is PASS. Reports 3 (the full round) and 4 (this re-check) are copied into `docs/evidence/`.

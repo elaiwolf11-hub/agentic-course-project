@@ -37,6 +37,18 @@ const PREDICT_MAX_TIME = 3;
 
 /** The landing shockwave only reaches a Character standing about level with the Brute's feet. */
 const SHOCKWAVE_HEIGHT = 1.5;
+/** Spec 007a: a pushed Brute's step: it does nothing of its own. */
+const STAND_STILL = { move: { x: 0, z: 0 }, jump: false } as const;
+const KNOCKED_STEP: BruteStepResult = {
+  struck: false,
+  strikeHit: false,
+  landedAt: null,
+  landedOnCharacter: false,
+  sideHit: false,
+  reachedUp: false,
+  reachUpHit: false,
+};
+
 /** The id attacks use for the Brute (one Brute at a time). */
 export const BRUTE_TARGET_ID = 1;
 
@@ -195,7 +207,22 @@ export class BruteActor {
     return this.hpNow <= 0;
   }
 
+  /** Spec 007a reading 5: pushed by the knock-away; it cannot move on its own, strike or leap meanwhile. */
+  get knocked(): boolean {
+    return this.body.knocked;
+  }
+
+  /**
+   * Spec 007a criteria 3 and 4: the knock-away pushes it `distance` m along `direction` (flat unit vector, away from
+   * the Character). A wind-up, crouch or leap is cancelled; when the push is over it chases again. HP is untouched.
+   */
+  knock(direction: Vec2, distance: number): void {
+    this.body.knock(direction, distance);
+    this.brain = { ...initialBrain(), leapCooldown: this.brain.leapCooldown };
+  }
+
   step(player: CharacterState, dt: number): BruteStepResult {
+    if (this.body.knocked) return this.stepKnocked(dt);
     const perception = {
       self: this.body.position,
       grounded: this.body.grounded,
@@ -220,6 +247,13 @@ export class BruteActor {
       reachedUp: intent.reachUp,
       reachUpHit: intent.reachUp && this.body.carriesCharacter,
     };
+  }
+
+  /** Pushed: no decisions (the leap cooldown still runs), only the push moves it, and nothing it does hurts. */
+  private stepKnocked(dt: number): BruteStepResult {
+    this.brain = { ...this.brain, leapCooldown: Math.max(0, this.brain.leapCooldown - dt) };
+    this.body.step(STAND_STILL, dt);
+    return KNOCKED_STEP;
   }
 
   private feet(): Vec3 {

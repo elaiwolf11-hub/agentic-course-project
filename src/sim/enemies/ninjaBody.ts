@@ -11,6 +11,7 @@ import type { Vec2 } from "../movement";
 import { lineClear } from "../sight";
 import type { Simulation } from "../simulation";
 import { syncCollisionLookup } from "../world";
+import { KNOCK_LIFT, advanceKnock, knockMove, startKnock, type KnockState } from "./knock";
 import { flatDistance } from "./ninjaBrain";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
@@ -166,6 +167,8 @@ export class NinjaBody {
   private hook: { anchor: Vec3; end: Vec3; time: number } | null = null;
   private hookCooldown = 0;
   private lungeLeft = 0;
+  /** Spec 007a: the knock-away push while it lasts, or null. */
+  private knockNow: KnockState | null = null;
 
   constructor(
     private readonly sim: Simulation,
@@ -200,7 +203,22 @@ export class NinjaBody {
 
   /** Standing on something, running (not climbing, pulled or lunging): it may throw or start a lunge. */
   get canAct(): boolean {
-    return this.motionNow === "running" && this.groundedNow && this.verticalSpeed <= 0 && this.mantleLeft <= 0;
+    return this.motionNow === "running" && this.groundedNow && this.verticalSpeed <= 0 && this.mantleLeft <= 0 && !this.knockNow;
+  }
+
+  /** Spec 007a reading 5: pushed by the knock-away, from the knock until it stands again after the push. */
+  get knocked(): boolean {
+    return this.knockNow !== null;
+  }
+
+  /** Spec 007a: pushed `distance` m along `direction` (flat); a wall-run, hook pull, lunge or perch ends at once. */
+  knock(direction: Vec2, distance: number): void {
+    this.knockNow = startKnock(direction, distance);
+    this.motionNow = "running";
+    this.hook = null;
+    this.lungeLeft = 0;
+    this.mantleLeft = 0;
+    this.verticalSpeed = KNOCK_LIFT;
   }
 
   /** The hook's line while it is pulled, or null. */
@@ -221,6 +239,10 @@ export class NinjaBody {
   /** Moves the Ninja for `dt` seconds toward `goal` (or still), or on with its climb, pull or lunge. */
   step(goal: Vec2 | null, player: Vec3, dt: number): NinjaBodyResult {
     this.hookCooldown = Math.max(0, this.hookCooldown - dt);
+    if (this.knockNow) {
+      this.knockNow = this.flyKnocked(this.knockNow, dt);
+      return { lungeTouched: false };
+    }
     switch (this.motionNow) {
       case "lunging":
         return this.lunge(player, dt);
@@ -253,6 +275,17 @@ export class NinjaBody {
     const desired = { x: direction.x * step, y: this.verticalSpeed * dt, z: direction.z * step };
     if (!mantling && !stepOff && this.blockedAlongLine(desired) && this.tryWallRun(direction)) return;
     this.moveBody(desired);
+  }
+
+  /** One pushed step through its controller: its own gravity, no steering; the push left after it, or null. */
+  private flyKnocked(knock: KnockState, dt: number): KnockState | null {
+    this.verticalSpeed -= T.gravity * dt;
+    const push = knockMove(knock, dt);
+    const desired = { x: push.x, y: this.verticalSpeed * dt, z: push.z };
+    const move = this.moveBody(desired);
+    const bumped = this.verticalSpeed > 0 && move.y < desired.y * CLIMB_STUCK_SHARE;
+    if (bumped || (this.groundedNow && this.verticalSpeed <= 0)) this.verticalSpeed = 0;
+    return advanceKnock(knock, dt, this.groundedNow && this.verticalSpeed <= 0);
   }
 
   private directionTo(goal: Vec2 | null): Vec2 {
