@@ -1,0 +1,47 @@
+# 007a-2: Hit stun on Spirit Warrior's combo blows
+Version 1 (2026-12-08): first version, approved by the user on 2026-12-08 (draft 2: blow 5 ends the chain with a small knockback instead of a stun guard, as the user chose), from the user's request after playing 007a ("regular punches don't stun regular enemies, so it feels weird"; reference: the rush combos of an existing 3D fighting game, for feel only).
+
+Design source: the user's request on 2026-12-08. Builds on [007a](007a-spirit-warrior-moves.md), which listed "a stagger on combo blows" as out of scope.
+Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+
+## Why
+Today a **Brute** or **Ninja** keeps walking, winding up and lunging while **Spirit Warrior**'s blows land on it, so the combo feels like hitting air. Each landed blow should stop the **Enemy** for a moment, long enough to throw the next blow, but short enough that it fights back soon after the player stops.
+
+## Behaviour
+1. **Blows stun.** **Spirit Warrior** faces a **Brute** at arm's length and clicks at a steady pace. Each blow that lands stops the **Brute** where it stands, with a small flinch: it does not walk, does not start a strike, and a strike it was winding up is cancelled. Clicking at a normal pace keeps it stopped from blow 1 to blow 5. When the player stops clicking, it moves and fights again a moment after the last blow. The same goes for a **Ninja** hit by a blow: it stops running, throwing or lunging for that moment.
+2. **Blow 5 knocks it back a little.** Blow 5, the strongest, ends the stun and pushes the **Enemy** a short way back, much less than the knock-away, so it lands just out of reach. The player has to step in to start a new chain, and the **Enemy** gets a moment to fight back. So nobody can keep an **Enemy** frozen forever.
+3. **Only Spirit Warrior's blows stun.** The knock-away pushes instead of stunning, and a stunned **Enemy** that is knocked away flies as in 007a. The **Test Character**'s punch and slash do not stun, so the old checks keep a fixed target.
+
+## Acceptance criteria
+1. As **Spirit Warrior**, a blow that lands on a **Brute** or **Ninja** makes its F3 line `Brute stunned: yes` or `Ninja stunned: yes` show at once. While it shows, the **Enemy**'s position does not change on flat ground and it starts no attack.
+2. A **Brute** hit by a blow while winding up a strike does not strike: the wind-up is cancelled, and the **Character** loses no HP from it.
+3. Clicking at a steady pace of about 3 clicks a second keeps `stunned: yes` from blow 1 through blow 5, with no gap between blows.
+4. After the last blow, `stunned: yes` turns `no` within about 1 s, and the **Enemy** moves or attacks again.
+5. Blow 5 pushes the **Enemy** back a short way: `stunned` turns `no`, `knocked: yes` shows while it slides and turns `no` once it stops, and it ends clearly less far than a knock-away alone, just out of punch reach.
+6. A knock-away on a stunned **Enemy** ends the stun and pushes it as in 007a (`knocked: yes`, then `no`).
+7. Opened with `?character=test`, the **Test Character**'s punch and slash never show `stunned: yes`.
+8. The stun and blow 5's push are plain logic with automated tests that run without a browser. All earlier tests still pass.
+
+## Numbers
+| What | Value | Whose |
+|---|---|---|
+| Stun per landed blow (each blow restarts it) | 0.5 s | Tuning |
+| Blow 5 push distance | about 2 m (the knock-away alone: about 6 m) | Tuning |
+
+Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
+value: check the behaviour a player would notice (for example "clearly faster than
+running"), never a band around the number.
+
+## Readings (settled now, so the checks and the build agree)
+1. **Stun in the air:** a **Ninja** stunned on a wall, on its grappling hook or in a jump stops its own move and falls under gravity; it does not hang in the air.
+2. **Each blow restarts the stun** at its full length; stuns do not add up.
+3. **The F3 lines** `Brute stunned` and `Ninja stunned` come at the very end of the panel, after every existing line, and show only while that **Enemy** exists.
+4. **What "starts no attack" means:** the **Brute** starts no wind-up, crouch or leap; the **Ninja** throws no shuriken and starts no lunge. A shuriken already in flight keeps flying.
+5. **Blow 5 uses the knock-away's push** with a shorter distance, so it stops at walls, boxes and **Pillars** the same way (007a criterion 4).
+6. **A right click straight after blow 5** is still the finisher (007a), but blow 5 has already pushed the **Enemy** out of reach, so it lands only if the player steps in first. A finisher after blows 1-4 works as in 007a.
+
+## Out of scope
+- Stun from the ki blast and the energy wave (007b).
+- **Enemies** stunning the **Character**.
+- New art: the flinch is a simple stick-figure pose and the existing hit flash.
+- Changing the combo's numbers (blows, timing, damage).
