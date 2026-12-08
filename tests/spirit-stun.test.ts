@@ -166,6 +166,19 @@ describe("blow 5 pushes a little (behaviour 2, criterion 5)", () => {
     expect(pushed).toBeLessThan(KNOCK_AWAY_DISTANCE / 2);
     expect(flat(f.combat.brute!.position, f.sim.state.position) - BRUTE.radius).toBeGreaterThan(PUNCH_REACH);
   });
+
+  it("reading 6: a finisher right after blow 5, standing still, misses: the Brute is already out of reach", async () => {
+    const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
+    act(f);
+    chain(f, 4);
+    wait(f, STEADY_GAP - FIXED_DT);
+    expect(act(f, { punch: true }).blow).toBe(5);
+    const hp = f.combat.brute!.hp;
+    const out = act(f, { slash: true });
+    expect(out.finisher).toBe(true);
+    expect(out.punchHit).toBe(false);
+    expect(f.combat.brute!.hp).toBe(hp);
+  });
 });
 
 describe("only Spirit Warrior's blows stun (behaviour 3, criteria 6 and 7)", () => {
