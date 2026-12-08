@@ -1,5 +1,5 @@
 # 007a: Spirit Warrior's combo, knock-away and higher jump
-Version 4 (2026-12-08): the user delayed the checks the tester could not set up (section "Delayed checks"), until the tester has cheats to set those scenes. v3 (2026-12-07): the user's rulings on the tester's 13 two-way lines (section "Wording rulings"); reading 12 now says how the build keeps every jump inside the Stage (an edge limit on the Character, not a taller wall). v2: approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
+Version 5 (2026-12-08): the user's ruling on the INCOMPLETE unit-test count lines from verify round 2 (section "Rulings after verify round 2"). v4 (2026-12-08): the user delayed the checks the tester could not set up (section "Delayed checks"), until the tester has cheats to set those scenes. v3 (2026-12-07): the user's rulings on the tester's 13 two-way lines (section "Wording rulings"); reading 12 now says how the build keeps every jump inside the Stage (an edge limit on the Character, not a taller wall). v2: approved by the user, with rulings on the finisher (twice as far, 20 damage) and the Brute push (the same as the Ninja). v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.2 (jump), 4.3 (left click, right click, no slashes) and 4.6 item 2. Builds on [007a-0](007a-0-spirit-warrior.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -78,6 +78,9 @@ In round 1 the tester could not set up these scenes, so the checks were never ru
 - **The Ninja side** of criteria 1, 3 and 5 (blows, knock-away and finisher on a **Ninja**), the **Ninja** knocked out of its wall-run, grapple or hiding, and W7 (**Brute** and **Ninja** pushed the same distance). In play the **Ninja** keeps 8 to 25 m away and comes close only to lunge, so the tester never had it in reach.
 - **The Brute checks run only in part:** all 5 blows landing on a **Brute** in one chain, the **Test Character**'s right click at point blank, and a second knock-away while the **Enemy** still flies.
 - **The scenes the tester never reached:** the jumps off the 13 m finish platform, blows from the **Brute**'s head, attacks while pinned, a finisher that pushes a **Brute** into a wall, and the sky and ground screenshots.
+
+## Rulings after verify round 2 (the user, 2026-12-08)
+- **The unit-test count lines of 001-005 (001-27, 002-23, 003-33, 004-40, 005-H1): Pass.** At the start of the old-check run, one unit test (`tests/double-jump.test.ts`, "never hangs on the side of a box below its top") went past its 5 s limit once (406/407). The same suite passed 407/407 in four other runs on the same code. The user's ruling: a flaky timeout, not a slowdown.
 
 ## Out of scope
 - Ki, the ki blast, the supers, the faster walk (007b) and the dash look (its own slice).
