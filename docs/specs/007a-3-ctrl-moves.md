@@ -1,4 +1,5 @@
 # 007a-3: Moving while Ctrl is held
+Version 4 (2026-12-08): the user's corrections to v3: right click is Spirit Warrior's knock-away punch, not a slash (reading 14 fixed); Cmd on a Mac counts as Ctrl (reading 13).
 Version 3 (2026-12-08): the user's rulings on the tester's 3 wording questions W11-W13, added as readings 14-16. On W11 the user ruled that Ctrl + left click is kept for 007b too, so it no longer punches: behaviour 1, criterion 2, reading 1 and reading 6 changed.
 Version 2 (2026-12-08): the user's rulings on the tester's 10 wording questions (W1-W10), added as readings 4-13. On W5 the user ruled that Ctrl+Space is kept for a super attack slot (007b), so Space no longer jumps while Ctrl is held: behaviour 1, criterion 2 and reading 1 changed.
 Version 1 (2026-12-08): first version, from the user's report after playing 007a: "I want Ctrl+W to run even if I press Ctrl and then W; currently it freezes me in place and killed me a couple times." This reverses 007a-0's ruling W8/W9 (reading 7: "Ctrl+W, Ctrl+A, Ctrl+S and Ctrl+D neither move the **Character**").
@@ -39,8 +40,8 @@ Ctrl opens the super menu (007b), so the player often holds it in the middle of 
 10. **"All earlier tests still pass" (W7, ruled):** a test written for the rule this spec replaces (007a-0 reading 7) checks a rule that no longer exists; it is removed or replaced. Every other earlier test passes unchanged.
 11. **"Either order" (W8, ruled):** covers Shift too: Shift pressed and then Ctrl still dashes.
 12. **"Does not stop" (W9, ruled):** the run goes on unchanged, with no slow-down, not even for one frame.
-13. **Which Ctrl (W10, ruled):** either Ctrl key, left or right.
-14. **Ctrl + left click (W11, ruled by the user 2026-12-08):** kept for 007b, like Ctrl+Space. Today it does nothing: no punch. Right click with Ctrl was not ruled and still slashes.
+13. **Which Ctrl (W10, ruled):** either Ctrl key, left or right. Cmd (the Mac Command key, which the browser also reports for the Windows key) counts as Ctrl, as the Mac version of Ctrl (the user, 2026-12-08).
+14. **Ctrl + left click (W11, ruled by the user 2026-12-08):** kept for 007b, like Ctrl+Space. Today it does nothing: no punch. Right click with Ctrl was not ruled and does what right click does today: the knock-away punch for **Spirit Warrior**, the slash for the **Test Character**.
 15. **Space pressed with Ctrl, then Ctrl released while Space is still down (W12, ruled):** the press was Ctrl+Space, the super attack slot, and it counts as that. Releasing Ctrl does not turn it into a jump; only a new Space press jumps.
 16. **"The same in every way" for running with Ctrl (W13, ruled):** also covers the slow-down: releasing W with Ctrl held stops the **Character** in the same way as releasing W alone.
 
