@@ -959,3 +959,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Build (test first, 95e5bc0):** new `tests/combat-controls.test.ts` (Ctrl + left click gives no punch, plain left click punches, Ctrl + right click slashes, Ctrl+Delete erases); the Ctrl + left click test failed before the code change, then passed. A keyboard test for reading 15 passed with no code change.
 - **Self-check:** 417/417 tests, build, and the smoke test by hand on a free port (HTTP 200).
 - **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v3 (write-checks), then the first full verify round.
+
+## 007a-3: spec v4, the user's corrections (2026-12-08)
+- **Corrections (the user, in chat):** right click is **Spirit Warrior**'s knock-away punch, not a slash; v3 reading 14 called it a slash and is fixed (f21b5b6). Cmd (the Mac Command key) counts as Ctrl, as the builder had decided alone in v1; now written into reading 13.
+- **Code:** none needed; the code already did both. 417/417 tests stand.
