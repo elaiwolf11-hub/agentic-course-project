@@ -930,3 +930,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Spec:** `docs/specs/007a-3-ctrl-moves.md` v1, approved by the user on 2026-12-08 (relayed by the advisor session). It replaces 007a-0 reading 7 (W8, W9); ruling 13 stays.
 - **Branch:** `feat/007a-3-ctrl-moves` from `origin/main`, built alongside 007a-2 (no overlap: 007a-2 changes enemy stun, 007a-3 changes key handling).
 - **Next:** tester write-checks, then build test-first.
+
+## 007a-3: build (2026-12-08)
+- **Goal:** spec 007a-3 v1, movement keys work while Ctrl is held.
+- **Produced:** `KeyboardInput` no longer drops W, A, S, D, Space or Shift when Ctrl (or Cmd) is down; while the mouse is captured, Ctrl shortcuts are still blocked in the browser, now with one `preventDefault` per key press. Test-first: the two unit tests that asserted 007a-0 reading 7 (Ctrl+key does not move) are replaced by six tests for criteria 1-4, because the approved 007a-3 spec replaces that reading.
+- **Decided alone:** Cmd is treated like Ctrl (cheap to undo; no Mac player in scope). The smoke test ran by hand on a free port, because `init.ps1` uses port 4173, which other sessions may hold.
+- **Self-check:** 411/411 tests, build, and the smoke test (HTTP 200, canvas and frame-rate readout) passed.

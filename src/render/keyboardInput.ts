@@ -17,14 +17,12 @@ export class KeyboardInput {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.code === "Space") event.preventDefault();
+    // Spec 007a-0 ruling 13: under the Keyboard Lock, browser shortcuts such as Ctrl+W reach the page; while the
+    // mouse is captured they do nothing in the browser (Ctrl+A selects no text).
+    const isShortcut = event.ctrlKey || event.metaKey;
+    if (event.code === "Space" || (isShortcut && this.isMouseCaptured())) event.preventDefault();
     if (event.repeat) return;
-    // Spec 007a-0 reading 5 and ruling 13: under the Keyboard Lock, browser shortcuts such as Ctrl+W reach the page.
-    // They do nothing in the game, and while the mouse is captured nothing in the browser either (Ctrl+A selects no text).
-    if (event.ctrlKey || event.metaKey) {
-      if (this.isMouseCaptured()) event.preventDefault();
-      return;
-    }
+    // Spec 007a-3: Ctrl never blocks a game key, so W A S D, Space and Shift act the same with Ctrl held.
     this.held.add(event.code);
     if (event.code === "Space") this.jumpPressed = true;
     if (event.code === "ShiftLeft" || event.code === "ShiftRight") this.dashPressed = true;
