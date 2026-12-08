@@ -77,6 +77,7 @@ running"), never a band around the number.
 In round 1 the tester could not set up these scenes, so the checks were never run. They are delayed, not passed or failed: they are checked again once the tester has cheats that set these scenes (planned as their own slice). Until then they do not count toward this slice's verdict.
 - **The Ninja side** of criteria 1, 3 and 5 (blows, knock-away and finisher on a **Ninja**), the **Ninja** knocked out of its wall-run, grapple or hiding, and W7 (**Brute** and **Ninja** pushed the same distance). In play the **Ninja** keeps 8 to 25 m away and comes close only to lunge, so the tester never had it in reach.
 - **The Brute checks run only in part:** all 5 blows landing on a **Brute** in one chain, the **Test Character**'s right click at point blank, and a second knock-away while the **Enemy** still flies.
+- **The scenes the tester never reached:** the jumps off the 13 m finish platform, blows from the **Brute**'s head, attacks while pinned, a finisher that pushes a **Brute** into a wall, and the sky and ground screenshots.
 
 ## Out of scope
 - Ki, the ki blast, the supers, the faster walk (007b) and the dash look (its own slice).
