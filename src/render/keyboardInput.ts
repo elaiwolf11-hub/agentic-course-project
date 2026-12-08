@@ -22,9 +22,9 @@ export class KeyboardInput {
     const isShortcut = event.ctrlKey || event.metaKey;
     if (event.code === "Space" || (isShortcut && this.isMouseCaptured())) event.preventDefault();
     if (event.repeat) return;
-    // Spec 007a-3: Ctrl never blocks a game key, so W A S D, Space and Shift act the same with Ctrl held.
+    // Spec 007a-3: Ctrl never blocks W A S D or Shift. Ctrl+Space is kept for a super attack slot (reading 8), so it does not jump.
     this.held.add(event.code);
-    if (event.code === "Space") this.jumpPressed = true;
+    if (event.code === "Space" && !isShortcut) this.jumpPressed = true;
     if (event.code === "ShiftLeft" || event.code === "ShiftRight") this.dashPressed = true;
   }
 

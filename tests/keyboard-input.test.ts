@@ -46,14 +46,22 @@ describe("Ctrl does not block movement (spec 007a-3)", () => {
     expect([input.forward, input.left, input.back, input.right]).toEqual([true, true, true, true]);
   });
 
-  it("jumps and dashes with Ctrl held (criterion 2)", () => {
+  it("dashes with Ctrl held, but Ctrl+Space does not jump (criterion 2, reading 8)", () => {
     const { window, fire } = fakeWindow();
     const keys = new KeyboardInput(window, () => true);
-    fire("keydown", { code: "ControlLeft", ctrlKey: true });
+    fire("keydown", { code: "ControlRight", ctrlKey: true });
     fire("keydown", { code: "Space", ctrlKey: true });
     fire("keydown", { code: "ShiftLeft", ctrlKey: true });
     const input = keys.read(0);
-    expect([input.jump, input.dash]).toEqual([true, true]);
+    expect([input.jump, input.dash]).toEqual([false, true]);
+  });
+
+  it("still jumps on a Space pressed before Ctrl (reading 8)", () => {
+    const { window, fire } = fakeWindow();
+    const keys = new KeyboardInput(window, () => true);
+    fire("keydown", { code: "Space" });
+    fire("keydown", { code: "ControlLeft", ctrlKey: true });
+    expect(keys.read(0).jump).toBe(true);
   });
 
   it("keeps running when Ctrl is pressed and released while W is held (criterion 3)", () => {
