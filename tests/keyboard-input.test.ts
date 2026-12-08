@@ -64,6 +64,17 @@ describe("Ctrl does not block movement (spec 007a-3)", () => {
     expect(keys.read(0).jump).toBe(true);
   });
 
+  it("does not jump when Ctrl is released while a Ctrl+Space press is still held (reading 15)", () => {
+    const { window, fire } = fakeWindow();
+    const keys = new KeyboardInput(window, () => true);
+    fire("keydown", { code: "ControlLeft", ctrlKey: true });
+    fire("keydown", { code: "Space", ctrlKey: true });
+    expect(keys.read(0).jump).toBe(false);
+    fire("keyup", { code: "ControlLeft" });
+    fire("keydown", { code: "Space", repeat: true });
+    expect(keys.read(0).jump).toBe(false);
+  });
+
   it("keeps running when Ctrl is pressed and released while W is held (criterion 3)", () => {
     const { window, fire } = fakeWindow();
     const keys = new KeyboardInput(window, () => true);
