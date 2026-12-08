@@ -12,6 +12,7 @@ import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { characterDebugLine, chooseCharacter } from "./sim/characters";
 import { spiritDebugLines } from "./sim/spiritReadout";
+import { stunDebugLines } from "./sim/stunReadout";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
@@ -157,7 +158,8 @@ async function main(): Promise<void> {
       ...ninjaDebugLines(combat.ninja, combat.ninjaSpawnPaused),
       characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
       ...screenLock.debugLines(),
-      ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a: at the very end
+      ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
+      ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3: at the very end
     ]);
   };
   requestAnimationFrame(frame);
