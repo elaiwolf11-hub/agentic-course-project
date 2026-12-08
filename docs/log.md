@@ -924,3 +924,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=verify` short re-check on 4c3ef9a plus this log commit, spec v5, in a fresh tester session (Opus, low effort): only the five unit-test count lines (001-27, 002-23, 003-33, 004-40, 005-H1) as ruled, plus install, tests, build and smoke.
 - **Produced:** report `007a-spirit-warrior-moves-4.md` on 9a033f6, verdict PASS. Install, 407/407 tests with no timeout, build and smoke passed in a fresh clone; the five ruled unit-test lines pass; no file under `src/` changed since the full run on 860a3ac.
 - **Accepted / rejected:** accepted. 007a is PASS. Reports 3 (the full round) and 4 (this re-check) are copied into `docs/evidence/`.
+- **PR (the user approved the push, 2026-12-08):** branch pushed and PR #8 opened against `main`, body from the `pr-evidence` template. Not merged.
