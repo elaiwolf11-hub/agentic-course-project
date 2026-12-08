@@ -918,3 +918,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **New requests from the user while round 2 runs (2026-12-08):** after playing 007a, the user asked for hit stun on Spirit Warrior's combo blows, with blow 5 ending the chain with a small knockback, and for movement keys to work while Ctrl is held (today a key pressed with Ctrl down is dropped, which reverses 007a-0 reading 7). The user approved both draft specs, 007a-2 (hit stun) and 007a-3 (moving while Ctrl is held), to be built as their own slices after 007a. The specs are committed on their branch when the build starts. The user also approved a rule for 007b, sent to the 007b builder: while Ctrl is held, only an input with a super in its slot changes.
 - **007b draft frozen (the user, 2026-12-08):** "Freeze the draft no session should talk to it". No session messages the 007b draft builder or commits on its branch. The menu look and the Ctrl rule had already reached it as 6 local, unpushed commits; they stay as they are. New design decisions go into the main specs (007a-2, 007a-3, and 007b when its turn comes).
 - **Ruling on run 115 (the user, 2026-12-08):** the five INCOMPLETE unit-test count lines pass (a flaky one-time timeout). Written into spec 007a v5. A short re-check of those lines sets the final status; no file under `src/` changed since 860a3ac.
+
+## Run 116: short re-check 3 of 007a (2026-12-08)
+- **Goal:** set the final status of 007a after the user's ruling on the five unit-test count lines.
+- **Prompt / spec:** `MODE=verify` short re-check on 4c3ef9a plus this log commit, spec v5, in a fresh tester session (Opus, low effort): only the five unit-test count lines (001-27, 002-23, 003-33, 004-40, 005-H1) as ruled, plus install, tests, build and smoke.
+- **Produced:** (pending)
+- **Accepted / rejected:** (pending)
