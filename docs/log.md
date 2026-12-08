@@ -941,3 +941,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** the blind tester writes its checks for spec 007a-3 v1.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-3-ctrl-moves`, spec v1 (d98a994), in a fresh tester session (Opus) started by the advisor session, with the wording-file line and the guardrails.
 - **Produced:** 68 checks, status PENDING, and a wording file with 10 two-way lines (W1-W10). Sent to the user on a question page; the builder's picks match what the code does.
+
+## 007a-3: wording rulings and spec v2 (2026-12-08)
+- **Rulings (the user, on a question page):** W1-W4 and W6-W10 as the builder suggested. W5: the user ruled that Ctrl+Space is kept for a super attack slot (007b), so Space no longer jumps while Ctrl is held. W7: a test for a rule that no longer exists is irrelevant and is removed (the builder had replaced the two 007a-0 reading 7 tests). Written into spec v2 (2fc01ac) as readings 4-13; behaviour 1, criterion 2 and reading 1 changed for Ctrl+Space; the feature_list steps follow.
+- **Build (test first):** the criterion 2 test now expects no jump on Ctrl+Space and a dash on Ctrl+Shift; a new test keeps the jump for a Space pressed before Ctrl. It failed before the code change, then passed.
+- **Self-check:** 412/412 tests, build, and the smoke test by hand on a free port (HTTP 200, canvas and frame-rate readout).
+- **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v2 (write-checks), then the first full verify round.
