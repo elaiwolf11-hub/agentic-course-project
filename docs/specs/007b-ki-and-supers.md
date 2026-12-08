@@ -2,7 +2,7 @@
 
 > **DRAFT, built under a one-time exception, not OK'd by the user.** The user allowed this spec to be written and built on 2026-12-08 before their OK; they will review it by playing and change it after. Every number is Tuning. No tester checks exist for it yet.
 
-Version 3 (2026-12-08, after the build): the super menu gets the look the user approved (reading 11): a small list in the bottom-left corner, one slanted bar per slot with the real input on a round badge. It replaces the plain box. v2 (2026-12-08, during the build): reading 2 says how "standing still" is measured (the Character has come to a stop, not only "no key held"), and reading 9 says the Ctrl click is read on the click itself. v1: first version.
+Version 4 (2026-12-08): a rule the user approved: with Ctrl held, only an input that has a super in its slot changes; every other input does what it does without Ctrl (reading 6, which replaces "Ctrl + right click and Ctrl + Space do nothing"). v3 (2026-12-08, after the build): the super menu gets the look the user approved (reading 11): a small list in the bottom-left corner, one slanted bar per slot with the real input on a round badge. It replaces the plain box. v2 (2026-12-08, during the build): reading 2 says how "standing still" is measured (the Character has come to a stop, not only "no key held"), and reading 9 says the Ctrl click is read on the click itself. v1: first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.3 (Q, Ctrl), 4.4 (ki) and 4.6 item 3. Builds on [007a](007a-spirit-warrior-moves.md).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -55,7 +55,7 @@ running"), never a band around the number.
 3. **Melee ki** is given once per strike that hits, not once per **Enemy** hit.
 4. **"The first Enemy in its path":** the ki blast and the wave stop at the first thing they meet along the aim, **Enemy** or obstacle. The wave hits at most one **Enemy**.
 5. **While pinned** by the **Brute**, **Spirit Warrior** cannot fire the ki blast or the wave and does not charge, like the other attacks (007a reading 10). Passive refill goes on.
-6. **Ctrl + right click** does nothing, and **Ctrl + Space** does nothing in this slice (its slot is reserved for the feet blast). Without Ctrl, left and right click work as in 007a.
+6. **With Ctrl held, only an input with a super in its slot changes** (approved by the user on 2026-12-08); every other input does exactly what it does without Ctrl, so the player can fight while holding Ctrl. In this slice: Ctrl + left click fires the energy wave; Ctrl + right click is the normal knock-away (no super in that slot yet); Ctrl + Q is the normal ki blast; Ctrl + Space is the normal jump until the feet blast exists; W, A, S, D and Shift always work with Ctrl held. The movement keys come from the 007a-3 fix (it lets them through with Ctrl down); this branch gets it when merged with 007a-3.
 7. **The aim** is the same aim the camera gives the slash today: the blast and the wave fly from **Spirit Warrior**'s chest toward the point under the screen's centre.
 8. **Old checks** run on the **Test Character** (`?character=test`) and are judged by the frozen old-check script, as in 007a.
 9. **A Ctrl click** is a click made with Ctrl down at the moment of the click; releasing Ctrl a moment later does not turn it into a combo blow. For the **Test Character** a Ctrl click is a plain click (it punches or slashes, as before 007).
