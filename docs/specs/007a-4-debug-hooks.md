@@ -1,5 +1,5 @@
 # 007a-4: debug hooks to set up a scene
-Version 2 (2026-12-09): approved by the user, with the 007b ruling (reading 8); the last F3 lines named in order (reading 6), "in front" defined (reading 9), the finish platform's height given in F3 units, and the full `held: no` lines. v1: first version.
+Version 3 (2026-12-09): the user's rulings on the 16 lines the tester found could be read two ways (section "Wording rulings"). v2 (2026-12-09): approved by the user, with the 007b ruling (reading 8); the last F3 lines named in order (reading 6), "in front" defined (reading 9), the finish platform's height given in F3 units, and the full `held: no` lines. v1: first version.
 
 Asked for by the user in Run 113 (`docs/log.md`): the tester's "cheats" are **debug hooks** behind `?debug=1`, called from the tester's browser script, chosen over cheat keys. They let the tester set the scenes that spec [007a](007a-spirit-warrior-moves.md) v4 lists under "Delayed checks". Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -47,6 +47,25 @@ running"), never a band around the number.
 7. **No keys.** The hooks add no key, button or click. The player's controls do not change, with or without `?debug=1`.
 8. **Later features add their own hooks** to the same `window.debugHooks` object, under the same rules (only with `?debug=1`, `{ ok, reason }` answers, no keys). 007a-5 adds the forced states. **007b (the user's ruling, 2026-12-09):** 007b adds its own hook that sets ki; the supers' targets are set with `placeEnemy` and `holdEnemy`; the supers themselves are fired only by real key presses from the tester's script, never by a hook. In play, ki is charged with the C key.
 9. **"In front"** is the camera's flat forward direction, the direction the F3 `camera` line shows and the punch and knock-away aim along. `placeEnemy` puts the **Enemy** on that line, so a distance within punch reach is inside the punch cone. The placed **Enemy** faces the **Character**.
+
+## Wording rulings (the user, 2026-12-09)
+The tester's write-checks found 16 lines that read two ways (W1 to W16). The user ruled on all of them:
+1. **W1, the switch:** only `debug=1` exactly turns the hooks on. `debug=true`, `debug=yes`, a bare `?debug`, `DEBUG=1` or `#debug=1` count as off.
+2. **W2, the order:** the switches work in any order, so `?debug=1&character=test` also gives the **Test Character** with hooks.
+3. **W3, the distance:** `placeEnemy`'s distance runs from the **Character**'s centre to the **Enemy**'s centre.
+4. **W4, a Pillar:** a spot inside a **Pillar** puts the body on top of it, as with a box.
+5. **W5, the wall:** a spot where the body would reach into the Stage wall counts as past the wall and returns `ok: false`. A body is never moved to fit.
+6. **W6, nothing to hold:** `holdEnemy(kind, true)` with no **Enemy** of that kind on the Stage returns `ok: false`.
+7. **W7, whose hold:** a hold belongs to that one **Enemy**. A replacing `placeEnemy`, an erase or a new spawn gives an **Enemy** that is not held.
+8. **W8, aim's range:** any yaw is taken (400 is the same as 40). A pitch outside -90 to 90, or a missing pitch, returns `ok: false` and changes nothing.
+9. **W9, what moves a held Enemy:** only blows, the knock-away and the finisher. The **Character**'s body does not push an **Enemy**, held or not.
+10. **W10, a low height:** a height at or below the surface there (0, a negative number, below a box top) is taken, and the **Character** stands on that surface.
+11. **W11, the answer:** exactly `{ ok: true }` or `{ ok: false, reason }`, returned at once, not as a Promise.
+12. **W12, height from where:** `placeCharacter`'s height is measured from the Stage floor, as the F3 `feet height` line reads.
+13. **W13, the camera:** placing the **Character** leaves the camera's direction as it was.
+14. **W14, types:** only a JavaScript number counts as a number (the text `"3"` is refused), and `holdEnemy`'s second value must be `true` or `false`.
+15. **W15, names:** only the exact lowercase names `"brute"`, `"ninja"` and `"finish-platform"` count.
+16. **W16, a negative distance:** a negative distance is smaller than the bodies allow, so it gives point blank (`ok: true`).
 
 ## Out of scope
 - Forcing a state (the **Ninja**'s wall-run, grapple or hiding; the **Brute**'s pin): 007a-5.
