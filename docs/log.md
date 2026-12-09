@@ -1188,3 +1188,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answer, relayed by the hub: every answer A (approved as built; Ctrl + Space does nothing until the feet blast; the **Test Character**'s Ctrl + left click does nothing; in 007c Ctrl + Space is the feet blast on the ground and in the air), plus a note that Ctrl + Q may get its own input later, not decided.
 - **Produced:** spec 007b v6: approval banner, readings 6 and 9 confirmed, new reading 15 (the keys and the next slice; Ctrl + Q stays free of any super), one out-of-scope line. No code change: Ctrl + Q stays the normal ki blast, as the approved reading 6 says.
 - **Accepted / rejected:** accepted. Next: write-checks with a new tester session.
+
+## Run 151: tester write-checks for 007b v6 (2026-12-09)
+- **Goal:** the blind tester writes its checks for spec 007b v6 and lists every spec line that reads two ways.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec `docs/specs/007b-ki-and-supers.md` v6, in a new tester session on Opus, with the standing guardrails (headless browser, fake pointer lock, no sound).
+- **Produced:** (filled in when the tester ends)
+- **Accepted / rejected:** (filled in when the tester ends)
