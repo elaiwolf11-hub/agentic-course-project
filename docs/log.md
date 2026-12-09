@@ -1235,5 +1235,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 158: tester verify round 2 for 007b v9 (2026-12-09)
 - **Goal:** a full verify round on the code with the menu fix (f472850), with the old checks on the Test Character.
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v9, a new tester session on Opus with low effort, started by the hub. No new write-checks: v9 only records the user's PASS ruling on B2-WALL and B2-GROUND (reading 17).
-- **Produced:** (filled in when the verdict comes back)
-- **Accepted / rejected:** (filled in when the verdict comes back)
+- **Produced:** report `007b-ki-and-supers-2.md`, verdict **PASS**: 152 browser checks PASS, 0 FAIL, 0 INCOMPLETE; unit tests 516 pass; old checks 114 PASS, 0 FAIL. The menu now sits above the hint line (635 px vs 643 px). Copied to `docs/evidence/007b-ki-and-supers-2.md` (local path removed).
+- **Accepted / rejected:** accepted. Next: the user's OK to push and open the PR.
