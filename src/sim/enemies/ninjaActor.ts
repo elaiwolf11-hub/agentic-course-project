@@ -121,6 +121,18 @@ export class NinjaActor {
     this.brain = endLunge(this.brain);
   }
 
+  /** Spec 007a-2: stunned by a Spirit Warrior blow; it cannot move on its own, throw or lunge meanwhile. */
+  get stunned(): boolean {
+    return this.body.stunned;
+  }
+
+  /** Spec 007a-2 criteria 1 and 2: stunned for `seconds`; a lunge, wall-run or hook pull ends. Ignored while pushed. */
+  stun(seconds: number): void {
+    if (this.body.knocked) return;
+    this.body.stun(seconds);
+    this.brain = endLunge(this.brain);
+  }
+
   /** One fixed step: sense, plan, move. */
   step(player: Vec3, view: CameraView, dt: number): NinjaStepResult {
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);

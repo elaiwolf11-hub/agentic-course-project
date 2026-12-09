@@ -14,6 +14,7 @@ import { syncCollisionLookup } from "../world";
 import { KNOCK_LIFT, advanceKnock, knockMove, startKnock, type KnockState } from "./knock";
 import { flatDistance } from "./ninjaBrain";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
+import { isStunned, restartStun, tickStun } from "./stun";
 
 export type NinjaMotion = "running" | "wall-running" | "grappling" | "lunging";
 
@@ -169,6 +170,8 @@ export class NinjaBody {
   private lungeLeft = 0;
   /** Spec 007a: the knock-away push while it lasts, or null. */
   private knockNow: KnockState | null = null;
+  /** Spec 007a-2: seconds of stun left (0 when not stunned). */
+  private stunLeft = 0;
 
   constructor(
     private readonly sim: Simulation,
@@ -203,7 +206,7 @@ export class NinjaBody {
 
   /** Standing on something, running (not climbing, pulled or lunging): it may throw or start a lunge. */
   get canAct(): boolean {
-    return this.motionNow === "running" && this.groundedNow && this.verticalSpeed <= 0 && this.mantleLeft <= 0 && !this.knockNow;
+    return this.motionNow === "running" && this.groundedNow && this.verticalSpeed <= 0 && this.mantleLeft <= 0 && !this.knockNow && !this.stunned;
   }
 
   /** Spec 007a reading 5: pushed by the knock-away, from the knock until it stands again after the push. */
@@ -214,11 +217,41 @@ export class NinjaBody {
   /** Spec 007a: pushed `distance` m along `direction` (flat); a wall-run, hook pull, lunge or perch ends at once. */
   knock(direction: Vec2, distance: number): void {
     this.knockNow = startKnock(direction, distance);
+    this.endOwnMove();
+    this.verticalSpeed = KNOCK_LIFT;
+    this.stunLeft = 0;
+  }
+
+  /** Spec 007a-2: stunned by a Spirit Warrior blow; it does nothing of its own meanwhile. */
+  get stunned(): boolean {
+    return isStunned(this.stunLeft);
+  }
+
+  /**
+   * Spec 007a-2 criteria 1 and 2 (reading 1): a blow stuns it for `seconds` (a new blow restarts the time). A
+   * wall-run, hook pull, lunge or mantle ends; in the air it falls under gravity only. Ignored while pushed.
+   */
+  stun(seconds: number): void {
+    if (this.knockNow) return;
+    this.stunLeft = restartStun(this.stunLeft, seconds);
+    this.endOwnMove();
+    this.verticalSpeed = Math.min(this.verticalSpeed, 0);
+  }
+
+  private endOwnMove(): void {
     this.motionNow = "running";
     this.hook = null;
     this.lungeLeft = 0;
     this.mantleLeft = 0;
-    this.verticalSpeed = KNOCK_LIFT;
+  }
+
+  /** One stunned step: no steering, only gravity moves it. */
+  private fallStunned(dt: number): void {
+    this.stunLeft = tickStun(this.stunLeft, dt);
+    if (this.groundedNow && this.verticalSpeed <= 0) this.verticalSpeed = 0;
+    else this.verticalSpeed -= T.gravity * dt;
+    this.moveBody({ x: 0, y: this.verticalSpeed * dt, z: 0 });
+    if (this.groundedNow && this.verticalSpeed <= 0) this.verticalSpeed = 0;
   }
 
   /** The hook's line while it is pulled, or null. */
@@ -241,6 +274,10 @@ export class NinjaBody {
     this.hookCooldown = Math.max(0, this.hookCooldown - dt);
     if (this.knockNow) {
       this.knockNow = this.flyKnocked(this.knockNow, dt);
+      return { lungeTouched: false };
+    }
+    if (this.stunned) {
+      this.fallStunned(dt);
       return { lungeTouched: false };
     }
     switch (this.motionNow) {

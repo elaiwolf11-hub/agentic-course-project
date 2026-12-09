@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { Vec3 } from "../sim/attacks";
 import { NINJA } from "../sim/enemies/ninjaTuning";
 import type { NinjaView } from "../sim/ninjaFight";
-import { createStickman, poseCrouch, posePunch, poseReachUpWindUp, poseWalk, type Stickman } from "./stickman";
+import { createStickman, poseCrouch, poseFlinch, posePunch, poseReachUpWindUp, poseWalk, type Stickman } from "./stickman";
 
 const BAR_WIDTH = 1.0;
 const BAR_HEIGHT = 0.14;
@@ -83,7 +83,8 @@ export class NinjaFigure {
     this.throwShow = Math.max(0, this.throwShow - dt);
     const speed = dt > 0 ? moved / dt : 0;
     poseWalk(this.figure, this.walkPhase, Math.min(1, speed / NINJA.speed));
-    if (ninja.state === "assassinating") {
+    if (ninja.stunned) poseFlinch(this.figure);
+    else if (ninja.state === "assassinating") {
       posePunch(this.figure, 1);
       this.figure.group.rotateX(-LUNGE_LEAN);
     } else if (this.throwShow > 0) posePunch(this.figure, 1);

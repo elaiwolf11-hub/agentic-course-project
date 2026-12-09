@@ -37,6 +37,7 @@ import type { Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
+import { COMBO_BLOWS, LAST_BLOW_PUSH_DISTANCE, STUN_TIME } from "./spiritConfig";
 
 /** The camera's line of sight through the crosshair. */
 export interface Aim {
@@ -137,6 +138,17 @@ export interface BruteView {
   readonly feetHeight: number;
   /** Spec 007a reading 5: pushed by the knock-away (F3 `Brute knocked: yes|no`). */
   readonly knocked?: boolean;
+  /** Spec 007a-2: stunned by a Spirit Warrior blow (F3 `Brute stunned: yes|no`). */
+  readonly stunned?: boolean;
+}
+
+/**
+ * Spec 007a-2 behaviour 2 (reading 5): how far a Spirit Warrior strike pushes each Enemy it hits, or null when it
+ * stuns instead. The knock-away and the finisher keep their push; the last blow of a combo pushes a short way.
+ */
+export function pushOf(strike: SpiritStrike): number | null {
+  if (strike.pushDistance !== null) return strike.pushDistance;
+  return strike.kind === "blow" && strike.blow === COMBO_BLOWS ? LAST_BLOW_PUSH_DISTANCE : null;
 }
 
 export interface CombatOptions {
@@ -185,6 +197,8 @@ export class Combat {
   private readonly moves: MoveSet;
   /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
   private spirit: SpiritMovesState = initialSpiritMoves();
+  /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
+  private lastBlowPushed: readonly number[] = [];
 
   constructor(
     private readonly sim: Simulation,
@@ -256,7 +270,16 @@ export class Combat {
   get brute(): BruteView | null {
     const a = this.actor;
     if (!a) return null;
-    return { position: a.position, hp: a.hp, maxHp: BRUTE.maxHp, state: a.state, windUp: a.windUp, feetHeight: a.feetHeight, knocked: a.knocked };
+    return {
+      position: a.position,
+      hp: a.hp,
+      maxHp: BRUTE.maxHp,
+      state: a.state,
+      windUp: a.windUp,
+      feetHeight: a.feetHeight,
+      knocked: a.knocked,
+      stunned: a.stunned,
+    };
   }
 
   step(input: CombatInput, dt: number): CombatEvents {
@@ -365,6 +388,7 @@ export class Combat {
     const canAct = !this.sim.state.pinned;
     const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
     this.spirit = state;
+    this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
     return strikes.reduce<Partial<CombatEvents>>((events, strike) => ({ ...events, ...this.spiritStrike(strike, input.yaw) }), {});
   }
 
@@ -372,11 +396,16 @@ export class Combat {
   private spiritStrike(strike: SpiritStrike, yaw: number): Partial<CombatEvents> {
     const from = this.sim.state.position;
     const facing = cameraForward(yaw);
-    const ids = punchTargets(from, facing, this.targets());
+    // Spec 007a-2 reading 6: an Enemy still flying from blow 5's push is out of reach until it stands again.
+    const ids = punchTargets(from, facing, this.targets()).filter((id) => !this.lastBlowPushed.includes(id));
     const pushed = ids.map((id) => ({ id, away: this.awayFrom(from, id, facing) }));
     for (const id of ids) this.hitTarget(id, strike.damage);
-    if (strike.pushDistance !== null) {
-      for (const { id, away } of pushed) this.knockTarget(id, away, strike.pushDistance);
+    const push = pushOf(strike);
+    if (push !== null) {
+      for (const { id, away } of pushed) this.knockTarget(id, away, push);
+      if (strike.kind === "blow") this.lastBlowPushed = [...this.lastBlowPushed, ...ids.filter((id) => this.isKnocked(id))];
+    } else {
+      for (const id of ids) this.stunTarget(id);
     }
     const punchHit = ids.length > 0;
     if (strike.kind === "blow") return { punched: true, punchHit, blow: strike.blow ?? 0 };
@@ -395,6 +424,18 @@ export class Combat {
   private knockTarget(id: number, direction: Vec2, distance: number): void {
     if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.knock(direction, distance);
     if (id === NINJA_TARGET_ID) this.ninjaFight?.knock(direction, distance);
+  }
+
+  private isKnocked(id: number): boolean {
+    if (id === BRUTE_TARGET_ID) return this.actor?.knocked === true;
+    if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.knocked === true;
+    return false;
+  }
+
+  /** Spec 007a-2 criterion 1: a landed blow stuns the Enemy. */
+  private stunTarget(id: number): void {
+    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.stun(STUN_TIME);
+    if (id === NINJA_TARGET_ID) this.ninjaFight?.stun(STUN_TIME);
   }
 
   private launchPoint(): Vec3 {

@@ -26,6 +26,8 @@ export interface NinjaView {
   readonly hookLine: HookLine | null;
   /** Spec 007a reading 5: pushed by the knock-away (F3 `Ninja knocked: yes|no`). */
   readonly knocked?: boolean;
+  /** Spec 007a-2: stunned by a Spirit Warrior blow (F3 `Ninja stunned: yes|no`). */
+  readonly stunned?: boolean;
 }
 
 /** What the Ninja did to the Character this step, for Combat to apply, and what happened, for the screen. */
@@ -81,6 +83,7 @@ export class NinjaFight {
       inShadow: a.inShadow,
       hookLine: a.hookLine,
       knocked: a.knocked,
+      stunned: a.stunned,
     };
   }
 
@@ -113,6 +116,11 @@ export class NinjaFight {
   /** Spec 007a: the knock-away pushes the Ninja `distance` m along `direction` (flat unit vector); no Ninja, no-op. */
   knock(direction: Vec2, distance: number): void {
     this.actor?.knock(direction, distance);
+  }
+
+  /** Spec 007a-2: a Spirit Warrior blow stuns the Ninja for `seconds`; no Ninja, no-op. */
+  stun(seconds: number): void {
+    this.actor?.stun(seconds);
   }
 
   step(view: CameraView, dt: number): NinjaStepOutcome {
