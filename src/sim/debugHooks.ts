@@ -9,6 +9,7 @@ import { aimToRig, characterSpot, enemySpot, FINISH_PLATFORM_SPOT, type Placemen
 import { BRUTE } from "./enemies/bruteTuning";
 import { NINJA } from "./enemies/ninjaTuning";
 import { cameraForward } from "./movement";
+import { KI_MAX } from "./spiritConfig";
 import type { Simulation } from "./simulation";
 
 export type HookResult = { readonly ok: true } | { readonly ok: false; readonly reason: string };
@@ -22,6 +23,8 @@ export interface DebugHooks {
   /** A fresh Enemy `metres` in front of the Character, facing it. */
   placeEnemy(kind: unknown, metres: unknown): HookResult;
   holdEnemy(kind: unknown, on: unknown): HookResult;
+  /** Spec 007b reading 14: Spirit Warrior's ki, a number from 0 to the maximum. */
+  setKi(value: unknown): HookResult;
 }
 
 /** What the hooks act on: the game, and the camera rig's yaw and aim (radians, the rig's own pitch). */
@@ -88,7 +91,7 @@ function characterPlacement(args: readonly unknown[]): Placement {
 /** Hooks for the moment before the game has loaded: every call answers that it is still loading. */
 export function loadingDebugHooks(): DebugHooks {
   const loading = (): HookResult => fail("the game is still loading");
-  return { placeCharacter: loading, aim: loading, placeEnemy: loading, holdEnemy: loading };
+  return { placeCharacter: loading, aim: loading, placeEnemy: loading, holdEnemy: loading, setKi: loading };
 }
 
 export function createDebugHooks(host: DebugHookHost): DebugHooks {
@@ -126,6 +129,11 @@ export function createDebugHooks(host: DebugHookHost): DebugHooks {
         if (!isKind(kind)) return fail('kind must be "brute" or "ninja"');
         if (typeof on !== "boolean") return fail("the second argument must be true or false");
         return combat.holdEnemy(kind, on) ? ok() : fail(`there is no ${kind} on the Stage`);
+      }),
+    setKi: (value) =>
+      guard(() => {
+        if (!isNumber(value) || value < 0 || value > KI_MAX) return fail(`ki must be a number from 0 to ${KI_MAX}`);
+        return combat.setKi(value) ? ok() : fail("the Test Character has no ki");
       }),
   };
 }

@@ -2,6 +2,7 @@
  * Spec 004 items 1, 2, 18 and 19: left click punches, right click slashes, Del erases the Brute, End pauses
  * or resumes Brute spawns. Spec 006 item 20: Insert erases the Ninja, Home pauses or resumes Ninja spawns.
  * Presses are latched so a quick click is never missed between steps.
+ * Spec 007b: a left click made with Ctrl held is latched apart (`ctrlLeft`): Spirit Warrior's energy wave.
  */
 import { NO_ACTION, type Aim, type CombatInput } from "../sim/combat";
 
@@ -12,6 +13,7 @@ const TEST_KEYS: ReadonlySet<string> = new Set(["Delete", "End", "Insert", "Home
 export class CombatControls {
   private punch = false;
   private slash = false;
+  private ctrlLeft = false;
   private erase = false;
   private togglePause = false;
   private eraseNinja = false;
@@ -21,9 +23,13 @@ export class CombatControls {
     canvas.addEventListener("mousedown", (event) => {
       // The click that captures the mouse (at the start, or after Esc) is not an attack.
       if (document.pointerLockElement !== canvas) return;
-      // Spec 007a-3 reading 14: Ctrl + left click is kept for a 007b super attack, so it does not punch today.
-      const isShortcut = event.ctrlKey || event.metaKey;
-      if (event.button === LEFT_BUTTON && !isShortcut) this.punch = true;
+      // Spec 007a-3 reading 14 and 007b: Ctrl + left click is the super slot, so it never punches.
+      const ctrl = event.ctrlKey || event.metaKey;
+      if (event.button === LEFT_BUTTON) {
+        if (ctrl) this.ctrlLeft = true;
+        else this.punch = true;
+      }
+      // Spec 007a-3 reading 14: right click with Ctrl does what right click does (no super in that slot).
       if (event.button === RIGHT_BUTTON) this.slash = true;
     });
     // Right click is the slash, not the browser menu.
@@ -47,6 +53,7 @@ export class CombatControls {
       ...NO_ACTION,
       punch: this.punch,
       slash: this.slash,
+      ctrlLeft: this.ctrlLeft,
       erase: this.erase,
       togglePause: this.togglePause,
       eraseNinja: this.eraseNinja,
@@ -56,6 +63,7 @@ export class CombatControls {
     };
     this.punch = false;
     this.slash = false;
+    this.ctrlLeft = false;
     this.erase = false;
     this.togglePause = false;
     this.eraseNinja = false;

@@ -1,0 +1,48 @@
+/**
+ * Spec 007b (DRAFT) behaviours 2 and 3: the ki blast (a ball that flies) and the energy wave (a beam that hits
+ * at once), as plain logic. Both stop at the first Enemy or obstacle along their line (reading 4).
+ */
+import { flyStraight, rayHitsTarget, type Flight, type ObstacleDistance, type StraightShot, type Target, type Vec3 } from "./attacks";
+import { KI_BLAST_RADIUS, KI_BLAST_RANGE, KI_BLAST_SPEED, WAVE_RADIUS, WAVE_RANGE } from "./spiritConfig";
+
+/** A ki blast in flight; `id` lets the screen keep one mesh per ball. */
+export interface KiBlastState extends StraightShot {
+  readonly id: number;
+}
+
+const KI_BLAST_FLIGHT: Flight = { speed: KI_BLAST_SPEED, range: KI_BLAST_RANGE, radius: KI_BLAST_RADIUS };
+
+export function launchKiBlast(id: number, position: Vec3, direction: Vec3): KiBlastState {
+  return { id, position, direction, traveled: 0 };
+}
+
+/** Flies the ball for `dt` seconds; `blast` is null once it hit something or faded. */
+export function stepKiBlast(
+  blast: KiBlastState,
+  dt: number,
+  targets: readonly Target[],
+  obstacleDistance: ObstacleDistance,
+): { blast: KiBlastState | null; hitId: number | null; hitAt: Vec3 | null } {
+  const { shot, hitId, hitAt } = flyStraight(blast, KI_BLAST_FLIGHT, dt, targets, obstacleDistance);
+  return { blast: shot, hitId, hitAt };
+}
+
+/** The beam from `origin` along `direction` (unit): the first Enemy it meets before an obstacle, and where it ends. */
+export function fireWave(
+  origin: Vec3,
+  direction: Vec3,
+  targets: readonly Target[],
+  obstacleDistance: ObstacleDistance,
+): { hitId: number | null; end: Vec3 } {
+  let nearest = obstacleDistance(origin, direction, WAVE_RANGE);
+  let hitId: number | null = null;
+  for (const target of targets) {
+    const t = rayHitsTarget(origin, direction, WAVE_RANGE, target, WAVE_RADIUS);
+    if (t !== null && t <= nearest) {
+      nearest = t;
+      hitId = target.id;
+    }
+  }
+  const end = { x: origin.x + direction.x * nearest, y: origin.y + direction.y * nearest, z: origin.z + direction.z * nearest };
+  return { hitId, end };
+}

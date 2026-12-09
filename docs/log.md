@@ -1152,3 +1152,88 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's OK in chat: "Yes, push and open". The PR body follows the pr-evidence template: summary, before and after evidence, and merge danger.
 - **Produced:** branch `feat/007a-4-debug-hooks` pushed, and a PR against `main`.
 - **Accepted / rejected:** accepted. The user merges; the builder never merges.
+
+## Run 007b-1: one-time exception, spec 007b written and built before the user's OK (2026-12-08)
+- **Goal:** the user, asleep, granted a one-time exception on 2026-12-08: write spec 007b and build it overnight without waiting for their spec OK; they review it by playing in the morning and change the spec after. No tester runs tonight. Runs on this branch are numbered 007b-N so they do not clash with the 007a session's run numbers on its own branch.
+- **Prompt / spec:** the task from the 007a builder session, with guardrails (new worktree on `feat/007b-ki-and-supers` from `feat/007a-spirit-warrior-moves`, no tester calls, no push or merge, every number Tuning, 2-3 behaviours). Design source: the 007 moveset design, section 4.
+- **Produced:** spec `docs/specs/007b-ki-and-supers.md` v1, marked DRAFT, and its `feature_list.json` entry. The design's 007b holds 5 behaviours, so this spec is a first slice of 3 (ki bar and refill, ki blast on Q, super menu and energy wave on Ctrl + left click); the feet blast and the faster walk are left for the next slice. A Sonnet subagent mapped the code paths to hook into (input, Combat, HUD, F3, projectiles; read-only).
+- **Accepted / rejected:** accepted as a draft; the user rules on it after playing.
+
+## Run 007b-2: build 007b on `feat/007b-ki-and-supers` (2026-12-08)
+- **Goal:** build spec 007b v1 (DRAFT) behaviours 1-3 test-first: ki bar and refill, ki blast on Q, super menu and energy wave on Ctrl + left click.
+- **Prompt / spec:** spec 007b v1 (DRAFT, one-time exception, run 007b-1). The builder writes the code itself; pure logic first (`spiritKi.ts`), then the shots, then the Combat, input and HUD wiring.
+- **Produced:** pure logic with tests first: `spiritKi.ts` (ki refill, blast and wave costs and cooldowns, F3 lines; 13 tests), `kiShots.ts` (the ball's flight and the beam; 7 tests; the slash's flight is now the shared `flyStraight` in `attacks.ts`, its old tests unchanged and green). Combat wiring (`ki`, `kiBlasts`, events `kiBlastFired`, `kiBlastHitAt`, `wave`; 9 integration tests, including the Test Character unchanged by Q, C and Ctrl). Input: `KiKeys` (Q latch, C held, Ctrl held; 3 tests) and Ctrl clicks latched apart in `CombatControls`. Screen: `KiView` (ki bar under the health bar, the 4-slot super menu, glowing balls, a fading beam). Decided alone: "standing still" is measured as come to a stop (under 0.3 m/s on the ground), so spec v2 says so; the FPS and F3 boxes move down only for Spirit Warrior, so the Test Character's screen is unchanged. Self-check: 439 tests pass (407 before), `npm run build` passes, smoke test on port 4183 (the 007a session may use 4173) finds the canvas, the FPS readout and the ki bar. In the built-in browser (pointer lock faked, game loop driven by a timer because the pane was hidden): the ki bar and the F3 lines show, a wave takes 33 ki, a second one within the cooldown does nothing, and Ctrl shows the super menu. In a second probe with game time slowed down, the beam shows on screen as a glowing rod from the chest toward the crosshair; the ball itself was not caught on screen. In the first probe, the very first Ctrl + left click fired nothing while both Enemies were still active (HP 65); in a clean probe (spawns paused and erased, HP 100, not pinned) the very first Ctrl + left click fired at once. Most likely the first click fell into Run over or a pin, which swallow input by design; not proven.
+- **Accepted / rejected:** accepted as a draft build for the user to play. No tester run tonight (one-time exception); write-checks come after the user's OK on the spec.
+
+## Run 007b-3: super menu look v3 (2026-12-08)
+- **Goal:** replace the super menu's centered row of text boxes with the look the user approved on 2026-12-08 (relayed from the 007a session with a written design note).
+- **Prompt / spec:** spec 007b bumped to v3 first (commit 45f6d21): behaviour 3 places the menu in the bottom-left corner, new reading 11 describes the look, the out-of-scope line no longer says "a plain box".
+- **Produced:** `index.html` only: a vertical list of 4 rows above the hint line, each a dark see-through bar with a slanted right end; a round ki-blue-ringed badge at the left end with a mouse (left button lit) for the energy wave and a "space" pill for the feet blast (greyed, "soon"); two faded "Empty" rows with grey rings and empty badges (their keys are not decided, so none is shown). The show-while-Ctrl logic is unchanged. Self-check: `npm run build` passes; `npm test` had one fail on the first run (`double-jump.test.ts`, "never hangs on the side of a box", a physics test this change does not touch), then 3 runs of that file alone and a full rerun passed (439/439): logged as a flaky test under full-suite load. Screenshot in the built-in browser with the menu forced visible: 4 rows, 170 px wide, bottom-left, clear of the hint line.
+- **Accepted / rejected:** accepted as part of the 007b draft. Not tester-checked.
+
+## Run 007b-4: Ctrl only changes inputs with a super (2026-12-08)
+- **Goal:** apply the rule the user approved on 2026-12-08 (relayed from the 007a session): with Ctrl held, only an input with a super in its slot changes; every other input works as without Ctrl.
+- **Prompt / spec:** spec 007b bumped to v4 first (commit e42230f): reading 6 now says Ctrl + left click is the wave, Ctrl + right click the knock-away, Ctrl + Q the ki blast, Ctrl + Space the jump, and W, A, S, D, Shift always work. The movement keys are the 007a builder's fix (007a-3, `keyboardInput.ts`); this branch does not touch that file and gets the fix by merging 007a-3.
+- **Produced:** two of my own 007b tests changed to the new rule first, because the spec changed (Ctrl + Q now fires a ki blast; Ctrl + right click now knocks the Brute away), and both failed. Then the code: `kiKeys.ts` no longer drops Q with Ctrl; in `combat.ts` Spirit Warrior treats Ctrl + right click as the knock-away (the `ctrlRight` input stays apart, so a later super can take that slot). Self-check: the two tests pass; `npm run build` passes; the full `npm test` (52 parallel workers) timed out in `double-jump.test.ts` "never hangs on the side of a box" (5 s limit) in 3 of 4 runs today, a test whose code this branch does not touch; with `--maxWorkers=4` all 439 pass. Logged as a slow test under load, not a fail of this change.
+- **Accepted / rejected:** accepted as part of the 007b draft. Not tester-checked. Ctrl + Space as a jump waits for 007a-3.
+
+## Run 149: 007b rebuilt on main from the frozen draft, spec v5 (2026-12-09)
+- **Goal:** start 007b (ki, ki blast, energy wave, super menu) from the frozen overnight draft, on top of current `main` (11c4926, after 007a-2, 007a-3 and 007a-4).
+- **Prompt / spec:** the task from the hub session: start from the draft, rebase it onto `origin/main`, write the spec from the draft as built, get the user's spec OK (with the question on how the new keys meet the next feature), then the usual loop. Spec `docs/specs/007b-ki-and-supers.md`.
+- **Produced:** a new branch `feat/007b-ki-supers` from `origin/main`, with the 13 draft commits copied in by cherry-pick (a rebase was refused, and the draft branch `feat/007b-ki-and-supers` stays frozen and untouched). Conflicts settled: `feature_list.json` and this log (both entries kept), `spiritConfig.ts` (both sets of numbers), `combat.ts` (the 007a-2 push list and the ki state side by side), `main.ts` (the ki F3 lines go before the three `?debug=1` lines, so 007a-4 reading 6 still holds; a choice made alone), `combatControls.ts`. Then 4 fixes so the draft agrees with the merged specs, each in its own commit: Ctrl + right click is the plain right click again (it broke a 007a-3 test; two draft-only tests that fed the removed `ctrlRight` input were removed); the **Test Character** no longer punches on Ctrl + left click (007a-3 reading 14 and criterion 5; one draft-only test that expected the punch now expects none); Cmd opens the super menu like Ctrl (007a-3 reading 13); and a new debug hook `setKi` (the user's ruling in 007a-4 reading 8). Spec v5 rewritten from the code as built. Self-check: init.ps1 OK, 511/511 tests, build and smoke pass.
+- **Accepted / rejected:** accepted as the build for review. Two draft lines clash with merged 007a-3 (Ctrl + Space jumps until the feet blast exists; the **Test Character** punches on Ctrl + left click); the code keeps 007a-3's behaviour, and both go to the user on the spec-OK page. Next: the user's spec OK, then write-checks.
+
+## Run 150: the user's rulings on spec 007b, v6 (2026-12-09)
+- **Goal:** write the user's answers from the 007b spec-OK page into the spec before write-checks.
+- **Prompt / spec:** the user's answer, relayed by the hub: every answer A (approved as built; Ctrl + Space does nothing until the feet blast; the **Test Character**'s Ctrl + left click does nothing; in 007c Ctrl + Space is the feet blast on the ground and in the air), plus a note that Ctrl + Q may get its own input later, not decided.
+- **Produced:** spec 007b v6: approval banner, readings 6 and 9 confirmed, new reading 15 (the keys and the next slice; Ctrl + Q stays free of any super), one out-of-scope line. No code change: Ctrl + Q stays the normal ki blast, as the approved reading 6 says.
+- **Accepted / rejected:** accepted. Next: write-checks with a new tester session.
+
+## Run 151: tester write-checks for 007b v6 (2026-12-09)
+- **Goal:** the blind tester writes its checks for spec 007b v6 and lists every spec line that reads two ways.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec `docs/specs/007b-ki-and-supers.md` v6, in a new tester session on Opus, with the standing guardrails (headless browser, fake pointer lock, no sound).
+- **Produced:** the tester's checks for 007b (kept in its own folder) and a wording file with 15 spec lines that read two ways (W1-W15). Started by the user by hand, because the app's session cap was full.
+- **Accepted / rejected:** accepted. For each of the 15 lines the builder notes which reading the code follows; all 15 go to the user on one question page before the first verify round.
+
+## Run 152: the user's wording rulings, spec 007b v7, charging blocks attacks (2026-12-09)
+- **Goal:** apply the user's answers to the tester's 15 wording questions (W1-W15) before the first verify round.
+- **Prompt / spec:** the user's answers: every card A (keep as built) except the charge card. There the user ruled: while charging, no attack comes out (the ki charge of a reference game mod is the model; its normal hits are not); standing on an Enemy counts as standing (an edge case, only if cheap); W2, W3, W4 and W13 as built. Spec `docs/specs/007b-ki-and-supers.md` v7 (commit 52d54b3).
+- **Produced:** spec v7 (reading 2 replaced, criterion 2 and behaviour 1 extended, reading 16 lists all 15 rulings). Code test-first: two new tests (pure ki logic and the fight), red on the old code, then `isCharging` in `spiritKi.ts` holds back the ki blast and the wave, and `combat.ts` holds back blows and the knock-away while charging. W14 needed no code: the existing tests already show the Character grounded on the Brute's head. The fight test holds the Brute calm, because its punches knocked Spirit Warrior out of the charge. 514/514 tests, build and smoke pass.
+- **Accepted / rejected:** accepted. The wording page said W14 was "an Enemy does not count"; that was wrong, the code already counts it. Next: fresh write-checks for v7.
+
+## Run 153: tester write-checks for 007b v7 (2026-12-09)
+- **Goal:** the blind tester updates its 007b checks for spec v7 (charging blocks attacks; the 15 wording rulings in reading 16).
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v7, a new tester session on Opus, with the standing guardrails.
+- **Produced:** the tester's 007b checks updated to v7 (89 checks, kept in its own folder, status PENDING) and a new wording file: W1-W15 settled, two lines still open (W16: an attack input still held when the charge ends; W17: whether the charge ends when a move key goes down or when Spirit Warrior has sped up).
+- **Accepted / rejected:** accepted. The code follows reading A of W16 (clicks and Q are one press each) and reading B of W17 (speed); both go to the user before the verify round.
+
+## Run 154: the user's rulings on W16 and W17, spec 007b v8 (2026-12-09)
+- **Goal:** settle the tester's last two wording questions before the first verify round.
+- **Prompt / spec:** the user's answer, relayed by the hub: "Keep as built" for both. Spec `docs/specs/007b-ki-and-supers.md` v8.
+- **Produced:** reading 16 gains W16 (an attack pressed during the charge needs a new press) and W17 (the charge ends once Spirit Warrior moves, which happens in the same step as the key press; checked with a throwaway test, not committed). No code change.
+- **Accepted / rejected:** accepted. Next: the hub starts verify round 1 from `tester-requests`.
+
+## Run 155: tester verify round 1 for 007b v8 (2026-12-09)
+- **Goal:** the blind tester's first full verify round of 007b on commit 9fd3903, with the old checks on the Test Character.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v8, a new tester session on Opus with low effort, started by the hub (new rule: the hub starts every tester). No new write-checks for v8: it only records two wording rulings, with no behaviour change since v7.
+- **Produced:** report `007b-ki-and-supers-1.md`, verdict FAIL: 151 browser checks PASS, 1 FAIL, 2 INCOMPLETE; unit tests and old checks (114 PASS, 0 FAIL) pass. FAIL S2-PLACE (W7): at 1280x720 the hint wraps to 3 lines and the super menu's bottom (672 px) is lower than the hint's top (643 px). INCOMPLETE B2-WALL and B2-GROUND: the screenshots cannot show the ki blast reaching the wall or the ground.
+- **Accepted / rejected:** the FAIL is accepted against a clear spec line and fixed in run 156. The two INCOMPLETE checks go to the user to rule.
+
+## Run 156: fix the super menu below the hint line (2026-12-09)
+- **Goal:** fix verify round 1's FAIL S2-PLACE: the whole super menu must sit above the hint line (reading 16, W7).
+- **Prompt / spec:** the tester's report `007b-ki-and-supers-1.md` and spec 007b v8 reading 16 (W7).
+- **Produced:** a test first (`tests/ki-view-layout.test.ts`, red), then `superMenuBottom` in `kiView.ts`: while Ctrl is held, the menu's bottom follows the hint's top plus an 8 px gap, never lower than its usual 48 px. Checked in the in-app browser at 1280x720: menu bottom 635 px, hint top 643 px. 516/516 tests, build and smoke pass (commit f472850).
+- **Accepted / rejected:** accepted. Next: the user rules on the two INCOMPLETE checks, then verify round 2.
+
+## Run 157: the user's ruling on round 1's INCOMPLETE checks, spec 007b v9 (2026-12-09)
+- **Goal:** record the user's ruling on B2-WALL and B2-GROUND (verify round 1, INCOMPLETE).
+- **Prompt / spec:** the user played the build, relayed by the hub: "I can't launch ki blasts mid charge good. Ki blasts do disappear when hitting walls / ground but don't have a blowing effect".
+- **Produced:** spec 007b v9, reading 17: both checks PASS. The missing burst where a ki blast stops is a new wish, not in the spec ("no new art"); it goes to the user as a question: in 007b, or later.
+- **Accepted / rejected:** accepted. The user also confirmed the charge rule in play (no ki blast during a charge).
+- **Ruling (2026-12-09):** the impact burst waits for a later feature, in the user's words: "The blow-up effect can wait for later just mentioned it as the likely reason the tester didn't catch the hit theres no visual indication before the disappearance". Not in 007b (spec out of scope: no new art).
+
+## Run 158: tester verify round 2 for 007b v9 (2026-12-09)
+- **Goal:** a full verify round on the code with the menu fix (f472850), with the old checks on the Test Character.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v9, a new tester session on Opus with low effort, started by the hub. No new write-checks: v9 only records the user's PASS ruling on B2-WALL and B2-GROUND (reading 17).
+- **Produced:** report `007b-ki-and-supers-2.md`, verdict **PASS**: 152 browser checks PASS, 0 FAIL, 0 INCOMPLETE; unit tests 516 pass; old checks 114 PASS, 0 FAIL. The menu now sits above the hint line (635 px vs 643 px). Copied to `docs/evidence/007b-ki-and-supers-2.md` (local path removed).
+- **Accepted / rejected:** accepted. Next: the user's OK to push and open the PR.

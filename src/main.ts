@@ -8,11 +8,14 @@ import { DebugPanel } from "./render/debugPanel";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
+import { KiKeys } from "./render/kiKeys";
+import { KiView } from "./render/kiView";
 import { lockMouse } from "./render/mouseLock";
 import { createStageScene } from "./render/stageScene";
 import { characterDebugLine, chooseCharacter } from "./sim/characters";
 import { spiritDebugLines } from "./sim/spiritReadout";
 import { stunDebugLines } from "./sim/stunReadout";
+import { kiDebugLines } from "./sim/spiritKi";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
@@ -71,6 +74,17 @@ async function main(): Promise<void> {
   let course = initialCourseProgress(loadBestTime(browserStorage));
   const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves });
   const controls = new CombatControls(canvas, window);
+  // Spec 007b (DRAFT): Q, C and Ctrl, and the ki on screen; only Spirit Warrior has ki.
+  const kiKeys = new KiKeys(window);
+  const hasKi = combat.ki !== null;
+  document.body.classList.toggle("has-ki", hasKi);
+  const kiView = new KiView(scene, hasKi ? {
+    bar: requireElement("ki-bar"),
+    fill: requireElement("ki-fill"),
+    text: requireElement("ki-text"),
+    superMenu: requireElement("super-menu"),
+    hint: requireElement("hint"),
+  } : null);
   const view = new CombatView(scene, character, {
     health: {
       name: requireElement("health-name"),
@@ -141,10 +155,11 @@ async function main(): Promise<void> {
       previousBrute = combat.brute?.position ?? null;
       previousNinja = combat.ninja?.position ?? null;
       const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
-      const actions = { ...controls.read(rig.yaw, readAim(camera)), view: readView(camera) };
+      const actions = { ...controls.read(rig.yaw, readAim(camera)), ...kiKeys.read(), view: readView(camera) };
       sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
+      if (events.wave) kiView.showWave(events.wave);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {
@@ -173,6 +188,7 @@ async function main(): Promise<void> {
 
     rig.follow(sim, character.group.position);
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja);
+    kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
     camera.position.add(shake);
     renderer.render(scene, camera);
     camera.position.sub(shake); // the aim ray uses the steady camera
@@ -185,6 +201,7 @@ async function main(): Promise<void> {
       ...screenLock.debugLines(),
       ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
       ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3
+      ...(combat.ki ? kiDebugLines(combat.ki, kiKeys.superMenuOpen) : []), // spec 007b: before the ?debug=1 lines
       ...(debugOn ? debugHookLines(combat.bruteHeld, combat.ninjaHeld) : []), // spec 007a-4 reading 6: the last three
     ]);
   };

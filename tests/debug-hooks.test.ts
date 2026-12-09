@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { Combat, NO_ACTION, type CombatInput } from "../src/sim/combat";
 import { BODY_HEIGHT, CHARACTER_RADIUS, FIXED_DT } from "../src/sim/config";
-import { createDebugHooks, type DebugHooks } from "../src/sim/debugHooks";
+import { createDebugHooks, loadingDebugHooks, type DebugHooks } from "../src/sim/debugHooks";
+import { KI_MAX } from "../src/sim/spiritConfig";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
 import { NINJA } from "../src/sim/enemies/ninjaTuning";
 import { cameraForward } from "../src/sim/movement";
@@ -335,5 +336,40 @@ describe("wrong arguments (criterion 7)", () => {
     expect(g.combat.brute!.position).toEqual(brute);
     expect(g.combat.ninja).toBeNull();
     expect(g.camera).toEqual(camera);
+  });
+});
+
+describe("setKi (spec 007b reading 14, the user's ruling in 007a-4 reading 8)", () => {
+  it("sets Spirit Warrior's ki to the given value, 0 to the maximum, and leaves the rest alone", async () => {
+    const g = await game("combo-knock");
+    const spot = g.sim.state.position;
+    expect(g.hooks.setKi(10)).toEqual({ ok: true });
+    expect(g.combat.ki?.ki).toBe(10);
+    expect(g.hooks.setKi(0)).toEqual({ ok: true });
+    expect(g.combat.ki?.ki).toBe(0);
+    expect(g.hooks.setKi(KI_MAX)).toEqual({ ok: true });
+    expect(g.combat.ki?.ki).toBe(KI_MAX);
+    expect(g.sim.state.position).toEqual(spot);
+  });
+
+  it("refuses a value that is not a number from 0 to the maximum, and changes nothing", async () => {
+    const g = await game("combo-knock");
+    g.hooks.setKi(40);
+    for (const value of [-1, KI_MAX + 1, "50", Number.NaN, Infinity, undefined]) {
+      const result = g.hooks.setKi(value);
+      expect(result.ok, String(value)).toBe(false);
+      expect(g.combat.ki?.ki).toBe(40);
+    }
+  });
+
+  it("refuses for the Test Character, which has no ki", async () => {
+    const g = await game();
+    const result = g.hooks.setKi(50);
+    expect(result.ok).toBe(false);
+    expect(g.combat.ki).toBeNull();
+  });
+
+  it("answers still loading before the game is set up", () => {
+    expect(loadingDebugHooks().setKi(50)).toEqual({ ok: false, reason: "the game is still loading" });
   });
 });
