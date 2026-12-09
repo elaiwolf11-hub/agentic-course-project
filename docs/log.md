@@ -980,3 +980,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## 007a-3: short re-check 2, PASS (2026-12-09)
 - **Prompt / spec:** short re-check of the 6 ruled lines (readings 19-22) plus install, tests, build and smoke, on 3902f03 (spec v6), in a fresh tester session (Opus, effort low) started by the advisor session.
 - **Produced:** PASS (status run 2). `src/` unchanged since the full round at 07b98a7. Reports 1-2 copied into `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`, with local paths replaced.
+
+## 007a-3: pull request (2026-12-09)
+- **Goal:** open the PR for 007a-3 after the tester's PASS (short re-check 2, evidence in `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`).
+- **Produced:** branch `feat/007a-3-ctrl-moves` pushed with the user's OK, and PR #10 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
