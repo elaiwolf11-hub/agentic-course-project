@@ -1224,3 +1224,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the tester's report `007b-ki-and-supers-1.md` and spec 007b v8 reading 16 (W7).
 - **Produced:** a test first (`tests/ki-view-layout.test.ts`, red), then `superMenuBottom` in `kiView.ts`: while Ctrl is held, the menu's bottom follows the hint's top plus an 8 px gap, never lower than its usual 48 px. Checked in the in-app browser at 1280x720: menu bottom 635 px, hint top 643 px. 516/516 tests, build and smoke pass (commit f472850).
 - **Accepted / rejected:** accepted. Next: the user rules on the two INCOMPLETE checks, then verify round 2.
+
+## Run 157: the user's ruling on round 1's INCOMPLETE checks, spec 007b v9 (2026-12-09)
+- **Goal:** record the user's ruling on B2-WALL and B2-GROUND (verify round 1, INCOMPLETE).
+- **Prompt / spec:** the user played the build, relayed by the hub: "I can't launch ki blasts mid charge good. Ki blasts do disappear when hitting walls / ground but don't have a blowing effect".
+- **Produced:** spec 007b v9, reading 17: both checks PASS. The missing burst where a ki blast stops is a new wish, not in the spec ("no new art"); it goes to the user as a question: in 007b, or later.
+- **Accepted / rejected:** accepted. The user also confirmed the charge rule in play (no ki blast during a charge).
