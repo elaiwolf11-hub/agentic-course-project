@@ -1200,3 +1200,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answers: every card A (keep as built) except the charge card. There the user ruled: while charging, no attack comes out (the ki charge of a reference game mod is the model; its normal hits are not); standing on an Enemy counts as standing (an edge case, only if cheap); W2, W3, W4 and W13 as built. Spec `docs/specs/007b-ki-and-supers.md` v7 (commit 52d54b3).
 - **Produced:** spec v7 (reading 2 replaced, criterion 2 and behaviour 1 extended, reading 16 lists all 15 rulings). Code test-first: two new tests (pure ki logic and the fight), red on the old code, then `isCharging` in `spiritKi.ts` holds back the ki blast and the wave, and `combat.ts` holds back blows and the knock-away while charging. W14 needed no code: the existing tests already show the Character grounded on the Brute's head. The fight test holds the Brute calm, because its punches knocked Spirit Warrior out of the charge. 514/514 tests, build and smoke pass.
 - **Accepted / rejected:** accepted. The wording page said W14 was "an Enemy does not count"; that was wrong, the code already counts it. Next: fresh write-checks for v7.
+
+## Run 153: tester write-checks for 007b v7 (2026-12-09)
+- **Goal:** the blind tester updates its 007b checks for spec v7 (charging blocks attacks; the 15 wording rulings in reading 16).
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v7, a new tester session on Opus, with the standing guardrails.
+- **Produced:** (filled in when the tester ends)
+- **Accepted / rejected:** (filled in when the tester ends)
