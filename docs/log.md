@@ -975,8 +975,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Accepted / rejected:** accepted. **007a-2 is PASS.** Reports 1 (the full round), 2 and 3 (the short re-checks) are copied into `docs/evidence/`, with the one local folder path in reports 1 and 2 replaced by `<local worktree>`.
 
 ## Run 125: 007a-2 pull request (2026-12-08)
-- **Goal:** open the PR for 007a-2 after the tester's PASS (short re-check 3, evidence in `docs/evidence/007a-2-hit-stun-1.md` to `-3.md`).
-- **Produced:** branch `feat/007a-2-hit-stun` pushed with the user's OK, and PR #9 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
+- **Goal:** open the PR for 007a-2 after the tester's PASS (short re-check 3).
+- **Prompt / spec:** the pr-evidence skill for the body; evidence in `docs/evidence/007a-2-hit-stun-1.md` to `-3.md`.
+- **Produced:** branch `feat/007a-2-hit-stun` pushed with the user's OK, and PR #9 to `main`.
+- **Accepted / rejected:** not merged: merging is the user's call.
 
 ## Run 126: 007a-3 spec v1 (2026-12-08)
 - **Goal:** let the Character move while Ctrl is held (the user's report after playing 007a: Ctrl then W froze Spirit Warrior in place).
@@ -1046,5 +1048,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 138: tidy the course log (2026-12-09)
 - **Goal:** fix 4 of the 007 workflow review, approved by the user: give every entry after Run 117 a run number again, split Run 117 into its own runs, and fix two broken lines.
 - **Prompt / spec:** the task from the user's advisor session (fix 4); branch `docs/log-tidy` from `origin/main` (caf90ac), docs only.
-- **Produced:** Run 117 keeps the 007a-2 write-checks and its Status bullet, which now starts its own line. Its later bullets are Runs 118-124 (the build, the reading 6 fix, the wording rulings, verify round 1 with its rulings, short re-check 2, the rulings on it, short re-check 3), each with Goal, Prompt / spec, Produced and Accepted / rejected. The setup note moved into the build run it describes. The self-check line is joined again: `no` again 1.2 s after the last blow. The 007a-2 PR is Run 125 and the twelve 007a-3 entries are Runs 126-137, in file order.
+- **Produced:** Run 117 keeps the 007a-2 write-checks and its Status bullet, which now starts its own line. Its later bullets are Runs 118-124 (the build, the reading 6 fix, the wording rulings, verify round 1 with its rulings, short re-check 2, the rulings on it, short re-check 3), and the 007a-2 PR is Run 125; Runs 118-125 each have Goal, Prompt / spec, Produced and Accepted / rejected. The setup note moved into the build run it describes. The self-check line is joined again: `no` again 1.2 s after the last blow. The twelve 007a-3 entries are Runs 126-137, in file order.
 - **Accepted / rejected:** accepted after a scripted check of the old block against the new one: no hash, count, check ID, spec version, date or number was dropped, and no word was dropped beyond the broken `o` and one "them" now written as "I1-I4". The new numbers are only run numbers and facts repeated from the same entry. No file outside `docs/log.md` cites the renumbered entries.
