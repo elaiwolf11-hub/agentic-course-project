@@ -37,9 +37,15 @@ describe("the surface under a body (readings 2 and 3)", () => {
   });
 
   it("counts a box the body would cut into, even with its centre just outside it", () => {
-    // The first box spans x -3..3: a centre 0.2 m past its side is within the Character's 0.4 m radius.
+    // The first box spans x -3..3, z -15..-9: a centre 0.2 m past its side is within the Character's 0.4 m radius.
     expect(surfaceTop(3.2, -12, CHARACTER_RADIUS)).toBe(3);
     expect(surfaceTop(3.5, -12, CHARACTER_RADIUS)).toBe(0);
+  });
+
+  it("measures to a box's corner as the round body does", () => {
+    // 0.3 m past the corner on both axes is 0.42 m away: clear of a 0.4 m radius.
+    expect(surfaceTop(3.3, -8.7, CHARACTER_RADIUS)).toBe(0);
+    expect(surfaceTop(3.2, -8.8, CHARACTER_RADIUS)).toBe(3);
   });
 });
 
@@ -51,7 +57,7 @@ describe("where placeCharacter puts the Character (readings 1 to 3)", () => {
   });
 
   it("puts the feet at a given height, but never inside a box", () => {
-    const high = characterSpot(5, 5, 3);
+    const high = characterSpot(5, -5, 3);
     expect(high.ok && high.feet).toBeCloseTo(3 * BODY_HEIGHT);
     const low = characterSpot(0, -12 / BODY_HEIGHT, 0.5); // 0.9 m, inside the 3 m box
     expect(low.ok && low.feet).toBe(3);

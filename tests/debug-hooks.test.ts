@@ -50,12 +50,16 @@ function actions(g: Game, extra: Partial<CombatInput> = {}): CombatInput {
   return { ...NO_ACTION, yaw: g.camera.yaw, aim: { origin, direction: { x: f.x, y: 0, z: f.z } }, ...extra };
 }
 
-function play(g: Game, seconds: number, first: Partial<CombatInput> = {}): void {
+/** Plays `seconds`; returns the Character's lowest HP meanwhile. */
+function play(g: Game, seconds: number, first: Partial<CombatInput> = {}): number {
   const steps = Math.round(seconds / FIXED_DT);
+  let lowest = g.combat.health.hp;
   for (let i = 0; i < steps; i++) {
     g.sim.step({ ...NO_INPUT, yaw: g.camera.yaw }, FIXED_DT);
     g.combat.step(actions(g, i === 0 ? first : {}), FIXED_DT);
+    lowest = Math.min(lowest, g.combat.health.hp);
   }
+  return lowest;
 }
 
 describe("placeCharacter (behaviour 2, criterion 3)", () => {
@@ -90,7 +94,7 @@ describe("placeCharacter (behaviour 2, criterion 3)", () => {
 
   it("with a height, puts the feet there and lets it fall as in play", async () => {
     const g = await game();
-    expect(g.hooks.placeCharacter(5, 5, 3).ok).toBe(true);
+    expect(g.hooks.placeCharacter(5, -5, 3).ok).toBe(true);
     expect(feet(g.sim)).toBeGreaterThan(3 * BODY_HEIGHT - 0.05);
     expect(g.sim.state.grounded).toBe(false);
     play(g, 2);
@@ -179,6 +183,7 @@ describe("placeEnemy (behaviour 3, criterion 5)", () => {
     const g = await game();
     g.hooks.placeCharacter(0, -6 / BODY_HEIGHT); // the first box (z -15..-9) is 6 m ahead of the Character
     expect(g.hooks.placeEnemy("brute", 6).ok).toBe(true);
+    g.hooks.holdEnemy("brute", true); // free, it would jump down at once
     play(g, 0.5);
     expect(g.combat.brute!.feetHeight).toBeCloseTo(3, 1);
   });
@@ -189,9 +194,9 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     const g = await game();
     g.hooks.placeEnemy("brute", 5);
     const start = g.combat.brute!.position;
-    play(g, 10);
+    const lowest = play(g, 3);
     expect(flat(g.combat.brute!.position, start)).toBeGreaterThan(1);
-    expect(g.combat.health.hp).toBeLessThan(g.combat.health.maxHp);
+    expect(Math.min(lowest, play(g, 7))).toBeLessThan(g.combat.health.maxHp);
   });
 
   it("a held Brute stays where it is for 10 s and does nothing", async () => {
@@ -201,18 +206,17 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     expect(g.combat.bruteHeld).toBe(true);
     play(g, 0.5);
     const start = g.combat.brute!.position;
-    play(g, 10);
+    expect(play(g, 10)).toBe(g.combat.health.maxHp);
     expect(flat(g.combat.brute!.position, start)).toBeLessThan(0.05);
-    expect(g.combat.health.hp).toBe(g.combat.health.maxHp);
   });
 
   it("a free Ninja 6 m away moves on its own (control case)", async () => {
     const g = await game();
     g.hooks.placeEnemy("ninja", 6);
     const start = g.combat.ninja!.position;
-    play(g, 10);
+    const lowest = play(g, 10);
     const moved = g.combat.ninja ? flat(g.combat.ninja.position, start) : Infinity;
-    expect(moved > 1 || g.combat.health.hp < g.combat.health.maxHp).toBe(true);
+    expect(moved > 1 || lowest < g.combat.health.maxHp).toBe(true);
   });
 
   it("a held Ninja stays where it is for 10 s and does nothing", async () => {
@@ -222,9 +226,8 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     expect(g.combat.ninjaHeld).toBe(true);
     play(g, 0.5);
     const start = g.combat.ninja!.position;
-    play(g, 10);
+    expect(play(g, 10)).toBe(g.combat.health.maxHp);
     expect(flat(g.combat.ninja!.position, start)).toBeLessThan(0.05);
-    expect(g.combat.health.hp).toBe(g.combat.health.maxHp);
     expect(g.combat.shurikens).toHaveLength(0);
   });
 

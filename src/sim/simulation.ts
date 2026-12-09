@@ -192,6 +192,23 @@ export class Simulation {
     this.publishState();
   }
 
+  /**
+   * Spec 007a-4: puts the Character with its centre over x, z (metres) and its feet at `feet` (metres), at once and
+   * standing still: no speed, no knockback, no dash under way (reading 4). Dash charges and jumps are kept; it falls
+   * from there as in play.
+   */
+  place(x: number, z: number, feet: number): void {
+    this.stage.body.setTranslation({ x, y: feet + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z }, true);
+    syncCollisionLookup(this.stage.world);
+    this.horizontal = { x: 0, z: 0 };
+    this.verticalSpeed = 0;
+    this.knockbackLeft = 0;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.groundedNow = false;
+    this.standingOnHandle = null;
+    this.publishState();
+  }
+
   /** Back to the start after Run over: still, on the ground, every jump and dash charge back. */
   respawn(): void {
     this.stage.body.setTranslation(this.startPosition, true);

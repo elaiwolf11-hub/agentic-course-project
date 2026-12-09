@@ -109,6 +109,24 @@ export class NinjaFight {
     if (toggle) this.spawner = togglePause(this.spawner, this.actor !== null);
   }
 
+  /** Spec 007a-4: a fresh Ninja at `spot` with its feet at `feetHeight` (metres), in place of the one there. */
+  place(spot: Vec2, feetHeight: number): void {
+    this.remove();
+    this.actor = new NinjaActor(this.sim, spot, this.findHideSpot, feetHeight);
+  }
+
+  /** Spec 007a-4: hold the Ninja calm or let it go; false when there is no Ninja. */
+  hold(on: boolean): boolean {
+    if (!this.actor) return false;
+    this.actor.hold(on);
+    return true;
+  }
+
+  /** Spec 007a-4 reading 6: false when there is no Ninja. */
+  get held(): boolean {
+    return this.actor?.held ?? false;
+  }
+
   hit(damage: number): void {
     this.actor?.takeDamage(damage);
   }

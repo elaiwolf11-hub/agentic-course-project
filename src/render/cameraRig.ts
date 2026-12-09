@@ -1,10 +1,8 @@
 import * as THREE from "three";
-import { placeCamera } from "../sim/camera";
+import { CAMERA_MAX_PITCH, CAMERA_MIN_PITCH, placeCamera } from "../sim/camera";
 import type { Simulation } from "../sim/simulation";
 
 const SENSITIVITY = 0.0025;
-const MIN_PITCH = -0.15;
-const MAX_PITCH = 1.3;
 const START_PITCH = 0.35;
 
 /** Third-person camera behind and above the Character. The mouse sets yaw and pitch. */
@@ -17,7 +15,13 @@ export class CameraRig {
   /** Mouse moved right turns the camera right (yaw goes down); mouse moved up looks up (camera goes lower). */
   look(deltaX: number, deltaY: number): void {
     this.yaw -= deltaX * SENSITIVITY;
-    this.pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, this.pitch - deltaY * SENSITIVITY));
+    this.pitch = Math.min(CAMERA_MAX_PITCH, Math.max(CAMERA_MIN_PITCH, this.pitch - deltaY * SENSITIVITY));
+  }
+
+  /** Spec 007a-4: the debug hook `aim` sets the yaw and pitch (radians, the pitch already inside the limits). */
+  setAim(yaw: number, pitch: number): void {
+    this.yaw = yaw;
+    this.pitch = Math.min(CAMERA_MAX_PITCH, Math.max(CAMERA_MIN_PITCH, pitch));
   }
 
   /** Puts the camera behind the drawn Character, closer when a wall or obstacle is in the way. */

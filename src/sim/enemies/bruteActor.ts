@@ -129,13 +129,32 @@ export class BruteActor {
   private pinningNow = false;
   /** Spec 007a-2: seconds of stun left (0 when not stunned). */
   private stunLeft = 0;
+  /** Spec 007a-4: held by the debug hook: it does nothing of its own, but blows and pushes still move it. */
+  private heldNow = false;
   private readonly body: BruteBody;
 
+  /** `feetHeight`: where its feet start (default the ground; the debug hooks put it on a box top). */
   constructor(
     private readonly sim: Simulation,
     readonly spawnPoint: Vec2,
+    feetHeight = 0,
   ) {
-    this.body = new BruteBody(sim, spawnPoint);
+    this.body = new BruteBody(sim, spawnPoint, feetHeight);
+  }
+
+  get held(): boolean {
+    return this.heldNow;
+  }
+
+  /**
+   * Spec 007a-4 behaviour 3: held, it stays where it is and starts nothing (a wind-up, crouch or leap under way ends,
+   * and in the air it falls straight down); let go, it chases again.
+   */
+  hold(on: boolean): void {
+    this.heldNow = on;
+    if (!on) return;
+    this.body.stopOwnMove();
+    this.brain = { ...initialBrain(), leapCooldown: this.brain.leapCooldown };
   }
 
   get hp(): number {
@@ -247,6 +266,7 @@ export class BruteActor {
       this.stunLeft = tickStun(this.stunLeft, dt);
       return this.stepKnocked(dt);
     }
+    if (this.heldNow) return this.stepKnocked(dt);
     const perception = {
       self: this.body.position,
       grounded: this.body.grounded,
