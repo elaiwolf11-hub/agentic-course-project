@@ -1057,3 +1057,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** `docs/specs/007a-4-debug-hooks.md` v1 (3 behaviours: hooks only with `?debug=1`; place the Character and aim; place an Enemy and hold it calm) and its `feature_list.json` entry. The delayed scenes need more than 3 behaviours, so a second slice, 007a-5 (force the Ninja's wall-run, grapple or hiding, and the Brute's pin), comes after it; 007a's delayed checks are re-run after both.
 - **Decided alone (cheap to undo, not seen by the player):** the branch `feat/007a-4-debug-hooks` starts from `docs/log-tidy` (Run 138), not from `origin/main`, so this entry follows the renumbered log; if `docs/log-tidy` changes before it is merged, this branch is rebuilt on it before any push.
 - **Accepted / rejected:** waiting for the user's OK on a question page, with one question on how the hooks work with 007b. No write-checks and no build before the OK.
+
+## Run 140: the user's OK on spec 007a-4, and spec v2 (2026-12-09)
+- **Goal:** settle spec 007a-4 v1 and how its hooks work with 007b (write-spec step 4b).
+- **Prompt / spec:** question page with 2 cards; spec 007a-4 v1.
+- **Produced:** the user's answers: the spec is OK as written, build 007a-4 first and then 007a-5; for 007b, 007b adds its own hook that sets ki, the supers' targets use `placeEnemy` and `holdEnemy`, and the supers fire only from real key presses. The user's note for 007b: in play, ki is charged with the C key. Spec v2 writes the ruling into reading 8, plus wording fixes found while waiting (cheap to undo, no behaviour change): the F3 panel's last three lines named in order (reading 6), "in front" is the camera's flat forward direction that the punch aims along (reading 9), the finish platform reads about 7.2 body lengths in F3, and the full `Brute held: no` / `Ninja held: no` lines.
+- **Decided alone:** `docs/log-tidy`'s Run 125 fix (f899d12) is merged into this branch rather than rebased, so no commit is rewritten.
+- **Accepted / rejected:** accepted. Next: tester write-checks for spec v2, and the build test-first while it runs.
