@@ -4,6 +4,9 @@ import type { Simulation } from "../src/sim/simulation";
 import type { SimInput } from "../src/sim/input";
 import { input, makeSim, run, YAW_PLUS_X } from "./helpers";
 
+/** A test-time limit for the one slow test below (the default is 5 s). */
+const SLOW_TEST_LIMIT_MS = 15_000;
+
 /** Spec 002: a ground jump lifts the feet about 2.5 m, and the double jump adds the same again. */
 const GROUND_JUMP = 2.5;
 const TOLERANCE = 0.1;
@@ -180,6 +183,8 @@ describe("superhuman jump (spec 002)", () => {
     expect(sim.state.velocity.y).toBeGreaterThan(0); // the double jump was kept
   });
 
+  // The user's ruling (007a-4 verify round 1, old check O1): 60 jumps take 0.6 s alone but up to 3 s in the
+  // parallel suite, and passed the default 5 s limit on a loaded computer. Same check, a longer limit.
   it("never hangs on the side of a box below its top (tester verify run 1)", async () => {
     // Player's view: hold forward into the box, jump, then double jump at every possible moment
     // on the way down. Afterwards, with no keys, the Character must be on the ground or on top.
@@ -196,7 +201,7 @@ describe("superhuman jump (spec 002)", () => {
       if (feet > 0.1 && feet < BOX.height - 0.05) stuck.push(`wait ${wait}: feet ${feet.toFixed(2)} m`);
     }
     expect(stuck).toEqual([]);
-  });
+  }, SLOW_TEST_LIMIT_MS);
 
   it("never rests on a box's top edge with its middle past the side (user playtest after run 31)", async () => {
     // Player's view: stand on the box, walk toward the near side, let go at many moments, wait.
