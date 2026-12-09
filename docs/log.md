@@ -1103,3 +1103,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
     - the other 14: reading A.
   - While comparing, found that every hook returned one shared `{ ok: true }` object, so a caller that changed one answer changed every later one. Test first (ab1c68e), then the fix (c8178f8): each call returns a fresh object.
 - **Accepted / rejected:** the fix is accepted. init.ps1 OK: 475 of 475 tests, build, smoke test. The rulings wait on the user. They go into the spec as v3, then a full verify round runs.
+- **Ruling (the user, 2026-12-09):** "Yes, all as built". All 16 lines are written into spec v3 (cf24506).
+
+## Run 145: tester verify round 1 for 007a-4 (2026-12-09)
+- **Goal:** a full blind verify round on spec 007a-4 v3 and the built hooks.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v3 (cf24506), on branch `feat/007a-4-debug-hooks`, in a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
+- **Produced:** running.
+- **Accepted / rejected:** pending its report.
