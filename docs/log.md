@@ -969,3 +969,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Rulings (the user, on a question page):** W14: Ctrl counts at the moment the mouse button goes down, as for Space. W15: Ctrl + left click while the mouse is free captures the mouse, with no punch. Both as the builder suggested; written into spec v5 as readings 17-18.
 - **Code:** none needed; the code already does both. 417/417 tests stand.
 - **Decided alone:** no new write-checks round. The rulings pick one of the two readings the tester itself wrote and change no criterion, so the verify prompt names readings 17-18 instead.
+
+## 007a-3: verify round 1 and the rulings (2026-12-09)
+- **Prompt / spec:** `MODE=verify` for spec v5 (07b98a7), in a fresh tester session (Opus, effort low) started by the advisor session, with the old-check line and the guardrails.
+- **Produced:** PASS-PENDING-RULINGS: 0 FAIL, the 114 old-check lines pass, 6 INCOMPLETE (Ctrl+W needs a real browser; the Ctrl dash is 3% from the plain dash, below the kit's resolution; 1 counted Cmd + left click try; the reading-17 click order cannot be seen on the Test Character).
+- **Builder:** added unit tests for Cmd + left click and for both click orders of reading 17 (15414b2, tests only; 419/419).
+- **Rulings (the user, on a question page):** all 6 Pass; written into spec v6 as readings 19-22.
+- **Next:** a short re-check of the 6 ruled checks, plus install, tests, build and smoke.

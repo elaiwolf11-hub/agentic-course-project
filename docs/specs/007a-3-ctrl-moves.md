@@ -1,4 +1,5 @@
 # 007a-3: Moving while Ctrl is held
+Version 6 (2026-12-09): the user's rulings on the 6 INCOMPLETE checks of verify round 1, added as readings 19-22. All Pass.
 Version 5 (2026-12-09): the user's rulings on the tester's 2 wording questions W14-W15, added as readings 17-18. No criterion changed.
 Version 4 (2026-12-08): the user's corrections to v3: right click is Spirit Warrior's knock-away punch, not a slash (reading 14 fixed); Cmd on a Mac counts as Ctrl (reading 13).
 Version 3 (2026-12-08): the user's rulings on the tester's 3 wording questions W11-W13, added as readings 14-16. On W11 the user ruled that Ctrl + left click is kept for 007b too, so it no longer punches: behaviour 1, criterion 2, reading 1 and reading 6 changed.
@@ -47,6 +48,10 @@ Ctrl opens the super menu (007b), so the player often holds it in the middle of 
 16. **"The same in every way" for running with Ctrl (W13, ruled):** also covers the slow-down: releasing W with Ctrl held stops the **Character** in the same way as releasing W alone.
 17. **When Ctrl counts for a left click (W14, ruled by the user 2026-12-09):** at the moment the mouse button goes down, as for Space (readings 8 and 15). Ctrl down, button down, Ctrl up, button up: no punch. Button down, Ctrl down, button up: the punch happens.
 18. **Ctrl + left click while the mouse is free (W15, ruled):** it captures the mouse as a plain click does; only the punch is withheld (the capturing click never punches anyway).
+19. **Ctrl+W in a real browser (verify 1, SW-K1-real and TC-K1-real; ruled Pass by the user 2026-12-09):** a headless browser cannot close a tab on Ctrl+W, so the hand check from 007a-0 ruling 14 stands; the blocking code is unchanged and a unit test covers it.
+20. **The Ctrl dash (SW-C2-DR and SW-C2-DO, ruled Pass):** the same top speed and charge use; a distance gap of about 3%, within the plain dash's own spread between tries, counts as the same dash.
+21. **Cmd + left click (TC-M7B, ruled Pass):** one counted try with no damage, plus the unit test for Cmd + left click, is enough.
+22. **The click order of reading 17 (TC-C2-W14, ruled Pass):** the unit test for both orders is enough where the game shows no blow count.
 
 ## Out of scope
 - What Ctrl does in the super menu (007b), including the super attack on Ctrl+Space.
