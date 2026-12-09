@@ -1074,5 +1074,15 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 142: build 007a-4, debug hooks (2026-12-09)
 - **Goal:** build spec 007a-4 v2: `window.debugHooks` with `placeCharacter`, `aim`, `placeEnemy` and `holdEnemy`, only with `?debug=1`, and the three F3 debug lines.
 - **Prompt / spec:** the build task from the advisor session (loop step 4 onward); spec 007a-4 v2 (69a16f0); test-first for the logic, as plain modules under `src/sim/` with vitest tests; thin browser wiring in `main.ts`.
-- **Produced:** running.
-- **Accepted / rejected:** pending the self-check (`npm test`, `npm run build`, the smoke test).
+- **Produced:** `src/sim/debugHooks.ts` and `src/sim/debugPlacement.ts` (the hooks, their argument checks and the spots), `place` on the simulation, `hold` on the Brute and the Ninja, the Combat wiring, and the `main.ts` wiring with the three F3 lines. Tests first: `tests/debug-hooks-logic.test.ts` and `tests/debug-hooks.test.ts`, with a real simulation and Combat. `scripts/check-007a4-hooks.py` is a headless page check with fake pointer lock and muted audio.
+- **Builder decisions (cheap to undo, not seen in play):**
+  - A spot past the wall's inner face, less the body's radius, answers ok: false; no clamp.
+  - A height below a top surface stands on that top.
+  - A distance that is negative or too small for the two bodies means point blank.
+  - A hold belongs to the current Enemy; a freshly placed Enemy is not held.
+  - `holdEnemy` on an absent Enemy answers ok: false.
+  - Holding the Brute ends any pin, quietly.
+  - Near a box corner, the round body's distance to the corner decides whether it stands on the box.
+  - Before the game loads, every hook answers "the game is still loading".
+  - The camera pitch limits moved to `src/sim/camera.ts`, so the sim and the rig share them.
+- **Accepted / rejected:** accepted. `npm test` 474 of 474 pass (53 files), `npm run build` passes, init.ps1 OK (install, tests, build, smoke test). The headless check passes 12 of 12; its first run was 11 of 12 because the script expected exactly `7.22` body lengths on the finish platform. It now accepts about 7.2, as the spec says. The game was not changed for this. Waiting on the tester's verify round.
