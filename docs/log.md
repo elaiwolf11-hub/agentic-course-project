@@ -1139,5 +1139,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** a full blind verify round on spec 007a-4 v4, with the H1-N fix and the longer test limit.
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v4 (3697789), branch `feat/007a-4-debug-hooks`, a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
   - Builder decision: a full round, not a short re-check. `src/` changed since round 1, so a short re-check could only end PENDING with a full round owed. A short re-check also runs no old checks, which must confirm the timeout fix.
-- **Produced:** running.
-- **Accepted / rejected:** pending its report.
+- **Produced:** verdict PASS on 78b8422 (report `007a-4-debug-hooks-2.md`).
+  - 0 FAIL and 0 INCOMPLETE.
+  - A2-SKY, H2-N and H3-N pass by the v4 Verify rulings.
+  - H1-N now reads `held`.
+  - Vitest 476 of 476, with no timeouts.
+  - Old checks: 114 PASS, 0 FAIL; the round-1 unit-line timeout is gone.
+- **Accepted / rejected:** accepted. The report is copied into `docs/evidence/007a-4-debug-hooks-2.md` (4a5a579), without the local repo path. Next: the PR, after the user's OK to push.
