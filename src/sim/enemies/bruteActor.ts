@@ -11,7 +11,7 @@ import { leapWindowOk, solveLeap } from "./leap";
 import { isStunned, restartStun, tickStun } from "./stun";
 
 /** What the F3 panel and the player see the Brute doing ("leaping": the crouch, the flight and the pin). */
-export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping" | "noticing";
+export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping" | "noticing" | "held";
 
 export interface BruteStepResult {
   /** The wind-up ended and the strike landed this step. */
@@ -165,7 +165,9 @@ export class BruteActor {
     return this.body.position;
   }
 
+  /** What the F3 panel shows. Held (spec 007a-4), it follows no plan, so it shows held. */
   get state(): BruteStateLabel {
+    if (this.heldNow) return "held";
     if (this.brain.mode === "windingUp") return "winding up";
     if (this.brain.mode === "reachingUp") return "noticing";
     if (this.pinningNow || this.brain.mode === "crouching" || this.brain.mode === "leaping") return "leaping";

@@ -11,7 +11,7 @@ import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
 import { findThrowSpot } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
-export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling";
+export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling" | "held";
 
 /** The id the Ninja's body has for the Character's attacks (the Brute's is 1). */
 export const NINJA_TARGET_ID = 2;
@@ -91,8 +91,9 @@ export class NinjaActor {
     return this.body.hookLine;
   }
 
-  /** What the F3 panel shows: the climb or pull while it lasts, otherwise its plan. */
+  /** What the F3 panel shows: held while held (spec 007a-4), the climb or pull while it lasts, otherwise its plan. */
   get state(): NinjaStateLabel {
+    if (this.heldNow) return "held"; // spec 007a-4: a held Ninja follows no plan, so it shows none
     const motion = this.body.motion;
     if (motion === "wall-running" || motion === "grappling") return motion;
     return this.brain.mode;
