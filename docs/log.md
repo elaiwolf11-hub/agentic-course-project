@@ -1206,3 +1206,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v7, a new tester session on Opus, with the standing guardrails.
 - **Produced:** the tester's 007b checks updated to v7 (89 checks, kept in its own folder, status PENDING) and a new wording file: W1-W15 settled, two lines still open (W16: an attack input still held when the charge ends; W17: whether the charge ends when a move key goes down or when Spirit Warrior has sped up).
 - **Accepted / rejected:** accepted. The code follows reading A of W16 (clicks and Q are one press each) and reading B of W17 (speed); both go to the user before the verify round.
+
+## Run 154: the user's rulings on W16 and W17, spec 007b v8 (2026-12-09)
+- **Goal:** settle the tester's last two wording questions before the first verify round.
+- **Prompt / spec:** the user's answer, relayed by the hub: "Keep as built" for both. Spec `docs/specs/007b-ki-and-supers.md` v8.
+- **Produced:** reading 16 gains W16 (an attack pressed during the charge needs a new press) and W17 (the charge ends once Spirit Warrior moves, which happens in the same step as the key press; checked with a throwaway test, not committed). No code change.
+- **Accepted / rejected:** accepted. Next: the hub starts verify round 1 from `tester-requests`.
