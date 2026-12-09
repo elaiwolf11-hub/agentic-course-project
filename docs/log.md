@@ -1068,8 +1068,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 141: tester write-checks for 007a-4 (2026-12-09)
 - **Goal:** the blind tester writes its checks for spec 007a-4 v2 (debug hooks).
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v2 (69a16f0), in a fresh tester session (Opus) started by this builder session, with the wording-file line and the guardrails.
-- **Produced:** running.
-- **Accepted / rejected:** pending its report and wording file.
+- **Produced:** the checks, kept in the tester's own folder, and a wording file with 16 spec lines that can be read two ways (W1 to W16). Status: PENDING, run 0, "checks written against spec v2".
+- **Accepted / rejected:** accepted. The 16 wording lines go to the user before the first verify round (Run 144).
 
 ## Run 142: build 007a-4, debug hooks (2026-12-09)
 - **Goal:** build spec 007a-4 v2: `window.debugHooks` with `placeCharacter`, `aim`, `placeEnemy` and `holdEnemy`, only with `?debug=1`, and the three F3 debug lines.
@@ -1092,3 +1092,14 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user approved the push of `docs/log-tidy` on 2026-12-09; the PR body was written with the pr-evidence skill.
 - **Produced:** PR #11, "docs: tidy the course log", open against `main`: https://github.com/elaiwolf11-hub/agentic-course-project/pull/11. It has no CI checks and is mergeable.
 - **Accepted / rejected:** opened, not merged. Merging is the user's call.
+
+## Run 144: 007a-4 wording questions, and fresh hook answers (2026-12-09)
+- **Goal:** bring the tester's 16 two-way spec lines to the user before verify, and fix one thing found while comparing them with the build.
+- **Prompt / spec:** the tester's wording file for 007a-4 (Run 141); the question-page skill.
+- **Produced:**
+  - A question page with 16 cards, each preselected to what the build does today:
+    - W5: refuse a spot where the body would reach into the wall;
+    - W8: take any yaw, refuse a pitch outside -90 to 90 and a missing pitch;
+    - the other 14: reading A.
+  - While comparing, found that every hook returned one shared `{ ok: true }` object, so a caller that changed one answer changed every later one. Test first (ab1c68e), then the fix (c8178f8): each call returns a fresh object.
+- **Accepted / rejected:** the fix is accepted. init.ps1 OK: 475 of 475 tests, build, smoke test. The rulings wait on the user. They go into the spec as v3, then a full verify round runs.
