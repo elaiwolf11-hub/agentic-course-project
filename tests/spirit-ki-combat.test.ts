@@ -8,7 +8,6 @@ import type { MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
-import { PUNCH_DAMAGE } from "../src/sim/combatConfig";
 import { KI_BLAST_DAMAGE, KI_MAX, KI_PER_MELEE_HIT, WAVE_COST, WAVE_DAMAGE } from "../src/sim/spiritConfig";
 import { makeSim } from "./helpers";
 
