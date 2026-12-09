@@ -132,14 +132,6 @@ describe("energy wave in the fight (spec 007b behaviour 3)", () => {
     expect(f.combat.ki?.ki ?? 0).toBeGreaterThanOrEqual(before);
     expect(f.combat.brute?.hp).toBe(hp);
   });
-
-  it("Ctrl + right click is the normal knock-away, its slot has no super yet (spec v4 reading 6)", async () => {
-    const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
-    const events = act(f, { ctrlRight: true });
-    expect(events.knockAway).toBe(true);
-    expect(events.wave).toBeUndefined();
-    expect(f.combat.brute?.hp).toBeLessThan(BRUTE.maxHp);
-  });
 });
 
 describe("the Test Character (spec 007b criterion 7)", () => {
@@ -152,10 +144,5 @@ describe("the Test Character (spec 007b criterion 7)", () => {
     const punched = act(f, { ctrlLeft: true });
     expect(punched.punched).toBe(true);
     expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - PUNCH_DAMAGE);
-  });
-
-  it("Ctrl + right click still slashes as before", async () => {
-    const f = await fight({ x: 0, z: 20 });
-    expect(act(f, { ctrlRight: true }).slashLaunched).toBe(true);
   });
 });

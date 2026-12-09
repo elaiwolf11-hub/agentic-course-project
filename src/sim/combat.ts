@@ -69,11 +69,10 @@ export interface CombatInput {
   readonly kiBlast?: boolean;
   readonly charge?: boolean;
   /**
-   * Spec 007b: a left or right click made with Ctrl held (then `punch` and `slash` are false for it). Spirit Warrior:
-   * Ctrl + left click is the energy wave, Ctrl + right click nothing. The Test Character treats them as plain clicks.
+   * Spec 007b: a left click made with Ctrl held (then `punch` is false for it): Spirit Warrior's energy wave.
+   * A right click with Ctrl is a plain `slash` (spec 007a-3 reading 14).
    */
   readonly ctrlLeft?: boolean;
-  readonly ctrlRight?: boolean;
 }
 
 export const NO_ACTION: CombatInput = {
@@ -447,7 +446,7 @@ export class Combat {
         events = { punched: true, punchHit: hit };
       }
     }
-    if (input.slash || input.ctrlRight === true) {
+    if (input.slash) {
       const slash = tryAttack(this.cooldowns, "slash");
       this.cooldowns = slash.cooldowns;
       if (slash.fired) {
@@ -466,7 +465,7 @@ export class Combat {
    */
   private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
     const canAct = !this.sim.state.pinned;
-    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash || input.ctrlRight === true, canAct }, dt);
+    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
     this.spirit = state;
     this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
     const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));

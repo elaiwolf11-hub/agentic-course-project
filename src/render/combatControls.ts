@@ -2,7 +2,7 @@
  * Spec 004 items 1, 2, 18 and 19: left click punches, right click slashes, Del erases the Brute, End pauses
  * or resumes Brute spawns. Spec 006 item 20: Insert erases the Ninja, Home pauses or resumes Ninja spawns.
  * Presses are latched so a quick click is never missed between steps.
- * Spec 007b: a click made with Ctrl held is latched apart (`ctrlLeft`, `ctrlRight`): Spirit Warrior's supers.
+ * Spec 007b: a left click made with Ctrl held is latched apart (`ctrlLeft`): Spirit Warrior's energy wave.
  */
 import { NO_ACTION, type Aim, type CombatInput } from "../sim/combat";
 
@@ -14,7 +14,6 @@ export class CombatControls {
   private punch = false;
   private slash = false;
   private ctrlLeft = false;
-  private ctrlRight = false;
   private erase = false;
   private togglePause = false;
   private eraseNinja = false;
@@ -30,10 +29,8 @@ export class CombatControls {
         if (ctrl) this.ctrlLeft = true;
         else this.punch = true;
       }
-      if (event.button === RIGHT_BUTTON) {
-        if (ctrl) this.ctrlRight = true;
-        else this.slash = true;
-      }
+      // Spec 007a-3 reading 14: right click with Ctrl does what right click does (no super in that slot).
+      if (event.button === RIGHT_BUTTON) this.slash = true;
     });
     // Right click is the slash, not the browser menu.
     canvas.addEventListener("contextmenu", (event) => event.preventDefault());
@@ -57,7 +54,6 @@ export class CombatControls {
       punch: this.punch,
       slash: this.slash,
       ctrlLeft: this.ctrlLeft,
-      ctrlRight: this.ctrlRight,
       erase: this.erase,
       togglePause: this.togglePause,
       eraseNinja: this.eraseNinja,
@@ -68,7 +64,6 @@ export class CombatControls {
     this.punch = false;
     this.slash = false;
     this.ctrlLeft = false;
-    this.ctrlRight = false;
     this.erase = false;
     this.togglePause = false;
     this.eraseNinja = false;
