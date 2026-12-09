@@ -49,8 +49,13 @@ export function initialKi(): KiState {
   return { ki: KI_MAX, charging: false, blastCooldown: 0, waveCooldown: 0 };
 }
 
+/** Spec 007b reading 2: C held, standing still and free to act. While charging, no attack comes out (v7). */
+export function isCharging(input: Pick<KiInput, "charge" | "still" | "canAct">): boolean {
+  return input.charge && input.still && input.canAct;
+}
+
 function refill(state: KiState, input: KiInput, dt: number): KiState {
-  const charging = input.charge && input.still && input.canAct;
+  const charging = isCharging(input);
   const gained = (KI_PASSIVE_RATE + (charging ? KI_CHARGE_RATE : 0)) * dt + input.meleeHits * KI_PER_MELEE_HIT;
   return {
     ki: Math.min(KI_MAX, state.ki + gained),
@@ -67,9 +72,10 @@ function ready(cooldown: number): boolean {
 /** One fixed step: ki fills first, then the blast and the wave fire if they can. */
 export function stepKi(state: KiState, input: KiInput, dt: number): { state: KiState; fired: KiFired } {
   const filled = refill(state, input, dt);
-  const blast = input.blast && input.canAct && ready(filled.blastCooldown) && filled.ki >= KI_BLAST_COST;
+  const free = input.canAct && !filled.charging;
+  const blast = input.blast && free && ready(filled.blastCooldown) && filled.ki >= KI_BLAST_COST;
   const afterBlast: KiState = blast ? { ...filled, ki: filled.ki - KI_BLAST_COST, blastCooldown: KI_BLAST_COOLDOWN } : filled;
-  const wave = input.wave && input.canAct && ready(afterBlast.waveCooldown) && afterBlast.ki >= WAVE_COST;
+  const wave = input.wave && free && ready(afterBlast.waveCooldown) && afterBlast.ki >= WAVE_COST;
   const afterWave: KiState = wave ? { ...afterBlast, ki: afterBlast.ki - WAVE_COST, waveCooldown: WAVE_COOLDOWN } : afterBlast;
   return { state: afterWave, fired: { blast, wave } };
 }

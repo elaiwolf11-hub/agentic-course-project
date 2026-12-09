@@ -111,6 +111,21 @@ describe("energy wave (spec 007b behaviour 3)", () => {
   });
 });
 
+describe("charging blocks attacks (spec 007b v7 reading 2)", () => {
+  it("while charging, neither the ki blast nor the wave fires, and ki does not drop", () => {
+    const out = step(withKi(50), { charge: true, still: true, blast: true, wave: true });
+    expect(out.state.charging).toBe(true);
+    expect(out.fired).toEqual({ blast: false, wave: false });
+    expect(out.state.ki).toBeCloseTo(50 + (KI_PASSIVE_RATE + KI_CHARGE_RATE) * FIXED_DT, 6);
+  });
+
+  it("holding C while moving charges nothing and blocks nothing", () => {
+    const out = step(withKi(50), { charge: true, still: false, blast: true, wave: true });
+    expect(out.state.charging).toBe(false);
+    expect(out.fired).toEqual({ blast: true, wave: true });
+  });
+});
+
 describe("F3 lines (spec 007b reading 1)", () => {
   it("shows ki rounded down, the charge and the super menu", () => {
     expect(kiDebugLines({ ...withKi(73.9), charging: true }, false)).toEqual(["ki: 73 / 100", "ki charging: yes", "super menu: closed"]);

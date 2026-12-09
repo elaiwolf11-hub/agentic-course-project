@@ -37,7 +37,7 @@ import type { Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
-import { initialKi, stepKi, type KiFired, type KiState } from "./spiritKi";
+import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import { COMBO_BLOWS, KI_BLAST_DAMAGE, KI_STILL_SPEED, LAST_BLOW_PUSH_DISTANCE, STUN_TIME, WAVE_DAMAGE } from "./spiritConfig";
 
@@ -472,16 +472,20 @@ export class Combat {
    */
   private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
     const canAct = !this.sim.state.pinned;
-    const { state, strikes } = stepSpiritMoves(this.spirit, { left: input.punch, right: input.slash, canAct }, dt);
+    const still = this.standingStill();
+    // Spec 007b v7 reading 2: while charging, no blow and no knock-away come out (the ki moves are held back in stepKi).
+    const charging = isCharging({ charge: input.charge === true, still, canAct });
+    const melee = { left: input.punch && !charging, right: input.slash && !charging, canAct };
+    const { state, strikes } = stepSpiritMoves(this.spirit, melee, dt);
     this.spirit = state;
     this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
     const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));
     const meleeHits = struck.filter((e) => e.punchHit === true).length;
-    const kiInput = { charge: input.charge === true, still: this.standingStill(), canAct, blast: input.kiBlast === true, wave: input.ctrlLeft === true, meleeHits };
+    const kiInput = { charge: input.charge === true, still, canAct, blast: input.kiBlast === true, wave: input.ctrlLeft === true, meleeHits };
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
-    const melee = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    return { ...melee, ...this.fireKi(ki.fired, input.aim) };
+    const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
+    return { ...blows, ...this.fireKi(ki.fired, input.aim) };
   }
 
   /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */

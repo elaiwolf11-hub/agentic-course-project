@@ -92,6 +92,30 @@ describe("ki bar in the fight (spec 007b behaviour 1)", () => {
   });
 });
 
+describe("charging blocks attacks in the fight (spec 007b v7 reading 2)", () => {
+  it("while charging, clicks, Q and Ctrl + left click do nothing; letting go of C fights again", async () => {
+    const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
+    act(f);
+    // A calm Brute, so its own punches do not knock Spirit Warrior out of the charge.
+    expect(f.combat.holdEnemy("brute", true)).toBe(true);
+    actFor(f, 0.5, { charge: true });
+    expect(f.combat.ki?.charging).toBe(true);
+    const blocked = [
+      ...actFor(f, 0.2, { charge: true, punch: true }),
+      ...actFor(f, 0.2, { charge: true, slash: true }),
+      ...actFor(f, 0.2, { charge: true, kiBlast: true }),
+      ...actFor(f, 0.2, { charge: true, ctrlLeft: true }),
+    ];
+    expect(f.combat.ki?.charging).toBe(true);
+    expect(blocked.some((e) => e.blow !== undefined || e.kiBlastFired === true || e.wave !== undefined)).toBe(false);
+    expect(f.combat.kiBlasts.length).toBe(0);
+    expect(f.combat.comboCount).toBe(0);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp);
+    act(f, { punch: true });
+    expect(f.combat.brute?.hp).toBeLessThan(BRUTE.maxHp);
+  });
+});
+
 describe("ki blast in the fight (spec 007b behaviour 2)", () => {
   it("Q sends a blast that hits a Brute ahead for its damage and costs no ki", async () => {
     const f = await fight({ x: 0, z: -10 }, "combo-knock");
