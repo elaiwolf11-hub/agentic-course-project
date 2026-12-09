@@ -1070,3 +1070,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v2 (69a16f0), in a fresh tester session (Opus) started by this builder session, with the wording-file line and the guardrails.
 - **Produced:** running.
 - **Accepted / rejected:** pending its report and wording file.
+
+## Run 142: build 007a-4, debug hooks (2026-12-09)
+- **Goal:** build spec 007a-4 v2: `window.debugHooks` with `placeCharacter`, `aim`, `placeEnemy` and `holdEnemy`, only with `?debug=1`, and the three F3 debug lines.
+- **Prompt / spec:** the build task from the advisor session (loop step 4 onward); spec 007a-4 v2 (69a16f0); test-first for the logic, as plain modules under `src/sim/` with vitest tests; thin browser wiring in `main.ts`.
+- **Produced:** running.
+- **Accepted / rejected:** pending the self-check (`npm test`, `npm run build`, the smoke test).
