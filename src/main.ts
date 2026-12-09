@@ -83,6 +83,7 @@ async function main(): Promise<void> {
     fill: requireElement("ki-fill"),
     text: requireElement("ki-text"),
     superMenu: requireElement("super-menu"),
+    hint: requireElement("hint"),
   } : null);
   const view = new CombatView(scene, character, {
     health: {

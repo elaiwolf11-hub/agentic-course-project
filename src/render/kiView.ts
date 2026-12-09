@@ -12,12 +12,25 @@ const KI_COLOR = 0x7fd8ff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
 const UP = new THREE.Vector3(0, 1, 0);
+/** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
+export const SUPER_MENU_MIN_BOTTOM = 48;
+/** Room between the menu's bottom edge and the top of the hint line, in px. */
+export const SUPER_MENU_GAP = 8;
+
+/**
+ * Spec 007b reading 16 (W7): the whole super menu sits higher than the top of the hint line. The hint wraps to
+ * more lines in a narrow window, so the menu's `bottom` (px from the window's bottom) follows the hint's top.
+ */
+export function superMenuBottom(hintTop: number, viewportHeight: number): number {
+  return Math.max(SUPER_MENU_MIN_BOTTOM, viewportHeight - hintTop + SUPER_MENU_GAP);
+}
 
 export interface KiHudElements {
   readonly bar: HTMLElement;
   readonly fill: HTMLElement;
   readonly text: HTMLElement;
   readonly superMenu: HTMLElement;
+  readonly hint: HTMLElement;
 }
 
 interface Beam {
@@ -60,6 +73,10 @@ export class KiView {
     this.fadeBeams(dt);
     if (!this.hud || !ki) return;
     this.hud.superMenu.hidden = !superMenuOpen;
+    if (superMenuOpen) {
+      const bottom = superMenuBottom(this.hud.hint.getBoundingClientRect().top, window.innerHeight);
+      this.hud.superMenu.style.bottom = `${bottom}px`;
+    }
     const text = `${Math.floor(ki.ki)} / ${KI_MAX}`;
     if (text === this.lastKiText) return;
     this.lastKiText = text;
