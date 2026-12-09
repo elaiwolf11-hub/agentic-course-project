@@ -1,5 +1,5 @@
 # 007a-4: debug hooks to set up a scene
-Version 3 (2026-12-09): the user's rulings on the 16 lines the tester found could be read two ways (section "Wording rulings"). v2 (2026-12-09): approved by the user, with the 007b ruling (reading 8); the last F3 lines named in order (reading 6), "in front" defined (reading 9), the finish platform's height given in F3 units, and the full `held: no` lines. v1: first version.
+Version 4 (2026-12-09): the user's rulings on the 3 INCOMPLETE checks of verify round 1 (section "Verify rulings"). v3 (2026-12-09): the user's rulings on the 16 lines the tester found could be read two ways (section "Wording rulings"). v2 (2026-12-09): approved by the user, with the 007b ruling (reading 8); the last F3 lines named in order (reading 6), "in front" defined (reading 9), the finish platform's height given in F3 units, and the full `held: no` lines. v1: first version.
 
 Asked for by the user in Run 113 (`docs/log.md`): the tester's "cheats" are **debug hooks** behind `?debug=1`, called from the tester's browser script, chosen over cheat keys. They let the tester set the scenes that spec [007a](007a-spirit-warrior-moves.md) v4 lists under "Delayed checks". Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -66,6 +66,12 @@ The tester's write-checks found 16 lines that read two ways (W1 to W16). The use
 14. **W14, types:** only a JavaScript number counts as a number (the text `"3"` is refused), and `holdEnemy`'s second value must be `true` or `false`.
 15. **W15, names:** only the exact lowercase names `"brute"`, `"ninja"` and `"finish-platform"` count.
 16. **W16, a negative distance:** a negative distance is smaller than the bodies allow, so it gives point blank (`ok: true`).
+
+## Verify rulings (the user, 2026-12-09, after verify round 1)
+The user ruled "The 3 are Pass" on the round's INCOMPLETE checks:
+1. **A2-SKY, looking straight up:** PASS. `aim(yaw, 90)` reaches the camera's own upper limit, the same view as dragging the mouse all the way. That view shows about a quarter sky, and that is enough: criterion 4 says "within the camera's own limits".
+2. **H2-N and H3-N, blows on a held Ninja:** PASS. A held Ninja takes the same blows, stun and knock-away as a held Brute. A free Ninja for comparison runs off, so the comparison is not needed.
+3. **E3-ONE, a replaced Brute:** PASS. The F3 panel and one erase settle that only one Brute is there; the screenshot need not show the old spot.
 
 ## Out of scope
 - Forcing a state (the **Ninja**'s wall-run, grapple or hiding; the **Brute**'s pin): 007a-5.
