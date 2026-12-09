@@ -239,6 +239,24 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     expect(g.combat.shurikens).toHaveLength(0);
   });
 
+  it("a held Enemy's F3 state reads held, never one of its own plans, and its own state comes back on release", async () => {
+    const g = await game();
+    g.hooks.placeEnemy("ninja", 3);
+    g.hooks.placeEnemy("brute", 6);
+    g.hooks.holdEnemy("ninja", true);
+    g.hooks.holdEnemy("brute", true);
+    for (let i = 0; i < 4; i += 1) {
+      play(g, 0.5);
+      expect(g.combat.ninja!.state).toBe("held");
+      expect(g.combat.brute!.state).toBe("held");
+    }
+    g.hooks.holdEnemy("ninja", false);
+    g.hooks.holdEnemy("brute", false);
+    play(g, 0.5);
+    expect(g.combat.ninja!.state).not.toBe("held");
+    expect(g.combat.brute!.state).not.toBe("held");
+  });
+
   it("a held Brute still takes blows and the knock-away, flies, lands and is held where it landed", async () => {
     const g = await game("combo-knock");
     g.hooks.placeEnemy("brute", 1);
