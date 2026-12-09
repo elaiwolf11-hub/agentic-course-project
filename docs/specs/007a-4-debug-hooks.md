@@ -1,0 +1,54 @@
+# 007a-4: debug hooks to set up a scene
+Version 1 (2026-12-09): first version.
+
+Asked for by the user in Run 113 (`docs/log.md`): the tester's "cheats" are **debug hooks** behind `?debug=1`, called from the tester's browser script, chosen over cheat keys. They let the tester set the scenes that spec [007a](007a-spirit-warrior-moves.md) v4 lists under "Delayed checks". Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+
+**The first of two slices.** All the delayed scenes need more than 3 behaviours, so the hooks come in two slices, built in this order:
+1. **007a-4 (this spec): place and hold.** Put the **Character** anywhere and aim the camera; put a **Brute** or a **Ninja** in front of it and hold it calm. This sets most delayed scenes: the whole **Ninja** side at arm's length, the 5-blow chain on a **Brute**, point blank, a second knock-away while the **Enemy** still flies, the 13 m finish platform, the **Brute**'s head, a finisher into a wall, and the sky and ground screenshots.
+2. **007a-5 (next spec): force a state.** Put the **Ninja** on its wall-run, its grapple or into hiding, and have the **Brute** pin the **Character**. These are the delayed scenes left after 007a-4.
+
+After both, the tester re-runs 007a's delayed checks.
+
+## Why
+The player gets nothing new: without `?debug=1` the game is exactly as before. The tester can set a scene in one call instead of hoping play brings it, so 007a's delayed checks and 007b's supers can be checked at all.
+
+## Behaviour
+1. **Hooks only with `?debug=1`.** The tester opens the game with `?debug=1` (alone or with `?character=test`). The page then has a `window.debugHooks` object, and the F3 panel ends with `debug hooks: on`. Opened without it, there is no such object and no such line.
+2. **Place the Character and aim.** From its browser script, the tester calls `debugHooks.placeCharacter(...)`: **Spirit Warrior** (or the **Test Character**) stands at that spot at once, standing still. It can be a point on the **Stage** or the top of the 13 m finish platform of the **Test Course**. `debugHooks.aim(...)` turns the camera to a given direction, for example straight up at the sky or down at the ground.
+3. **Place an Enemy and hold it.** `debugHooks.placeEnemy("brute" | "ninja", distance)` puts a fresh **Brute** or **Ninja** at full health that many metres in front of the **Character**, facing it. `debugHooks.holdEnemy(kind, true)` keeps it calm: it stays where it is and does nothing on its own (no walking, attacking, leaping, throwing, lunging, hiding or running off), but it still takes blows, flinches, is stunned and is knocked away as in play. After a knock-away it flies and lands as in play, then stands held where it landed. `holdEnemy(kind, false)` lets it go back to fighting.
+
+## Acceptance criteria
+1. Opened without `?debug=1`, `window.debugHooks` is undefined and the F3 panel has no `debug hooks` line. All earlier checks still pass.
+2. Opened with `?debug=1` (also together with `?character=test`), `window.debugHooks` exists and the last F3 lines include `debug hooks: on`.
+3. `placeCharacter(x, z)` puts the **Character** at that spot: the F3 `position` line shows those x and z, it stands on the ground or on top of what is there, and its speed is 0. `placeCharacter("finish-platform")` puts it on top of the 13 m finish platform (F3 `feet height` about 13 m, shown in body lengths). Given a height too, `placeCharacter(x, z, height)` puts its feet at that height and it falls from there as in play.
+4. `aim(yaw, pitch)` turns the camera: the F3 `camera` line shows the yaw, a pitch straight up shows the sky and straight down shows the ground (within the camera's own limits).
+5. `placeEnemy("brute", d)` or `placeEnemy("ninja", d)` puts a full-health **Enemy** of that kind on the ground d metres in front of the **Character**, facing it; one already there of that kind is replaced. The **Enemy**'s F3 lines show it.
+6. After `holdEnemy(kind, true)` the F3 line `Brute held: yes` or `Ninja held: yes` shows, and the **Enemy** stays at its spot for at least 10 s without attacking or moving on its own. Combo blows, the knock-away and the finisher still hit it, stun it and push it as in play; after a push it lands and is held again where it landed. After `holdEnemy(kind, false)` the line reads `held: no` and it fights again.
+7. A call with a wrong argument (unknown kind, a spot past the Stage wall, a value that is not a number) returns `{ ok: false, reason }`, changes nothing and throws no error. A call that works returns `{ ok: true }`.
+8. The hooks' logic (placing, holding, the argument checks) is plain logic with automated tests that run without a browser. All earlier tests still pass.
+
+## Numbers
+| What | Value | Whose |
+|---|---|---|
+| The address switch for the hooks | `?debug=1` | User |
+| How long a held **Enemy** is checked to stay put | 10 s or more | Tuning |
+
+Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
+value: check the behaviour a player would notice (for example "clearly faster than
+running"), never a band around the number.
+
+## Readings (settled now, so the checks and the build agree)
+1. **Units.** `placeCharacter` takes x, z and height in body lengths, the same units as the F3 `position` and `feet height` lines, so the tester can copy them from the panel. `placeEnemy`'s distance is in metres, the unit the specs give reaches in (punch reach 1.5 m). `aim` takes degrees: yaw as the F3 `camera` line shows it, pitch from -90 (straight down) to 90 (straight up), held inside the camera's own limits.
+2. **Too close.** A distance smaller than the two bodies allow puts the **Enemy** just touching the **Character** (point blank). An **Enemy** or **Character** is never placed inside a box, a **Pillar** or the Stage wall: a spot inside a box or platform puts it on top; a spot past the Stage wall returns `ok: false`.
+3. **On top of what is there.** `placeCharacter(x, z)` without a height stands on the highest surface at that spot (ground, box, platform). To stand on a held **Brute**'s head, the tester places the **Character** above it with a height and lets it fall.
+4. **Placing resets motion.** A placed **Character** or **Enemy** starts with no speed, no knock-away flight and no stun. The **Character**'s health, combo count and cooldowns do not change.
+5. **Spawns.** A placed **Enemy** is a normal **Enemy** in every other way: it can be erased with the existing keys, and the spawn timers and the pause keys work as before. Placing works while spawns are paused.
+6. **F3 lines.** `debug hooks: on`, `Brute held: yes|no` and `Ninja held: yes|no` come at the very end of the F3 panel, after every line that exists today, and only with `?debug=1`.
+7. **No keys.** The hooks add no key, button or click. The player's controls do not change, with or without `?debug=1`.
+8. **Later features add their own hooks** to the same `window.debugHooks` object, under the same rules (only with `?debug=1`, `{ ok, reason }` answers, no keys). 007a-5 adds the forced states. 007b adds what its supers need; see the question on the spec page.
+
+## Out of scope
+- Forcing a state (the **Ninja**'s wall-run, grapple or hiding; the **Brute**'s pin): 007a-5.
+- Re-running 007a's delayed checks: after 007a-5.
+- Any hook for ki or the supers: 007b.
+- Cheat keys, a debug menu on screen, or anything the player sees without `?debug=1`.
