@@ -1212,3 +1212,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answer, relayed by the hub: "Keep as built" for both. Spec `docs/specs/007b-ki-and-supers.md` v8.
 - **Produced:** reading 16 gains W16 (an attack pressed during the charge needs a new press) and W17 (the charge ends once Spirit Warrior moves, which happens in the same step as the key press; checked with a throwaway test, not committed). No code change.
 - **Accepted / rejected:** accepted. Next: the hub starts verify round 1 from `tester-requests`.
+
+## Run 155: tester verify round 1 for 007b v8 (2026-12-09)
+- **Goal:** the blind tester's first full verify round of 007b on commit 9fd3903, with the old checks on the Test Character.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v8, a new tester session on Opus with low effort, started by the hub (new rule: the hub starts every tester). No new write-checks for v8: it only records two wording rulings, with no behaviour change since v7.
+- **Produced:** (filled in when the verdict comes back)
+- **Accepted / rejected:** (filled in when the verdict comes back)
