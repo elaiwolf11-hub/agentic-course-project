@@ -976,3 +976,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Builder:** added unit tests for Cmd + left click and for both click orders of reading 17 (15414b2, tests only; 419/419).
 - **Rulings (the user, on a question page):** all 6 Pass; written into spec v6 as readings 19-22.
 - **Next:** a short re-check of the 6 ruled checks, plus install, tests, build and smoke.
+
+## 007a-3: short re-check 2, PASS (2026-12-09)
+- **Prompt / spec:** short re-check of the 6 ruled lines (readings 19-22) plus install, tests, build and smoke, on 3902f03 (spec v6), in a fresh tester session (Opus, effort low) started by the advisor session.
+- **Produced:** PASS (status run 2). `src/` unchanged since the full round at 07b98a7. Reports 1-2 copied into `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`, with local paths replaced.
