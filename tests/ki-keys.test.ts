@@ -52,4 +52,17 @@ describe("ki keys", () => {
     fire("blur");
     expect(keys.superMenuOpen).toBe(false);
   });
+
+  it("Cmd counts as Ctrl for the super menu (spec 007a-3 reading 13)", () => {
+    const { window, fire } = fakeWindow();
+    const keys = new KiKeys(window);
+    fire("keydown", { code: "MetaLeft", metaKey: true });
+    expect(keys.superMenuOpen).toBe(true);
+    fire("keydown", { code: "KeyW", metaKey: true });
+    expect(keys.superMenuOpen).toBe(true);
+    fire("keyup", { code: "MetaLeft" });
+    expect(keys.superMenuOpen).toBe(false);
+    fire("keydown", { code: "MetaRight", metaKey: true });
+    expect(keys.superMenuOpen).toBe(true);
+  });
 });
