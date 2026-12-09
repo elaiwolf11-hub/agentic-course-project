@@ -1230,3 +1230,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user played the build, relayed by the hub: "I can't launch ki blasts mid charge good. Ki blasts do disappear when hitting walls / ground but don't have a blowing effect".
 - **Produced:** spec 007b v9, reading 17: both checks PASS. The missing burst where a ki blast stops is a new wish, not in the spec ("no new art"); it goes to the user as a question: in 007b, or later.
 - **Accepted / rejected:** accepted. The user also confirmed the charge rule in play (no ki blast during a charge).
+- **Ruling (2026-12-09):** the impact burst waits for a later feature, in the user's words: "The blow-up effect can wait for later just mentioned it as the likely reason the tester didn't catch the hit theres no visual indication before the disappearance". Not in 007b (spec out of scope: no new art).
+
+## Run 158: tester verify round 2 for 007b v9 (2026-12-09)
+- **Goal:** a full verify round on the code with the menu fix (f472850), with the old checks on the Test Character.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v9, a new tester session on Opus with low effort, started by the hub. No new write-checks: v9 only records the user's PASS ruling on B2-WALL and B2-GROUND (reading 17).
+- **Produced:** (filled in when the verdict comes back)
+- **Accepted / rejected:** (filled in when the verdict comes back)
