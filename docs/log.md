@@ -1192,5 +1192,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 151: tester write-checks for 007b v6 (2026-12-09)
 - **Goal:** the blind tester writes its checks for spec 007b v6 and lists every spec line that reads two ways.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec `docs/specs/007b-ki-and-supers.md` v6, in a new tester session on Opus, with the standing guardrails (headless browser, fake pointer lock, no sound).
-- **Produced:** (filled in when the tester ends)
-- **Accepted / rejected:** (filled in when the tester ends)
+- **Produced:** the tester's checks for 007b (kept in its own folder) and a wording file with 15 spec lines that read two ways (W1-W15). Started by the user by hand, because the app's session cap was full.
+- **Accepted / rejected:** accepted. For each of the 15 lines the builder notes which reading the code follows; all 15 go to the user on one question page before the first verify round.
