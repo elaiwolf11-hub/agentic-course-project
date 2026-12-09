@@ -1108,5 +1108,25 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 145: tester verify round 1 for 007a-4 (2026-12-09)
 - **Goal:** a full blind verify round on spec 007a-4 v3 and the built hooks.
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v3 (cf24506), on branch `feat/007a-4-debug-hooks`, in a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
-- **Produced:** running.
-- **Accepted / rejected:** pending its report.
+- **Produced:** verdict FAIL on d3dbe69 (report `007a-4-debug-hooks-1.md`).
+  - Init passed, and all 16 wording rulings match the build.
+  - FAIL, H1-N: a held Ninja's F3 state read `hiding` for the whole hold.
+  - INCOMPLETE, 3 rulings needed:
+    - A2-SKY: looking straight up shows 27% sky at the camera's own limit;
+    - H2-N and H3-N: the free comparison Ninja runs off;
+    - E3-ONE: an unclear screenshot.
+  - Old checks: 109 PASS and 5 FAIL. All 5 are the unit-test lines of 001 to 005, from one timeout in `tests/double-jump.test.ts` (5 s limit). It timed out in 2 of 4 runs and gave no wrong result.
+- **Accepted / rejected:** accepted as a FAIL. The H1-N fix and the questions are in Run 146.
+
+## Run 146: fix H1-N, and ask about round 1 (2026-12-09)
+- **Goal:** fix the round-1 FAIL, and bring the INCOMPLETE checks and the old-check failure to the user.
+- **Prompt / spec:** the round-1 report; CLAUDE.md "After a tester verdict"; the old-check-report and question-page skills.
+- **Produced:**
+  - The cause of H1-N: a placed Ninja starts in brain mode `hiding`, and a held Ninja never steps its brain. So F3 read `hiding`, and the figure was drawn in the hiding crouch. A held Brute read `chasing`.
+  - Test first (7a5d13f), then the fix (4b69729). Both Enemies show a new state label, `held`, while held, and their figures stand in the plain pose. Builder decision: the label only shows in F3 and the pose.
+  - The double-jump timeout:
+    - alone, the test takes 0.6 s;
+    - in the full suite, 1.8 to 3.0 s, with or without the new 007a-4 test files.
+    - So this feature does not slow it; CPU load from parallel test files and other programs does.
+  - The report for Gemini and a question page: the 3 INCOMPLETE rulings (my pick: Pass each) and the timeout (my pick: a 15 s limit for that one test, the same check, only with the user's OK).
+- **Accepted / rejected:** the fix is accepted: 35 of 35 hook tests pass, and the type check passes. The rulings wait on the user, then a short re-check.
