@@ -39,7 +39,8 @@ const SWITCH_ON = "1";
 const MIN_PITCH_DEGREES = -90;
 const MAX_PITCH_DEGREES = 90;
 const FINISH_PLATFORM = "finish-platform";
-const OK: HookResult = { ok: true };
+/** A fresh answer every call, so a caller that changes one answer changes no later one. */
+const ok = (): HookResult => ({ ok: true });
 const RADIUS: Record<EnemyKind, number> = { brute: BRUTE.radius, ninja: NINJA.radius };
 
 /** Behaviour 1: the hooks exist only when the address has `debug=1` (alone or with other switches). */
@@ -99,7 +100,7 @@ export function createDebugHooks(host: DebugHookHost): DebugHooks {
         if (!spot.ok) return fail(spot.reason);
         combat.placeCharacter(spot.x, spot.z, spot.feet);
         host.placed?.();
-        return OK;
+        return ok();
       }),
     aim: (yaw, pitch) =>
       guard(() => {
@@ -107,7 +108,7 @@ export function createDebugHooks(host: DebugHookHost): DebugHooks {
         if (pitch < MIN_PITCH_DEGREES || pitch > MAX_PITCH_DEGREES) return fail("pitch must be from -90 (down) to 90 (up)");
         const rig = aimToRig(yaw, pitch);
         host.setAim(rig.yaw, rig.pitch);
-        return OK;
+        return ok();
       }),
     placeEnemy: (kind, metres) =>
       guard(() => {
@@ -118,13 +119,13 @@ export function createDebugHooks(host: DebugHookHost): DebugHooks {
         if (!spot.ok) return fail(spot.reason);
         if (!combat.placeEnemy(kind, { x: spot.x, z: spot.z }, spot.feet)) return fail(`there is no ${kind} in this game`);
         host.placed?.();
-        return OK;
+        return ok();
       }),
     holdEnemy: (kind, on) =>
       guard(() => {
         if (!isKind(kind)) return fail('kind must be "brute" or "ninja"');
         if (typeof on !== "boolean") return fail("the second argument must be true or false");
-        return combat.holdEnemy(kind, on) ? OK : fail(`there is no ${kind} on the Stage`);
+        return combat.holdEnemy(kind, on) ? ok() : fail(`there is no ${kind} on the Stage`);
       }),
   };
 }
