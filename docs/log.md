@@ -930,83 +930,123 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 117: tester write-checks for 007a-2 (2026-12-08)
 - **Goal:** the blind tester writes its checks for spec 007a-2 v1 (hit stun) while the build runs.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-2-hit-stun`, spec v1 (approved by the user as a draft on 2026-12-08, committed in a141830), in a fresh tester session (Opus), with the wording-file line.
-- **Setup note:** the build runs in its own worktree on `feat/007a-2-hit-stun` (branched from `origin/main` at 56bf243, with the 007a PR log line cherry-picked). In the main checkout `npm ci` could not replace `node_modules` while two Vite servers held a native module open, so the build uses a separate install; init.ps1 passed there (407 tests, build, smoke).- **Status (amended later the same day):** not started yet. This builder session could not open a session in the tester's folder, so it handed the prompt to the parent builder session; the parent session or the user starts the tester.
-- **Builder decisions while building (cheap to undo, not visible to the player):** a blow on an Enemy that is being pushed by a knock-away is ignored (the push wins, reading 5); a knock-away clears any stun. A stunned Brute's leap stops in the air and it falls straight down; that fall is no landing of its own, so it makes no shockwave. The Ninja's plan keeps running while it is stunned but it cannot act (like a knocked Ninja), so it picks up where it was. The flinch is a small lean back with the arms out, plus the existing hit flash.
-- **Build self-check (commits b684374, e7f0868, 650cf81):** new tests failed before the code; then 428/428 tests, build and init.ps1's smoke test pass in the worktree. A headless screenshot (fake pointer lock, muted, own port) shows a stunned Brute flinching with F3 Brute stunned: yes, and 
-o again 1.2 s after the last blow: docs/evidence/007a-2-builder-flinch.png.
-- **Reading 6 fix (same day):** a new test showed a finisher one step after blow 5 still hit, because blow 5's push takes 0.4 s. Fix (814582e test, 8602b83 code): an Enemy still flying from blow 5's push is out of Spirit Warrior's reach until it stands again; the 007a knock-away is unchanged. init.ps1 passes again (429/429 tests, build, smoke).
-- **Wording rulings (the user, 2026-12-08):** the tester's 14 two-way lines (W1-W14) ruled on a question page and written into spec 007a-2 v2 as readings 7-20. The user picked differently from the builder's suggestion on W3 (a moment of `stunned: yes` at blow 5 is allowed) and W7 (any distance beyond punch reach); both already hold in the build, so no code changes. The user also noted that the F3 panel is for the tester, not the player; the player gets a different display later.
-- **Verify round 1 (tester, 2026-12-08, commit c63b909):** PASS-PENDING-RULINGS; no FAIL, 429/429 tests, old checks 114 PASS, 4 INCOMPLETE items (I1-I4). The user ruled on them on a question page the same day: I1 Pass (the lunge hit lands before the stun; `throwing` is the plan only), I2 Pass (the lunge's slide back is 007a behaviour; the re-check steps in to chain on a Ninja), I3 Pass (on the wall and hook tests), I4 Retry (a blow that misses, stepping in after blow 5 and the Test Character at arm's length are re-tried in the game). Written into spec v3 as readings 21-24. No code change. Next: a short re-check of the I2 and I4 checks.
-- **Short re-check 2 (tester, 2026-12-08, commit 39544ae, a fresh session the user started):** PASS-PENDING-RULINGS; no FAIL, 429/429 tests, build and smoke pass, `src/` unchanged since the full run on c63b909, so no full run is owed. The Ninja chain checks (stepping back in after the lunge slide), S1-miss-brute and G7d pass. Two INCOMPLETE items, both misses in the tester's kit: I5 (S3-ninja held the stun, but blows 2-3 went out about 180 ms apart, faster than reading 19's pace) and I6 (S5e-brute's one try met a leaping Brute; S5e passed on the Ninja). Sent to the user on a question page with 007a-3's wording questions.
-- **Rulings on short re-check 2 (the user, 2026-12-08):** I5 Pass (a Ninja chain clicked faster than the pace still held the stun; the longest gaps were at the pace) and I6 Pass (stepping in after blow 5 passed on the Ninja through the same code; the one Brute try met a leap). Written into spec v4 as readings 25-26. No code change. Next: a short re-check of the ruled checks (S3-ninja, S5e-brute) to set the final status.
-- **Short re-check 3 (tester, 2026-12-08, commit b60cc07, a fresh session the advisor session started):** PASS. S3-ninja and S5e-brute pass under readings 25 and 26; 429/429 tests, build and smoke pass; `src/` unchanged since the full run on c63b909. **007a-2 is PASS.** Reports 1 (the full round), 2 and 3 (the short re-checks) are copied into `docs/evidence/`, with the one local folder path in reports 1 and 2 replaced by `<local worktree>`.
+- **Status (amended later the same day):** not started yet. This builder session could not open a session in the tester's folder, so it handed the prompt to the parent builder session; the parent session or the user starts the tester.
 
-## 007a-2: pull request (2026-12-08)
-- **Goal:** open the PR for 007a-2 after the tester's PASS (short re-check 3, evidence in `docs/evidence/007a-2-hit-stun-1.md` to `-3.md`).
-- **Produced:** branch `feat/007a-2-hit-stun` pushed with the user's OK, and PR #9 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
+## Run 118: build 007a-2 on `feat/007a-2-hit-stun` (2026-12-08)
+- **Goal:** build spec 007a-2 v1 (hit stun) while the tester writes its checks (Run 117).
+- **Prompt / spec:** spec 007a-2 v1 (committed in a141830). **Setup note:** the build runs in its own worktree on `feat/007a-2-hit-stun` (branched from `origin/main` at 56bf243, with the 007a PR log line cherry-picked). In the main checkout `npm ci` could not replace `node_modules` while two Vite servers held a native module open, so the build uses a separate install; init.ps1 passed there (407 tests, build, smoke).
+- **Produced:** commits b684374, e7f0868 and 650cf81. **Builder decisions while building (cheap to undo, not visible to the player):** a blow on an Enemy that is being pushed by a knock-away is ignored (the push wins, reading 5); a knock-away clears any stun. A stunned Brute's leap stops in the air and it falls straight down; that fall is no landing of its own, so it makes no shockwave. The Ninja's plan keeps running while it is stunned but it cannot act (like a knocked Ninja), so it picks up where it was. The flinch is a small lean back with the arms out, plus the existing hit flash.
+- **Accepted / rejected:** accepted on the build self-check: new tests failed before the code; then 428/428 tests, build and init.ps1's smoke test pass in the worktree. A headless screenshot (fake pointer lock, muted, own port) shows a stunned Brute flinching with F3 Brute stunned: yes, and `no` again 1.2 s after the last blow: docs/evidence/007a-2-builder-flinch.png.
 
+## Run 119: the reading 6 fix for 007a-2 (2026-12-08)
+- **Goal:** stop a finisher one step after blow 5 from hitting (reading 6).
+- **Prompt / spec:** spec 007a-2 v1, reading 6; a new test (814582e).
+- **Produced:** the new test showed a finisher one step after blow 5 still hit, because blow 5's push takes 0.4 s. Fix (814582e test, 8602b83 code): an Enemy still flying from blow 5's push is out of Spirit Warrior's reach until it stands again; the 007a knock-away is unchanged.
+- **Accepted / rejected:** accepted: init.ps1 passes again (429/429 tests, build, smoke).
 
-## 007a-3: spec v1 (2026-12-08)
+## Run 120: wording rulings and spec 007a-2 v2 (2026-12-08)
+- **Goal:** settle the tester's 14 two-way lines (W1-W14) for 007a-2.
+- **Prompt / spec:** a question page with W1-W14.
+- **Produced:** the user's rulings, written into spec 007a-2 v2 as readings 7-20. The user picked differently from the builder's suggestion on W3 (a moment of `stunned: yes` at blow 5 is allowed) and W7 (any distance beyond punch reach). The user also noted that the F3 panel is for the tester, not the player; the player gets a different display later.
+- **Accepted / rejected:** accepted. Both W3 and W7 already hold in the build, so no code changes.
+
+## Run 121: verify round 1 of 007a-2 and the rulings (2026-12-08)
+- **Goal:** the tester's first verify round of 007a-2.
+- **Prompt / spec:** verify round 1 by the tester on commit c63b909.
+- **Produced:** PASS-PENDING-RULINGS; no FAIL, 429/429 tests, old checks 114 PASS, 4 INCOMPLETE items (I1-I4).
+- **Accepted / rejected:** the user ruled on I1-I4 on a question page the same day: I1 Pass (the lunge hit lands before the stun; `throwing` is the plan only), I2 Pass (the lunge's slide back is 007a behaviour; the re-check steps in to chain on a Ninja), I3 Pass (on the wall and hook tests), I4 Retry (a blow that misses, stepping in after blow 5 and the Test Character at arm's length are re-tried in the game). Written into spec v3 as readings 21-24. No code change. Next: a short re-check of the I2 and I4 checks.
+
+## Run 122: short re-check 2 of 007a-2 (2026-12-08)
+- **Goal:** re-check the I2 and I4 checks after the rulings in Run 121.
+- **Prompt / spec:** short re-check by the tester on commit 39544ae, in a fresh session the user started.
+- **Produced:** PASS-PENDING-RULINGS; no FAIL, 429/429 tests, build and smoke pass, `src/` unchanged since the full run on c63b909, so no full run is owed. The Ninja chain checks (stepping back in after the lunge slide), S1-miss-brute and G7d pass. Two INCOMPLETE items, both misses in the tester's kit: I5 (S3-ninja held the stun, but blows 2-3 went out about 180 ms apart, faster than reading 19's pace) and I6 (S5e-brute's one try met a leaping Brute; S5e passed on the Ninja).
+- **Accepted / rejected:** I5 and I6 sent to the user on a question page with 007a-3's wording questions.
+
+## Run 123: the user's rulings on short re-check 2 of 007a-2 (2026-12-08)
+- **Goal:** settle I5 and I6 from short re-check 2 (Run 122).
+- **Prompt / spec:** the question page shared with 007a-3's wording questions.
+- **Produced:** I5 Pass (a Ninja chain clicked faster than the pace still held the stun; the longest gaps were at the pace) and I6 Pass (stepping in after blow 5 passed on the Ninja through the same code; the one Brute try met a leap). Written into spec v4 as readings 25-26.
+- **Accepted / rejected:** accepted. No code change. Next: a short re-check of the ruled checks (S3-ninja, S5e-brute) to set the final status.
+
+## Run 124: short re-check 3 of 007a-2, PASS (2026-12-08)
+- **Goal:** set the final status of 007a-2 after the rulings in Run 123.
+- **Prompt / spec:** short re-check of S3-ninja and S5e-brute under readings 25 and 26, by the tester on commit b60cc07, in a fresh session the advisor session started.
+- **Produced:** PASS. S3-ninja and S5e-brute pass under readings 25 and 26; 429/429 tests, build and smoke pass; `src/` unchanged since the full run on c63b909.
+- **Accepted / rejected:** accepted. **007a-2 is PASS.** Reports 1 (the full round), 2 and 3 (the short re-checks) are copied into `docs/evidence/`, with the one local folder path in reports 1 and 2 replaced by `<local worktree>`.
+
+## Run 125: 007a-2 pull request (2026-12-08)
+- **Goal:** open the PR for 007a-2 after the tester's PASS (short re-check 3).
+- **Prompt / spec:** the pr-evidence skill for the body; evidence in `docs/evidence/007a-2-hit-stun-1.md` to `-3.md`.
+- **Produced:** branch `feat/007a-2-hit-stun` pushed with the user's OK, and PR #9 to `main`.
+- **Accepted / rejected:** not merged: merging is the user's call.
+
+## Run 126: 007a-3 spec v1 (2026-12-08)
 - **Goal:** let the Character move while Ctrl is held (the user's report after playing 007a: Ctrl then W froze Spirit Warrior in place).
 - **Spec:** `docs/specs/007a-3-ctrl-moves.md` v1, approved by the user on 2026-12-08 (relayed by the advisor session). It replaces 007a-0 reading 7 (W8, W9); ruling 13 stays.
 - **Branch:** `feat/007a-3-ctrl-moves` from `origin/main`, built alongside 007a-2 (no overlap: 007a-2 changes enemy stun, 007a-3 changes key handling).
 - **Next:** tester write-checks, then build test-first.
 
-## 007a-3: build (2026-12-08)
+## Run 127: 007a-3 build (2026-12-08)
 - **Goal:** spec 007a-3 v1, movement keys work while Ctrl is held.
 - **Produced:** `KeyboardInput` no longer drops W, A, S, D, Space or Shift when Ctrl (or Cmd) is down; while the mouse is captured, Ctrl shortcuts are still blocked in the browser, now with one `preventDefault` per key press. Test-first: the two unit tests that asserted 007a-0 reading 7 (Ctrl+key does not move) are replaced by six tests for criteria 1-4, because the approved 007a-3 spec replaces that reading.
 - **Decided alone:** Cmd is treated like Ctrl (cheap to undo; no Mac player in scope). The smoke test ran by hand on a free port, because `init.ps1` uses port 4173, which other sessions may hold.
 - **Self-check:** 411/411 tests, build, and the smoke test (HTTP 200, canvas and frame-rate readout) passed.
 
-## 007a-3: tester write-checks (2026-12-08)
+## Run 128: 007a-3 tester write-checks (2026-12-08)
 - **Goal:** the blind tester writes its checks for spec 007a-3 v1.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-3-ctrl-moves`, spec v1 (d98a994), in a fresh tester session (Opus) started by the advisor session, with the wording-file line and the guardrails.
 - **Produced:** 68 checks, status PENDING, and a wording file with 10 two-way lines (W1-W10). Sent to the user on a question page; the builder's picks match what the code does.
 
-## 007a-3: wording rulings and spec v2 (2026-12-08)
+## Run 129: 007a-3 wording rulings and spec v2 (2026-12-08)
 - **Rulings (the user, on a question page):** W1-W4 and W6-W10 as the builder suggested. W5: the user ruled that Ctrl+Space is kept for a super attack slot (007b), so Space no longer jumps while Ctrl is held. W7: a test for a rule that no longer exists is irrelevant and is removed (the builder had replaced the two 007a-0 reading 7 tests). Written into spec v2 (2fc01ac) as readings 4-13; behaviour 1, criterion 2 and reading 1 changed for Ctrl+Space; the feature_list steps follow.
 - **Build (test first):** the criterion 2 test now expects no jump on Ctrl+Space and a dash on Ctrl+Shift; a new test keeps the jump for a Space pressed before Ctrl. It failed before the code change, then passed.
 - **Self-check:** 412/412 tests, build, and the smoke test by hand on a free port (HTTP 200, canvas and frame-rate readout).
 - **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v2 (write-checks), then the first full verify round.
 
-## 007a-3: tester write-checks update for spec v2 (2026-12-08)
+## Run 130: 007a-3 tester write-checks update for spec v2 (2026-12-08)
 - **Goal:** the blind tester updates its checks for spec v2 (the W1-W10 rulings and the Ctrl+Space change).
 - **Prompt / spec:** `MODE=write-checks` for spec v2 (2fc01ac), in a fresh tester session (Opus) started by the advisor session, with the guardrails.
 - **Produced:** 81 checks, status PENDING, a clean kit dry run, and 3 new two-way lines (W11-W13: Ctrl + left click today, letting go of Ctrl while Space is held, and the slow-down to a stop). Sent to the user on a question page; verify round 1 waits for the rulings.
 
-## 007a-3: wording rulings W11-W13 and spec v3 (2026-12-08)
+## Run 131: 007a-3 wording rulings W11-W13 and spec v3 (2026-12-08)
 - **Rulings (the user, on a question page):** W11: Ctrl + left click is kept for 007b, like Ctrl+Space, so it does not punch today (the builder had suggested a normal punch). W12: a Space pressed while Ctrl is held is the super attack slot; releasing Ctrl while Space is still down does not turn it into a jump. W13: "the same in every way" also covers the slow-down to a stop. Written into spec v3 (0be4084) as readings 14-16; behaviour 1, criterion 2, readings 1 and 6 and the feature_list steps changed for Ctrl + left click.
 - **Decided alone:** Ctrl + right click was not ruled and still slashes (reading 14), as today; Cmd + left click is treated like Ctrl + left click, as for Space.
 - **Build (test first, 95e5bc0):** new `tests/combat-controls.test.ts` (Ctrl + left click gives no punch, plain left click punches, Ctrl + right click slashes, Ctrl+Delete erases); the Ctrl + left click test failed before the code change, then passed. A keyboard test for reading 15 passed with no code change.
 - **Self-check:** 417/417 tests, build, and the smoke test by hand on a free port (HTTP 200).
 - **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v3 (write-checks), then the first full verify round.
 
-## 007a-3: spec v4, the user's corrections (2026-12-08)
+## Run 132: 007a-3 spec v4, the user's corrections (2026-12-08)
 - **Corrections (the user, in chat):** right click is **Spirit Warrior**'s knock-away punch, not a slash; v3 reading 14 called it a slash and is fixed (f21b5b6). Cmd (the Mac Command key) counts as Ctrl, as the builder had decided alone in v1; now written into reading 13.
 - **Code:** none needed; the code already did both. 417/417 tests stand.
 
-## 007a-3: wording rulings W14-W15 and spec v5 (2026-12-09)
+## Run 133: 007a-3 wording rulings W14-W15 and spec v5 (2026-12-09)
 - **Context:** the tester's write-checks update for spec v4 (a fresh Opus session started by the advisor session) ended with a clean dry run and 2 new two-way lines.
 - **Rulings (the user, on a question page):** W14: Ctrl counts at the moment the mouse button goes down, as for Space. W15: Ctrl + left click while the mouse is free captures the mouse, with no punch. Both as the builder suggested; written into spec v5 as readings 17-18.
 - **Code:** none needed; the code already does both. 417/417 tests stand.
 - **Decided alone:** no new write-checks round. The rulings pick one of the two readings the tester itself wrote and change no criterion, so the verify prompt names readings 17-18 instead.
 
-## 007a-3: verify round 1 and the rulings (2026-12-09)
+## Run 134: 007a-3 verify round 1 and the rulings (2026-12-09)
 - **Prompt / spec:** `MODE=verify` for spec v5 (07b98a7), in a fresh tester session (Opus, effort low) started by the advisor session, with the old-check line and the guardrails.
 - **Produced:** PASS-PENDING-RULINGS: 0 FAIL, the 114 old-check lines pass, 6 INCOMPLETE (Ctrl+W needs a real browser; the Ctrl dash is 3% from the plain dash, below the kit's resolution; 1 counted Cmd + left click try; the reading-17 click order cannot be seen on the Test Character).
 - **Builder:** added unit tests for Cmd + left click and for both click orders of reading 17 (15414b2, tests only; 419/419).
 - **Rulings (the user, on a question page):** all 6 Pass; written into spec v6 as readings 19-22.
 - **Next:** a short re-check of the 6 ruled checks, plus install, tests, build and smoke.
 
-## 007a-3: short re-check 2, PASS (2026-12-09)
+## Run 135: 007a-3 short re-check 2, PASS (2026-12-09)
 - **Prompt / spec:** short re-check of the 6 ruled lines (readings 19-22) plus install, tests, build and smoke, on 3902f03 (spec v6), in a fresh tester session (Opus, effort low) started by the advisor session.
 - **Produced:** PASS (status run 2). `src/` unchanged since the full round at 07b98a7. Reports 1-2 copied into `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`, with local paths replaced.
 
-## 007a-3: pull request (2026-12-09)
+## Run 136: 007a-3 pull request (2026-12-09)
 - **Goal:** open the PR for 007a-3 after the tester's PASS (short re-check 2, evidence in `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`).
 - **Produced:** branch `feat/007a-3-ctrl-moves` pushed with the user's OK, and PR #10 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
 
-## 007a-3: merge main after PR #9 (2026-12-09)
+## Run 137: 007a-3 merge main after PR #9 (2026-12-09)
 - **Goal:** bring PR #10 up to date after the user merged PR #9 (007a-2 hit stun) into `main`. Asked by the advisor session for the user.
 - **Produced:** merged `origin/main` (c4752c5) into `feat/007a-3-ctrl-moves`, no rebase. Two conflicts, docs only: `docs/log.md` (both sets of entries kept, 007a-2 first) and `feature_list.json` (both entries kept; the JSON parses). No conflict under `src/` or `tests/`.
 - **Self-check on the combined code, hit stun and Ctrl moves together for the first time:** 441/441 tests, build, and the smoke test by hand on a free port (page and game bundle HTTP 200).
+
+## Run 138: tidy the course log (2026-12-09)
+- **Goal:** fix 4 of the 007 workflow review, approved by the user: give every entry after Run 117 a run number again, split Run 117 into its own runs, and fix two broken lines.
+- **Prompt / spec:** the task from the user's advisor session (fix 4); branch `docs/log-tidy` from `origin/main` (caf90ac), docs only.
+- **Produced:** Run 117 keeps the 007a-2 write-checks and its Status bullet, which now starts its own line. Its later bullets are Runs 118-124 (the build, the reading 6 fix, the wording rulings, verify round 1 with its rulings, short re-check 2, the rulings on it, short re-check 3), and the 007a-2 PR is Run 125; Runs 118-125 each have Goal, Prompt / spec, Produced and Accepted / rejected. The setup note moved into the build run it describes. The self-check line is joined again: `no` again 1.2 s after the last blow. The twelve 007a-3 entries are Runs 126-137, in file order.
+- **Accepted / rejected:** accepted after a scripted check of the old block against the new one: no hash, count, check ID, spec version, date or number was dropped, and no word was dropped beyond the broken `o` and one "them" now written as "I1-I4". The new numbers are only run numbers and facts repeated from the same entry. No file outside `docs/log.md` cites the renumbered entries.
