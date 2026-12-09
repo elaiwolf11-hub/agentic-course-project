@@ -202,7 +202,7 @@
   },
   {
     "id": "007b-ki-and-supers",
-    "description": "DRAFT (built before the user's OK, one-time exception): Spirit Warrior's ki bar with C charge, melee and passive refill; a free ki blast on Q; and the super menu on Ctrl with the energy wave on Ctrl + left click.",
+    "description": "Spirit Warrior's ki bar with C charge, melee and passive refill; a free ki blast on Q; the super menu on Ctrl with the energy wave on Ctrl + left click; and a ?debug=1 hook that sets ki.",
     "spec": "docs/specs/007b-ki-and-supers.md",
     "steps": [
       "As Spirit Warrior, start a Run and see a full ki bar under the health bar and F3 ki: 100 / 100",
@@ -211,7 +211,9 @@
       "Press Q aimed at a Ninja and see the blast fly, hit and take a little HP; aim at a box and see it stop",
       "Hold Ctrl and see the 4-slot super menu and super menu: open",
       "Ctrl + left click at a Brute with enough ki: big HP loss and ki down by the cost; with too little ki nothing fires",
-      "Open with ?character=test and see no ki bar and no change from Q, C or Ctrl"
+      "Open with ?character=test and see no ki bar and no change from Q, C or Ctrl",
+      "Open with ?debug=1, call debugHooks.setKi(10) and see ki: 10 / 100; call it with 150 or \"50\" and see ok false and no change",
+      "Run the ki, ki blast and wave logic tests without a browser"
     ]
   }
 ]
