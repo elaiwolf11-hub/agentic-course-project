@@ -1216,5 +1216,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 155: tester verify round 1 for 007b v8 (2026-12-09)
 - **Goal:** the blind tester's first full verify round of 007b on commit 9fd3903, with the old checks on the Test Character.
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v8, a new tester session on Opus with low effort, started by the hub (new rule: the hub starts every tester). No new write-checks for v8: it only records two wording rulings, with no behaviour change since v7.
-- **Produced:** (filled in when the verdict comes back)
-- **Accepted / rejected:** (filled in when the verdict comes back)
+- **Produced:** report `007b-ki-and-supers-1.md`, verdict FAIL: 151 browser checks PASS, 1 FAIL, 2 INCOMPLETE; unit tests and old checks (114 PASS, 0 FAIL) pass. FAIL S2-PLACE (W7): at 1280x720 the hint wraps to 3 lines and the super menu's bottom (672 px) is lower than the hint's top (643 px). INCOMPLETE B2-WALL and B2-GROUND: the screenshots cannot show the ki blast reaching the wall or the ground.
+- **Accepted / rejected:** the FAIL is accepted against a clear spec line and fixed in run 156. The two INCOMPLETE checks go to the user to rule.
+
+## Run 156: fix the super menu below the hint line (2026-12-09)
+- **Goal:** fix verify round 1's FAIL S2-PLACE: the whole super menu must sit above the hint line (reading 16, W7).
+- **Prompt / spec:** the tester's report `007b-ki-and-supers-1.md` and spec 007b v8 reading 16 (W7).
+- **Produced:** a test first (`tests/ki-view-layout.test.ts`, red), then `superMenuBottom` in `kiView.ts`: while Ctrl is held, the menu's bottom follows the hint's top plus an 8 px gap, never lower than its usual 48 px. Checked in the in-app browser at 1280x720: menu bottom 635 px, hint top 643 px. 516/516 tests, build and smoke pass (commit f472850).
+- **Accepted / rejected:** accepted. Next: the user rules on the two INCOMPLETE checks, then verify round 2.
