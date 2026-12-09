@@ -963,3 +963,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## 007a-3: spec v4, the user's corrections (2026-12-08)
 - **Corrections (the user, in chat):** right click is **Spirit Warrior**'s knock-away punch, not a slash; v3 reading 14 called it a slash and is fixed (f21b5b6). Cmd (the Mac Command key) counts as Ctrl, as the builder had decided alone in v1; now written into reading 13.
 - **Code:** none needed; the code already did both. 417/417 tests stand.
+
+## 007a-3: wording rulings W14-W15 and spec v5 (2026-12-09)
+- **Context:** the tester's write-checks update for spec v4 (a fresh Opus session started by the advisor session) ended with a clean dry run and 2 new two-way lines.
+- **Rulings (the user, on a question page):** W14: Ctrl counts at the moment the mouse button goes down, as for Space. W15: Ctrl + left click while the mouse is free captures the mouse, with no punch. Both as the builder suggested; written into spec v5 as readings 17-18.
+- **Code:** none needed; the code already does both. 417/417 tests stand.
+- **Decided alone:** no new write-checks round. The rulings pick one of the two readings the tester itself wrote and change no criterion, so the verify prompt names readings 17-18 instead.
