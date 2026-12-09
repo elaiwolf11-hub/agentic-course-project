@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMERA_MAX_PITCH, CAMERA_MIN_PITCH } from "../src/sim/camera";
 import { BODY_HEIGHT, CHARACTER_RADIUS, STAGE_HALF_SIZE } from "../src/sim/config";
-import { debugHookLines, debugHooksEnabled } from "../src/sim/debugHooks";
+import { debugHookLines, debugHooksEnabled, loadingDebugHooks } from "../src/sim/debugHooks";
 import { aimToRig, characterSpot, FINISH_PLATFORM_SPOT, surfaceTop } from "../src/sim/debugPlacement";
 
 describe("the ?debug=1 switch (behaviour 1)", () => {
@@ -14,6 +14,15 @@ describe("the ?debug=1 switch (behaviour 1)", () => {
   it("is off without it, or with any other value", () => {
     for (const search of ["", "?character=test", "?debug=0", "?debug=true", "?debug=", "?debug"]) {
       expect(debugHooksEnabled(search)).toBe(false);
+    }
+  });
+});
+
+describe("before the game has loaded", () => {
+  it("every hook answers ok: false, still loading, and throws nothing", () => {
+    const hooks = loadingDebugHooks();
+    for (const result of [hooks.placeCharacter(1, 1), hooks.aim(0, 0), hooks.placeEnemy("brute", 2), hooks.holdEnemy("brute", true)]) {
+      expect(result).toEqual({ ok: false, reason: "the game is still loading" });
     }
   });
 });

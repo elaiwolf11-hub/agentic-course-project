@@ -84,6 +84,12 @@ function characterPlacement(args: readonly unknown[]): Placement {
   return characterSpot(x, z, height);
 }
 
+/** Hooks for the moment before the game has loaded: every call answers that it is still loading. */
+export function loadingDebugHooks(): DebugHooks {
+  const loading = (): HookResult => fail("the game is still loading");
+  return { placeCharacter: loading, aim: loading, placeEnemy: loading, holdEnemy: loading };
+}
+
 export function createDebugHooks(host: DebugHookHost): DebugHooks {
   const { sim, combat } = host;
   return {

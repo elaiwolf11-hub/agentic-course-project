@@ -18,8 +18,16 @@ import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
 import { FIXED_DT } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
+import { createDebugHooks, debugHookLines, debugHooksEnabled, loadingDebugHooks, type DebugHooks } from "./sim/debugHooks";
 import { createSimulation } from "./sim/simulation";
 import type { CameraView } from "./sim/sight";
+
+declare global {
+  interface Window {
+    /** Spec 007a-4: only with `?debug=1`. */
+    debugHooks?: DebugHooks;
+  }
+}
 
 const MAX_FRAME_SECONDS = 0.1; // avoids a long catch-up after the tab was in the background
 const FIELD_OF_VIEW = 70;
@@ -46,6 +54,8 @@ function requireElement<T extends HTMLElement>(id: string): T {
 
 async function main(): Promise<void> {
   const characterChoice = chooseCharacter(window.location.search); // spec 007a-0, read once at load
+  const debugOn = debugHooksEnabled(window.location.search); // spec 007a-4, read once at load
+  if (debugOn) window.debugHooks = loadingDebugHooks(); // answers "still loading" until the game is set up
   const canvas = requireElement<HTMLCanvasElement>("app");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; // spec 006 item 5
@@ -105,6 +115,21 @@ async function main(): Promise<void> {
   let previousNinja = combat.ninja?.position ?? null;
   let heading = 0;
 
+  if (debugOn) {
+    window.debugHooks = createDebugHooks({
+      sim,
+      combat,
+      yaw: () => rig.yaw,
+      setAim: (yaw, pitch) => rig.setAim(yaw, pitch),
+      placed: () => {
+        // Draw placed bodies at their new spot at once, not sliding there from the old one.
+        previous = sim.state.position;
+        previousBrute = combat.brute?.position ?? null;
+        previousNinja = combat.ninja?.position ?? null;
+      },
+    });
+  }
+
   const frame = (now: number): void => {
     requestAnimationFrame(frame);
     const frameSeconds = Math.min((now - last) / 1000, MAX_FRAME_SECONDS);
@@ -159,7 +184,8 @@ async function main(): Promise<void> {
       characterDebugLine(characterChoice), // spec 007a-0 lines go last, so earlier lines keep their places
       ...screenLock.debugLines(),
       ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
-      ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3: at the very end
+      ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3
+      ...(debugOn ? debugHookLines(combat.bruteHeld, combat.ninjaHeld) : []), // spec 007a-4 reading 6: the last three
     ]);
   };
   requestAnimationFrame(frame);
