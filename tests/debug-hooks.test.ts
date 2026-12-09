@@ -130,6 +130,14 @@ describe("aim (behaviour 2, criterion 4)", () => {
     expect(g.hooks.aim(0, 90).ok).toBe(true);
     expect(g.camera.pitch).toBeLessThan(0); // below the look-at point, looking up at the sky
   });
+
+  it("gives each call its own answer, so changing one answer changes no later one", async () => {
+    const g = await game();
+    const first = g.hooks.aim(0, 0) as { ok: boolean };
+    first.ok = false;
+    expect(g.hooks.aim(0, 0)).toEqual({ ok: true });
+    expect(g.hooks.placeCharacter(5, -5)).toEqual({ ok: true });
+  });
 });
 
 describe("placeEnemy (behaviour 3, criterion 5)", () => {
