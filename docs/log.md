@@ -1086,3 +1086,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - Before the game loads, every hook answers "the game is still loading".
   - The camera pitch limits moved to `src/sim/camera.ts`, so the sim and the rig share them.
 - **Accepted / rejected:** accepted. `npm test` 474 of 474 pass (53 files), `npm run build` passes, init.ps1 OK (install, tests, build, smoke test). The headless check passes 12 of 12; its first run was 11 of 12 because the script expected exactly `7.22` body lengths on the finish platform. It now accepts about 7.2, as the spec says. The game was not changed for this. Waiting on the tester's verify round.
+
+## Run 143: push the log tidy and open PR #11 (2026-12-09)
+- **Goal:** publish the course-log tidy on branch `docs/log-tidy` (084cdc7, f899d12) for review.
+- **Prompt / spec:** the user approved the push of `docs/log-tidy` on 2026-12-09; the PR body was written with the pr-evidence skill.
+- **Produced:** PR #11, "docs: tidy the course log", open against `main`: https://github.com/elaiwolf11-hub/agentic-course-project/pull/11. It has no CI checks and is mergeable.
+- **Accepted / rejected:** opened, not merged. Merging is the user's call.
