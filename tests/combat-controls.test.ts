@@ -42,6 +42,29 @@ describe("Ctrl + left click is kept for 007b (spec 007a-3 v3 reading 14)", () =>
     expect(controls.read(0, AIM).punch).toBe(false);
   });
 
+  it("left click with Cmd held does not punch (reading 13: Cmd counts as Ctrl)", () => {
+    const { controls, click } = capturedControls();
+    click("mousedown", { button: 0, metaKey: true });
+    expect(controls.read(0, AIM).punch).toBe(false);
+  });
+
+  it("Ctrl counts at button down (reading 17)", () => {
+    // Ctrl down, button down, Ctrl up, button up: no punch.
+    const first = capturedControls();
+    first.key("keydown", { code: "ControlLeft", ctrlKey: true });
+    first.click("mousedown", { button: 0, ctrlKey: true });
+    first.key("keyup", { code: "ControlLeft" });
+    first.click("mouseup", { button: 0 });
+    expect(first.controls.read(0, AIM).punch).toBe(false);
+    vi.unstubAllGlobals();
+    // Button down, Ctrl down, button up: the punch happens.
+    const second = capturedControls();
+    second.click("mousedown", { button: 0 });
+    second.key("keydown", { code: "ControlLeft", ctrlKey: true });
+    second.click("mouseup", { button: 0, ctrlKey: true });
+    expect(second.controls.read(0, AIM).punch).toBe(true);
+  });
+
   it("right click with Ctrl held still slashes (not ruled, unchanged)", () => {
     const { controls, click } = capturedControls();
     click("mousedown", { button: 2, ctrlKey: true });
