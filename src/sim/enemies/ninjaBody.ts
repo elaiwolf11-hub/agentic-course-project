@@ -238,6 +238,12 @@ export class NinjaBody {
     this.verticalSpeed = Math.min(this.verticalSpeed, 0);
   }
 
+  /** Spec 007a-4: held by the debug hook: a wall-run, hook pull, lunge or mantle ends; in the air it falls. */
+  holdStill(): void {
+    this.endOwnMove();
+    this.verticalSpeed = Math.min(this.verticalSpeed, 0);
+  }
+
   private endOwnMove(): void {
     this.motionNow = "running";
     this.hook = null;

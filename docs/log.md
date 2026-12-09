@@ -1050,3 +1050,105 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the task from the user's advisor session (fix 4); branch `docs/log-tidy` from `origin/main` (caf90ac), docs only.
 - **Produced:** Run 117 keeps the 007a-2 write-checks and its Status bullet, which now starts its own line. Its later bullets are Runs 118-124 (the build, the reading 6 fix, the wording rulings, verify round 1 with its rulings, short re-check 2, the rulings on it, short re-check 3), and the 007a-2 PR is Run 125; Runs 118-125 each have Goal, Prompt / spec, Produced and Accepted / rejected. The setup note moved into the build run it describes. The self-check line is joined again: `no` again 1.2 s after the last blow. The twelve 007a-3 entries are Runs 126-137, in file order.
 - **Accepted / rejected:** accepted after a scripted check of the old block against the new one: no hash, count, check ID, spec version, date or number was dropped, and no word was dropped beyond the broken `o` and one "them" now written as "I1-I4". The new numbers are only run numbers and facts repeated from the same entry. No file outside `docs/log.md` cites the renumbered entries.
+
+## Run 139: spec 007a-4 v1, debug hooks to set up a scene (2026-12-09)
+- **Goal:** the "cheats" slice the user ruled in Run 113: debug hooks behind `?debug=1`, called from the tester's browser script, so the tester can set the scenes spec 007a v4 delayed, shaped so 007b's supers can add their own set-up hooks.
+- **Prompt / spec:** the task from the user's advisor session; the `write-spec` skill; spec 007a v5 "Delayed checks"; the 007b draft spec, read only, for what its supers will need.
+- **Produced:** `docs/specs/007a-4-debug-hooks.md` v1 (3 behaviours: hooks only with `?debug=1`; place the Character and aim; place an Enemy and hold it calm) and its `feature_list.json` entry. The delayed scenes need more than 3 behaviours, so a second slice, 007a-5 (force the Ninja's wall-run, grapple or hiding, and the Brute's pin), comes after it; 007a's delayed checks are re-run after both.
+- **Decided alone (cheap to undo, not seen by the player):** the branch `feat/007a-4-debug-hooks` starts from `docs/log-tidy` (Run 138), not from `origin/main`, so this entry follows the renumbered log; if `docs/log-tidy` changes before it is merged, this branch is rebuilt on it before any push.
+- **Accepted / rejected:** waiting for the user's OK on a question page, with one question on how the hooks work with 007b. No write-checks and no build before the OK.
+
+## Run 140: the user's OK on spec 007a-4, and spec v2 (2026-12-09)
+- **Goal:** settle spec 007a-4 v1 and how its hooks work with 007b (write-spec step 4b).
+- **Prompt / spec:** question page with 2 cards; spec 007a-4 v1.
+- **Produced:** the user's answers: the spec is OK as written, build 007a-4 first and then 007a-5; for 007b, 007b adds its own hook that sets ki, the supers' targets use `placeEnemy` and `holdEnemy`, and the supers fire only from real key presses. The user's note for 007b: in play, ki is charged with the C key. Spec v2 writes the ruling into reading 8, plus wording fixes found while waiting (cheap to undo, no behaviour change): the F3 panel's last three lines named in order (reading 6), "in front" is the camera's flat forward direction that the punch aims along (reading 9), the finish platform reads about 7.2 body lengths in F3, and the full `Brute held: no` / `Ninja held: no` lines.
+- **Decided alone:** `docs/log-tidy`'s Run 125 fix (f899d12) is merged into this branch rather than rebased, so no commit is rewritten.
+- **Accepted / rejected:** accepted. Next: tester write-checks for spec v2, and the build test-first while it runs.
+
+## Run 141: tester write-checks for 007a-4 (2026-12-09)
+- **Goal:** the blind tester writes its checks for spec 007a-4 v2 (debug hooks).
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v2 (69a16f0), in a fresh tester session (Opus) started by this builder session, with the wording-file line and the guardrails.
+- **Produced:** the checks, kept in the tester's own folder, and a wording file with 16 spec lines that can be read two ways (W1 to W16). Status: PENDING, run 0, "checks written against spec v2".
+- **Accepted / rejected:** accepted. The 16 wording lines go to the user before the first verify round (Run 144).
+
+## Run 142: build 007a-4, debug hooks (2026-12-09)
+- **Goal:** build spec 007a-4 v2: `window.debugHooks` with `placeCharacter`, `aim`, `placeEnemy` and `holdEnemy`, only with `?debug=1`, and the three F3 debug lines.
+- **Prompt / spec:** the build task from the advisor session (loop step 4 onward); spec 007a-4 v2 (69a16f0); test-first for the logic, as plain modules under `src/sim/` with vitest tests; thin browser wiring in `main.ts`.
+- **Produced:** `src/sim/debugHooks.ts` and `src/sim/debugPlacement.ts` (the hooks, their argument checks and the spots), `place` on the simulation, `hold` on the Brute and the Ninja, the Combat wiring, and the `main.ts` wiring with the three F3 lines. Tests first: `tests/debug-hooks-logic.test.ts` and `tests/debug-hooks.test.ts`, with a real simulation and Combat. `scripts/check-007a4-hooks.py` is a headless page check with fake pointer lock and muted audio.
+- **Builder decisions (cheap to undo, not seen in play):**
+  - A spot past the wall's inner face, less the body's radius, answers ok: false; no clamp.
+  - A height below a top surface stands on that top.
+  - A distance that is negative or too small for the two bodies means point blank.
+  - A hold belongs to the current Enemy; a freshly placed Enemy is not held.
+  - `holdEnemy` on an absent Enemy answers ok: false.
+  - Holding the Brute ends any pin, quietly.
+  - Near a box corner, the round body's distance to the corner decides whether it stands on the box.
+  - Before the game loads, every hook answers "the game is still loading".
+  - The camera pitch limits moved to `src/sim/camera.ts`, so the sim and the rig share them.
+- **Accepted / rejected:** accepted. `npm test` 474 of 474 pass (53 files), `npm run build` passes, init.ps1 OK (install, tests, build, smoke test). The headless check passes 12 of 12; its first run was 11 of 12 because the script expected exactly `7.22` body lengths on the finish platform. It now accepts about 7.2, as the spec says. The game was not changed for this. Waiting on the tester's verify round.
+
+## Run 143: push the log tidy and open PR #11 (2026-12-09)
+- **Goal:** publish the course-log tidy on branch `docs/log-tidy` (084cdc7, f899d12) for review.
+- **Prompt / spec:** the user approved the push of `docs/log-tidy` on 2026-12-09; the PR body was written with the pr-evidence skill.
+- **Produced:** PR #11, "docs: tidy the course log", open against `main`: https://github.com/elaiwolf11-hub/agentic-course-project/pull/11. It has no CI checks and is mergeable.
+- **Accepted / rejected:** opened, not merged. Merging is the user's call.
+
+## Run 144: 007a-4 wording questions, and fresh hook answers (2026-12-09)
+- **Goal:** bring the tester's 16 two-way spec lines to the user before verify, and fix one thing found while comparing them with the build.
+- **Prompt / spec:** the tester's wording file for 007a-4 (Run 141); the question-page skill.
+- **Produced:**
+  - A question page with 16 cards, each preselected to what the build does today:
+    - W5: refuse a spot where the body would reach into the wall;
+    - W8: take any yaw, refuse a pitch outside -90 to 90 and a missing pitch;
+    - the other 14: reading A.
+  - While comparing, found that every hook returned one shared `{ ok: true }` object, so a caller that changed one answer changed every later one. Test first (ab1c68e), then the fix (c8178f8): each call returns a fresh object.
+- **Accepted / rejected:** the fix is accepted. init.ps1 OK: 475 of 475 tests, build, smoke test. The rulings wait on the user. They go into the spec as v3, then a full verify round runs.
+- **Ruling (the user, 2026-12-09):** "Yes, all as built". All 16 lines are written into spec v3 (cf24506).
+
+## Run 145: tester verify round 1 for 007a-4 (2026-12-09)
+- **Goal:** a full blind verify round on spec 007a-4 v3 and the built hooks.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v3 (cf24506), on branch `feat/007a-4-debug-hooks`, in a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
+- **Produced:** verdict FAIL on d3dbe69 (report `007a-4-debug-hooks-1.md`).
+  - Init passed, and all 16 wording rulings match the build.
+  - FAIL, H1-N: a held Ninja's F3 state read `hiding` for the whole hold.
+  - INCOMPLETE, 3 rulings needed:
+    - A2-SKY: looking straight up shows 27% sky at the camera's own limit;
+    - H2-N and H3-N: the free comparison Ninja runs off;
+    - E3-ONE: an unclear screenshot.
+  - Old checks: 109 PASS and 5 FAIL. All 5 are the unit-test lines of 001 to 005, from one timeout in `tests/double-jump.test.ts` (5 s limit). It timed out in 2 of 4 runs and gave no wrong result.
+- **Accepted / rejected:** accepted as a FAIL. The H1-N fix and the questions are in Run 146.
+
+## Run 146: fix H1-N, and ask about round 1 (2026-12-09)
+- **Goal:** fix the round-1 FAIL, and bring the INCOMPLETE checks and the old-check failure to the user.
+- **Prompt / spec:** the round-1 report; CLAUDE.md "After a tester verdict"; the old-check-report and question-page skills.
+- **Produced:**
+  - The cause of H1-N: a placed Ninja starts in brain mode `hiding`, and a held Ninja never steps its brain. So F3 read `hiding`, and the figure was drawn in the hiding crouch. A held Brute read `chasing`.
+  - Test first (7a5d13f), then the fix (4b69729). Both Enemies show a new state label, `held`, while held, and their figures stand in the plain pose. Builder decision: the label only shows in F3 and the pose.
+  - The double-jump timeout:
+    - alone, the test takes 0.6 s;
+    - in the full suite, 1.8 to 3.0 s, with or without the new 007a-4 test files.
+    - So this feature does not slow it; CPU load from parallel test files and other programs does.
+  - The report for Gemini and a question page: the 3 INCOMPLETE rulings (my pick: Pass each) and the timeout (my pick: a 15 s limit for that one test, the same check, only with the user's OK).
+- **Accepted / rejected:** the fix is accepted: 35 of 35 hook tests pass, and the type check passes. The rulings wait on the user, then a short re-check.
+- **Ruling (the user, 2026-12-09, via the hub session):**
+  - "The 3 are Pass": A2-SKY, H2-N/H3-N and E3-ONE pass. Written into spec v4 (3697789).
+  - "4 = A": the slow double-jump test gets a 15 s limit, with the same check (0fa3b69).
+  - init.ps1 OK: 476 of 476 tests, build, smoke test.
+
+## Run 147: tester verify round 2 for 007a-4 (2026-12-09)
+- **Goal:** a full blind verify round on spec 007a-4 v4, with the H1-N fix and the longer test limit.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v4 (3697789), branch `feat/007a-4-debug-hooks`, a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
+  - Builder decision: a full round, not a short re-check. `src/` changed since round 1, so a short re-check could only end PENDING with a full round owed. A short re-check also runs no old checks, which must confirm the timeout fix.
+- **Produced:** verdict PASS on 78b8422 (report `007a-4-debug-hooks-2.md`).
+  - 0 FAIL and 0 INCOMPLETE.
+  - A2-SKY, H2-N and H3-N pass by the v4 Verify rulings.
+  - H1-N now reads `held`.
+  - Vitest 476 of 476, with no timeouts.
+  - Old checks: 114 PASS, 0 FAIL; the round-1 unit-line timeout is gone.
+- **Accepted / rejected:** accepted. The report is copied into `docs/evidence/007a-4-debug-hooks-2.md` (4a5a579), without the local repo path. Next: the PR, after the user's OK to push.
+
+## Run 148: the PR for 007a-4 (2026-12-09)
+- **Goal:** open a pull request for the debug hooks, now that verify round 2 passed.
+- **Prompt / spec:** the user's OK in chat: "Yes, push and open". The PR body follows the pr-evidence template: summary, before and after evidence, and merge danger.
+- **Produced:** branch `feat/007a-4-debug-hooks` pushed, and a PR against `main`.
+- **Accepted / rejected:** accepted. The user merges; the builder never merges.

@@ -185,5 +185,19 @@
       "Open with ?character=test and repeat the steps above",
       "Run the key handling logic tests without a browser"
     ]
+  },
+  {
+    "id": "007a-4-debug-hooks",
+    "description": "With ?debug=1 only, the tester's browser script can place the Character anywhere, aim the camera, and place a Brute or Ninja in front of it and hold it calm, to set scenes that play does not reach; without ?debug=1 nothing changes.",
+    "spec": "docs/specs/007a-4-debug-hooks.md",
+    "steps": [
+      "Open without ?debug=1 and see no window.debugHooks and no debug line in F3",
+      "Open with ?debug=1 and see window.debugHooks and the F3 line debug hooks: on",
+      "Call placeCharacter with a point and with finish-platform, and read position and feet height in F3",
+      "Call aim straight up and straight down and see the sky and the ground",
+      "Call placeEnemy for a Brute and a Ninja at a few distances, hold each, and see it stay put yet take blows, stun and knock-away",
+      "Call each hook with a wrong argument and see ok false and no change",
+      "Run the debug hooks logic tests without a browser"
+    ]
   }
 ]

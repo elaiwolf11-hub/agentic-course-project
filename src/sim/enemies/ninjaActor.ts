@@ -11,7 +11,7 @@ import { HAND_HEIGHT, NinjaBody, type HookLine } from "./ninjaBody";
 import { findThrowSpot } from "./throwSpots";
 import { NINJA, NINJA_TUNING as T } from "./ninjaTuning";
 
-export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling";
+export type NinjaStateLabel = "hiding" | "stalking" | "assassinating" | "throwing" | "moving to throw" | "wall-running" | "grappling" | "held";
 
 /** The id the Ninja's body has for the Character's attacks (the Brute's is 1). */
 export const NINJA_TARGET_ID = 2;
@@ -51,6 +51,8 @@ export class NinjaActor {
   private shadowNow = false;
   private hitSinceLastStep = false;
   private touchedLastStep = false;
+  /** Spec 007a-4: held by the debug hook: no plan, no move of its own; blows and pushes still move it. */
+  private heldNow = false;
 
   constructor(
     private readonly sim: Simulation,
@@ -89,8 +91,9 @@ export class NinjaActor {
     return this.body.hookLine;
   }
 
-  /** What the F3 panel shows: the climb or pull while it lasts, otherwise its plan. */
+  /** What the F3 panel shows: held while held (spec 007a-4), the climb or pull while it lasts, otherwise its plan. */
   get state(): NinjaStateLabel {
+    if (this.heldNow) return "held"; // spec 007a-4: a held Ninja follows no plan, so it shows none
     const motion = this.body.motion;
     if (motion === "wall-running" || motion === "grappling") return motion;
     return this.brain.mode;
@@ -133,6 +136,18 @@ export class NinjaActor {
     this.brain = endLunge(this.brain);
   }
 
+  get held(): boolean {
+    return this.heldNow;
+  }
+
+  /** Spec 007a-4 behaviour 3: held, it stays where it is and starts nothing; let go, its plan carries on. */
+  hold(on: boolean): void {
+    this.heldNow = on;
+    if (!on) return;
+    this.body.holdStill();
+    this.brain = endLunge(this.brain);
+  }
+
   /** One fixed step: sense, plan, move. */
   step(player: Vec3, view: CameraView, dt: number): NinjaStepResult {
     const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
@@ -140,6 +155,7 @@ export class NinjaActor {
     const head = { x: self.x, y: self.y + NINJA.height / 2 - HEAD_DROP, z: self.z };
     this.shadowNow = inShadow(head, free);
     this.seenNow = isSeen(self, view, free, head);
+    if (this.heldNow) return this.stepHeld(player, view, free, dt);
     const decision = stepNinjaBrain(
       this.brain,
       {
@@ -174,6 +190,18 @@ export class NinjaActor {
       lungeHit: moved.lungeTouched,
       lunged: decision.startLunge,
     };
+  }
+
+  /** Held: no plan; only a push, a stun or gravity moves the body. Seen and in shadow are still judged. */
+  private stepHeld(player: Vec3, view: CameraView, free: (from: Vec3, direction: Vec3, max: number) => number, dt: number): NinjaStepResult {
+    this.hitSinceLastStep = false;
+    this.touchedLastStep = false;
+    this.body.step(null, player, dt);
+    const now = this.body.position;
+    const nowHead = { x: now.x, y: now.y + NINJA.height / 2 - HEAD_DROP, z: now.z };
+    this.shadowNow = inShadow(nowHead, free);
+    this.seenNow = isSeen(now, view, free, nowHead);
+    return { thrown: null, lungeHit: false, lunged: false };
   }
 
   dispose(): void {

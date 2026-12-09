@@ -282,6 +282,45 @@ export class Combat {
     };
   }
 
+  /** Spec 007a-4: the Brute is held by the debug hook (false when there is no Brute). */
+  get bruteHeld(): boolean {
+    return this.actor?.held ?? false;
+  }
+
+  get ninjaHeld(): boolean {
+    return this.ninjaFight?.held ?? false;
+  }
+
+  /** Spec 007a-4 behaviour 2: the Character at x, z with its feet at `feet` (metres), standing still; a pin ends. */
+  placeCharacter(x: number, z: number, feet: number): void {
+    if (this.pinLeft > 0) this.endPin();
+    this.sim.place(x, z, feet);
+  }
+
+  /**
+   * Spec 007a-4 behaviour 3: a fresh Enemy of `kind` at `spot` with its feet at `feet` (metres), in place of the one
+   * there. Spawn timers and pauses are left as they are (reading 5). False when there is no Ninja in this fight.
+   */
+  placeEnemy(kind: "brute" | "ninja", spot: Vec2, feet: number): boolean {
+    if (kind === "ninja") {
+      if (!this.ninjaFight) return false;
+      this.ninjaFight.place(spot, feet);
+      return true;
+    }
+    this.removeBrute();
+    this.actor = new BruteActor(this.sim, spot, feet);
+    return true;
+  }
+
+  /** Spec 007a-4 behaviour 3: hold an Enemy calm, or let it go; false when there is no such Enemy. A pin ends quietly. */
+  holdEnemy(kind: "brute" | "ninja", on: boolean): boolean {
+    if (kind === "ninja") return this.ninjaFight?.hold(on) ?? false;
+    if (!this.actor) return false;
+    if (on && this.pinLeft > 0) this.endPin();
+    this.actor.hold(on);
+    return true;
+  }
+
   step(input: CombatInput, dt: number): CombatEvents {
     let events: CombatEvents = NO_EVENTS;
     // The test keys work at any time, also while "Run over" shows.
