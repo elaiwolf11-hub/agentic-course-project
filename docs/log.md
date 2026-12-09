@@ -1146,3 +1146,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - Vitest 476 of 476, with no timeouts.
   - Old checks: 114 PASS, 0 FAIL; the round-1 unit-line timeout is gone.
 - **Accepted / rejected:** accepted. The report is copied into `docs/evidence/007a-4-debug-hooks-2.md` (4a5a579), without the local repo path. Next: the PR, after the user's OK to push.
+
+## Run 148: the PR for 007a-4 (2026-12-09)
+- **Goal:** open a pull request for the debug hooks, now that verify round 2 passed.
+- **Prompt / spec:** the user's OK in chat: "Yes, push and open". The PR body follows the pr-evidence template: summary, before and after evidence, and merge danger.
+- **Produced:** branch `feat/007a-4-debug-hooks` pushed, and a PR against `main`.
+- **Accepted / rejected:** accepted. The user merges; the builder never merges.
