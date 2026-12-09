@@ -346,6 +346,13 @@ export class Combat {
     return true;
   }
 
+  /** Spec 007b reading 14 (debug hook): set Spirit Warrior's ki; false for the Test Character, which has none. */
+  setKi(value: number): boolean {
+    if (this.moves !== "combo-knock") return false;
+    this.kiNow = { ...this.kiNow, ki: value };
+    return true;
+  }
+
   /** Spec 007a-4 behaviour 3: hold an Enemy calm, or let it go; false when there is no such Enemy. A pin ends quietly. */
   holdEnemy(kind: "brute" | "ninja", on: boolean): boolean {
     if (kind === "ninja") return this.ninjaFight?.hold(on) ?? false;
