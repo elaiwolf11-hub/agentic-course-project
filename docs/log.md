@@ -1130,3 +1130,14 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
     - So this feature does not slow it; CPU load from parallel test files and other programs does.
   - The report for Gemini and a question page: the 3 INCOMPLETE rulings (my pick: Pass each) and the timeout (my pick: a 15 s limit for that one test, the same check, only with the user's OK).
 - **Accepted / rejected:** the fix is accepted: 35 of 35 hook tests pass, and the type check passes. The rulings wait on the user, then a short re-check.
+- **Ruling (the user, 2026-12-09, via the hub session):**
+  - "The 3 are Pass": A2-SKY, H2-N/H3-N and E3-ONE pass. Written into spec v4 (3697789).
+  - "4 = A": the slow double-jump test gets a 15 s limit, with the same check (0fa3b69).
+  - init.ps1 OK: 476 of 476 tests, build, smoke test.
+
+## Run 147: tester verify round 2 for 007a-4 (2026-12-09)
+- **Goal:** a full blind verify round on spec 007a-4 v4, with the H1-N fix and the longer test limit.
+- **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v4 (3697789), branch `feat/007a-4-debug-hooks`, a brand-new tester session (Opus, effort low), with the old-check line, the INCOMPLETE line and the guardrails.
+  - Builder decision: a full round, not a short re-check. `src/` changed since round 1, so a short re-check could only end PENDING with a full round owed. A short re-check also runs no old checks, which must confirm the timeout fix.
+- **Produced:** running.
+- **Accepted / rejected:** pending its report.
