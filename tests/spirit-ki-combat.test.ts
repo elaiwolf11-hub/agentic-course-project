@@ -135,14 +135,14 @@ describe("energy wave in the fight (spec 007b behaviour 3)", () => {
 });
 
 describe("the Test Character (spec 007b criterion 7)", () => {
-  it("Q and C do nothing; Ctrl + click still punches as before", async () => {
+  it("Q and C do nothing; Ctrl + left click does not punch (spec 007a-3 reading 14 and criterion 5)", async () => {
     const f = await fight({ x: 0, z: -1.5 });
     const events = act(f, { kiBlast: true, charge: true });
     expect(events.kiBlastFired).toBeUndefined();
     expect(f.combat.kiBlasts.length).toBe(0);
     expect(f.combat.brute?.hp).toBe(BRUTE.maxHp);
-    const punched = act(f, { ctrlLeft: true });
-    expect(punched.punched).toBe(true);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - PUNCH_DAMAGE);
+    const clicked = act(f, { ctrlLeft: true });
+    expect(clicked.punched).toBe(false);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp);
   });
 });

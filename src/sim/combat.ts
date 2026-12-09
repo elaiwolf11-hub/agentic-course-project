@@ -434,8 +434,8 @@ export class Combat {
     if (this.moves === "combo-knock") return this.spiritAttack(input, dt);
     let events: Partial<CombatEvents> = {};
     if (this.sim.state.pinned) return events;
-    // Spec 007b: Ctrl changes nothing for the Test Character; a Ctrl click is a plain click.
-    if (input.punch || input.ctrlLeft === true) {
+    // Spec 007a-3 reading 14 (criterion 5): Ctrl + left click does not punch for the Test Character either.
+    if (input.punch) {
       const punch = tryAttack(this.cooldowns, "punch");
       this.cooldowns = punch.cooldowns;
       if (punch.fired) {
