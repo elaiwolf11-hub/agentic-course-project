@@ -8,6 +8,7 @@ import { initialBrain, inStrikeReach, stepBrain, type BrainState } from "./brain
 import { BruteBody } from "./bruteBody";
 import { BRUTE, BRUTE_TUNING } from "./bruteTuning";
 import { leapWindowOk, solveLeap } from "./leap";
+import { isStunned, restartStun, tickStun } from "./stun";
 
 /** What the F3 panel and the player see the Brute doing ("leaping": the crouch, the flight and the pin). */
 export type BruteStateLabel = "chasing" | "winding up" | "jumping" | "leaving" | "leaping" | "noticing";
@@ -126,6 +127,8 @@ export class BruteActor {
   private facingNow: Vec2 = { x: 0, z: -1 };
   /** It sits on the pinned Character (spec 005 item 9); Combat holds it still meanwhile. */
   private pinningNow = false;
+  /** Spec 007a-2: seconds of stun left (0 when not stunned). */
+  private stunLeft = 0;
   private readonly body: BruteBody;
 
   constructor(
@@ -219,10 +222,31 @@ export class BruteActor {
   knock(direction: Vec2, distance: number): void {
     this.body.knock(direction, distance);
     this.brain = { ...initialBrain(), leapCooldown: this.brain.leapCooldown };
+    this.stunLeft = 0;
+  }
+
+  /** Spec 007a-2: stunned by a Spirit Warrior blow; it does nothing of its own meanwhile. */
+  get stunned(): boolean {
+    return isStunned(this.stunLeft);
+  }
+
+  /**
+   * Spec 007a-2 criteria 1 and 2: a blow stuns it for `seconds` (a new blow restarts the time). A wind-up, crouch or
+   * leap is cancelled; in the air it falls straight down. While pushed by a knock the stun is ignored (builder's call).
+   */
+  stun(seconds: number): void {
+    if (this.body.knocked) return;
+    this.stunLeft = restartStun(this.stunLeft, seconds);
+    this.body.stopOwnMove();
+    this.brain = { ...initialBrain(), leapCooldown: this.brain.leapCooldown };
   }
 
   step(player: CharacterState, dt: number): BruteStepResult {
     if (this.body.knocked) return this.stepKnocked(dt);
+    if (this.stunned) {
+      this.stunLeft = tickStun(this.stunLeft, dt);
+      return this.stepKnocked(dt);
+    }
     const perception = {
       self: this.body.position,
       grounded: this.body.grounded,
@@ -249,7 +273,7 @@ export class BruteActor {
     };
   }
 
-  /** Pushed: no decisions (the leap cooldown still runs), only the push moves it, and nothing it does hurts. */
+  /** Pushed or stunned: no decisions (the leap cooldown still runs), only a push or gravity moves it, nothing hurts. */
   private stepKnocked(dt: number): BruteStepResult {
     this.brain = { ...this.brain, leapCooldown: Math.max(0, this.brain.leapCooldown - dt) };
     this.body.step(STAND_STILL, dt);

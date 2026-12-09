@@ -198,6 +198,16 @@ export class BruteBody {
     this.jumped = false; // not its own jump: coming down from a push is no landing (no shockwave)
   }
 
+  /**
+   * Spec 007a-2 criterion 2: a stun ends its own move. A leap stops where it is and it falls straight down under
+   * gravity; coming down is no landing of its own (no shockwave).
+   */
+  stopOwnMove(): void {
+    this.leapFlight = null;
+    this.jumped = false;
+    this.verticalSpeed = Math.min(this.verticalSpeed, 0);
+  }
+
   /** One pushed step through its controller (the Character solid): its own gravity, no steering, no landing. */
   private flyKnocked(knock: KnockState, dt: number): BodyStepResult {
     this.updateVerticalSpeed(false, dt);

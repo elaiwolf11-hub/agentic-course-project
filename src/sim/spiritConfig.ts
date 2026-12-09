@@ -26,3 +26,8 @@ export const KNOCK_AWAY_DISTANCE = 6;
 /** The knock-away that ends a combo: about twice as far and harder (the user's ruling, 2026-12-07). */
 export const FINISHER_DAMAGE = 20;
 export const FINISHER_DISTANCE = 12;
+
+/** Spec 007a-2: how long a landed blow stuns an Enemy, in seconds; each blow restarts it. */
+export const STUN_TIME = 0.5;
+/** Spec 007a-2: how far blow 5 (the last blow) pushes an Enemy, in metres: just out of punch reach. */
+export const LAST_BLOW_PUSH_DISTANCE = 2;
