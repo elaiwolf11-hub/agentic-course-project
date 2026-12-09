@@ -1237,3 +1237,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v9, a new tester session on Opus with low effort, started by the hub. No new write-checks: v9 only records the user's PASS ruling on B2-WALL and B2-GROUND (reading 17).
 - **Produced:** report `007b-ki-and-supers-2.md`, verdict **PASS**: 152 browser checks PASS, 0 FAIL, 0 INCOMPLETE; unit tests 516 pass; old checks 114 PASS, 0 FAIL. The menu now sits above the hint line (635 px vs 643 px). Copied to `docs/evidence/007b-ki-and-supers-2.md` (local path removed).
 - **Accepted / rejected:** accepted. Next: the user's OK to push and open the PR.
+
+## Run 159: spec 007c v1, the feet blast and the faster run (2026-12-09)
+- **Goal:** write the last slice of the design's 007b, left out of spec 007b: the feet blast on Ctrl + Space and Spirit Warrior's faster run.
+- **Prompt / spec:** the task from the hub session (007c scope from spec 007b line 10 and readings 6 and 15; the impact burst stays deferred). Design source: the 007 moveset design, sections 4.2 and 4.3. Written with the write-spec skill; a stronger reviewer model checked the approach (the dash must scale with the faster run, the cost must stay below the wave's, settle 007b-style readings up front).
+- **Produced:** spec `docs/specs/007c-feet-blast-walk.md` v1 (3 behaviours: faster run with a matching dash, the feet blast, the live Space row in the super menu; every number Tuning; 11 readings) and its `feature_list.json` entry. Branch `feat/007c-feet-blast-walk` from `origin/main` (d9cd6df); init.ps1 OK.
+- **Accepted / rejected:** a draft for the user's OK. Four choices go to the user on the spec-OK page: damage or movement only, aiming down on the ground, the double jump after a feet blast, and how the keys meet the next slice (the dash look).
