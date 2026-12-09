@@ -1064,3 +1064,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** the user's answers: the spec is OK as written, build 007a-4 first and then 007a-5; for 007b, 007b adds its own hook that sets ki, the supers' targets use `placeEnemy` and `holdEnemy`, and the supers fire only from real key presses. The user's note for 007b: in play, ki is charged with the C key. Spec v2 writes the ruling into reading 8, plus wording fixes found while waiting (cheap to undo, no behaviour change): the F3 panel's last three lines named in order (reading 6), "in front" is the camera's flat forward direction that the punch aims along (reading 9), the finish platform reads about 7.2 body lengths in F3, and the full `Brute held: no` / `Ninja held: no` lines.
 - **Decided alone:** `docs/log-tidy`'s Run 125 fix (f899d12) is merged into this branch rather than rebased, so no commit is rewritten.
 - **Accepted / rejected:** accepted. Next: tester write-checks for spec v2, and the build test-first while it runs.
+
+## Run 141: tester write-checks for 007a-4 (2026-12-09)
+- **Goal:** the blind tester writes its checks for spec 007a-4 v2 (debug hooks).
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-4-debug-hooks`, spec v2 (69a16f0), in a fresh tester session (Opus) started by this builder session, with the wording-file line and the guardrails.
+- **Produced:** running.
+- **Accepted / rejected:** pending its report and wording file.
