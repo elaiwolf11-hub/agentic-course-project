@@ -944,3 +944,69 @@ o again 1.2 s after the last blow: docs/evidence/007a-2-builder-flinch.png.
 ## 007a-2: pull request (2026-12-08)
 - **Goal:** open the PR for 007a-2 after the tester's PASS (short re-check 3, evidence in `docs/evidence/007a-2-hit-stun-1.md` to `-3.md`).
 - **Produced:** branch `feat/007a-2-hit-stun` pushed with the user's OK, and PR #9 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
+
+
+## 007a-3: spec v1 (2026-12-08)
+- **Goal:** let the Character move while Ctrl is held (the user's report after playing 007a: Ctrl then W froze Spirit Warrior in place).
+- **Spec:** `docs/specs/007a-3-ctrl-moves.md` v1, approved by the user on 2026-12-08 (relayed by the advisor session). It replaces 007a-0 reading 7 (W8, W9); ruling 13 stays.
+- **Branch:** `feat/007a-3-ctrl-moves` from `origin/main`, built alongside 007a-2 (no overlap: 007a-2 changes enemy stun, 007a-3 changes key handling).
+- **Next:** tester write-checks, then build test-first.
+
+## 007a-3: build (2026-12-08)
+- **Goal:** spec 007a-3 v1, movement keys work while Ctrl is held.
+- **Produced:** `KeyboardInput` no longer drops W, A, S, D, Space or Shift when Ctrl (or Cmd) is down; while the mouse is captured, Ctrl shortcuts are still blocked in the browser, now with one `preventDefault` per key press. Test-first: the two unit tests that asserted 007a-0 reading 7 (Ctrl+key does not move) are replaced by six tests for criteria 1-4, because the approved 007a-3 spec replaces that reading.
+- **Decided alone:** Cmd is treated like Ctrl (cheap to undo; no Mac player in scope). The smoke test ran by hand on a free port, because `init.ps1` uses port 4173, which other sessions may hold.
+- **Self-check:** 411/411 tests, build, and the smoke test (HTTP 200, canvas and frame-rate readout) passed.
+
+## 007a-3: tester write-checks (2026-12-08)
+- **Goal:** the blind tester writes its checks for spec 007a-3 v1.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007a-3-ctrl-moves`, spec v1 (d98a994), in a fresh tester session (Opus) started by the advisor session, with the wording-file line and the guardrails.
+- **Produced:** 68 checks, status PENDING, and a wording file with 10 two-way lines (W1-W10). Sent to the user on a question page; the builder's picks match what the code does.
+
+## 007a-3: wording rulings and spec v2 (2026-12-08)
+- **Rulings (the user, on a question page):** W1-W4 and W6-W10 as the builder suggested. W5: the user ruled that Ctrl+Space is kept for a super attack slot (007b), so Space no longer jumps while Ctrl is held. W7: a test for a rule that no longer exists is irrelevant and is removed (the builder had replaced the two 007a-0 reading 7 tests). Written into spec v2 (2fc01ac) as readings 4-13; behaviour 1, criterion 2 and reading 1 changed for Ctrl+Space; the feature_list steps follow.
+- **Build (test first):** the criterion 2 test now expects no jump on Ctrl+Space and a dash on Ctrl+Shift; a new test keeps the jump for a Space pressed before Ctrl. It failed before the code change, then passed.
+- **Self-check:** 412/412 tests, build, and the smoke test by hand on a free port (HTTP 200, canvas and frame-rate readout).
+- **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v2 (write-checks), then the first full verify round.
+
+## 007a-3: tester write-checks update for spec v2 (2026-12-08)
+- **Goal:** the blind tester updates its checks for spec v2 (the W1-W10 rulings and the Ctrl+Space change).
+- **Prompt / spec:** `MODE=write-checks` for spec v2 (2fc01ac), in a fresh tester session (Opus) started by the advisor session, with the guardrails.
+- **Produced:** 81 checks, status PENDING, a clean kit dry run, and 3 new two-way lines (W11-W13: Ctrl + left click today, letting go of Ctrl while Space is held, and the slow-down to a stop). Sent to the user on a question page; verify round 1 waits for the rulings.
+
+## 007a-3: wording rulings W11-W13 and spec v3 (2026-12-08)
+- **Rulings (the user, on a question page):** W11: Ctrl + left click is kept for 007b, like Ctrl+Space, so it does not punch today (the builder had suggested a normal punch). W12: a Space pressed while Ctrl is held is the super attack slot; releasing Ctrl while Space is still down does not turn it into a jump. W13: "the same in every way" also covers the slow-down to a stop. Written into spec v3 (0be4084) as readings 14-16; behaviour 1, criterion 2, readings 1 and 6 and the feature_list steps changed for Ctrl + left click.
+- **Decided alone:** Ctrl + right click was not ruled and still slashes (reading 14), as today; Cmd + left click is treated like Ctrl + left click, as for Space.
+- **Build (test first, 95e5bc0):** new `tests/combat-controls.test.ts` (Ctrl + left click gives no punch, plain left click punches, Ctrl + right click slashes, Ctrl+Delete erases); the Ctrl + left click test failed before the code change, then passed. A keyboard test for reading 15 passed with no code change.
+- **Self-check:** 417/417 tests, build, and the smoke test by hand on a free port (HTTP 200).
+- **Next:** criterion 2 changed after the checks were written, so the tester updates its checks for spec v3 (write-checks), then the first full verify round.
+
+## 007a-3: spec v4, the user's corrections (2026-12-08)
+- **Corrections (the user, in chat):** right click is **Spirit Warrior**'s knock-away punch, not a slash; v3 reading 14 called it a slash and is fixed (f21b5b6). Cmd (the Mac Command key) counts as Ctrl, as the builder had decided alone in v1; now written into reading 13.
+- **Code:** none needed; the code already did both. 417/417 tests stand.
+
+## 007a-3: wording rulings W14-W15 and spec v5 (2026-12-09)
+- **Context:** the tester's write-checks update for spec v4 (a fresh Opus session started by the advisor session) ended with a clean dry run and 2 new two-way lines.
+- **Rulings (the user, on a question page):** W14: Ctrl counts at the moment the mouse button goes down, as for Space. W15: Ctrl + left click while the mouse is free captures the mouse, with no punch. Both as the builder suggested; written into spec v5 as readings 17-18.
+- **Code:** none needed; the code already does both. 417/417 tests stand.
+- **Decided alone:** no new write-checks round. The rulings pick one of the two readings the tester itself wrote and change no criterion, so the verify prompt names readings 17-18 instead.
+
+## 007a-3: verify round 1 and the rulings (2026-12-09)
+- **Prompt / spec:** `MODE=verify` for spec v5 (07b98a7), in a fresh tester session (Opus, effort low) started by the advisor session, with the old-check line and the guardrails.
+- **Produced:** PASS-PENDING-RULINGS: 0 FAIL, the 114 old-check lines pass, 6 INCOMPLETE (Ctrl+W needs a real browser; the Ctrl dash is 3% from the plain dash, below the kit's resolution; 1 counted Cmd + left click try; the reading-17 click order cannot be seen on the Test Character).
+- **Builder:** added unit tests for Cmd + left click and for both click orders of reading 17 (15414b2, tests only; 419/419).
+- **Rulings (the user, on a question page):** all 6 Pass; written into spec v6 as readings 19-22.
+- **Next:** a short re-check of the 6 ruled checks, plus install, tests, build and smoke.
+
+## 007a-3: short re-check 2, PASS (2026-12-09)
+- **Prompt / spec:** short re-check of the 6 ruled lines (readings 19-22) plus install, tests, build and smoke, on 3902f03 (spec v6), in a fresh tester session (Opus, effort low) started by the advisor session.
+- **Produced:** PASS (status run 2). `src/` unchanged since the full round at 07b98a7. Reports 1-2 copied into `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`, with local paths replaced.
+
+## 007a-3: pull request (2026-12-09)
+- **Goal:** open the PR for 007a-3 after the tester's PASS (short re-check 2, evidence in `docs/evidence/007a-3-ctrl-moves-1.md` and `-2.md`).
+- **Produced:** branch `feat/007a-3-ctrl-moves` pushed with the user's OK, and PR #10 to `main`, body written with the pr-evidence skill. Not merged: merging is the user's call.
+
+## 007a-3: merge main after PR #9 (2026-12-09)
+- **Goal:** bring PR #10 up to date after the user merged PR #9 (007a-2 hit stun) into `main`. Asked by the advisor session for the user.
+- **Produced:** merged `origin/main` (c4752c5) into `feat/007a-3-ctrl-moves`, no rebase. Two conflicts, docs only: `docs/log.md` (both sets of entries kept, 007a-2 first) and `feature_list.json` (both entries kept; the JSON parses). No conflict under `src/` or `tests/`.
+- **Self-check on the combined code, hit stun and Ctrl moves together for the first time:** 441/441 tests, build, and the smoke test by hand on a free port (page and game bundle HTTP 200).

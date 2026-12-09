@@ -21,7 +21,9 @@ export class CombatControls {
     canvas.addEventListener("mousedown", (event) => {
       // The click that captures the mouse (at the start, or after Esc) is not an attack.
       if (document.pointerLockElement !== canvas) return;
-      if (event.button === LEFT_BUTTON) this.punch = true;
+      // Spec 007a-3 reading 14: Ctrl + left click is kept for a 007b super attack, so it does not punch today.
+      const isShortcut = event.ctrlKey || event.metaKey;
+      if (event.button === LEFT_BUTTON && !isShortcut) this.punch = true;
       if (event.button === RIGHT_BUTTON) this.slash = true;
     });
     // Right click is the slash, not the browser menu.
