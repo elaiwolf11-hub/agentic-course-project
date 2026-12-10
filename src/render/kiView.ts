@@ -28,6 +28,18 @@ const WAVE_OPACITY = 0.85;
 const BURST_OPACITY = 0.9;
 /** Spec 007c v3 reading 12: the burst starts at this share of its full size and grows to it. */
 const BURST_START_SCALE = 0.3;
+/**
+ * Spec 007c v8 (N2 C), verify 2 (CL1): the clash flash is pure white at full size at once, and stays fully white for
+ * this share of its show time before it fades, so it reads as white even half hidden behind a body.
+ */
+const CLASH_OPACITY = 1;
+const CLASH_HOLD_SHARE = 0.5;
+
+/** The opacity of a fading part at `t` (0 to 1 of its show time): `peak` until `holdShare`, then down to 0. */
+export function fadeOpacity(peak: number, t: number, holdShare = 0): number {
+  if (t <= holdShare) return peak;
+  return peak * Math.max(0, (1 - t) / (1 - holdShare));
+}
 const UP = new THREE.Vector3(0, 1, 0);
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
@@ -59,12 +71,23 @@ export interface KiHudElements {
   readonly hint: HTMLElement;
 }
 
+/** How a flash ball looks: its peak opacity, its start size (absent: full size) and how long it holds. */
+interface FlashLook {
+  readonly opacity: number;
+  readonly growFrom?: number;
+  readonly holdShare?: number;
+}
+
+const BURST_LOOK: FlashLook = { opacity: BURST_OPACITY, growFrom: BURST_START_SCALE };
+
 interface Fading {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   readonly showTime: number;
   readonly opacity: number;
   /** Scale at the start, growing to 1 over the show time; absent for parts that keep their size. */
   readonly growFrom?: number;
+  /** Share of the show time it stays at full opacity before fading (0: fades from the start). */
+  readonly holdShare?: number;
   age: number;
 }
 
@@ -123,21 +146,21 @@ export class KiView {
 
   /** Spec 007c v8 (N2 C): a clash shows as a white flash on whoever was hit. */
   showClash(at: Vec3): void {
-    this.showFlash(at, CLASH_FLASH_RADIUS, CLASH_COLOR, CLASH_FLASH_SHOW_TIME);
+    this.showFlash(at, CLASH_FLASH_RADIUS, CLASH_COLOR, CLASH_FLASH_SHOW_TIME, { opacity: CLASH_OPACITY, holdShare: CLASH_HOLD_SHARE });
   }
 
-  private showFlash(at: Vec3, radius: number, color: number, showTime: number): void {
+  private showFlash(at: Vec3, radius: number, color: number, showTime: number, look: FlashLook = BURST_LOOK): void {
     const geometry = new THREE.SphereGeometry(radius, BALL_SEGMENTS, BALL_SEGMENTS);
-    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: BURST_OPACITY, depthWrite: false });
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: look.opacity, depthWrite: false });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(at.x, at.y, at.z);
-    mesh.scale.setScalar(BURST_START_SCALE);
-    this.addFading(mesh, showTime, BURST_OPACITY, BURST_START_SCALE);
+    if (look.growFrom !== undefined) mesh.scale.setScalar(look.growFrom);
+    this.addFading(mesh, showTime, look.opacity, look.growFrom, look.holdShare);
   }
 
-  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number, growFrom?: number): void {
+  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number, growFrom?: number, holdShare?: number): void {
     this.scene.add(mesh);
-    this.fading.push({ mesh, showTime, opacity, growFrom, age: 0 });
+    this.fading.push({ mesh, showTime, opacity, growFrom, holdShare, age: 0 });
   }
 
   draw(ki: KiState | null, blasts: readonly KiBlastState[], superMenuOpen: boolean, dt: number): void {
@@ -182,7 +205,7 @@ export class KiView {
     for (const item of [...this.fading]) {
       item.age += dt;
       const t = Math.min(1, item.age / item.showTime);
-      item.mesh.material.opacity = item.opacity * (1 - t);
+      item.mesh.material.opacity = fadeOpacity(item.opacity, t, item.holdShare);
       if (item.growFrom !== undefined) item.mesh.scale.setScalar(item.growFrom + (1 - item.growFrom) * t);
       if (t < 1) continue;
       this.scene.remove(item.mesh);
