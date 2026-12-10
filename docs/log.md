@@ -1304,3 +1304,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - S5-ZERO-AIR: no cause in the code (a test shows nothing starts at 0.63 ki); the passive refill puts the line at 1 after 0.5 s, which W9 allows. Evidence goes to the user.
   - The tester's INFO line S4-AFTER showed W1 was only half built: the flat speed stopped after the push. Fixed (40ecafb): it carries on until landing, a dash or a move key.
 - **Tests:** 576/576, build green. **Waits on:** the user's answers (`question-pages/2026-12-10-007c-verify1.html` in the builder folder), then a full verify round, because `src/` changed.
+
+## Run 168: the user's verify 1 rulings applied (2026-12-10)
+- **Goal:** apply the user's answers to the verify 1 question page, then ask for verify round 2.
+- **Prompt / spec:** the answers V1 A, V2 A, V3 Pass, V4 Pass, V5 Fail-fixed; spec `docs/specs/007c-feet-blast-walk.md` now version 5 (a0c1269).
+- **Produced:** the camera looks up about 60 degrees instead of about 9 (f6f5516, Tuning), with tests that a push from the lowest pitch climbs more than it moves forward and that the camera stays above the ground. Rejected nothing. The user said the camera itself will get its own update later.
+- **Tests:** 578/578, `tsc` clean, build green. **Next:** verify round 2 (full, since `src/` changed), new tester session.
