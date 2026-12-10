@@ -1373,3 +1373,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** PASS-PENDING-RULINGS: 0 FAIL, 1 INCOMPLETE. The free Brute takes the body hit, stops with nothing in its path, and stays stunned about 0.45 s from the stop. Its throw stopped at 12.83, 11.67 and 12.25 m, against "more than 12 m". 601 unit tests pass, and install, build and smoke pass.
 - **Ruling:** the user ruled the 11.67 m throw a Pass, because the move is reworked in the next update. Written as spec v12, "Re-check 4 ruling".
 - **Next:** a short re-check applying the ruling sets the final status. After a PASS, the evidence goes into the repo and the PR waits for the user's push OK.
+
+## 007c: evidence and PR (2026-12-10)
+- **Decision:** the user skipped the final short re-check ("Why retest we already retested its time for PR?"). Re-check 4 had 0 FAIL, and their ruling (spec v12) closed its one INCOMPLETE line; `src/` is unchanged since round 3, so a re-check would only restate the ruling. Then the user's OK: "Yes, push and PR".
+- **Evidence:** the full round 3 report and the round 4 short re-check are copied into `docs/evidence/` (007c-feet-blast-walk-3.md and -4.md). Round 3's two FAILs are closed by the round 4 report and the v11/v12 rulings.
