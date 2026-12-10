@@ -1,16 +1,19 @@
 /**
  * Spec 007b (DRAFT) on screen: the ki bar under the health bar, the super menu while Ctrl is held, the ki
- * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades).
+ * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades). Spec 007c reading 8:
+ * the feet blast's flash, a flat ki-blue disc at the feet that fades.
  */
 import * as THREE from "three";
-import type { WaveEvent } from "../sim/combat";
+import type { FeetBlastEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
-import { KI_BLAST_RADIUS, KI_MAX, WAVE_RADIUS, WAVE_SHOW_TIME } from "../sim/spiritConfig";
+import { FEET_FLASH_REACH, FEET_FLASH_SHOW_TIME, KI_BLAST_RADIUS, KI_MAX, WAVE_RADIUS, WAVE_SHOW_TIME } from "../sim/spiritConfig";
 
 const KI_COLOR = 0x7fd8ff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
+const FLASH_SEGMENTS = 24;
+const FLASH_OPACITY = 0.8;
 const UP = new THREE.Vector3(0, 1, 0);
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
@@ -33,8 +36,10 @@ export interface KiHudElements {
   readonly hint: HTMLElement;
 }
 
-interface Beam {
-  readonly mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
+interface Fading {
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly showTime: number;
+  readonly opacity: number;
   age: number;
 }
 
@@ -42,7 +47,7 @@ export class KiView {
   private readonly balls = new Map<number, THREE.Mesh>();
   private readonly ballGeometry = new THREE.SphereGeometry(KI_BLAST_RADIUS, BALL_SEGMENTS, BALL_SEGMENTS);
   private readonly ballMaterial = new THREE.MeshBasicMaterial({ color: KI_COLOR });
-  private readonly beams: Beam[] = [];
+  private readonly fading: Fading[] = [];
   private lastKiText = "";
 
   /** `hud` is null for a Character without ki (the Test Character): nothing is shown. */
@@ -64,13 +69,33 @@ export class KiView {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.copy(from).add(to).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+    this.addFading(mesh, WAVE_SHOW_TIME, 0.85);
+  }
+
+  /** Spec 007c reading 8: a flat ki-blue disc at the feet, as wide as the flash reaches, that fades. */
+  showFeetFlash(flash: FeetBlastEvent): void {
+    const geometry = new THREE.CircleGeometry(FEET_FLASH_REACH, FLASH_SEGMENTS);
+    const material = new THREE.MeshBasicMaterial({
+      color: KI_COLOR,
+      transparent: true,
+      opacity: FLASH_OPACITY,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(flash.at.x, flash.at.y, flash.at.z);
+    mesh.rotation.x = -Math.PI / 2;
+    this.addFading(mesh, FEET_FLASH_SHOW_TIME, FLASH_OPACITY);
+  }
+
+  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number): void {
     this.scene.add(mesh);
-    this.beams.push({ mesh, age: 0 });
+    this.fading.push({ mesh, showTime, opacity, age: 0 });
   }
 
   draw(ki: KiState | null, blasts: readonly KiBlastState[], superMenuOpen: boolean, dt: number): void {
     this.showBalls(blasts);
-    this.fadeBeams(dt);
+    this.fadeAll(dt);
     if (!this.hud || !ki) return;
     this.hud.superMenu.hidden = !superMenuOpen;
     if (superMenuOpen) {
@@ -105,16 +130,16 @@ export class KiView {
     return mesh;
   }
 
-  private fadeBeams(dt: number): void {
-    for (const beam of [...this.beams]) {
-      beam.age += dt;
-      const t = Math.min(1, beam.age / WAVE_SHOW_TIME);
-      beam.mesh.material.opacity = 0.85 * (1 - t);
+  private fadeAll(dt: number): void {
+    for (const item of [...this.fading]) {
+      item.age += dt;
+      const t = Math.min(1, item.age / item.showTime);
+      item.mesh.material.opacity = item.opacity * (1 - t);
       if (t < 1) continue;
-      this.scene.remove(beam.mesh);
-      beam.mesh.geometry.dispose();
-      beam.mesh.material.dispose();
-      this.beams.splice(this.beams.indexOf(beam), 1);
+      this.scene.remove(item.mesh);
+      item.mesh.geometry.dispose();
+      item.mesh.material.dispose();
+      this.fading.splice(this.fading.indexOf(item), 1);
     }
   }
 }

@@ -8,10 +8,13 @@ const CTRL_CODES: ReadonlySet<string> = new Set(["ControlLeft", "ControlRight", 
 export interface KiKeysInput {
   readonly kiBlast: boolean;
   readonly charge: boolean;
+  /** Spec 007c reading 6: Ctrl + Space (or Cmd + Space) pressed this step. */
+  readonly feetBlast: boolean;
 }
 
 export class KiKeys {
   private blastPressed = false;
+  private feetPressed = false;
   private chargeHeld = false;
   private ctrlHeld = false;
 
@@ -36,6 +39,7 @@ export class KiKeys {
     if (event.code === "KeyC") this.chargeHeld = true;
     // Spec 007b v4 reading 6: Q has no super in its slot, so Ctrl + Q is the normal ki blast.
     if (event.code === "KeyQ" && !event.repeat) this.blastPressed = true;
+    if (event.code === "Space" && this.ctrlHeld && !event.repeat) this.feetPressed = true;
   }
 
   private onKeyUp(event: KeyboardEvent): void {
@@ -45,14 +49,16 @@ export class KiKeys {
 
   private releaseAll(): void {
     this.blastPressed = false;
+    this.feetPressed = false;
     this.chargeHeld = false;
     this.ctrlHeld = false;
   }
 
-  /** Input for one step. The Q press is consumed: it counts for exactly one step. */
+  /** Input for one step. The Q and Ctrl + Space presses are consumed: each counts for exactly one step. */
   read(): KiKeysInput {
-    const input = { kiBlast: this.blastPressed, charge: this.chargeHeld };
+    const input = { kiBlast: this.blastPressed, charge: this.chargeHeld, feetBlast: this.feetPressed };
     this.blastPressed = false;
+    this.feetPressed = false;
     return input;
   }
 }

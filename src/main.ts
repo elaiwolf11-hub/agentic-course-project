@@ -160,6 +160,7 @@ async function main(): Promise<void> {
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);
+      if (events.feetBlast) kiView.showFeetFlash(events.feetBlast);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {
