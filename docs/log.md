@@ -1467,3 +1467,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - C8-TILT-STEEP was flaky on its first frame and passed when re-run alone.
 - **Accepted:** 007d's tester status is PASS. The full round (report 2) and this re-check (report 3) are copied into `docs/evidence/`.
 - **Next:** the PR, after the user's OK to push.
+- **PR (2026-12-10):** with the user's OK in chat ("Yes, push and open PR"), the branch was pushed and PR #15 opened to `main`, with the pr-evidence body. Not merged: the user merges.
