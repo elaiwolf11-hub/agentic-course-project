@@ -1421,3 +1421,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** status PENDING (waits on the build). 60 judged check lines (46 for criteria 1-10 and the old checks, 6 clash lines kept from 007c, 8 error lines), plus INFO lines. A dry run on the base build ran every browser part with no page errors. One 007c clash line already fails on the base build; a FAIL of it in verify is not caused by 007d.
 - **Wording:** 13 spec lines that read two ways (D1-D13). D1 is criterion 5's leftover "HP drops by 25", which the builder also flagged. The builder's picks match the build: D1 B, D2 A, D3 A, D4 A, D5 A, D6 A, D7 B, D8 A, D9 B, D10 A, D11 B, D12 A, D13 A.
 - **Next:** the user rules on one question page. The rulings go into the spec as v3; then a full verify round.
+
+## Spec 007d v3: the user's wording rulings, and the F3 speed line (2026-12-10)
+- **Input:** the user's answers on the 007d wording page, forwarded word for word by the hub: D1-D8 and D10-D13 as the builder picked, D9 A. Notes: D7 "the opponent gets hit by the blast"; D8 "Next update is a camera update save it for there"; D9 "I assume you mean that you want F3 to display current speed instead ground speed"; D13, a question: the throw already keeps the **Enemy** from moving or attacking, so is it the same as a stun?
+- **Change:** spec v3 adds "Wording rulings" (D1-D13). Criterion 5 now follows the speed. A straight-down dive in play moves to the camera update. The F3 `speed:` line now shows the speed in 3D (`debugReadout.ts`). New test: a standing jump's climb shows on the line, which the old flat speed could not show. 616/616 tests, `tsc` clean.
+- **Checked for D13:** a knocked **Brute** only runs its knocked step, a knocked **Ninja** cannot act, and the stun waits until the knock ends. So the user is right. A short notes page confirms D7 and D13.
+- **Next:** the user's answer on the notes page, then a full verify round (`src/` changed with D9).
