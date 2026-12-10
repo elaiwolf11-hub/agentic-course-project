@@ -1331,3 +1331,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** `meetsHeadOn` now sweeps Spirit Warrior's body along the flight in 3D against the Enemy's body (the 45 degree constant is gone); the body hit and an Enemy's hit that ends the beam each send an event, shown as a short white flash. Tests: 4 new path tests (one replaces the 30/60 degree test, whose rule the user replaced) and 3 clash tests. Commit 168a5f1.
 - **Order slip:** the code was committed before spec v8; the spec follows in the next commit.
 - **Tests:** 596/596, `tsc` clean, build green. Not done: the smoke test (the `npm ci` lock from run 165) and a screenshot of the flash. **Next:** write-checks for v8 (new criterion 12 and the new "in front"), then a full verify round.
+
+## Run 172: tester write-checks for spec 007c v8 (2026-12-10)
+- **Goal:** the blind tester updates its checks for the path rule and adds checks for the clash (criterion 12).
+- **Prompt / spec:** the call-tester write-checks prompt on Opus, spec v8 (ede3a8d).
+- **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 11 lines that read two ways (W23-W33: when the flash shows, whether a shuriken counts, where the flash sits, what counts as running into the body, which direction decides, whether the body hit must stay below the wave, how the finisher's throw is measured, blows already under way, "head-first", and whether the flash is in the world or on the screen).
+- **Accepted:** the checks as written. **Next:** the user rules on W23-W33, then a full verify round.
