@@ -1415,3 +1415,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Why:** the previous builder session grew too long. The user agreed to hand 007d to a fresh builder session, which starts from the handoff note.
 - **Check:** `init.ps1` at `eb4007b`: install, 615/615 tests (69 files), build and smoke test all pass.
 - **Next:** the 007d write-checks tester is still running. Its wording questions, plus criterion 5's leftover "HP drops by 25" (v2 scales damage by speed), go on one question page.
+
+## Run 178: 007d write-checks by the blind tester (2026-12-10)
+- **Goal:** the tester writes its hidden checks for spec 007d v2 (commit c2fbb30), started by the hub from the builder's request.
+- **Produced:** status PENDING (waits on the build). 60 judged check lines (46 for criteria 1-10 and the old checks, 6 clash lines kept from 007c, 8 error lines), plus INFO lines. A dry run on the base build ran every browser part with no page errors. One 007c clash line already fails on the base build; a FAIL of it in verify is not caused by 007d.
+- **Wording:** 13 spec lines that read two ways (D1-D13). D1 is criterion 5's leftover "HP drops by 25", which the builder also flagged. The builder's picks match the build: D1 B, D2 A, D3 A, D4 A, D5 A, D6 A, D7 B, D8 A, D9 B, D10 A, D11 B, D12 A, D13 A.
+- **Next:** the user rules on one question page. The rulings go into the spec as v3; then a full verify round.
