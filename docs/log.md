@@ -1349,3 +1349,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** FAIL. 138 PASS lines, old checks 114/0, unit tests 596. 10 FAIL lines: the run's sideways speed carries 0.504 m into the push (L4), a rise at 0 ki in the air (S5-ZERO-AIR), no stun after the body-hit throw (BH1, BH2), a meeting again in the same push (BH6), no body hit on a new press while already touching (BH7, BH8), no white flash pixels (CL1), and a shuriken that did not end the beam (CL2, which W24 C allows). 4 INCOMPLETE (the throw distance, an edge overlap, two flash lines).
 - **Found:** the knock-away throw hops and then slides: the body hit first lands about 5 m out and comes to rest about 14 m out. The builder's v8 wording card (W22, W30) said there was no slide, which was wrong, so those two rulings were made on a wrong fact.
 - **Next:** fix the clear FAILs; ask the user about the throw and the lines a ruling may cover.
+
+## Fixes after verify 2, and the user's play-test ruling (2026-12-10)
+- **Fixed (builder, test-first):** the feet beam press now stops the run speed on its own step (L4-NO-CARRY). The clash flash is pure white at full size, holds, then fades (CL1). The combat types moved to `combatTypes.ts` to keep `combat.ts` under 800 lines. 600 tests pass.
+- **Not reproduced in the sim:** BH7/BH8 (a new press while touching gives a body hit at every camera pitch tried) and S5-ZERO-AIR (the same peak height with and without Ctrl+Space at 0 ki). Both stay in verify 3.
+- **Ruling:** the user played the build and kept the feet beam and the body hit as built, moving three improvements (an angle-based impact, a physics-based hit, a flying pose) to the next update. Spec v10 writes this down (P1-P3) and replaces W19, W22 and W30: the throw is measured to where the **Enemy** stops. The builder's T1-T4 and H1-H2 cards are dropped.
+- **Next:** a full verify round 3 on spec v10. `src/` changed, so no short re-check.
