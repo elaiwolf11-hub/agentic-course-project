@@ -1410,3 +1410,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Probe, game camera (not committed):** a long run-up of about 1 s at a Brute 18 m ahead, at the start pitch or level, from the ground or 1 m up. Result: 29-30 HP and a 14.4-15.2 m throw. Aiming down at it (pitch -0.1) gives a short throw, as criterion 4 expects.
 - **For the wording page:** criterion 5 still says "HP drops by 25", from v1. Reading 8 (v2) scales the damage by speed.
 - **Result:** 615/615 tests, `tsc` clean.
+
+## 007d: new builder session, self-check at the branch tip (2026-12-10)
+- **Why:** the previous builder session grew too long. The user agreed to hand 007d to a fresh builder session, which starts from the handoff note.
+- **Check:** `init.ps1` at `eb4007b`: install, 615/615 tests (69 files), build and smoke test all pass.
+- **Next:** the 007d write-checks tester is still running. Its wording questions, plus criterion 5's leftover "HP drops by 25" (v2 scales damage by speed), go on one question page.
