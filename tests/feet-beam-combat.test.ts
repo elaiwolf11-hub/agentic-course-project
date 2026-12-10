@@ -9,6 +9,8 @@ import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
 import { FEET_BEAM_DAMAGE, FEET_BEAM_DRAIN, KI_MAX } from "../src/sim/spiritConfig";
+import { placeCamera } from "../src/sim/camera";
+import { STAGE_HALF_SIZE } from "../src/sim/config";
 import { input, makeSim } from "./helpers";
 
 /** The camera looks along +z, level. */
@@ -93,6 +95,18 @@ describe("the feet beam push (criteria 2 and 3)", () => {
     expect(f.sim.state.velocity.y).toBeLessThan(0);
     expect(feetHeight(f)).toBeGreaterThan(heightAtStop); // it coasts up, then falls as after a jump
     expect(ki(f)).toBeGreaterThanOrEqual(kiAtStop);
+  });
+
+  it("after letting go its flat speed carries on like a thrown body until it lands or a move key steers (W1, W3)", async () => {
+    const f = await fight(FAR, "combo-knock");
+    act(f, { ...PRESS, aim: AIM_UP });
+    actFor(f, 0.3, { ...HOLD, aim: AIM_UP });
+    const flatAtStop = Math.hypot(f.sim.state.velocity.x, f.sim.state.velocity.z);
+    actFor(f, 0.3);
+    expect(f.sim.state.grounded).toBe(false);
+    expect(Math.hypot(f.sim.state.velocity.x, f.sim.state.velocity.z)).toBeCloseTo(flatAtStop, 3);
+    actFor(f, 0.3, {}, input({ back: true, yaw: Math.PI }));
+    expect(f.sim.state.velocity.z).toBeLessThan(flatAtStop / 2); // a held key steers as after a jump
   });
 
   it("held on from full ki runs out and stops by itself; holding on does not restart it", async () => {
@@ -185,5 +199,54 @@ describe("the Test Character (criterion 7)", () => {
     expect(events.some((e) => e.feetBeam !== undefined)).toBe(false);
     expect(f.sim.state.position.y).toBeCloseTo(start.y, 3);
     expect(f.sim.state.position.z).toBeCloseTo(start.z, 3);
+  });
+});
+
+/** The game's own camera looking along -z (yaw 0) at a pitch (radians; 0.35 is the start), placed from the Character now. */
+function cameraAim(f: Fight, pitch = 0.35): CombatInput["aim"] {
+  const { position, lookAt } = placeCamera(f.sim, 0, pitch);
+  const d = { x: lookAt.x - position.x, y: lookAt.y - position.y, z: lookAt.z - position.z };
+  const length = Math.hypot(d.x, d.y, d.z);
+  return { origin: position, direction: { x: d.x / length, y: d.y / length, z: d.z / length } };
+}
+
+function beamFor(f: Fight, seconds: number, pitch?: number): CombatEvents[] {
+  const all = [act(f, { ...PRESS, aim: cameraAim(f, pitch) })];
+  for (let i = 1; i < Math.round(seconds / FIXED_DT); i++) all.push(act(f, { ...HOLD, aim: cameraAim(f, pitch) }));
+  return all;
+}
+
+describe("the feet beam with the game's camera (D1, D2, W10)", () => {
+  it("a Brute between the camera and Spirit Warrior does not take the aim: the push goes ahead and the beam hurts it", async () => {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(0, 0, 0);
+    expect(f.combat.placeEnemy("brute", { x: 0, z: 1.5 }, 0)).toBe(true);
+    f.combat.holdEnemy("brute", true);
+    act(f);
+    const hp = f.combat.brute!.hp;
+    beamFor(f, 0.8, 0); // a level camera: its line of sight runs through the Brute first
+    expect(f.sim.state.position.z).toBeLessThan(-5);
+    expect(f.combat.brute!.hp).toBeLessThan(hp);
+  });
+
+  it("held against the Stage wall it stays pressed there and keeps hurting a Brute on the beam to the end", async () => {
+    const g = await fight(FAR, "combo-knock");
+    g.sim.place(0, -STAGE_HALF_SIZE + 1.5, 0);
+    expect(g.combat.placeEnemy("brute", { x: 0, z: -STAGE_HALF_SIZE + 4 }, 0)).toBe(true);
+    g.combat.holdEnemy("brute", true);
+    act(g);
+    const hp = g.combat.brute!.hp;
+    const hpTimes: number[] = [];
+    const events = beamFor(g, 0.3);
+    const pressedHeight = feetHeight(g); // it reached the wall along the aim
+    events.push(...beamFor(g, 0.9).slice(1));
+    events.forEach((e, i) => {
+      if ((e.feetBeam?.hits ?? 0) > 0) hpTimes.push(i * FIXED_DT);
+    });
+    expect(Math.abs(feetHeight(g) - pressedHeight)).toBeLessThan(0.1);
+    expect(g.sim.state.position.z).toBeLessThan(-STAGE_HALF_SIZE + 1);
+    expect(hpTimes.length).toBeGreaterThanOrEqual(5);
+    expect(hpTimes[hpTimes.length - 1]).toBeGreaterThan(1.2 - 0.25);
+    expect(g.combat.brute!.hp).toBeLessThan(hp);
   });
 });
