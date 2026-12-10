@@ -1458,3 +1458,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **User play-test note on 4d16a1c:** "The pose is fine I played with it and it feels good".
 - **Next:** one question page on the 5 INCOMPLETE lines.
 - **Verify 2 rulings (2026-12-10):** the user answered the verify 2 page: "ARMS. A: Pass; the arms reach past the head, and the pose is fine." and "INC2. A: all four Pass". Spec v7 records them (e7d1c2a) with the user's play-test notes on 4d16a1c (no change). No file under `src/` changed since 4d16a1c, so a short re-check of the ruled checks sets the final status.
+
+## Run 181: 007d short re-check by the blind tester (2026-12-10)
+- **Goal:** a short re-check on spec v7, commit 981604a, of the checks behind verify 2's five INCOMPLETE lines (from `tester-requests/007d-body-hit-physics-recheck.md`, started by the hub). No file under `src/` had changed since the full verify 2 on 4d16a1c.
+- **Produced:** PASS, with 0 FAIL and 0 INCOMPLETE in scope, plus install, 619/619 tests, build and smoke.
+  - The scenes the tester could not set up last round were met this time (C6-SHORT-LONG-BRUTE, CL2-ENEMY-FIRST-BRUTE).
+  - C7-ONCE-NINJA and C8-SUPERMAN pass by the v7 rulings.
+  - C8-TILT-STEEP was flaky on its first frame and passed when re-run alone.
+- **Accepted:** 007d's tester status is PASS. The full round (report 2) and this re-check (report 3) are copied into `docs/evidence/`.
+- **Next:** the PR, after the user's OK to push.
