@@ -101,6 +101,8 @@ export class Simulation {
   private knockbackLeft = 0;
   /** Spec 007c v3: the feet beam pushes during the next step (set by `thrust`, cleared after each step). */
   private thrustNow = false;
+  /** Spec 007c v4 W1: after the push, its flat speed carries on (a thrown body) until landing or a move key. */
+  private coasting = false;
   /** How many times a hit has thrown the Character (spec 007c v3: a hit ends the feet beam). */
   private throwCount = 0;
   private pinnedNow = false;
@@ -162,6 +164,7 @@ export class Simulation {
   knockback(push: Vec3): void {
     this.throwCount += 1;
     this.thrustNow = false;
+    this.coasting = false;
     this.horizontal = { x: push.x, z: push.z };
     this.verticalSpeed = push.y;
     this.knockbackLeft = KNOCKBACK_DURATION;
@@ -201,6 +204,7 @@ export class Simulation {
     this.verticalSpeed = 0;
     this.knockbackLeft = 0;
     this.thrustNow = false;
+    this.coasting = false;
     this.dash = { ...this.dash, remaining: 0 };
     this.publishState();
   }
@@ -243,6 +247,7 @@ export class Simulation {
     this.verticalSpeed = 0;
     this.knockbackLeft = 0;
     this.thrustNow = false;
+    this.coasting = false;
     this.dash = { ...this.dash, remaining: 0 };
     this.groundedNow = false;
     this.standingOnHandle = null;
@@ -261,6 +266,7 @@ export class Simulation {
     this.dash = INITIAL_DASH;
     this.knockbackLeft = 0;
     this.thrustNow = false;
+    this.coasting = false;
     this.groundedNow = false;
     this.pinnedNow = false;
     this.publishState();
@@ -290,11 +296,12 @@ export class Simulation {
     if (this.pinnedNow) return;
     const wasGrounded = this.current.grounded;
     this.applyDash(input);
-    this.updateHorizontalVelocity(input, dt);
+    this.updateHorizontalVelocity(input, wasGrounded, dt);
     this.updateVerticalVelocity(input, wasGrounded, dt);
     this.moveCharacter(dt);
     this.dash = tickDash(this.dash, dt);
     this.knockbackLeft = Math.max(0, this.knockbackLeft - dt);
+    this.coasting = this.thrustNow || this.coasting;
     this.thrustNow = false;
     if (!isDashing(this.dash) && this.current.dashing) this.endDash(input);
     this.publishState();
@@ -308,13 +315,17 @@ export class Simulation {
     this.dash = tryStartDash(this.dash, direction);
   }
 
-  private updateHorizontalVelocity(input: SimInput, dt: number): void {
+  private updateHorizontalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
     if (this.thrown) return;
     if (isDashing(this.dash)) {
       this.horizontal = scaleVec2(this.dash.direction, this.runSpeed * DASH_MULTIPLIER);
+      this.coasting = false;
       return;
     }
-    const target = scaleVec2(inputDirection(input), this.runSpeed);
+    const wanted = inputDirection(input);
+    if (wasGrounded || wanted.x !== 0 || wanted.z !== 0) this.coasting = false;
+    if (this.coasting) return;
+    const target = scaleVec2(wanted, this.runSpeed);
     this.horizontal = approachVelocity(this.horizontal, target, dt, this.acceleration);
   }
 
