@@ -5,6 +5,7 @@ import { CombatControls } from "./render/combatControls";
 import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
+import { flightTilt, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
@@ -128,6 +129,9 @@ async function main(): Promise<void> {
   let previousBrute = combat.brute?.position ?? null;
   let previousNinja = combat.ninja?.position ?? null;
   let heading = 0;
+  let tilt = 0; // spec 007d: the flying pose, radians forward from upright
+  let flightTarget = 0;
+  character.group.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it
 
   if (debugOn) {
     window.debugHooks = createDebugHooks({
@@ -161,6 +165,7 @@ async function main(): Promise<void> {
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);
       kiView.showFeetBeam(events.feetBeam ?? null);
+      flightTarget = events.feetBeam ? flightTilt(events.feetBeam.direction) : 0;
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
       if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
       if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
@@ -189,6 +194,8 @@ async function main(): Promise<void> {
     if (view.facingAim) heading = rig.yaw;
     else if (speed > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
     character.group.rotation.y = heading;
+    tilt = nextTilt(tilt, flightTarget, frameSeconds);
+    character.group.rotation.x = -tilt; // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, character.group.position);
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja);

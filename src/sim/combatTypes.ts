@@ -104,6 +104,8 @@ export interface FeetBeamEvent {
   readonly from: Vec3;
   readonly to: Vec3;
   readonly hits: number;
+  /** Spec 007d: the unit direction Spirit Warrior flies this step (the flying pose lies along it). */
+  readonly direction: Vec3;
 }
 
 /** Spec 007b: the energy wave's beam, from the hand to where it stopped. */

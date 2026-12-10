@@ -515,7 +515,7 @@ export class Combat {
     }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
     const shown = blows.length > 0 ? { bodyHitAt: blows[0].at } : {};
-    return { feetBeam: { from: feet, to, hits: hits.length }, ...shown };
+    return { feetBeam: { from: feet, to, hits: hits.length, direction }, ...shown };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {

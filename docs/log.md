@@ -1396,3 +1396,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Old tests changed by the spec, not to make them pass:** 007c's fixed 20 m/s push, 25 HP and 14 m no longer hold. The level-flight test now checks that the climb keeps its share of a growing speed. The 4 m "more than a finisher" tests became a short hop (less than 25 HP) plus a new long run-up test (more than 25 HP, more than 12 m). The free-Brute test compares free against held on the long run-up. The path-rule tests in `body-hit.test.ts` became touch-rule tests.
 - **Found:** aiming the push at a point on the Enemy below the chest tilts the last stretch of flight down, which makes the hit less square and the throw shorter. The long run-up test aims at the Brute's middle.
 - **Result:** `npx vitest run`: 609/609 pass. `npx tsc --noEmit`: clean.
+
+## Build 007d step 2: the flying pose, then the self-check (2026-12-10)
+- **Goal:** behaviour 3 of spec 007d v2: while the feet beam fires, the figure lies along the flight, and it turns upright again within about 0.15 s after the beam stops.
+- **Produced:** `src/render/flightPose.ts` gives the tilt from the flight direction (0 straight up, level lies flat, straight down is head first) and turns toward it at a rate that covers even a half turn in 0.15 s (Tuning). The feet beam event now carries the flight direction. `main.ts` leans the figure forward along its heading by that tilt. It is the figure's tilt only: the body, hits and the camera are unchanged (reading 6). New tests: 4 in `tests/flight-pose.test.ts`.
+- **Check:** headless screenshots with faked pointer lock and no sound: `docs/evidence/007d-builder-pose-level.png` (lying along a level flight, feet at the beam), `007d-builder-pose-up45.png` (tilted up on a 45 degree aim), `007d-builder-pose-upright-after.png` (upright 0.25 s after letting go).
+- **Self-check:** `init.ps1`: install, 613/613 tests, build and smoke test all pass. `npx tsc --noEmit` is clean.
+- **Next:** the tester's write-checks (the hub starts them), then the wording file, then a verify round.
