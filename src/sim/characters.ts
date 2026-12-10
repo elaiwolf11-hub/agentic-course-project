@@ -3,8 +3,8 @@
  * `character=test` starts the Test Character, a debug tool the old checks run on. Read once at page load.
  * Spec 007a: each Character has its own kit: how high it jumps and which moves its mouse buttons throw.
  */
-import { JUMP_HEIGHT } from "./config";
-import { SPIRIT_JUMP_HEIGHT } from "./spiritConfig";
+import { JUMP_HEIGHT, RUN_SPEED } from "./config";
+import { SPIRIT_JUMP_HEIGHT, SPIRIT_RUN_MULTIPLIER } from "./spiritConfig";
 
 /** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo and knock-away. */
 export type MoveSet = "punch-slash" | "combo-knock";
@@ -12,6 +12,8 @@ export type MoveSet = "punch-slash" | "combo-knock";
 export interface CharacterKit {
   /** Peak height of each jump, in metres. */
   readonly jumpHeight: number;
+  /** Spec 007c: top run speed in m/s; the dash is a multiple of it. */
+  readonly runSpeed: number;
   readonly moves: MoveSet;
 }
 
@@ -23,12 +25,12 @@ export interface CharacterChoice {
 }
 
 /** Today's moves and numbers: what the game does when no Character is named (the old tests and checks). */
-export const TEST_KIT: CharacterKit = { jumpHeight: JUMP_HEIGHT, moves: "punch-slash" };
+export const TEST_KIT: CharacterKit = { jumpHeight: JUMP_HEIGHT, runSpeed: RUN_SPEED, moves: "punch-slash" };
 
 export const SPIRIT_WARRIOR: CharacterChoice = {
   id: "spirit-warrior",
   name: "Spirit Warrior",
-  kit: { jumpHeight: SPIRIT_JUMP_HEIGHT, moves: "combo-knock" },
+  kit: { jumpHeight: SPIRIT_JUMP_HEIGHT, runSpeed: RUN_SPEED * SPIRIT_RUN_MULTIPLIER, moves: "combo-knock" },
 };
 export const TEST_CHARACTER: CharacterChoice = { id: "test", name: "Test Character", kit: TEST_KIT };
 

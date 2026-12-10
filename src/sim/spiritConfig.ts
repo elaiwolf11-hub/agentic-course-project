@@ -3,6 +3,9 @@
  * The Test Character keeps the numbers in config.ts and combatConfig.ts.
  */
 
+/** Spec 007c: Spirit Warrior's run speed as a multiple of the regular run (the Test Character's). Its dash scales with it. */
+export const SPIRIT_RUN_MULTIPLIER = 1.4;
+
 /** Peak height of each jump (ground jump and the double jump), in metres. The Test Character's: 2.5. */
 export const SPIRIT_JUMP_HEIGHT = 4;
 

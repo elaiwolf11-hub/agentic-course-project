@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
-  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight }); // spec 007a behaviour 3
+  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight, runSpeed: characterChoice.kit.runSpeed }); // spec 007a behaviour 3
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
   const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves });

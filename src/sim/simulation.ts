@@ -1,5 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import {
+  ACCEL_TIME,
   AIR_JUMPS,
   BODY_HEIGHT,
   CHARACTER_RADIUS,
@@ -51,6 +52,8 @@ export interface SimulationOptions {
   readonly start?: { readonly x: number; readonly z: number; readonly feetHeight?: number };
   /** Spec 007a: peak height of each jump in metres (default: JUMP_HEIGHT, the Test Character's jump). */
   readonly jumpHeight?: number;
+  /** Spec 007c: top run speed in m/s (default: RUN_SPEED, the Test Character's run). The dash is a multiple of it. */
+  readonly runSpeed?: number;
 }
 
 const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
@@ -104,6 +107,9 @@ export class Simulation {
   private readonly startPosition: Vec3;
   /** Upward speed of each jump (ground and air), from the Character's jump height. */
   private readonly jumpSpeed: number;
+  /** Spec 007c: this Character's top run speed and the acceleration that reaches it in ACCEL_TIME. */
+  private readonly runSpeed: number;
+  private readonly acceleration: number;
   private current: CharacterState;
 
   constructor(options: SimulationOptions = {}) {
@@ -112,6 +118,8 @@ export class Simulation {
     const position = { x: start.x, y: feetHeight + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
     this.startPosition = position;
     this.jumpSpeed = options.jumpHeight === undefined ? JUMP_SPEED : Math.sqrt(2 * GRAVITY * options.jumpHeight);
+    this.runSpeed = options.runSpeed ?? RUN_SPEED;
+    this.acceleration = this.runSpeed / ACCEL_TIME;
     this.stage = createStageWorld(position);
     this.current = {
       position,
@@ -269,11 +277,11 @@ export class Simulation {
   private updateHorizontalVelocity(input: SimInput, dt: number): void {
     if (this.knockbackLeft > 0) return;
     if (isDashing(this.dash)) {
-      this.horizontal = scaleVec2(this.dash.direction, RUN_SPEED * DASH_MULTIPLIER);
+      this.horizontal = scaleVec2(this.dash.direction, this.runSpeed * DASH_MULTIPLIER);
       return;
     }
-    const target = scaleVec2(inputDirection(input), RUN_SPEED);
-    this.horizontal = approachVelocity(this.horizontal, target, dt);
+    const target = scaleVec2(inputDirection(input), this.runSpeed);
+    this.horizontal = approachVelocity(this.horizontal, target, dt, this.acceleration);
   }
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
@@ -420,7 +428,7 @@ export class Simulation {
   private endDash(input: SimInput): void {
     const want = inputDirection(input);
     const keepDirection = want.x !== 0 || want.z !== 0 ? want : normalizeVec2(this.horizontal);
-    const speed = Math.min(speedOf(this.horizontal), RUN_SPEED);
+    const speed = Math.min(speedOf(this.horizontal), this.runSpeed);
     this.horizontal = scaleVec2(keepDirection, speed);
   }
 
