@@ -1355,3 +1355,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Not reproduced in the sim:** BH7/BH8 (a new press while touching gives a body hit at every camera pitch tried) and S5-ZERO-AIR (the same peak height with and without Ctrl+Space at 0 ki). Both stay in verify 3.
 - **Ruling:** the user played the build and kept the feet beam and the body hit as built, moving three improvements (an angle-based impact, a physics-based hit, a flying pose) to the next update. Spec v10 writes this down (P1-P3) and replaces W19, W22 and W30: the throw is measured to where the **Enemy** stops. The builder's T1-T4 and H1-H2 cards are dropped.
 - **Next:** a full verify round 3 on spec v10. `src/` changed, so no short re-check.
+
+## Run 175: tester verify round 3 on spec 007c v10 (2026-12-10)
+- **Goal:** a full blind verify of 007c on a193261 (spec v10).
+- **Prompt / spec:** the call-tester verify prompt on Opus, effort low, plus evidence asks for BH7, BH8 and S5.
+- **Produced:** FAIL, with 2 FAIL lines and 4 INCOMPLETE. The 2 FAILs: the run still drifts 0.5-0.76 m sideways into the push (L4), and a free Brute hit by the body hit stops at 7.5 m, unstunned, and chases again (BH2). The v10 rulings turned BH1, BH4, BH6 and CL2 to PASS. The clash flash now passes (CL1). Old checks 113/0 with 1 SETUP. 600 unit tests pass.
+- **INCOMPLETE:** S5-ZERO-AIR (by game time the 0-ki arc lies inside the spread of plain jumps). BH7 (presses where the flight passes over the Enemy, or is blocked by a wall). BH8 (presses where the bodies never met). CL2-ENEMY-FIRST-BRUTE (the Brute never landed first).
+- **Next:** find the cause of each FAIL; the user rules on the INCOMPLETE lines.
