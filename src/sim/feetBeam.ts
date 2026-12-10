@@ -7,12 +7,15 @@ import { rayHitsTarget, type Target } from "./attacks";
 import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
 import { FEET_BEAM_HIT_INTERVAL, FEET_BEAM_MIN_LIFT_DEGREES, FEET_BEAM_RADIUS, FEET_BEAM_START_KI } from "./spiritConfig";
+import { CHARACTER_RADIUS } from "./config";
 
 const MIN_LIFT = (FEET_BEAM_MIN_LIFT_DEGREES * Math.PI) / 180;
 /** Below this flat length an aim counts as straight up or down. */
 const FLAT_EPSILON = 1e-6;
 /** Float slack when fixed steps add up to the hit interval. */
 const TIME_EPSILON = 1e-9;
+/** How far ahead of the body's side a wall counts as touching it, in metres. */
+const WALL_TOUCH = CHARACTER_RADIUS + 0.1;
 
 function normalize(v: Vec3): Vec3 {
   const length = Math.hypot(v.x, v.y, v.z);
@@ -30,6 +33,23 @@ export function feetBeamDirection(aim: Vec3, grounded: boolean, facing: Vec2): V
   const heading = flat > FLAT_EPSILON ? { x: unit.x / flat, z: unit.z / flat } : facing;
   const cos = Math.cos(MIN_LIFT);
   return { x: heading.x * cos, y: Math.sin(MIN_LIFT), z: heading.z * cos };
+}
+
+/**
+ * Spec 007c v4 W10: pushed against a wall in the air, the push keeps only its flat part, so Spirit Warrior stays
+ * pressed there instead of sliding up or down the wall. `freeAhead` is the free distance from the body's centre.
+ */
+export function pressedAgainstWall(direction: Vec3, grounded: boolean, freeAhead: (heading: Vec3, max: number) => number): Vec3 {
+  const flat = Math.hypot(direction.x, direction.z);
+  if (grounded || flat <= FLAT_EPSILON) return direction;
+  const heading = { x: direction.x / flat, y: 0, z: direction.z / flat };
+  return freeAhead(heading, WALL_TOUCH) < WALL_TOUCH ? heading : direction;
+}
+
+/** How far along the aim's line of sight `point` lies (negative behind the camera). */
+export function distanceAlongAim(aim: { readonly origin: Vec3; readonly direction: Vec3 }, point: Vec3): number {
+  const { origin, direction } = aim;
+  return (point.x - origin.x) * direction.x + (point.y - origin.y) * direction.y + (point.z - origin.z) * direction.z;
 }
 
 /** What decides the beam this step. */

@@ -50,7 +50,7 @@ import {
   STUN_TIME,
   WAVE_DAMAGE,
 } from "./spiritConfig";
-import { beamTouches, feetBeamDirection, nextBeamOn, stepBeamHits } from "./feetBeam";
+import { beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits } from "./feetBeam";
 import { BODY_HEIGHT } from "./config";
 
 /** The camera's line of sight through the crosshair. */
@@ -570,7 +570,9 @@ export class Combat {
    */
   private fireFeetBeam(aim: Aim, yaw: number, dt: number): Partial<CombatEvents> {
     const { position, grounded } = this.sim.state;
-    const direction = feetBeamDirection(this.slashDirection(this.launchPoint(), aim), grounded, cameraForward(yaw));
+    // W10 and D1: an Enemy nearer the camera than Spirit Warrior's chest does not take the push's aim.
+    const lifted = feetBeamDirection(this.slashDirection(this.launchPoint(), aim, true), grounded, cameraForward(yaw));
+    const direction = pressedAgainstWall(lifted, grounded, (heading, max) => this.sim.freeDistance(position, heading, max));
     this.sim.thrust({ x: direction.x * FEET_BEAM_SPEED, y: direction.y * FEET_BEAM_SPEED, z: direction.z * FEET_BEAM_SPEED });
     const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
     const back = { x: -direction.x, y: -direction.y, z: -direction.z };
@@ -658,9 +660,12 @@ export class Combat {
   }
 
   /** From the Character toward what the crosshair is on: the first obstacle or Enemy along the camera's sight line. */
-  private slashDirection(from: Vec3, aim: Aim): Vec3 {
+  /** `beyondFrom`: only Enemies past `from` along the line of sight count (the feet beam's push). */
+  private slashDirection(from: Vec3, aim: Aim, beyondFrom = false): Vec3 {
     const wall = this.sim.freeDistance(aim.origin, aim.direction, AIM_MAX_DISTANCE);
-    const enemy = Math.min(...this.targets().map((t) => rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, t, 0) ?? Infinity));
+    const near = beyondFrom ? distanceAlongAim(aim, from) : -Infinity;
+    const hits = this.targets().map((t) => rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, t, 0) ?? Infinity);
+    const enemy = Math.min(...hits.filter((d) => d > near));
     const distance = Math.min(wall, enemy);
     const point = {
       x: aim.origin.x + aim.direction.x * distance,
