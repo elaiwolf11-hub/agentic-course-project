@@ -147,7 +147,7 @@ export function flyStraight<T extends StraightShot>(
   dt: number,
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
-): { shot: T | null; hitId: number | null; hitAt: Vec3 | null } {
+): { shot: T | null; hitId: number | null; hitAt: Vec3 | null; wallAt?: Vec3 } {
   const stepLength = Math.min(flight.speed * dt, flight.range - shot.traveled);
   const wall = obstacleDistance(shot.position, shot.direction, stepLength);
   let hitId: number | null = null;
@@ -162,7 +162,8 @@ export function flyStraight<T extends StraightShot>(
   const { position: p, direction: d } = shot;
   const along = (distance: number): Vec3 => ({ x: p.x + d.x * distance, y: p.y + d.y * distance, z: p.z + d.z * distance });
   if (hitId !== null) return { shot: null, hitId, hitAt: along(nearest) };
-  if (wall < stepLength) return { shot: null, hitId: null, hitAt: null };
+  // Spec 007c v3: where it met a wall or the ground, for the ki blast's burst (other shots ignore it).
+  if (wall < stepLength) return { shot: null, hitId: null, hitAt: null, wallAt: along(wall) };
   const traveled = shot.traveled + stepLength;
   if (traveled >= flight.range) return { shot: null, hitId: null, hitAt: null };
   return { shot: { ...shot, position: along(stepLength), traveled }, hitId: null, hitAt: null };
@@ -182,4 +183,15 @@ export function stepSlash(
 ): { slash: SlashState | null; hitId: number | null; hitAt: Vec3 | null } {
   const { shot, hitId, hitAt } = flyStraight(slash, SLASH_FLIGHT, dt, targets, obstacleDistance);
   return { slash: shot, hitId, hitAt };
+}
+
+/** Closer than this (flat), there is no useful direction from one body to the other. */
+const MIN_AWAY_LENGTH = 0.05;
+
+/** The flat direction from `from` to `to`; `fallback` when there is no `to` or it stands right on `from`. */
+export function flatAwayFrom(from: Vec3, to: Vec3 | undefined, fallback: Vec2): Vec2 {
+  if (!to) return fallback;
+  const d = { x: to.x - from.x, z: to.z - from.z };
+  const length = Math.hypot(d.x, d.z);
+  return length < MIN_AWAY_LENGTH ? fallback : { x: d.x / length, z: d.z / length };
 }

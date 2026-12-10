@@ -11,6 +11,7 @@ import {
   KI_PER_MELEE_HIT,
   WAVE_COOLDOWN,
   WAVE_COST,
+  FEET_BEAM_DRAIN,
 } from "./spiritConfig";
 
 export interface KiState {
@@ -33,6 +34,8 @@ export interface KiInput {
   readonly blast: boolean;
   /** Ctrl + left click this step. */
   readonly wave: boolean;
+  /** Spec 007c v3: the feet beam fires this step (Combat decides that, with feetBeam.ts). */
+  readonly feetBeam?: boolean;
   /** Combo blows or knock-aways that hit at least one Enemy this step (reading 3). */
   readonly meleeHits: number;
 }
@@ -56,7 +59,9 @@ export function isCharging(input: Pick<KiInput, "charge" | "still" | "canAct">):
 
 function refill(state: KiState, input: KiInput, dt: number): KiState {
   const charging = isCharging(input);
-  const gained = (KI_PASSIVE_RATE + (charging ? KI_CHARGE_RATE : 0)) * dt + input.meleeHits * KI_PER_MELEE_HIT;
+  // Spec 007c v3: while the feet beam fires, ki does not fill passively, so it drains at exactly its rate.
+  const passive = input.feetBeam === true ? 0 : KI_PASSIVE_RATE;
+  const gained = (passive + (charging ? KI_CHARGE_RATE : 0)) * dt + input.meleeHits * KI_PER_MELEE_HIT;
   return {
     ki: Math.min(KI_MAX, state.ki + gained),
     charging,
@@ -69,7 +74,7 @@ function ready(cooldown: number): boolean {
   return cooldown <= TIME_EPSILON;
 }
 
-/** One fixed step: ki fills first, then the blast and the wave fire if they can. */
+/** One fixed step: ki fills first, then the blast and the wave fire if they can, and the feet beam (spec 007c v3) drains. */
 export function stepKi(state: KiState, input: KiInput, dt: number): { state: KiState; fired: KiFired } {
   const filled = refill(state, input, dt);
   const free = input.canAct && !filled.charging;
@@ -77,7 +82,8 @@ export function stepKi(state: KiState, input: KiInput, dt: number): { state: KiS
   const afterBlast: KiState = blast ? { ...filled, ki: filled.ki - KI_BLAST_COST, blastCooldown: KI_BLAST_COOLDOWN } : filled;
   const wave = input.wave && free && ready(afterBlast.waveCooldown) && afterBlast.ki >= WAVE_COST;
   const afterWave: KiState = wave ? { ...afterBlast, ki: afterBlast.ki - WAVE_COST, waveCooldown: WAVE_COOLDOWN } : afterBlast;
-  return { state: afterWave, fired: { blast, wave } };
+  const afterBeam: KiState = input.feetBeam === true ? { ...afterWave, ki: Math.max(0, afterWave.ki - FEET_BEAM_DRAIN * dt) } : afterWave;
+  return { state: afterBeam, fired: { blast, wave } };
 }
 
 /** The F3 lines for Spirit Warrior's ki, at the very end of the panel (reading 1). */

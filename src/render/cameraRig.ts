@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CAMERA_MAX_PITCH, CAMERA_MIN_PITCH, placeCamera } from "../sim/camera";
+import { CAMERA_MAX_PITCH, CAMERA_MIN_PITCH, placeCamera, type Vec3 } from "../sim/camera";
 import type { Simulation } from "../sim/simulation";
 
 const SENSITIVITY = 0.0025;
@@ -22,6 +22,17 @@ export class CameraRig {
   setAim(yaw: number, pitch: number): void {
     this.yaw = yaw;
     this.pitch = Math.min(CAMERA_MAX_PITCH, Math.max(CAMERA_MIN_PITCH, pitch));
+  }
+
+  /**
+   * The line of sight through the crosshair from where the camera stands for the Character's position now, so the
+   * aim does not depend on how often the screen is drawn (a slow frame rate left it behind a fast-moving Character).
+   */
+  aimFrom(sim: Simulation): { origin: Vec3; direction: Vec3 } {
+    const { position, lookAt } = placeCamera(sim, this.yaw, this.pitch);
+    const d = { x: lookAt.x - position.x, y: lookAt.y - position.y, z: lookAt.z - position.z };
+    const length = Math.hypot(d.x, d.y, d.z);
+    return { origin: position, direction: { x: d.x / length, y: d.y / length, z: d.z / length } };
   }
 
   /** Puts the camera behind the drawn Character, closer when a wall or obstacle is in the way. */

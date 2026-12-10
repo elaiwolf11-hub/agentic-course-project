@@ -1,21 +1,59 @@
 /**
  * Spec 007b (DRAFT) on screen: the ki bar under the health bar, the super menu while Ctrl is held, the ki
- * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades).
+ * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades). Spec 007c v3: the feet
+ * beam (a ki-blue rod from the feet, shown while it fires, reading 8) and the ki blast burst (reading 12).
  */
 import * as THREE from "three";
-import type { WaveEvent } from "../sim/combat";
+import type { FeetBeamEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
-import { KI_BLAST_RADIUS, KI_MAX, WAVE_RADIUS, WAVE_SHOW_TIME } from "../sim/spiritConfig";
+import {
+  CLASH_FLASH_RADIUS,
+  CLASH_FLASH_SHOW_TIME,
+  FEET_BEAM_RADIUS,
+  KI_BLAST_RADIUS,
+  KI_BURST_RADIUS,
+  KI_BURST_SHOW_TIME,
+  KI_MAX,
+  WAVE_RADIUS,
+  WAVE_SHOW_TIME,
+} from "../sim/spiritConfig";
+import type { Vec3 } from "../sim/attacks";
 
 const KI_COLOR = 0x7fd8ff;
+const CLASH_COLOR = 0xffffff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
+const WAVE_OPACITY = 0.85;
+const BURST_OPACITY = 0.9;
+/** Spec 007c v3 reading 12: the burst starts at this share of its full size and grows to it. */
+const BURST_START_SCALE = 0.3;
+/**
+ * Spec 007c v8 (N2 C), verify 2 (CL1): the clash flash is pure white at full size at once, and stays fully white for
+ * this share of its show time before it fades, so it reads as white even half hidden behind a body.
+ */
+const CLASH_OPACITY = 1;
+const CLASH_HOLD_SHARE = 0.5;
+
+/** The opacity of a fading part at `t` (0 to 1 of its show time): `peak` until `holdShare`, then down to 0. */
+export function fadeOpacity(peak: number, t: number, holdShare = 0): number {
+  if (t <= holdShare) return peak;
+  return peak * Math.max(0, (1 - t) / (1 - holdShare));
+}
 const UP = new THREE.Vector3(0, 1, 0);
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
 /** Room between the menu's bottom edge and the top of the hint line, in px. */
 export const SUPER_MENU_GAP = 8;
+/** The menu's unscaled height in index.html: four 22 px rows with 5 px gaps. */
+export const SUPER_MENU_BASE_HEIGHT = 4 * 22 + 3 * 5;
+/** Spec 007c v3 reading 11: the menu's height is about this share of the window's height. */
+export const SUPER_MENU_WINDOW_SHARE = 1 / 6;
+
+/** Spec 007c v3 reading 11: the whole menu is scaled so it is about a sixth of the window's height. */
+export function superMenuScale(viewportHeight: number): number {
+  return (viewportHeight * SUPER_MENU_WINDOW_SHARE) / SUPER_MENU_BASE_HEIGHT;
+}
 
 /**
  * Spec 007b reading 16 (W7): the whole super menu sits higher than the top of the hint line. The hint wraps to
@@ -33,8 +71,23 @@ export interface KiHudElements {
   readonly hint: HTMLElement;
 }
 
-interface Beam {
-  readonly mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
+/** How a flash ball looks: its peak opacity, its start size (absent: full size) and how long it holds. */
+interface FlashLook {
+  readonly opacity: number;
+  readonly growFrom?: number;
+  readonly holdShare?: number;
+}
+
+const BURST_LOOK: FlashLook = { opacity: BURST_OPACITY, growFrom: BURST_START_SCALE };
+
+interface Fading {
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly showTime: number;
+  readonly opacity: number;
+  /** Scale at the start, growing to 1 over the show time; absent for parts that keep their size. */
+  readonly growFrom?: number;
+  /** Share of the show time it stays at full opacity before fading (0: fades from the start). */
+  readonly holdShare?: number;
   age: number;
 }
 
@@ -42,8 +95,13 @@ export class KiView {
   private readonly balls = new Map<number, THREE.Mesh>();
   private readonly ballGeometry = new THREE.SphereGeometry(KI_BLAST_RADIUS, BALL_SEGMENTS, BALL_SEGMENTS);
   private readonly ballMaterial = new THREE.MeshBasicMaterial({ color: KI_COLOR });
-  private readonly beams: Beam[] = [];
+  private readonly fading: Fading[] = [];
   private lastKiText = "";
+  /** Spec 007c v3 reading 8: one rod, one unit long, stretched along the feet beam while it fires. */
+  private readonly feetBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_RADIUS, 1, BEAM_SEGMENTS, 1, false),
+    new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY }),
+  );
 
   /** `hud` is null for a Character without ki (the Test Character): nothing is shown. */
   constructor(
@@ -51,6 +109,8 @@ export class KiView {
     private readonly hud: KiHudElements | null,
   ) {
     if (hud) hud.bar.hidden = false;
+    this.feetBeam.visible = false;
+    scene.add(this.feetBeam);
   }
 
   /** A fading beam from the hand to where the wave stopped. */
@@ -60,22 +120,58 @@ export class KiView {
     const length = from.distanceTo(to);
     if (length <= 0) return;
     const geometry = new THREE.CylinderGeometry(WAVE_RADIUS, WAVE_RADIUS, length, BEAM_SEGMENTS, 1, false);
-    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: 0.85 });
+    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.copy(from).add(to).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+    this.addFading(mesh, WAVE_SHOW_TIME, WAVE_OPACITY);
+  }
+
+  /** Spec 007c v3 reading 8: the feet beam's rod this step, or hidden (null) when it does not fire. */
+  showFeetBeam(beam: FeetBeamEvent | null): void {
+    const from = beam ? new THREE.Vector3(beam.from.x, beam.from.y, beam.from.z) : null;
+    const to = beam ? new THREE.Vector3(beam.to.x, beam.to.y, beam.to.z) : null;
+    const length = from && to ? from.distanceTo(to) : 0;
+    this.feetBeam.visible = length > 0;
+    if (!from || !to || length <= 0) return;
+    this.feetBeam.scale.set(1, length, 1);
+    this.feetBeam.position.copy(from).add(to).multiplyScalar(0.5);
+    this.feetBeam.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+  }
+
+  /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
+  showBurst(at: Vec3): void {
+    this.showFlash(at, KI_BURST_RADIUS, KI_COLOR, KI_BURST_SHOW_TIME);
+  }
+
+  /** Spec 007c v8 (N2 C): a clash shows as a white flash on whoever was hit. */
+  showClash(at: Vec3): void {
+    this.showFlash(at, CLASH_FLASH_RADIUS, CLASH_COLOR, CLASH_FLASH_SHOW_TIME, { opacity: CLASH_OPACITY, holdShare: CLASH_HOLD_SHARE });
+  }
+
+  private showFlash(at: Vec3, radius: number, color: number, showTime: number, look: FlashLook = BURST_LOOK): void {
+    const geometry = new THREE.SphereGeometry(radius, BALL_SEGMENTS, BALL_SEGMENTS);
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: look.opacity, depthWrite: false });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(at.x, at.y, at.z);
+    if (look.growFrom !== undefined) mesh.scale.setScalar(look.growFrom);
+    this.addFading(mesh, showTime, look.opacity, look.growFrom, look.holdShare);
+  }
+
+  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number, growFrom?: number, holdShare?: number): void {
     this.scene.add(mesh);
-    this.beams.push({ mesh, age: 0 });
+    this.fading.push({ mesh, showTime, opacity, growFrom, holdShare, age: 0 });
   }
 
   draw(ki: KiState | null, blasts: readonly KiBlastState[], superMenuOpen: boolean, dt: number): void {
     this.showBalls(blasts);
-    this.fadeBeams(dt);
+    this.fadeAll(dt);
     if (!this.hud || !ki) return;
     this.hud.superMenu.hidden = !superMenuOpen;
     if (superMenuOpen) {
       const bottom = superMenuBottom(this.hud.hint.getBoundingClientRect().top, window.innerHeight);
       this.hud.superMenu.style.bottom = `${bottom}px`;
+      this.hud.superMenu.style.transform = `scale(${superMenuScale(window.innerHeight)})`;
     }
     const text = `${Math.floor(ki.ki)} / ${KI_MAX}`;
     if (text === this.lastKiText) return;
@@ -105,16 +201,17 @@ export class KiView {
     return mesh;
   }
 
-  private fadeBeams(dt: number): void {
-    for (const beam of [...this.beams]) {
-      beam.age += dt;
-      const t = Math.min(1, beam.age / WAVE_SHOW_TIME);
-      beam.mesh.material.opacity = 0.85 * (1 - t);
+  private fadeAll(dt: number): void {
+    for (const item of [...this.fading]) {
+      item.age += dt;
+      const t = Math.min(1, item.age / item.showTime);
+      item.mesh.material.opacity = fadeOpacity(item.opacity, t, item.holdShare);
+      if (item.growFrom !== undefined) item.mesh.scale.setScalar(item.growFrom + (1 - item.growFrom) * t);
       if (t < 1) continue;
-      this.scene.remove(beam.mesh);
-      beam.mesh.geometry.dispose();
-      beam.mesh.material.dispose();
-      this.beams.splice(this.beams.indexOf(beam), 1);
+      this.scene.remove(item.mesh);
+      item.mesh.geometry.dispose();
+      item.mesh.material.dispose();
+      this.fading.splice(this.fading.indexOf(item), 1);
     }
   }
 }

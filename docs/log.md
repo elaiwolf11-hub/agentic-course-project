@@ -1237,3 +1237,143 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=verify PRODUCT=agentic-course-project FEATURE=007b-ki-and-supers`, spec v9, a new tester session on Opus with low effort, started by the hub. No new write-checks: v9 only records the user's PASS ruling on B2-WALL and B2-GROUND (reading 17).
 - **Produced:** report `007b-ki-and-supers-2.md`, verdict **PASS**: 152 browser checks PASS, 0 FAIL, 0 INCOMPLETE; unit tests 516 pass; old checks 114 PASS, 0 FAIL. The menu now sits above the hint line (635 px vs 643 px). Copied to `docs/evidence/007b-ki-and-supers-2.md` (local path removed).
 - **Accepted / rejected:** accepted. Next: the user's OK to push and open the PR.
+
+## Run 159: spec 007c v1, the feet blast and the faster run (2026-12-09)
+- **Goal:** write the last slice of the design's 007b, left out of spec 007b: the feet blast on Ctrl + Space and Spirit Warrior's faster run.
+- **Prompt / spec:** the task from the hub session (007c scope from spec 007b line 10 and readings 6 and 15; the impact burst stays deferred). Design source: the 007 moveset design, sections 4.2 and 4.3. Written with the write-spec skill; a stronger reviewer model checked the approach (the dash must scale with the faster run, the cost must stay below the wave's, settle 007b-style readings up front).
+- **Produced:** spec `docs/specs/007c-feet-blast-walk.md` v1 (3 behaviours: faster run with a matching dash, the feet blast, the live Space row in the super menu; every number Tuning; 11 readings) and its `feature_list.json` entry. Branch `feat/007c-feet-blast-walk` from `origin/main` (d9cd6df); init.ps1 OK.
+- **Accepted / rejected:** a draft for the user's OK. Four choices go to the user on the spec-OK page: damage or movement only, aiming down on the ground, the double jump after a feet blast, and how the keys meet the next slice (the dash look).
+
+## Run 160: the user's rulings on spec 007c, v2 (2026-12-10)
+- **Goal:** write the user's answers from the 007c spec-OK page into the spec before write-checks.
+- **Prompt / spec:** the user's answer, relayed by the hub: 1 A (approved), 2 B (the flash hurts a close Enemy a little), 3 A (aim down on the ground lifts the launch to 15 degrees), 4 A (jumps untouched), and on the keys: "Shift dash and Ctr + shift dash are the same dash its not a new mechanic simply 2 Ctrl not getting in the way of activating dash". The user also said the answer text did not show on the page.
+- **Produced:** spec `docs/specs/007c-feet-blast-walk.md` v2: approval banner; reading 5 replaced (flash damage 8 within 1.5 m of the feet, once per Enemy, no push, no ki; both Tuning, chosen by the builder as first values); new criterion 8; reading 9 gains the Ctrl + Shift ruling; readings 2 and 4 marked confirmed. `feature_list.json` gains a flash step.
+- **Accepted / rejected:** accepted. Next: write-checks for v2 through the hub, the build meanwhile.
+
+## Run 161: tester write-checks for 007c v2 (2026-12-10)
+- **Goal:** the blind tester writes its checks for spec 007c v2 and lists every spec line that reads two ways.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007c-feet-blast-walk`, spec v2, on a detached worktree at f8c4f33 so the build on the branch does not move under it; a new tester session on Opus started by the hub, with the standing guardrails.
+- **Produced:** checks written, status PENDING, and a wording file with 10 spec lines that read two ways (W1-W10): 9 about the feet blast (aim path, held Space/Shift during the launch, presses during the cooldown, Space held before Ctrl, aim straight down, jumps left after a launch, the pin window, flash reach from the body or its centre, carried run speed) and 1 about the Test Character run (exact digits or within noise).
+- **Accepted / rejected:** accepted as written for v2, but the user then rejected the v2 feet blast and menu (run 163), so these checks will not be run as they stand. Spec v3 settles the wording items that still apply in its own lines, and a new write-checks round follows its OK.
+
+## Run 162: build of 007c v2 (2026-12-10)
+- **Goal:** build spec 007c v2 test-first while the write-checks tester runs (builder workflow step 3).
+- **Prompt / spec:** spec `docs/specs/007c-feet-blast-walk.md` v2, behaviours 1-3; the builder session's own work, no new agent run.
+- **Produced:** Spirit Warrior runs 1.4x and dashes 3x its own run (`CharacterKit.runSpeed`, threaded through the simulation's targets, dash, dash end and acceleration). The feet blast: ki cost and its own cooldown in `spiritKi.ts`; aim and the 15-degree ground lift plus the flash reach in `feetBlast.ts`; a timed launch in the simulation that shares the knockback timer (keys ignored, gravity on, a hit ends it); Combat pays the ki, hurts each Enemy within reach of the feet once and launches. Ctrl/Cmd + Space is latched once per press in `kiKeys.ts`; the flash shows as a flat ki-blue disc that fades; the menu's Space row is live with cost 20. New tests: spirit-run (5), feet-blast, feet-blast-combat (6), feet-blast-keys (4), feet-blast-menu (2). Full suite 549/549 at the last full run, build and init.ps1 smoke test OK; a browser check (pointer lock faked, no sound) saw ki 100 to 80, the disc at the take-off point and the live menu row.
+- **Accepted / rejected:** accepted for the verify round. One of my own new tests was wrong before it ever passed: it expected Spirit Warrior still airborne 0.85 s after a ground blast aimed level, but the 15-degree lift lands it after about 0.46 s, so the test now aims steeply up; the check itself is unchanged. No existing test was edited.
+
+## Run 163: the user plays the 007c build (2026-12-10)
+- **Goal:** the user's own play-test of the 007c build (d2e4c20) before the verify round.
+- **Prompt / spec:** spec 007c v2. The user, relayed by the hub: "feet blast is pretty lame, this is closer to my intention" (a short video of an energy beam fired from the feet); "the superattack menu is too small"; "the space super attack slot is at the bottom of the super attack list".
+- **Produced:** a question page for the user with three choices: what the feet blast should be (a big beam from the feet that throws Spirit Warrior far, a held thrust, or a beam attack), how much bigger the super menu gets, and the new row order (Energy wave, Empty, Empty, Feet blast). The builder could not watch the video, only read its title, so the page asks rather than guesses.
+- **Accepted / rejected:** the v2 feet blast and menu are rejected by the user; spec v3 follows the answers. The faster run (behaviour 1) stands. The write-checks round on v2 covers behaviours that change, so v3 needs a new write-checks round for behaviours 2 and 3.
+- **Later the same day:** the user, relayed by the hub, on adding the ki blast burst (deferred in 007b run 157) to 007c: "Yes, add it". It goes into spec v3 as a new behaviour with the feedback answers: a ki blast that hits a wall or the ground bursts in a short ki-blue blow-up at the hit point (look only: no damage, no push, no sound); a blast that fades at the end of its range does not burst; an Enemy hit keeps today's hit flash. Size and show time are Tuning.
+
+## Run 164: spec 007c v3 from the user's play-test answers (2026-12-10)
+- **Goal:** rewrite spec 007c with the user's answers after playing the v2 build, plus the ki blast burst the user asked to add.
+- **Prompt / spec:** the user's answers, relayed by the hub: "1B, 2C, 3, A" and "for 1 also I still want the blast to hurt the enemies it touches" (1 B = a held beam from the feet that pushes along the aim and drains ki; 2 C = the super menu grows with the window, about a sixth of its height; 3 A = rows energy wave, Empty, Empty, feet beam). The burst: "Yes, add it". The v2 write-checks wording items (run 161) that still apply.
+- **Produced:** spec v3 (4 behaviours, 10 criteria, 11 Tuning numbers, 13 readings) and the matching `feature_list.json` entry. The readings settle each held-key case one way (what starts and stops the push, presses dropped during it, jumps as after running off an edge, the pin window, the beam passes through every Enemy it touches, the Test Character's "as before"). A stronger reviewer model checked the approach first.
+- **Accepted / rejected:** a draft for the user's OK on a spec-OK page; write-checks wait for that OK. The v2 one-shot launch, its flash, their numbers and their tests will be replaced because the spec changed, not to make tests pass.
+- **Later the same day:** while the OK is pending, built only the v3 parts with no open choice: the super menu scaled to a sixth of the window height with the Space row last (27a1be1), and the ki blast burst at a wall or the ground (bfe6948). 558/558 tests pass, the build is green; a browser look showed the menu 128 px high in a 768 px window and the ki-blue burst where a blast hit the ground. The feet beam waits for the OK.
+- **The user's OK on v3 (2026-12-10):** "1. A: spec 007c v3 approved as written. 2. A: the feet beam passes through Enemies and hurts every one it touches, up to a wall or the ground. 3. A: Test Character as before 007c = the same F3 speed digits, and the same dash ground give or take frame noise." All three match the spec text, so only the banner changes. Next: build the feet beam, then a new write-checks round.
+
+## Run 165: build the 007c v3 feet beam (2026-12-10)
+- **Goal:** build behaviour 2 of spec 007c v3 after the user's OK: the held feet beam.
+- **Prompt / spec:** `docs/specs/007c-feet-blast-walk.md` v3 (2e4feae), readings 2-8; the hub's relay of the user's OK.
+- **Produced (81ed12e):** a held Ctrl + Space key state (ends on Space or Ctrl up, or focus lost); `feetBeam.ts` (start and stop rules, push direction, whom the beam touches, hits every 0.2 s); a one-step push in the physics with no gravity (`Simulation.thrust`) and a throw counter so a hit ends the beam; the ki drain; the beam rod in the view; the menu row `Feet beam 25/s`. The v2 one-shot launch, its flash and its four test files are removed and replaced by four new ones, because the spec changed, not to make tests pass. 572/572 tests pass, build green.
+- **Decided alone:** the beam starts only with at least 1 ki (what F3 shows as above 0), so the passive trickle right after ki hits 0 does not restart it; while the beam fires, ki does not fill passively, so it drains at exactly 25/s. Both are Tuning, cheap to undo, and the player would not notice them.
+- **Self-check:** `npm test` and `npm run build` pass. `init.ps1` stopped at `npm ci` (EPERM): a dev server on port 5190 started outside this session held a file in `node_modules`. I left it running, restored the install with `npm install`, and ran the smoke test's page check in the browser instead (`id="app"` and `id="fps"` present). In the browser, holding Ctrl + Space lifted Spirit Warrior, showed the ki-blue rod from the feet, and dropped ki from 100 to 70; after letting go, ki rose again. The menu rows read Energy wave 33, Empty, Empty, Feet beam 25/s.
+- **Next:** a new write-checks round on spec v3 (`tester-requests/007c-feet-blast-walk-write-checks-v3.md` in the builder folder), worktree `-007c-checks` moved to 2e4feae.
+
+## Run 166: write-checks on spec 007c v3, and the user's wording rulings (2026-12-10)
+- **Goal:** the blind tester writes checks for spec 007c v3; the user rules on the lines it found that read two ways.
+- **Prompt / spec:** the write-checks request on `docs/specs/007c-feet-blast-walk.md` v3 (2e4feae), run by the hub in a fresh tester session.
+- **Produced:** a v3 check set (status PENDING) and a wording file with 13 items (W1-W13). The builder put them on one voiced question page, each with a pick that matches what is built (checked against the code: the beam stops at any solid, the menu rescales every frame, beam timers reset when it stops).
+- **Accepted:** the user agreed with the picks on W1-W4 and the rest; on W5 the user left the ki the beam spends to the builder, to tune after playing. Written into the spec as version 4 ("Wording rulings"), with no behaviour change, so the build needs no change.
+- **Next:** a full verify round on spec v4.
+
+## Run 167: verify round 1 on spec 007c v4, and the fixes (2026-12-10)
+- **Goal:** a full blind verify round on f901710, then fix what failed against clear spec lines.
+- **Prompt / spec:** the verify request on `docs/specs/007c-feet-blast-walk.md` v4, run by the hub in a fresh tester session.
+- **Produced:** FAIL: 7 FAIL lines, 3 INCOMPLETE, 114/114 old checks PASS. Report copied as evidence only on PASS; this one is summarised here.
+- **Causes found** (reproduced in tests with the game's own camera placement):
+  - P1-UP, P2-AIR-UP, P2-PITCH: the camera can look up only about 9 degrees (`CAMERA_MIN_PITCH`), so the aim never rises higher in the open. A player-visible choice, so it goes to the user.
+  - D2-WALL (two lines): at a wall the crosshair point sits above the chest, so the push climbed the wall and the beam left the Brute. Against W10. Fixed (4f6d9d2): in the air against a wall the push keeps only its flat part.
+  - D1-OPEN-BRUTE (INCOMPLETE): an Enemy between the camera and Spirit Warrior took the push's aim and threw it backwards into that Enemy. Fixed in the same commit: only Enemies past the chest count for the push.
+  - L4-NO-CARRY: the aim came from the last drawn camera, which a low frame rate left over a metre behind a fast strafe; with the aim point on the ground just ahead, the push went sideways. Fixed (16a8a70): the aim is taken each step from the camera's place for the Character now. At normal frame rates the aim is the same, so this is decided alone.
+  - S5-ZERO-AIR: no cause in the code (a test shows nothing starts at 0.63 ki); the passive refill puts the line at 1 after 0.5 s, which W9 allows. Evidence goes to the user.
+  - The tester's INFO line S4-AFTER showed W1 was only half built: the flat speed stopped after the push. Fixed (40ecafb): it carries on until landing, a dash or a move key.
+- **Tests:** 576/576, build green. **Waits on:** the user's answers (`question-pages/2026-12-10-007c-verify1.html` in the builder folder), then a full verify round, because `src/` changed.
+
+## Run 168: the user's verify 1 rulings applied (2026-12-10)
+- **Goal:** apply the user's answers to the verify 1 question page, then ask for verify round 2.
+- **Prompt / spec:** the answers V1 A, V2 A, V3 Pass, V4 Pass, V5 Fail-fixed; spec `docs/specs/007c-feet-blast-walk.md` now version 5 (a0c1269).
+- **Produced:** the camera looks up about 60 degrees instead of about 9 (f6f5516, Tuning), with tests that a push from the lowest pitch climbs more than it moves forward and that the camera stays above the ground. Rejected nothing. The user said the camera itself will get its own update later.
+- **Tests:** 578/578, `tsc` clean, build green. **Next:** verify round 2 (full, since `src/` changed), new tester session.
+
+## Run 169: spec 007c v6 and the body hit during the feet beam (2026-12-10)
+- **Goal:** add the body hit the user asked for during the feet beam, from the front only, and build it.
+- **Prompt / spec:** the user's request and their body-hit page answers (R1 A: 25 damage, thrown about 14 m, stunned 0.5 s; R2 A: Spirit Warrior keeps flying). Spec `docs/specs/007c-feet-blast-walk.md` version 6 (0fc109f): behaviour 5, criterion 11, reading 14, four Tuning numbers. The user's own word for the move names an anime technique, so the spec paraphrases it.
+- **Produced:** `src/sim/bodyHit.ts` (meets head-on within about 45 degrees and 0.3 m, the throw direction, once per press, stun on landing) wired into the feet beam. Tests: 7 unit tests and 5 Combat tests (Brute in front, once per press, side touch, after the beam stopped, Ninja in front).
+- **Found while testing:** the first Combat test threw the Brute into the 6 m box at z -9 to -15; the body-hit scenes now use a clear lane at x 45.
+- **Commits:** 689dee0 and 6562982. 689dee0's message says "refactor", but it also holds the body-hit wiring in `combat.ts`, so it does not build on its own; 6562982 adds the rest. Left as is (rewriting local history was refused by the permission check).
+- **Tests:** 590/590, `tsc` clean, build green. Smoke test not run (the `npm ci` lock from run 165). **Next:** write-checks for v6, then a full verify round; the old verify 2 request is on hold.
+
+## Run 170: tester write-checks for spec 007c v6 (2026-12-10)
+- **Goal:** the blind tester writes its checks for the body hit (v6) and keeps its earlier 007c checks.
+- **Prompt / spec:** the call-tester write-checks prompt on Opus, spec `docs/specs/007c-feet-blast-walk.md` v6 (0fc109f).
+- **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 9 lines that read two ways (W14-W22: how strong "harder than any attack" is, whether a side touch still stops Spirit Warrior, the 45 degree angle in 3D or on the ground, the 0.3 m gap, held Enemies, the stun shown, a new press, the damage counted, the throw distance).
+- **Accepted:** the checks as written. **Next:** the user rules on W14-W22, then a full verify round.
+
+## Run 171: the user's v6 wording rulings and notes, spec 007c v7 and v8, the path rule and the clash flash (2026-12-10)
+- **Goal:** apply the user's answers to the v6 wording page (W14 B, W15-W22 A) and their two notes, asked back on a short page (N3 A: a body hit only when the flight would run into the Enemy, in place of 45 degrees; N2 C: a clash goes to whoever lands first and must be visible).
+- **Spec:** v7 (9ca1011) holds W14-W22; v8 holds N2, N3, new criterion 12 and two Tuning numbers for the flash.
+- **Produced:** `meetsHeadOn` now sweeps Spirit Warrior's body along the flight in 3D against the Enemy's body (the 45 degree constant is gone); the body hit and an Enemy's hit that ends the beam each send an event, shown as a short white flash. Tests: 4 new path tests (one replaces the 30/60 degree test, whose rule the user replaced) and 3 clash tests. Commit 168a5f1.
+- **Order slip:** the code was committed before spec v8; the spec follows in the next commit.
+- **Tests:** 596/596, `tsc` clean, build green. Not done: the smoke test (the `npm ci` lock from run 165) and a screenshot of the flash. **Next:** write-checks for v8 (new criterion 12 and the new "in front"), then a full verify round.
+
+## Run 172: tester write-checks for spec 007c v8 (2026-12-10)
+- **Goal:** the blind tester updates its checks for the path rule and adds checks for the clash (criterion 12).
+- **Prompt / spec:** the call-tester write-checks prompt on Opus, spec v8 (ede3a8d).
+- **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 11 lines that read two ways (W23-W33: when the flash shows, whether a shuriken counts, where the flash sits, what counts as running into the body, which direction decides, whether the body hit must stay below the wave, how the finisher's throw is measured, blows already under way, "head-first", and whether the flash is in the world or on the screen).
+- **Accepted:** the checks as written. **Next:** the user rules on W23-W33, then a full verify round.
+
+## Run 173: the user's v8 wording rulings, spec 007c v9 (2026-12-10)
+- **Goal:** write the user's answers to the v8 wording page (W23-W33) into the spec.
+- **Produced:** spec v9, "Clash wording rulings". Every ruling matches the build, so no code changes and no new write-checks. Behaviour 5 now says the energy wave being stronger is only today's numbers (W29).
+- **Next:** a full verify round on spec v9.
+
+## Run 174: tester verify round 2 on spec 007c v9 (2026-12-10)
+- **Goal:** a full blind verify of 007c on 0c0d64a (spec v9).
+- **Prompt / spec:** the call-tester verify prompt on Opus, effort low.
+- **Produced:** FAIL. 138 PASS lines, old checks 114/0, unit tests 596. 10 FAIL lines: the run's sideways speed carries 0.504 m into the push (L4), a rise at 0 ki in the air (S5-ZERO-AIR), no stun after the body-hit throw (BH1, BH2), a meeting again in the same push (BH6), no body hit on a new press while already touching (BH7, BH8), no white flash pixels (CL1), and a shuriken that did not end the beam (CL2, which W24 C allows). 4 INCOMPLETE (the throw distance, an edge overlap, two flash lines).
+- **Found:** the knock-away throw hops and then slides: the body hit first lands about 5 m out and comes to rest about 14 m out. The builder's v8 wording card (W22, W30) said there was no slide, which was wrong, so those two rulings were made on a wrong fact.
+- **Next:** fix the clear FAILs; ask the user about the throw and the lines a ruling may cover.
+
+## Fixes after verify 2, and the user's play-test ruling (2026-12-10)
+- **Fixed (builder, test-first):** the feet beam press now stops the run speed on its own step (L4-NO-CARRY). The clash flash is pure white at full size, holds, then fades (CL1). The combat types moved to `combatTypes.ts` to keep `combat.ts` under 800 lines. 600 tests pass.
+- **Not reproduced in the sim:** BH7/BH8 (a new press while touching gives a body hit at every camera pitch tried) and S5-ZERO-AIR (the same peak height with and without Ctrl+Space at 0 ki). Both stay in verify 3.
+- **Ruling:** the user played the build and kept the feet beam and the body hit as built, moving three improvements (an angle-based impact, a physics-based hit, a flying pose) to the next update. Spec v10 writes this down (P1-P3) and replaces W19, W22 and W30: the throw is measured to where the **Enemy** stops. The builder's T1-T4 and H1-H2 cards are dropped.
+- **Next:** a full verify round 3 on spec v10. `src/` changed, so no short re-check.
+
+## Run 175: tester verify round 3 on spec 007c v10 (2026-12-10)
+- **Goal:** a full blind verify of 007c on a193261 (spec v10).
+- **Prompt / spec:** the call-tester verify prompt on Opus, effort low, plus evidence asks for BH7, BH8 and S5.
+- **Produced:** FAIL, with 2 FAIL lines and 4 INCOMPLETE. The 2 FAILs: the run still drifts 0.5-0.76 m sideways into the push (L4), and a free Brute hit by the body hit stops at 7.5 m, unstunned, and chases again (BH2). The v10 rulings turned BH1, BH4, BH6 and CL2 to PASS. The clash flash now passes (CL1). Old checks 113/0 with 1 SETUP. 600 unit tests pass.
+- **INCOMPLETE:** S5-ZERO-AIR (by game time the 0-ki arc lies inside the spread of plain jumps). BH7 (presses where the flight passes over the Enemy, or is blocked by a wall). BH8 (presses where the bodies never met). CL2-ENEMY-FIRST-BRUTE (the Brute never landed first).
+- **Next:** find the cause of each FAIL; the user rules on the INCOMPLETE lines.
+
+## User rulings after verify 3 (2026-12-10)
+- **Ruling:** the user took every pick on the verify 3 page ("Yes, all picks"). R1-R3, R5 and R6 are Pass; R4 (a high flight onto the Ninja's head) waits for the next update. Written as spec v11, "Verify 3 rulings".
+- **Next:** a short re-check of BH2 with a full position trace, plus install, tests, build and smoke. `src/` is unchanged since round 3 (a193261), so the re-check can PASS.
+
+## Run 176: tester short re-check (round 4) on spec 007c v11 (2026-12-10)
+- **Goal:** re-check BH2 with a full trace, plus the v11 rulings R1-R6, on 8bdad23. `src/` is unchanged since round 3.
+- **Prompt / spec:** the call-tester short re-check prompt on Opus, effort low.
+- **Produced:** PASS-PENDING-RULINGS: 0 FAIL, 1 INCOMPLETE. The free Brute takes the body hit, stops with nothing in its path, and stays stunned about 0.45 s from the stop. Its throw stopped at 12.83, 11.67 and 12.25 m, against "more than 12 m". 601 unit tests pass, and install, build and smoke pass.
+- **Ruling:** the user ruled the 11.67 m throw a Pass, because the move is reworked in the next update. Written as spec v12, "Re-check 4 ruling".
+- **Next:** a short re-check applying the ruling sets the final status. After a PASS, the evidence goes into the repo and the PR waits for the user's push OK.
+
+## 007c: evidence and PR (2026-12-10)
+- **Decision:** the user skipped the final short re-check ("Why retest we already retested its time for PR?"). Re-check 4 had 0 FAIL, and their ruling (spec v12) closed its one INCOMPLETE line; `src/` is unchanged since round 3, so a re-check would only restate the ruling. Then the user's OK: "Yes, push and PR".
+- **Evidence:** the full round 3 report and the round 4 short re-check are copied into `docs/evidence/` (007c-feet-blast-walk-3.md and -4.md). Round 3's two FAILs are closed by the round 4 report and the v11/v12 rulings.

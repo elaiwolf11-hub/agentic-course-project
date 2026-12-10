@@ -1,5 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import {
+  ACCEL_TIME,
   AIR_JUMPS,
   BODY_HEIGHT,
   CHARACTER_RADIUS,
@@ -51,6 +52,8 @@ export interface SimulationOptions {
   readonly start?: { readonly x: number; readonly z: number; readonly feetHeight?: number };
   /** Spec 007a: peak height of each jump in metres (default: JUMP_HEIGHT, the Test Character's jump). */
   readonly jumpHeight?: number;
+  /** Spec 007c: top run speed in m/s (default: RUN_SPEED, the Test Character's run). The dash is a multiple of it. */
+  readonly runSpeed?: number;
 }
 
 const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
@@ -96,6 +99,12 @@ export class Simulation {
   private groundedNow = false;
   /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
   private knockbackLeft = 0;
+  /** Spec 007c v3: the feet beam pushes during the next step (set by `thrust`, cleared after each step). */
+  private thrustNow = false;
+  /** Spec 007c v4 W1: after the push, its flat speed carries on (a thrown body) until landing or a move key. */
+  private coasting = false;
+  /** How many times a hit has thrown the Character (spec 007c v3: a hit ends the feet beam). */
+  private throwCount = 0;
   private pinnedNow = false;
   /** The collider the Character stands on (its footing), or null in the air. */
   private standingOnHandle: number | null = null;
@@ -104,6 +113,9 @@ export class Simulation {
   private readonly startPosition: Vec3;
   /** Upward speed of each jump (ground and air), from the Character's jump height. */
   private readonly jumpSpeed: number;
+  /** Spec 007c: this Character's top run speed and the acceleration that reaches it in ACCEL_TIME. */
+  private readonly runSpeed: number;
+  private readonly acceleration: number;
   private current: CharacterState;
 
   constructor(options: SimulationOptions = {}) {
@@ -112,6 +124,8 @@ export class Simulation {
     const position = { x: start.x, y: feetHeight + GROUND_CENTRE_HEIGHT + SETTLE_LIFT, z: start.z };
     this.startPosition = position;
     this.jumpSpeed = options.jumpHeight === undefined ? JUMP_SPEED : Math.sqrt(2 * GRAVITY * options.jumpHeight);
+    this.runSpeed = options.runSpeed ?? RUN_SPEED;
+    this.acceleration = this.runSpeed / ACCEL_TIME;
     this.stage = createStageWorld(position);
     this.current = {
       position,
@@ -148,6 +162,9 @@ export class Simulation {
 
   /** A hit throws the Character: `push` is its new velocity (m/s) for a short while, whatever keys are held. It ends a dash. */
   knockback(push: Vec3): void {
+    this.throwCount += 1;
+    this.thrustNow = false;
+    this.coasting = false;
     this.horizontal = { x: push.x, z: push.z };
     this.verticalSpeed = push.y;
     this.knockbackLeft = KNOCKBACK_DURATION;
@@ -156,12 +173,38 @@ export class Simulation {
     this.publishState();
   }
 
+  /** How many times a hit has thrown the Character so far. */
+  get throws(): number {
+    return this.throwCount;
+  }
+
+  /**
+   * Spec 007c v3 reading 3: the feet beam's push for the next step. The Character moves at `velocity` (m/s) with no
+   * gravity, and the move keys, jump and dash do nothing (their presses are dropped). Combat calls this every step
+   * while the beam fires; with no call, the Character falls as after a jump. Jumps are neither used nor given back.
+   */
+  thrust(velocity: Vec3): void {
+    this.horizontal = { x: velocity.x, z: velocity.z };
+    this.verticalSpeed = velocity.y;
+    this.thrustNow = true;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.groundedNow = false;
+    this.publishState();
+  }
+
+  /** A knockback or the feet beam's push sets the speed: the keys, jump and dash wait. */
+  private get thrown(): boolean {
+    return this.knockbackLeft > 0 || this.thrustNow;
+  }
+
   /** Spec 005 item 9: holds the Character still where it is (no keys, no gravity, no speed) until `unpin`. */
   pin(): void {
     this.pinnedNow = true;
     this.horizontal = { x: 0, z: 0 };
     this.verticalSpeed = 0;
     this.knockbackLeft = 0;
+    this.thrustNow = false;
+    this.coasting = false;
     this.dash = { ...this.dash, remaining: 0 };
     this.publishState();
   }
@@ -203,6 +246,8 @@ export class Simulation {
     this.horizontal = { x: 0, z: 0 };
     this.verticalSpeed = 0;
     this.knockbackLeft = 0;
+    this.thrustNow = false;
+    this.coasting = false;
     this.dash = { ...this.dash, remaining: 0 };
     this.groundedNow = false;
     this.standingOnHandle = null;
@@ -220,6 +265,8 @@ export class Simulation {
     this.jumpedSinceGrounded = false;
     this.dash = INITIAL_DASH;
     this.knockbackLeft = 0;
+    this.thrustNow = false;
+    this.coasting = false;
     this.groundedNow = false;
     this.pinnedNow = false;
     this.publishState();
@@ -249,36 +296,44 @@ export class Simulation {
     if (this.pinnedNow) return;
     const wasGrounded = this.current.grounded;
     this.applyDash(input);
-    this.updateHorizontalVelocity(input, dt);
+    this.updateHorizontalVelocity(input, wasGrounded, dt);
     this.updateVerticalVelocity(input, wasGrounded, dt);
     this.moveCharacter(dt);
     this.dash = tickDash(this.dash, dt);
     this.knockbackLeft = Math.max(0, this.knockbackLeft - dt);
+    this.coasting = this.thrustNow || this.coasting;
+    this.thrustNow = false;
     if (!isDashing(this.dash) && this.current.dashing) this.endDash(input);
     this.publishState();
   }
 
   private applyDash(input: SimInput): void {
-    if (!input.dash || this.knockbackLeft > 0) return;
+    if (!input.dash || this.thrown) return;
     const wanted = inputDirection(input);
     const heading = isMoving(this.horizontal) ? normalizeVec2(this.horizontal) : cameraForward(input.yaw);
     const direction = wanted.x !== 0 || wanted.z !== 0 ? wanted : heading;
     this.dash = tryStartDash(this.dash, direction);
   }
 
-  private updateHorizontalVelocity(input: SimInput, dt: number): void {
-    if (this.knockbackLeft > 0) return;
+  private updateHorizontalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
+    if (this.thrown) return;
     if (isDashing(this.dash)) {
-      this.horizontal = scaleVec2(this.dash.direction, RUN_SPEED * DASH_MULTIPLIER);
+      this.horizontal = scaleVec2(this.dash.direction, this.runSpeed * DASH_MULTIPLIER);
+      this.coasting = false;
       return;
     }
-    const target = scaleVec2(inputDirection(input), RUN_SPEED);
-    this.horizontal = approachVelocity(this.horizontal, target, dt);
+    const wanted = inputDirection(input);
+    if (wasGrounded || wanted.x !== 0 || wanted.z !== 0) this.coasting = false;
+    if (this.coasting) return;
+    const target = scaleVec2(wanted, this.runSpeed);
+    this.horizontal = approachVelocity(this.horizontal, target, dt, this.acceleration);
   }
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
     this.trackAirTime(wasGrounded, dt);
-    if (input.jump && this.knockbackLeft <= 0) this.tryJump(wasGrounded); // no jumping out of a knockback
+    if (input.jump && !this.thrown) this.tryJump(wasGrounded); // no jumping out of a knockback or a push
+    // Spec 007c v3 reading 3: gravity does not pull while the feet beam pushes.
+    if (this.thrustNow) return;
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
@@ -420,7 +475,7 @@ export class Simulation {
   private endDash(input: SimInput): void {
     const want = inputDirection(input);
     const keepDirection = want.x !== 0 || want.z !== 0 ? want : normalizeVec2(this.horizontal);
-    const speed = Math.min(speedOf(this.horizontal), RUN_SPEED);
+    const speed = Math.min(speedOf(this.horizontal), this.runSpeed);
     this.horizontal = scaleVec2(keepDirection, speed);
   }
 

@@ -31,12 +31,15 @@ export function inputDirection(input: SimInput): Vec2 {
   return { x: x / length, z: z / length };
 }
 
-/** Moves `current` toward `target` by at most ACCELERATION * dt (vector approach, so diagonals work too). */
-export function approachVelocity(current: Vec2, target: Vec2, dt: number): Vec2 {
+/**
+ * Moves `current` toward `target` by at most `acceleration * dt` (vector approach, so diagonals work too).
+ * Spec 007c reading 1: a faster run passes its own acceleration, so it reaches top speed in the same time.
+ */
+export function approachVelocity(current: Vec2, target: Vec2, dt: number, acceleration: number = ACCELERATION): Vec2 {
   const dx = target.x - current.x;
   const dz = target.z - current.z;
   const distance = Math.hypot(dx, dz);
-  const maxDelta = ACCELERATION * dt;
+  const maxDelta = acceleration * dt;
   if (distance <= maxDelta) return target;
   const scale = maxDelta / distance;
   return { x: current.x + dx * scale, z: current.z + dz * scale };

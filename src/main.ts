@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
-  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight }); // spec 007a behaviour 3
+  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight, runSpeed: characterChoice.kit.runSpeed }); // spec 007a behaviour 3
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
   const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves });
@@ -155,11 +155,15 @@ async function main(): Promise<void> {
       previousBrute = combat.brute?.position ?? null;
       previousNinja = combat.ninja?.position ?? null;
       const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
-      const actions = { ...controls.read(rig.yaw, readAim(camera)), ...kiKeys.read(), view: readView(camera) };
-      sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
+      const actions = { ...controls.read(rig.yaw, rig.aimFrom(sim)), ...kiKeys.read(), view: readView(camera) };
+      sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : combat.beforeStep(move, actions), FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);
+      kiView.showFeetBeam(events.feetBeam ?? null);
+      if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
+      if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
+      if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {

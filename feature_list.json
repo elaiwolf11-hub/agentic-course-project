@@ -215,5 +215,23 @@
       "Open with ?debug=1, call debugHooks.setKi(10) and see ki: 10 / 100; call it with 150 or \"50\" and see ok false and no change",
       "Run the ki, ki blast and wave logic tests without a browser"
     ]
+  },
+  {
+    "id": "007c-feet-blast-walk",
+    "description": "Spirit Warrior runs faster (its dash scales with it); holding Ctrl + Space fires a ki beam from the feet that pushes it along the aim, drains ki and hurts the Enemies it touches; the super menu grows with the window with the Space row last; a ki blast that hits a wall or the ground bursts.",
+    "spec": "docs/specs/007c-feet-blast-walk.md",
+    "steps": [
+      "As Spirit Warrior, hold W on open ground and see F3 speed clearly above 6.00 body lengths/s; open ?character=test and see 6.00",
+      "Dash as Spirit Warrior and as the Test Character and compare the ground covered",
+      "Aim level, hold Ctrl + Space on the ground and see feet height rise, position move along the aim and ki drop steadily while held",
+      "Let go of Space and see the push stop, Spirit Warrior fall and ki stop dropping",
+      "Hold Ctrl + Space from full ki until it stops on its own; with debugHooks.setKi(0) see Ctrl + Space do nothing",
+      "Hold Ctrl + Space with a held Brute in the beam behind Spirit Warrior and see its HP drop a little at a time; an Enemy outside the beam loses nothing",
+      "Hold C standing still, press Ctrl + Space and see no push",
+      "Hold Ctrl and see the menu rows energy wave, Empty, Empty, feet beam (25/s), about a sixth of the window high, bigger in a bigger window",
+      "Fire a ki blast at a wall and at the ground and see a ki-blue burst at each hit point",
+      "Open ?character=test and see Ctrl + Space do nothing",
+      "Run the run speed, feet beam and burst logic tests without a browser"
+    ]
   }
 ]

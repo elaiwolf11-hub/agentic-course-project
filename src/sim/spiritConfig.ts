@@ -3,6 +3,9 @@
  * The Test Character keeps the numbers in config.ts and combatConfig.ts.
  */
 
+/** Spec 007c: Spirit Warrior's run speed as a multiple of the regular run (the Test Character's). Its dash scales with it. */
+export const SPIRIT_RUN_MULTIPLIER = 1.4;
+
 /** Peak height of each jump (ground jump and the double jump), in metres. The Test Character's: 2.5. */
 export const SPIRIT_JUMP_HEIGHT = 4;
 
@@ -64,3 +67,43 @@ export const WAVE_COOLDOWN = 0.6;
 export const WAVE_RADIUS = 0.4;
 /** Seconds the beam stays drawn. */
 export const WAVE_SHOW_TIME = 0.4;
+
+/*
+ * Spec 007c v3: the feet beam (Ctrl + Space, held). All Tuning.
+ */
+
+/** Speed of the push along the aim, in m/s. */
+export const FEET_BEAM_SPEED = 20;
+/** Ki per second while the beam fires (about 4 s from full ki). */
+export const FEET_BEAM_DRAIN = 25;
+/** The beam starts only with at least this much ki (F3 shows ki above 0), not on the passive trickle after 0. */
+export const FEET_BEAM_START_KI = 1;
+/** On the ground a push aims at least this many degrees above flat, so it always leaves the ground. */
+export const FEET_BEAM_MIN_LIFT_DEGREES = 15;
+/** The beam's length from the feet, in metres. */
+export const FEET_BEAM_LENGTH = 8;
+/** The beam's radius, in metres: as the energy wave. */
+export const FEET_BEAM_RADIUS = 0.4;
+/** Damage to each Enemy the beam touches, at once and then every interval while it stays touched. */
+export const FEET_BEAM_DAMAGE = 4;
+export const FEET_BEAM_HIT_INTERVAL = 0.2;
+
+/*
+ * Spec 007c v6 behaviour 5 (the user's rulings R1 A, R2 A): the body hit during the feet beam. All Tuning.
+ */
+/** HP an Enemy loses to the body hit: more than the finisher. */
+export const BODY_HIT_DAMAGE = 25;
+/** How far the body hit throws an Enemy, in metres. */
+export const BODY_HIT_DISTANCE = 14;
+/** Seconds the Enemy stays stunned once it lands from the throw. */
+export const BODY_HIT_STUN = 0.5;
+/** Spec 007c v8 (N2 C): the white flash where a clash landed (a body hit, or an Enemy's hit that ends the beam). */
+export const CLASH_FLASH_RADIUS = 0.8;
+export const CLASH_FLASH_SHOW_TIME = 0.25;
+/** The bodies meet when their gap is at most this, in metres. */
+export const BODY_HIT_REACH = 0.3;
+
+/** Spec 007c v3 reading 12: the ki blast burst at a wall or the ground grows to this radius (m). Tuning. */
+export const KI_BURST_RADIUS = 1;
+/** Spec 007c v3 reading 12: how long the burst shows before it is gone (s). Tuning. */
+export const KI_BURST_SHOW_TIME = 0.3;

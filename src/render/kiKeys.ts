@@ -8,10 +8,16 @@ const CTRL_CODES: ReadonlySet<string> = new Set(["ControlLeft", "ControlRight", 
 export interface KiKeysInput {
   readonly kiBlast: boolean;
   readonly charge: boolean;
+  /** Spec 007c v3 reading 5: Space went down with Ctrl (or Cmd) since the last step; a held key's repeats do not count. */
+  readonly feetBeamPressed: boolean;
+  /** That Ctrl + Space press is still held: it ends when Space or Ctrl goes up, or focus is lost. */
+  readonly feetBeamHeld: boolean;
 }
 
 export class KiKeys {
   private blastPressed = false;
+  private feetPressed = false;
+  private feetHeld = false;
   private chargeHeld = false;
   private ctrlHeld = false;
 
@@ -36,23 +42,35 @@ export class KiKeys {
     if (event.code === "KeyC") this.chargeHeld = true;
     // Spec 007b v4 reading 6: Q has no super in its slot, so Ctrl + Q is the normal ki blast.
     if (event.code === "KeyQ" && !event.repeat) this.blastPressed = true;
+    if (event.code === "Space" && this.ctrlHeld && !event.repeat) {
+      this.feetPressed = true;
+      this.feetHeld = true;
+    }
+    if (!this.ctrlHeld) this.feetHeld = false;
   }
 
   private onKeyUp(event: KeyboardEvent): void {
-    if (CTRL_CODES.has(event.code)) this.ctrlHeld = false;
+    if (CTRL_CODES.has(event.code)) {
+      this.ctrlHeld = false;
+      this.feetHeld = false;
+    }
+    if (event.code === "Space") this.feetHeld = false;
     if (event.code === "KeyC") this.chargeHeld = false;
   }
 
   private releaseAll(): void {
     this.blastPressed = false;
+    this.feetPressed = false;
+    this.feetHeld = false;
     this.chargeHeld = false;
     this.ctrlHeld = false;
   }
 
-  /** Input for one step. The Q press is consumed: it counts for exactly one step. */
+  /** Input for one step. The Q and Ctrl + Space presses are consumed: each counts for exactly one step. */
   read(): KiKeysInput {
-    const input = { kiBlast: this.blastPressed, charge: this.chargeHeld };
+    const input = { kiBlast: this.blastPressed, charge: this.chargeHeld, feetBeamPressed: this.feetPressed, feetBeamHeld: this.feetHeld };
     this.blastPressed = false;
+    this.feetPressed = false;
     return input;
   }
 }
