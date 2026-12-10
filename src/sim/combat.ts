@@ -144,6 +144,9 @@ export interface CombatEvents {
   readonly wave?: WaveEvent;
   /** Spec 007c v3 (present on each step the feet beam fires): the beam this step. */
   readonly feetBeam?: FeetBeamEvent;
+  /** Spec 007c v8 (N2 C): a clash shows. Where a body hit landed, or where an Enemy's hit ended the beam. */
+  readonly bodyHitAt?: Vec3;
+  readonly beamBrokenAt?: Vec3;
 }
 
 /** Spec 007c v3: the feet beam, from the feet to where it ends, and how many Enemies it hurt this step. */
@@ -255,6 +258,7 @@ export class Combat {
   private beamOn = false;
   private beamTimers: ReadonlyMap<number, number> = new Map();
   private readonly bodyHits = new BodyHits();
+  private beamBroken = false;
   private throwsSeen = 0;
 
   constructor(
@@ -529,13 +533,15 @@ export class Combat {
     const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
     // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
     if (this.kiNow.ki <= 0) this.beamOn = false;
-    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam };
+    const broken = this.beamBroken ? { beamBrokenAt: this.sim.state.position } : {};
+    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam, ...broken };
   }
 
   /** Spec 007c v3 readings 5 and 6: whether the feet beam fires this step. */
   private decideBeam(input: CombatInput, free: boolean): boolean {
     const thrown = this.sim.throws !== this.throwsSeen;
     this.throwsSeen = this.sim.throws;
+    this.beamBroken = this.beamOn && thrown; // v8 (N2 C): an Enemy landed first; the flash shows on Spirit Warrior
     const pressed = input.feetBeamPressed === true;
     this.beamOn = nextBeamOn(this.beamOn, { pressed, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown });
     if (!this.beamOn) {
@@ -585,12 +591,14 @@ export class Combat {
     const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
     this.beamTimers = timers;
     for (const id of hits) this.hitTarget(id, FEET_BEAM_DAMAGE);
-    for (const blow of this.bodyHits.hit(position, direction, this.targets())) {
+    const blows = this.bodyHits.hit(position, direction, this.targets());
+    for (const blow of blows) {
       this.hitTarget(blow.id, blow.damage);
       this.knockTarget(blow.id, blow.away, blow.distance);
     }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
-    return { feetBeam: { from: feet, to, hits: hits.length } };
+    const shown = blows.length > 0 ? { bodyHitAt: blows[0].at } : {};
+    return { feetBeam: { from: feet, to, hits: hits.length }, ...shown };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {

@@ -341,3 +341,45 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(25);
   });
 });
+
+describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands first wins, and it shows)", () => {
+  const LANE = { x: 45, z: 15 };
+
+  async function bruteAt(z: number, held: boolean): Promise<Fight> {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(LANE.x, LANE.z, 0);
+    expect(f.combat.placeEnemy("brute", { x: LANE.x, z: LANE.z + z }, 0)).toBe(true);
+    f.combat.holdEnemy("brute", held);
+    act(f);
+    return f;
+  }
+
+  it("the body hit shows where it landed, once", async () => {
+    const f = await bruteAt(-4, true);
+    const shown = beamFor(f, 0.6).filter((e) => e.bodyHitAt !== undefined);
+    expect(shown).toHaveLength(1);
+    const at = shown[0].bodyHitAt!;
+    expect(Math.hypot(at.x - LANE.x, at.z - (LANE.z - 4))).toBeLessThan(2);
+  });
+
+  it("Spirit Warrior landing first wins: the Brute it hit lands no blow back while thrown and stunned", async () => {
+    const f = await bruteAt(-3, false);
+    const hp = f.combat.health.hp;
+    const events = beamFor(f, 0.5);
+    expect(events.some((e) => e.bodyHitAt !== undefined)).toBe(true);
+    actFor(f, 0.6);
+    expect(f.combat.health.hp).toBe(hp);
+  });
+
+  it("an Enemy landing first wins: the hit ends the beam, and it shows on Spirit Warrior", async () => {
+    const f = await bruteAt(-20, true);
+    beamFor(f, 0.2);
+    f.sim.knockback({ x: 0, y: 4, z: 6 });
+    const events = actFor(f, 0.1, HOLD);
+    expect(events[0].feetBeam).toBeUndefined();
+    const shown = events.filter((e) => e.beamBrokenAt !== undefined);
+    expect(shown).toHaveLength(1);
+    const at = shown[0].beamBrokenAt!;
+    expect(Math.hypot(at.x - f.sim.state.position.x, at.z - f.sim.state.position.z)).toBeLessThan(1.5);
+  });
+});

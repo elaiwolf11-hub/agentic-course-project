@@ -162,6 +162,8 @@ async function main(): Promise<void> {
       if (events.wave) kiView.showWave(events.wave);
       kiView.showFeetBeam(events.feetBeam ?? null);
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
+      if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
+      if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
       if (events.bruteSpawned) previousBrute = null; // a new Brute: don't draw it sliding from the old one's spot
       if (events.ninjaSpawned) previousNinja = null;
       if (events.respawned) {

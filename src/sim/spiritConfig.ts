@@ -97,8 +97,9 @@ export const BODY_HIT_DAMAGE = 25;
 export const BODY_HIT_DISTANCE = 14;
 /** Seconds the Enemy stays stunned once it lands from the throw. */
 export const BODY_HIT_STUN = 0.5;
-/** "In front": the Enemy's centre within this many degrees of the flight direction. */
-export const BODY_HIT_CONE_DEGREES = 45;
+/** Spec 007c v8 (N2 C): the white flash where a clash landed (a body hit, or an Enemy's hit that ends the beam). */
+export const CLASH_FLASH_RADIUS = 0.8;
+export const CLASH_FLASH_SHOW_TIME = 0.25;
 /** The bodies meet when their gap is at most this, in metres. */
 export const BODY_HIT_REACH = 0.3;
 

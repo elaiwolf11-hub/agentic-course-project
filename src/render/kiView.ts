@@ -8,6 +8,8 @@ import type { FeetBeamEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
 import {
+  CLASH_FLASH_RADIUS,
+  CLASH_FLASH_SHOW_TIME,
   FEET_BEAM_RADIUS,
   KI_BLAST_RADIUS,
   KI_BURST_RADIUS,
@@ -19,6 +21,7 @@ import {
 import type { Vec3 } from "../sim/attacks";
 
 const KI_COLOR = 0x7fd8ff;
+const CLASH_COLOR = 0xffffff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
 const WAVE_OPACITY = 0.85;
@@ -115,12 +118,21 @@ export class KiView {
 
   /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
   showBurst(at: Vec3): void {
-    const geometry = new THREE.SphereGeometry(KI_BURST_RADIUS, BALL_SEGMENTS, BALL_SEGMENTS);
-    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: BURST_OPACITY, depthWrite: false });
+    this.showFlash(at, KI_BURST_RADIUS, KI_COLOR, KI_BURST_SHOW_TIME);
+  }
+
+  /** Spec 007c v8 (N2 C): a clash shows as a white flash on whoever was hit. */
+  showClash(at: Vec3): void {
+    this.showFlash(at, CLASH_FLASH_RADIUS, CLASH_COLOR, CLASH_FLASH_SHOW_TIME);
+  }
+
+  private showFlash(at: Vec3, radius: number, color: number, showTime: number): void {
+    const geometry = new THREE.SphereGeometry(radius, BALL_SEGMENTS, BALL_SEGMENTS);
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: BURST_OPACITY, depthWrite: false });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(at.x, at.y, at.z);
     mesh.scale.setScalar(BURST_START_SCALE);
-    this.addFading(mesh, KI_BURST_SHOW_TIME, BURST_OPACITY, BURST_START_SCALE);
+    this.addFading(mesh, showTime, BURST_OPACITY, BURST_START_SCALE);
   }
 
   private addFading(mesh: Fading["mesh"], showTime: number, opacity: number, growFrom?: number): void {
