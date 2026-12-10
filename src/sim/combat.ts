@@ -33,7 +33,7 @@ import { NinjaFight, type NinjaView } from "./ninjaFight";
 import { NINJA_TARGET_ID } from "./enemies/ninjaActor";
 import type { ShurikenState } from "./enemies/shuriken";
 import type { CameraView } from "./sight";
-import type { Target } from "./attacks";
+import { flatAwayFrom, type Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
@@ -41,6 +41,7 @@ import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spi
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import {
   COMBO_BLOWS,
+  BODY_HIT_STUN,
   FEET_BEAM_DAMAGE,
   FEET_BEAM_LENGTH,
   FEET_BEAM_SPEED,
@@ -50,7 +51,8 @@ import {
   STUN_TIME,
   WAVE_DAMAGE,
 } from "./spiritConfig";
-import { beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits } from "./feetBeam";
+import { beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits, towardAimPoint } from "./feetBeam";
+import { BodyHits } from "./bodyHit";
 import { BODY_HEIGHT } from "./config";
 
 /** The camera's line of sight through the crosshair. */
@@ -221,8 +223,6 @@ const PIN_EPSILON = 1e-9;
 const AIM_MAX_DISTANCE = 100;
 /** Closer than this to the launch point, the aim point gives no useful direction; fly along the sight line. */
 const MIN_AIM_LENGTH = 0.5;
-/** Closer than this (flat), the knock-away pushes an Enemy the way the Character faces. */
-const MIN_PUSH_LENGTH = 0.05;
 /** The camera's vertical opening (render/cameraRig: 70 degrees) and the screen shape when none is given. */
 const DEFAULT_HALF_FOV_Y = (35 * Math.PI) / 180;
 const DEFAULT_ASPECT = 16 / 9;
@@ -254,6 +254,7 @@ export class Combat {
   /** Spec 007c v3: the feet beam fires, the seconds until each touched Enemy's next hit, and the throws seen so far. */
   private beamOn = false;
   private beamTimers: ReadonlyMap<number, number> = new Map();
+  private readonly bodyHits = new BodyHits();
   private throwsSeen = 0;
 
   constructor(
@@ -524,6 +525,7 @@ export class Combat {
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
+    for (const id of this.bodyHits.landed((id) => this.isKnocked(id))) this.stunTarget(id, BODY_HIT_STUN);
     const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
     // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
     if (this.kiNow.ki <= 0) this.beamOn = false;
@@ -536,7 +538,10 @@ export class Combat {
     this.throwsSeen = this.sim.throws;
     const pressed = input.feetBeamPressed === true;
     this.beamOn = nextBeamOn(this.beamOn, { pressed, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown });
-    if (!this.beamOn) this.beamTimers = new Map();
+    if (!this.beamOn) {
+      this.beamTimers = new Map();
+      this.bodyHits.endPress(); // spec 007c v6 reading 14: one body hit per Enemy per press
+    }
     return this.beamOn;
   }
 
@@ -580,6 +585,10 @@ export class Combat {
     const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
     this.beamTimers = timers;
     for (const id of hits) this.hitTarget(id, FEET_BEAM_DAMAGE);
+    for (const blow of this.bodyHits.hit(position, direction, this.targets())) {
+      this.hitTarget(blow.id, blow.damage);
+      this.knockTarget(blow.id, blow.away, blow.distance);
+    }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
     return { feetBeam: { from: feet, to, hits: hits.length } };
   }
@@ -614,7 +623,7 @@ export class Combat {
     const facing = cameraForward(yaw);
     // Spec 007a-2 reading 6: an Enemy still flying from blow 5's push is out of reach until it stands again.
     const ids = punchTargets(from, facing, this.targets()).filter((id) => !this.lastBlowPushed.includes(id));
-    const pushed = ids.map((id) => ({ id, away: this.awayFrom(from, id, facing) }));
+    const pushed = ids.map((id) => ({ id, away: flatAwayFrom(from, this.targets().find((t) => t.id === id)?.position, facing) }));
     for (const id of ids) this.hitTarget(id, strike.damage);
     const push = pushOf(strike);
     if (push !== null) {
@@ -626,15 +635,6 @@ export class Combat {
     const punchHit = ids.length > 0;
     if (strike.kind === "blow") return { punched: true, punchHit, blow: strike.blow ?? 0 };
     return strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true };
-  }
-
-  /** The flat direction from the Character to an Enemy; its facing when the Enemy stands right on it. */
-  private awayFrom(from: Vec3, id: number, facing: Vec2): Vec2 {
-    const target = this.targets().find((t) => t.id === id);
-    if (!target) return facing;
-    const d = { x: target.position.x - from.x, z: target.position.z - from.z };
-    const length = Math.hypot(d.x, d.z);
-    return length < MIN_PUSH_LENGTH ? facing : { x: d.x / length, z: d.z / length };
   }
 
   private knockTarget(id: number, direction: Vec2, distance: number): void {
@@ -649,9 +649,9 @@ export class Combat {
   }
 
   /** Spec 007a-2 criterion 1: a landed blow stuns the Enemy. */
-  private stunTarget(id: number): void {
-    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.stun(STUN_TIME);
-    if (id === NINJA_TARGET_ID) this.ninjaFight?.stun(STUN_TIME);
+  private stunTarget(id: number, seconds = STUN_TIME): void {
+    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.stun(seconds);
+    if (id === NINJA_TARGET_ID) this.ninjaFight?.stun(seconds);
   }
 
   private launchPoint(): Vec3 {
@@ -659,22 +659,13 @@ export class Combat {
     return { x: p.x, y: p.y + SLASH_LAUNCH_HEIGHT, z: p.z };
   }
 
-  /** From the Character toward what the crosshair is on: the first obstacle or Enemy along the camera's sight line. */
-  /** `beyondFrom`: only Enemies past `from` along the line of sight count (the feet beam's push). */
+  /** Toward what the crosshair is on (first obstacle or Enemy); `beyondFrom`: only Enemies past `from` (feet beam). */
   private slashDirection(from: Vec3, aim: Aim, beyondFrom = false): Vec3 {
     const wall = this.sim.freeDistance(aim.origin, aim.direction, AIM_MAX_DISTANCE);
     const near = beyondFrom ? distanceAlongAim(aim, from) : -Infinity;
     const hits = this.targets().map((t) => rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, t, 0) ?? Infinity);
     const enemy = Math.min(...hits.filter((d) => d > near));
-    const distance = Math.min(wall, enemy);
-    const point = {
-      x: aim.origin.x + aim.direction.x * distance,
-      y: aim.origin.y + aim.direction.y * distance,
-      z: aim.origin.z + aim.direction.z * distance,
-    };
-    const d = { x: point.x - from.x, y: point.y - from.y, z: point.z - from.z };
-    const length = Math.hypot(d.x, d.y, d.z);
-    return length < MIN_AIM_LENGTH ? aim.direction : { x: d.x / length, y: d.y / length, z: d.z / length };
+    return towardAimPoint(from, aim, Math.min(wall, enemy), MIN_AIM_LENGTH);
   }
 
   private flySlashes(dt: number): Partial<CombatEvents> {
@@ -793,6 +784,7 @@ export class Combat {
     this.kiBlastList = [];
     this.beamOn = false;
     this.beamTimers = new Map();
+    this.bodyHits.reset();
     this.removeBrute();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();

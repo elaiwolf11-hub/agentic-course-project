@@ -52,6 +52,14 @@ export function distanceAlongAim(aim: { readonly origin: Vec3; readonly directio
   return (point.x - origin.x) * direction.x + (point.y - origin.y) * direction.y + (point.z - origin.z) * direction.z;
 }
 
+/** The unit direction from `from` to the point `distance` along the aim; the aim itself when that point is too close. */
+export function towardAimPoint(from: Vec3, aim: { readonly origin: Vec3; readonly direction: Vec3 }, distance: number, minLength: number): Vec3 {
+  const { origin, direction } = aim;
+  const d = { x: origin.x + direction.x * distance - from.x, y: origin.y + direction.y * distance - from.y, z: origin.z + direction.z * distance - from.z };
+  const length = Math.hypot(d.x, d.y, d.z);
+  return length < minLength ? direction : { x: d.x / length, y: d.y / length, z: d.z / length };
+}
+
 /** What decides the beam this step. */
 export interface BeamControl {
   /** Space went down with Ctrl since the last step (a new press, not a held key's repeat). */

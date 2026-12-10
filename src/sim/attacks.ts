@@ -184,3 +184,14 @@ export function stepSlash(
   const { shot, hitId, hitAt } = flyStraight(slash, SLASH_FLIGHT, dt, targets, obstacleDistance);
   return { slash: shot, hitId, hitAt };
 }
+
+/** Closer than this (flat), there is no useful direction from one body to the other. */
+const MIN_AWAY_LENGTH = 0.05;
+
+/** The flat direction from `from` to `to`; `fallback` when there is no `to` or it stands right on `from`. */
+export function flatAwayFrom(from: Vec3, to: Vec3 | undefined, fallback: Vec2): Vec2 {
+  if (!to) return fallback;
+  const d = { x: to.x - from.x, z: to.z - from.z };
+  const length = Math.hypot(d.x, d.z);
+  return length < MIN_AWAY_LENGTH ? fallback : { x: d.x / length, z: d.z / length };
+}
