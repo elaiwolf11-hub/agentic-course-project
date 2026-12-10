@@ -1255,6 +1255,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007c-feet-blast-walk`, spec v2, on a detached worktree at f8c4f33 so the build on the branch does not move under it; a new tester session on Opus started by the hub, with the standing guardrails.
 - **Produced:** requested; the result is logged here when it comes back.
 - **Accepted / rejected:** pending.
+
 ## Run 162: build of 007c v2 (2026-12-10)
 - **Goal:** build spec 007c v2 test-first while the write-checks tester runs (builder workflow step 3).
 - **Prompt / spec:** spec `docs/specs/007c-feet-blast-walk.md` v2, behaviours 1-3; the builder session's own work, no new agent run.
