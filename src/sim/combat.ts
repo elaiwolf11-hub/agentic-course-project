@@ -427,7 +427,9 @@ export class Combat {
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    for (const id of this.bodyHits.landed((id) => this.isKnocked(id))) this.stunTarget(id, BODY_HIT_STUN);
+    const targets = this.targets();
+    for (const id of this.bodyHits.stillMoving(targets, (id) => this.isStunned(id))) this.stunTarget(id, BODY_HIT_STUN);
+    for (const id of this.bodyHits.landed((id) => this.isKnocked(id), targets)) this.stunTarget(id, BODY_HIT_STUN);
     const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
     // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
     if (this.kiNow.ki <= 0) this.beamOn = false;
@@ -570,6 +572,12 @@ export class Combat {
   private isKnocked(id: number): boolean {
     if (id === BRUTE_TARGET_ID) return this.actor?.knocked === true;
     if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.knocked === true;
+    return false;
+  }
+
+  private isStunned(id: number): boolean {
+    if (id === BRUTE_TARGET_ID) return this.actor?.stunned === true;
+    if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.stunned === true;
     return false;
   }
 

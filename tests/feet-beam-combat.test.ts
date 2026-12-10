@@ -493,6 +493,33 @@ describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands firs
     expect(free.stunnedWhereItStops).toBe(true);
   });
 
+  it("held through the hit: a Brute Spirit Warrior still shoves after it lands stays stunned until it really stops (007d ruling D13, verify 1 C7-STUN)", async () => {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(45, 21, 0);
+    expect(f.combat.placeEnemy("brute", { x: 45, z: 3 }, 0)).toBe(true);
+    f.combat.holdEnemy("brute", true);
+    act(f);
+    f.sim.place(45, 21, 0.1);
+    const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
+    const aim = (): CombatInput["aim"] => ({ origin: { ...f.sim.state.position, y: 1.45, z: f.sim.state.position.z + 4 }, direction: { x: 0, y: 0, z: -1 } });
+    const steps: { z: number; x: number; knocked: boolean; stunned: boolean; hit: boolean }[] = [];
+    for (let i = 0; i < 220; i++) {
+      if (Math.abs(brute().position.z - f.sim.state.position.z) < 4) f.combat.holdEnemy("brute", false);
+      const events = act(f, i === 0 ? { ...PRESS, aim: aim() } : i < 150 ? { ...HOLD, aim: aim() } : {});
+      const p = brute().position;
+      steps.push({ x: p.x, z: p.z, knocked: brute().knocked === true, stunned: brute().stunned === true, hit: events.bodyHitAt !== undefined });
+    }
+    const hit = steps.findIndex((s) => s.hit);
+    const knockEnd = steps.findIndex((s, i) => i > hit && !s.knocked);
+    const moved = (i: number): boolean => Math.hypot(steps[i].x - steps[i - 1].x, steps[i].z - steps[i - 1].z) > 1e-3;
+    // A move while it was stunned is a shove (it cannot move on its own); its own walk after the stun does not count.
+    const lastShove = steps.reduce((last, _s, i) => (i > knockEnd + 1 && steps[i - 1].stunned && moved(i) ? i : last), -1);
+    expect(hit).toBeGreaterThan(0);
+    expect(lastShove).toBeGreaterThan(knockEnd + 1); // the scene: Spirit Warrior shoves it after its knock ended
+    const stunWindow = steps.slice(knockEnd + 1, lastShove + Math.round(0.4 / FIXED_DT));
+    expect(stunWindow.every((s) => s.stunned)).toBe(true);
+  });
+
   it("an Enemy landing first wins: the hit ends the beam, and it shows on Spirit Warrior", async () => {
     const f = await bruteAt(-20, true);
     beamFor(f, 0.2);

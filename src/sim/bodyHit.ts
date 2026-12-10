@@ -21,6 +21,12 @@ import {
 const FLAT_EPSILON = 1e-6;
 /** Half the straight middle of Spirit Warrior's upright body (its capsule's segment). */
 const OWN_HALF_SEGMENT = BODY_HEIGHT / 2 - CHARACTER_RADIUS;
+/** Ruling D13: a stunned Enemy that moves less than this in a step (metres) counts as stopped. */
+const STOPPED_EPSILON = 1e-3;
+
+function distance(a: Vec3, b: Vec3): number {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
 
 /** 007d reading 5: the shortest gap between the two upright bodies' surfaces (capsules), in metres. */
 function surfaceGap(position: Vec3, target: Target): number {
@@ -104,6 +110,8 @@ export interface BodyHitBlow {
 export class BodyHits {
   private hitThisPress: ReadonlySet<number> = new Set();
   private stunOnLanding: ReadonlySet<number> = new Set();
+  /** Ruling D13: each body-hit-stunned Enemy's position at the last look, to see whether it still moves. */
+  private settling: ReadonlyMap<number, Vec3> = new Map();
 
   /** The blows for every Enemy met head-on this step that this press has not hit yet, at the flight's `speed`. */
   hit(position: Vec3, direction: Vec3, speed: number, targets: readonly Target[]): BodyHitBlow[] {
@@ -116,10 +124,23 @@ export class BodyHits {
   }
 
   /** The Enemies that have landed from a body-hit throw since the last call: stun them now. */
-  landed(isKnocked: (id: number) => boolean): number[] {
+  landed(isKnocked: (id: number) => boolean, targets: readonly Target[]): number[] {
     const landed = [...this.stunOnLanding].filter((id) => !isKnocked(id));
     this.stunOnLanding = new Set([...this.stunOnLanding].filter((id) => !landed.includes(id)));
+    const settling = targets.filter((t) => landed.includes(t.id)).map((t): [number, Vec3] => [t.id, t.position]);
+    this.settling = new Map([...this.settling, ...settling]);
     return landed;
+  }
+
+  /**
+   * Spec 007d ruling D13 (verify 1, C7-STUN): the stun counts from where the Enemy really stops. The Enemies stunned
+   * by a body hit that moved since the last call (Spirit Warrior, still flying, shoves one): restart their stun.
+   */
+  stillMoving(targets: readonly Target[], isStunned: (id: number) => boolean): number[] {
+    const stunned = targets.filter((t) => this.settling.has(t.id) && isStunned(t.id));
+    const moving = stunned.filter((t) => distance(t.position, this.settling.get(t.id)!) > STOPPED_EPSILON).map((t) => t.id);
+    this.settling = new Map(stunned.map((t): [number, Vec3] => [t.id, t.position]));
+    return moving;
   }
 
   /** The beam stopped: a new press can hit every Enemy again. */
@@ -130,5 +151,6 @@ export class BodyHits {
   reset(): void {
     this.hitThisPress = new Set();
     this.stunOnLanding = new Set();
+    this.settling = new Map();
   }
 }
