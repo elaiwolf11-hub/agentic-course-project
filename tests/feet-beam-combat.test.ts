@@ -399,6 +399,27 @@ describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands firs
     expect(f.combat.health.hp).toBe(hp);
   });
 
+  it("a free Brute is thrown as far as a held one and stands stunned where it stops (verify 3, BH2; spec v10 P1)", async () => {
+    const f = await bruteAt(-8, false);
+    const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
+    const events = beamFor(f, 0.6);
+    const hit = events.findIndex((e) => e.bodyHitAt !== undefined);
+    expect(hit).toBeGreaterThanOrEqual(0);
+    let knockedSteps = 0;
+    while (brute().knocked && knockedSteps < 120) {
+      act(f);
+      knockedSteps++;
+    }
+    expect(brute().knocked).toBe(false);
+    expect(LANE.z - 8 - brute().position.z).toBeGreaterThan(12);
+    act(f); // the stun is set on the step after the knock ends (Combat looks before the Brute steps)
+    expect(brute().stunned).toBe(true);
+    const stoppedAt = brute().position;
+    actFor(f, 0.4);
+    expect(brute().stunned).toBe(true);
+    expect(Math.hypot(brute().position.x - stoppedAt.x, brute().position.z - stoppedAt.z)).toBeLessThan(0.05);
+  });
+
   it("an Enemy landing first wins: the hit ends the beam, and it shows on Spirit Warrior", async () => {
     const f = await bruteAt(-20, true);
     beamFor(f, 0.2);
