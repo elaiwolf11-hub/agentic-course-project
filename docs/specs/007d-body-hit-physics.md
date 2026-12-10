@@ -1,4 +1,5 @@
 # 007d: the body hit follows its angle, and Spirit Warrior flies lying down
+**Version 7: the user's rulings after verify 2, 2026-12-10** (the verify 2 page: ARMS A, INC2 A): the superman arms and four INCOMPLETE checks pass; no behaviour changes. See "Verify 2 rulings".
 **Version 6: the user's rulings after verify 1, 2026-12-10** (the verify 1 page: L1 A, C7b A, INC A, POSE A): in flight **Spirit Warrior** holds a superman pose with no walk cycle (behaviour 3, criterion 8); a slight graze is still a body hit; five INCOMPLETE checks and the pose-measure checks pass. See "Verify 1 rulings".
 **Version 5: the user's answer on D13, 2026-12-10** ("I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard"): D13 stands as written; no behaviour changes.
 **Version 4: the user's follow-up on D9, 2026-12-10** (the D9 page: "For D9b: make it 2 different lines"): the F3 `speed:` line keeps the ground speed, and a new `speed 3D:` line under it shows the full speed; criterion 6 reads `speed 3D:`. D7 was confirmed ("D7 you read correctly"). See ruling D9b.
@@ -82,6 +83,16 @@ From the tester's report `007d-body-hit-physics-1` and the user's play-test note
 - **INC (A): five INCOMPLETE checks pass.** C7-NEAR-PASS (by D2), C4-STRAIGHT-DOWN (by D8, unit tests only), the CL2 **Ninja** lines (they behave as in 007c), G4 (earlier tests rewritten for 007d's behaviour are allowed), C7-ONCE-NINJA (the same code as the **Brute**, which passed).
 - **POSE (A).** Where the pixel measure and the look disagreed (C8-LIE-LEVEL, C8-TILT-STEEP, C8-UPRIGHT-AGAIN, C9-TC-POSE), the look decides: pass. The next full round checks the pose again with the L1 pose.
 - **C7-STUN (a FAIL against D13, fixed without a ruling).** **Spirit Warrior**, still holding the beam, shoved the stopped **Brute** after its stun had started, so the stun ran out before it really stopped. Now an **Enemy** stunned by a body hit that is still being moved has its stun restarted, so the stun counts from where it really stops.
+
+## Verify 2 rulings (version 7, the user's answers, 2026-12-10)
+From the tester's report `007d-body-hit-physics-2` (0 FAIL, 5 INCOMPLETE). The user picked the builder's pick on both items.
+- **ARMS (A): C8-SUPERMAN passes.** "Pass; the arms reach past the head, and the pose is fine." The tester sees the figure only from behind, so it could not see the arms past the head. The user's play-test note on 4d16a1c: "The pose is fine I played with it and it feels good".
+- **INC2 (A): four INCOMPLETE checks pass.**
+  - C7-ONCE-NINJA: the 4 HP drop after the body hit is a beam tick; a body hit takes at least 13 HP.
+  - C6-SHORT-LONG-NINJA: the alone run's long throw hit a solid (reading 3), and the parallel run passed.
+  - C6-SHORT-LONG-BRUTE: the scene was not met; it passed in verify 1.
+  - CL2-ENEMY-FIRST-BRUTE: it behaves as in 007c.
+- **The user's play-test notes on 4d16a1c (no change):** on the short hop vs the long run-up, "I already did it a couple of times, didn't feel weird". On throw directions: "Really hard to see because of the focus when I am flying but didn't feel like the enemy flew the wrong way". Seeing throws while flying belongs to the camera update (ruling D8).
 
 ## Out of scope
 - A straight-down dive reachable in play: the camera update (ruling D8).
