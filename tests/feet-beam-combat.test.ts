@@ -275,3 +275,69 @@ describe("the feet beam with the camera looking up as far as it goes (verify 1 r
     expect(Math.asin(aim.direction.y)).toBeGreaterThan((55 * Math.PI) / 180);
   });
 });
+
+describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 14)", () => {
+  /** A lane with nothing in it for 30 m along -z, so a thrown Enemy flies free. */
+  const LANE = { x: 45, z: 15 };
+
+  async function bruteAt(x: number, z: number): Promise<Fight> {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(LANE.x, LANE.z, 0);
+    expect(f.combat.placeEnemy("brute", { x: LANE.x + x, z: LANE.z + z }, 0)).toBe(true);
+    f.combat.holdEnemy("brute", true);
+    act(f);
+    return f;
+  }
+
+  it("flying into a Brute in front: it loses more than a finisher at once, flies far and is stunned after it lands", async () => {
+    const f = await bruteAt(0, -4);
+    const hp = f.combat.brute!.hp;
+    const start = { ...f.combat.brute!.position };
+    const events = beamFor(f, 0.6);
+    expect(hp - f.combat.brute!.hp).toBeGreaterThanOrEqual(25);
+    expect(events[events.length - 1].feetBeam).toBeDefined(); // Spirit Warrior keeps flying (R2 A)
+    let landedStunned = false;
+    for (let i = 0; i < 240; i++) {
+      act(f);
+      if (!f.combat.brute!.knocked && f.combat.brute!.stunned) landedStunned = true;
+    }
+    const thrown = Math.hypot(f.combat.brute!.position.x - start.x, f.combat.brute!.position.z - start.z);
+    expect(thrown).toBeGreaterThan(12);
+    expect(landedStunned).toBe(true);
+  });
+
+  it("hits once per press: the Brute's HP drops by one body hit, not one per step", async () => {
+    const f = await bruteAt(0, -4);
+    const hp = f.combat.brute!.hp;
+    beamFor(f, 0.6);
+    expect(hp - f.combat.brute!.hp).toBeLessThan(50);
+  });
+
+  it("a Brute touched from the side takes no body hit", async () => {
+    const f = await bruteAt(1.1, -0.3);
+    const hp = f.combat.brute!.hp;
+    beamFor(f, 0.4);
+    expect(hp - f.combat.brute!.hp).toBeLessThan(25);
+    expect(f.combat.brute!.knocked).toBe(false);
+  });
+
+  it("a Brute met after the beam stopped takes no body hit", async () => {
+    const f = await bruteAt(0, -6);
+    const hp = f.combat.brute!.hp;
+    beamFor(f, 0.1);
+    actFor(f, 0.5);
+    expect(hp - f.combat.brute!.hp).toBeLessThan(25);
+    expect(f.combat.brute!.knocked).toBe(false);
+  });
+
+  it("flying into a Ninja in front hits it the same way", async () => {
+    const f = await fight(FAR, "combo-knock", true);
+    f.sim.place(LANE.x, LANE.z, 0);
+    expect(f.combat.placeEnemy("ninja", { x: LANE.x, z: LANE.z - 4 }, 0)).toBe(true);
+    f.combat.holdEnemy("ninja", true);
+    act(f);
+    const hp = f.combat.ninja!.hp;
+    beamFor(f, 0.6);
+    expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(25);
+  });
+});
