@@ -1362,3 +1362,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** FAIL, with 2 FAIL lines and 4 INCOMPLETE. The 2 FAILs: the run still drifts 0.5-0.76 m sideways into the push (L4), and a free Brute hit by the body hit stops at 7.5 m, unstunned, and chases again (BH2). The v10 rulings turned BH1, BH4, BH6 and CL2 to PASS. The clash flash now passes (CL1). Old checks 113/0 with 1 SETUP. 600 unit tests pass.
 - **INCOMPLETE:** S5-ZERO-AIR (by game time the 0-ki arc lies inside the spread of plain jumps). BH7 (presses where the flight passes over the Enemy, or is blocked by a wall). BH8 (presses where the bodies never met). CL2-ENEMY-FIRST-BRUTE (the Brute never landed first).
 - **Next:** find the cause of each FAIL; the user rules on the INCOMPLETE lines.
+
+## User rulings after verify 3 (2026-12-10)
+- **Ruling:** the user took every pick on the verify 3 page ("Yes, all picks"). R1-R3, R5 and R6 are Pass; R4 (a high flight onto the Ninja's head) waits for the next update. Written as spec v11, "Verify 3 rulings".
+- **Next:** a short re-check of BH2 with a full position trace, plus install, tests, build and smoke. `src/` is unchanged since round 3 (a193261), so the re-check can PASS.
