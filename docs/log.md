@@ -1337,3 +1337,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the call-tester write-checks prompt on Opus, spec v8 (ede3a8d).
 - **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 11 lines that read two ways (W23-W33: when the flash shows, whether a shuriken counts, where the flash sits, what counts as running into the body, which direction decides, whether the body hit must stay below the wave, how the finisher's throw is measured, blows already under way, "head-first", and whether the flash is in the world or on the screen).
 - **Accepted:** the checks as written. **Next:** the user rules on W23-W33, then a full verify round.
+
+## Run 173: the user's v8 wording rulings, spec 007c v9 (2026-12-10)
+- **Goal:** write the user's answers to the v8 wording page (W23-W33) into the spec.
+- **Produced:** spec v9, "Clash wording rulings". Every ruling matches the build, so no code changes and no new write-checks. Behaviour 5 now says the energy wave being stronger is only today's numbers (W29).
+- **Next:** a full verify round on spec v9.
