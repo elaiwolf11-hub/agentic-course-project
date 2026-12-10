@@ -116,6 +116,8 @@
         flex-direction: column;
         gap: 5px;
         font-size: 11px;
+        /* Spec 007c v3 reading 11: kiView scales the menu from its bottom-left corner. */
+        transform-origin: left bottom;
       }
       .super-row {
         position: relative;
@@ -270,17 +272,17 @@
         </span>
         <div class="super-bar"><span>Energy wave</span><span class="super-cost">33</span></div>
       </div>
+      <div class="super-row empty">
+        <span class="super-badge"></span>
+        <div class="super-bar"><span>Empty</span><span></span></div>
+      </div>
+      <div class="super-row empty">
+        <span class="super-badge"></span>
+        <div class="super-bar"><span>Empty</span><span></span></div>
+      </div>
       <div class="super-row pill">
         <span class="super-badge" title="Ctrl + Space">space</span>
         <div class="super-bar"><span>Feet blast</span><span class="super-cost">20</span></div>
-      </div>
-      <div class="super-row empty">
-        <span class="super-badge"></span>
-        <div class="super-bar"><span>Empty</span><span></span></div>
-      </div>
-      <div class="super-row empty">
-        <span class="super-badge"></span>
-        <div class="super-bar"><span>Empty</span><span></span></div>
       </div>
     </div>
     <div id="run-over" class="overlay" hidden>Run over</div>

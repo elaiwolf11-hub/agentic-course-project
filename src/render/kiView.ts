@@ -19,6 +19,15 @@ const UP = new THREE.Vector3(0, 1, 0);
 export const SUPER_MENU_MIN_BOTTOM = 48;
 /** Room between the menu's bottom edge and the top of the hint line, in px. */
 export const SUPER_MENU_GAP = 8;
+/** The menu's unscaled height in index.html: four 22 px rows with 5 px gaps. */
+export const SUPER_MENU_BASE_HEIGHT = 4 * 22 + 3 * 5;
+/** Spec 007c v3 reading 11: the menu's height is about this share of the window's height. */
+export const SUPER_MENU_WINDOW_SHARE = 1 / 6;
+
+/** Spec 007c v3 reading 11: the whole menu is scaled so it is about a sixth of the window's height. */
+export function superMenuScale(viewportHeight: number): number {
+  return (viewportHeight * SUPER_MENU_WINDOW_SHARE) / SUPER_MENU_BASE_HEIGHT;
+}
 
 /**
  * Spec 007b reading 16 (W7): the whole super menu sits higher than the top of the hint line. The hint wraps to
@@ -101,6 +110,7 @@ export class KiView {
     if (superMenuOpen) {
       const bottom = superMenuBottom(this.hud.hint.getBoundingClientRect().top, window.innerHeight);
       this.hud.superMenu.style.bottom = `${bottom}px`;
+      this.hud.superMenu.style.transform = `scale(${superMenuScale(window.innerHeight)})`;
     }
     const text = `${Math.floor(ki.ki)} / ${KI_MAX}`;
     if (text === this.lastKiText) return;
