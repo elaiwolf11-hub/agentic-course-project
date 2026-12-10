@@ -69,24 +69,24 @@ export const WAVE_RADIUS = 0.4;
 export const WAVE_SHOW_TIME = 0.4;
 
 /*
- * Spec 007c: the feet blast (Ctrl + Space). All Tuning.
+ * Spec 007c v3: the feet beam (Ctrl + Space, held). All Tuning.
  */
 
-/** Ki per feet blast: less than the wave's. */
-export const FEET_BLAST_COST = 20;
-/** Launch speed toward the aim, in m/s. */
-export const FEET_BLAST_SPEED = 22;
-/** Seconds after the blast in which the move keys, Space and Shift do not steer. */
-export const FEET_BLAST_LAUNCH_TIME = 0.3;
-export const FEET_BLAST_COOLDOWN = 0.8;
-/** On the ground a launch aims at least this many degrees above flat, so it always leaves the ground. */
-export const FEET_BLAST_MIN_LIFT_DEGREES = 15;
-/** Seconds the flash under the feet stays drawn. */
-export const FEET_FLASH_SHOW_TIME = 0.25;
-/** Damage the flash deals to each Enemy body within its reach (the user's ruling, 2026-12-10). */
-export const FEET_FLASH_DAMAGE = 8;
-/** Metres from the feet to an Enemy body's surface that the flash reaches. */
-export const FEET_FLASH_REACH = 1.5;
+/** Speed of the push along the aim, in m/s. */
+export const FEET_BEAM_SPEED = 20;
+/** Ki per second while the beam fires (about 4 s from full ki). */
+export const FEET_BEAM_DRAIN = 25;
+/** The beam starts only with at least this much ki (F3 shows ki above 0), not on the passive trickle after 0. */
+export const FEET_BEAM_START_KI = 1;
+/** On the ground a push aims at least this many degrees above flat, so it always leaves the ground. */
+export const FEET_BEAM_MIN_LIFT_DEGREES = 15;
+/** The beam's length from the feet, in metres. */
+export const FEET_BEAM_LENGTH = 8;
+/** The beam's radius, in metres: as the energy wave. */
+export const FEET_BEAM_RADIUS = 0.4;
+/** Damage to each Enemy the beam touches, at once and then every interval while it stays touched. */
+export const FEET_BEAM_DAMAGE = 4;
+export const FEET_BEAM_HIT_INTERVAL = 0.2;
 
 /** Spec 007c v3 reading 12: the ki blast burst at a wall or the ground grows to this radius (m). Tuning. */
 export const KI_BURST_RADIUS = 1;

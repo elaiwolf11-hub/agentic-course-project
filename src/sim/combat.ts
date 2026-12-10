@@ -41,16 +41,16 @@ import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spi
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import {
   COMBO_BLOWS,
-  FEET_BLAST_LAUNCH_TIME,
-  FEET_BLAST_SPEED,
-  FEET_FLASH_DAMAGE,
+  FEET_BEAM_DAMAGE,
+  FEET_BEAM_LENGTH,
+  FEET_BEAM_SPEED,
   KI_BLAST_DAMAGE,
   KI_STILL_SPEED,
   LAST_BLOW_PUSH_DISTANCE,
   STUN_TIME,
   WAVE_DAMAGE,
 } from "./spiritConfig";
-import { feetBlastDirection, feetFlashTargets } from "./feetBlast";
+import { beamTouches, feetBeamDirection, nextBeamOn, stepBeamHits } from "./feetBeam";
 import { BODY_HEIGHT } from "./config";
 
 /** The camera's line of sight through the crosshair. */
@@ -85,8 +85,10 @@ export interface CombatInput {
    * A right click with Ctrl is a plain `slash` (spec 007a-3 reading 14).
    */
   readonly ctrlLeft?: boolean;
-  /** Spec 007c: Ctrl + Space pressed (Spirit Warrior's feet blast). Plain Space is the jump, in SimInput. */
-  readonly feetBlast?: boolean;
+  /** Spec 007c v3: Space went down with Ctrl since the last step (Spirit Warrior's feet beam). Plain Space is the jump. */
+  readonly feetBeamPressed?: boolean;
+  /** Spec 007c v3: that Ctrl + Space press is still held. */
+  readonly feetBeamHeld?: boolean;
 }
 
 export const NO_ACTION: CombatInput = {
@@ -138,13 +140,14 @@ export interface CombatEvents {
   /** Spec 007c v3 behaviour 4: where a ki blast met a wall or the ground this step (present only then). */
   readonly kiBlastBurstAt?: Vec3;
   readonly wave?: WaveEvent;
-  /** Spec 007c (present only when it happens): the feet blast fired. */
-  readonly feetBlast?: FeetBlastEvent;
+  /** Spec 007c v3 (present on each step the feet beam fires): the beam this step. */
+  readonly feetBeam?: FeetBeamEvent;
 }
 
-/** Spec 007c: where the flash burst (the feet) and how many Enemies it hurt. */
-export interface FeetBlastEvent {
-  readonly at: Vec3;
+/** Spec 007c v3: the feet beam, from the feet to where it ends, and how many Enemies it hurt this step. */
+export interface FeetBeamEvent {
+  readonly from: Vec3;
+  readonly to: Vec3;
   readonly hits: number;
 }
 
@@ -248,6 +251,10 @@ export class Combat {
   private kiNow: KiState = initialKi();
   private kiBlastList: readonly KiBlastState[] = [];
   private nextKiBlastId = 1;
+  /** Spec 007c v3: the feet beam fires, the seconds until each touched Enemy's next hit, and the throws seen so far. */
+  private beamOn = false;
+  private beamTimers: ReadonlyMap<number, number> = new Map();
+  private throwsSeen = 0;
 
   constructor(
     private readonly sim: Simulation,
@@ -511,13 +518,26 @@ export class Combat {
       canAct,
       blast: input.kiBlast === true,
       wave: input.ctrlLeft === true,
-      feetBlast: input.feetBlast === true,
+      feetBeam: this.decideBeam(input, canAct && !charging),
       meleeHits,
     };
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...(ki.fired.feet ? this.feetBlast(input.aim, input.yaw) : {}) };
+    const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
+    // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
+    if (this.kiNow.ki <= 0) this.beamOn = false;
+    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam };
+  }
+
+  /** Spec 007c v3 readings 5 and 6: whether the feet beam fires this step. */
+  private decideBeam(input: CombatInput, free: boolean): boolean {
+    const thrown = this.sim.throws !== this.throwsSeen;
+    this.throwsSeen = this.sim.throws;
+    const pressed = input.feetBeamPressed === true;
+    this.beamOn = nextBeamOn(this.beamOn, { pressed, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown });
+    if (!this.beamOn) this.beamTimers = new Map();
+    return this.beamOn;
   }
 
   /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
@@ -545,19 +565,21 @@ export class Combat {
   }
 
   /**
-   * Spec 007c: the flash hurts each Enemy body within reach of the feet once (no push, no stun, no ki), then the
-   * launch throws Spirit Warrior toward the aim, lifted on the ground (readings 2, 3 and 5).
+   * Spec 007c v3 readings 2, 3 and 7: the push along the aim (lifted on the ground) for the next step, and the beam
+   * from the feet the other way, up to its length or the Stage, hurting every Enemy it touches (no push, stun or ki).
    */
-  private feetBlast(aim: Aim, yaw: number): Partial<CombatEvents> {
+  private fireFeetBeam(aim: Aim, yaw: number, dt: number): Partial<CombatEvents> {
     const { position, grounded } = this.sim.state;
+    const direction = feetBeamDirection(this.slashDirection(this.launchPoint(), aim), grounded, cameraForward(yaw));
+    this.sim.thrust({ x: direction.x * FEET_BEAM_SPEED, y: direction.y * FEET_BEAM_SPEED, z: direction.z * FEET_BEAM_SPEED });
     const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
-    const ids = feetFlashTargets(feet, this.targets());
-    for (const id of ids) this.hitTarget(id, FEET_FLASH_DAMAGE);
-    const from = this.launchPoint();
-    const direction = feetBlastDirection(this.slashDirection(from, aim), grounded, cameraForward(yaw));
-    const velocity = { x: direction.x * FEET_BLAST_SPEED, y: direction.y * FEET_BLAST_SPEED, z: direction.z * FEET_BLAST_SPEED };
-    this.sim.launch(velocity, FEET_BLAST_LAUNCH_TIME);
-    return { feetBlast: { at: feet, hits: ids.length } };
+    const back = { x: -direction.x, y: -direction.y, z: -direction.z };
+    const length = this.sim.freeDistance(feet, back, FEET_BEAM_LENGTH);
+    const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
+    this.beamTimers = timers;
+    for (const id of hits) this.hitTarget(id, FEET_BEAM_DAMAGE);
+    const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
+    return { feetBeam: { from: feet, to, hits: hits.length } };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
@@ -764,6 +786,8 @@ export class Combat {
     this.spirit = initialSpiritMoves();
     this.kiNow = initialKi();
     this.kiBlastList = [];
+    this.beamOn = false;
+    this.beamTimers = new Map();
     this.removeBrute();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();

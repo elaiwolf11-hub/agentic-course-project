@@ -1,6 +1,7 @@
 /** Spec 007c v3 behaviour 3, criterion 6 and reading 11: the super menu grows with the window, Space row last. */
 import { describe, expect, it } from "vitest";
 import html from "../index.html?raw";
+import { FEET_BEAM_DRAIN } from "../src/sim/spiritConfig";
 import { SUPER_MENU_BASE_HEIGHT, SUPER_MENU_WINDOW_SHARE, superMenuScale } from "../src/render/kiView";
 
 describe("super menu size", () => {
@@ -30,5 +31,12 @@ describe("super menu rows", () => {
     expect(rows[1]).toContain("Empty");
     expect(rows[2]).toContain("Empty");
     expect(rows[3]).toContain('title="Ctrl + Space"');
+  });
+
+  it("the Space row is the feet beam, live like the wave row, showing its ki drain per second", () => {
+    expect(rows[3]).toMatch(/^ pill">/);
+    expect(rows[3]).toContain("<span>Feet beam</span>");
+    expect(rows[3]).toContain(`<span class="super-cost">${FEET_BEAM_DRAIN}/s</span>`);
+    expect(rows[3]).not.toContain("soon");
   });
 });

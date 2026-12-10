@@ -1,15 +1,14 @@
 /**
  * Spec 007b (DRAFT) on screen: the ki bar under the health bar, the super menu while Ctrl is held, the ki
- * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades). Spec 007c reading 8:
- * the feet blast's flash, a flat ki-blue disc at the feet that fades.
+ * blasts in flight (glowing balls) and the energy wave's beam (a glowing rod that fades). Spec 007c v3: the feet
+ * beam (a ki-blue rod from the feet, shown while it fires, reading 8) and the ki blast burst (reading 12).
  */
 import * as THREE from "three";
-import type { FeetBlastEvent, WaveEvent } from "../sim/combat";
+import type { FeetBeamEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
 import {
-  FEET_FLASH_REACH,
-  FEET_FLASH_SHOW_TIME,
+  FEET_BEAM_RADIUS,
   KI_BLAST_RADIUS,
   KI_BURST_RADIUS,
   KI_BURST_SHOW_TIME,
@@ -22,8 +21,7 @@ import type { Vec3 } from "../sim/attacks";
 const KI_COLOR = 0x7fd8ff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
-const FLASH_SEGMENTS = 24;
-const FLASH_OPACITY = 0.8;
+const WAVE_OPACITY = 0.85;
 const BURST_OPACITY = 0.9;
 /** Spec 007c v3 reading 12: the burst starts at this share of its full size and grows to it. */
 const BURST_START_SCALE = 0.3;
@@ -73,6 +71,11 @@ export class KiView {
   private readonly ballMaterial = new THREE.MeshBasicMaterial({ color: KI_COLOR });
   private readonly fading: Fading[] = [];
   private lastKiText = "";
+  /** Spec 007c v3 reading 8: one rod, one unit long, stretched along the feet beam while it fires. */
+  private readonly feetBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_RADIUS, 1, BEAM_SEGMENTS, 1, false),
+    new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY }),
+  );
 
   /** `hud` is null for a Character without ki (the Test Character): nothing is shown. */
   constructor(
@@ -80,6 +83,8 @@ export class KiView {
     private readonly hud: KiHudElements | null,
   ) {
     if (hud) hud.bar.hidden = false;
+    this.feetBeam.visible = false;
+    scene.add(this.feetBeam);
   }
 
   /** A fading beam from the hand to where the wave stopped. */
@@ -89,27 +94,23 @@ export class KiView {
     const length = from.distanceTo(to);
     if (length <= 0) return;
     const geometry = new THREE.CylinderGeometry(WAVE_RADIUS, WAVE_RADIUS, length, BEAM_SEGMENTS, 1, false);
-    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: 0.85 });
+    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.copy(from).add(to).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
-    this.addFading(mesh, WAVE_SHOW_TIME, 0.85);
+    this.addFading(mesh, WAVE_SHOW_TIME, WAVE_OPACITY);
   }
 
-  /** Spec 007c reading 8: a flat ki-blue disc at the feet, as wide as the flash reaches, that fades. */
-  showFeetFlash(flash: FeetBlastEvent): void {
-    const geometry = new THREE.CircleGeometry(FEET_FLASH_REACH, FLASH_SEGMENTS);
-    const material = new THREE.MeshBasicMaterial({
-      color: KI_COLOR,
-      transparent: true,
-      opacity: FLASH_OPACITY,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(flash.at.x, flash.at.y, flash.at.z);
-    mesh.rotation.x = -Math.PI / 2;
-    this.addFading(mesh, FEET_FLASH_SHOW_TIME, FLASH_OPACITY);
+  /** Spec 007c v3 reading 8: the feet beam's rod this step, or hidden (null) when it does not fire. */
+  showFeetBeam(beam: FeetBeamEvent | null): void {
+    const from = beam ? new THREE.Vector3(beam.from.x, beam.from.y, beam.from.z) : null;
+    const to = beam ? new THREE.Vector3(beam.to.x, beam.to.y, beam.to.z) : null;
+    const length = from && to ? from.distanceTo(to) : 0;
+    this.feetBeam.visible = length > 0;
+    if (!from || !to || length <= 0) return;
+    this.feetBeam.scale.set(1, length, 1);
+    this.feetBeam.position.copy(from).add(to).multiplyScalar(0.5);
+    this.feetBeam.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
   }
 
   /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
