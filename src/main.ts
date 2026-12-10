@@ -156,7 +156,7 @@ async function main(): Promise<void> {
       previousNinja = combat.ninja?.position ?? null;
       const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
       const actions = { ...controls.read(rig.yaw, rig.aimFrom(sim)), ...kiKeys.read(), view: readView(camera) };
-      sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : move, FIXED_DT);
+      sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : combat.beforeStep(move, actions), FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);

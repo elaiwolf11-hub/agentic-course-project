@@ -56,6 +56,7 @@ import { BodyHits } from "./bodyHit";
 import { BODY_HEIGHT } from "./config";
 
 import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
+import { NO_INPUT, type SimInput } from "./input";
 export * from "./combatTypes";
 
 const NO_EVENTS: CombatEvents = {
@@ -430,6 +431,22 @@ export class Combat {
     if (this.kiNow.ki <= 0) this.beamOn = false;
     const broken = this.beamBroken ? { beamBrokenAt: this.sim.state.position } : {};
     return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam, ...broken };
+  }
+
+  /**
+   * Spec 007c criterion 3 (verify 2, L4): call before the Simulation's step; returns the move keys for it. On the
+   * step a feet beam press starts the beam, the push takes over the speed at once (the keys are dropped and the run's
+   * speed is stopped), so the run does not carry into the push for that one step.
+   */
+  beforeStep(move: SimInput, input: CombatInput): SimInput {
+    const canAct = !this.sim.state.pinned;
+    const free = canAct && !isCharging({ charge: input.charge === true, still: this.standingStill(), canAct });
+    const thrown = this.sim.throws !== this.throwsSeen;
+    const control = { pressed: input.feetBeamPressed === true, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown };
+    const starts = !this.beamOn && nextBeamOn(false, control);
+    if (!starts) return move;
+    this.sim.thrust({ x: 0, y: this.sim.state.velocity.y, z: 0 });
+    return { ...NO_INPUT, yaw: move.yaw };
   }
 
   /** Spec 007c v3 readings 5 and 6: whether the feet beam fires this step. */

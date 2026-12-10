@@ -60,6 +60,34 @@ const ki = (f: Fight): number => f.combat.ki?.ki ?? -1;
 const FAR: Vec2 = { x: 30, z: -30 };
 
 describe("the feet beam push (criteria 2 and 3)", () => {
+  it("in the game's step order, the run's sideways speed does not carry into the push (verify 2, L4-NO-CARRY)", async () => {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(20, 15, 0);
+    const strafe = input({ right: true });
+    actFor(f, 0.5, {}, strafe);
+    expect(f.sim.state.velocity.x).toBeGreaterThan(10);
+    const startX = f.sim.state.position.x;
+    const { x, y, z } = f.sim.state.position;
+    const aim = { origin: { x, y: y + 1.5, z: z - 4 }, direction: AIM_PLUS_Z.direction };
+    // main.ts: the move keys for the step pass through Combat.beforeStep before the Simulation steps.
+    for (let i = 0; i < 12; i++) {
+      const action = { ...NO_ACTION, aim, ...(i === 0 ? PRESS : HOLD) };
+      f.sim.step(f.combat.beforeStep(strafe, action), FIXED_DT);
+      f.combat.step(action, FIXED_DT);
+    }
+    expect(Math.abs(f.sim.state.position.x - startX)).toBeLessThan(0.05);
+  });
+
+  it("the move keys pass through unchanged on steps that start no beam", async () => {
+    const f = await fight(FAR, "combo-knock");
+    const strafe = input({ right: true });
+    const velocity = f.sim.state.velocity;
+    expect(f.combat.beforeStep(strafe, { ...NO_ACTION, ...HOLD })).toEqual(strafe);
+    f.combat.setKi(0);
+    expect(f.combat.beforeStep(strafe, { ...NO_ACTION, ...PRESS })).toEqual(strafe);
+    expect(f.sim.state.velocity).toEqual(velocity);
+  });
+
   it("held from the ground, pushes Spirit Warrior up and along the aim while ki drops steadily", async () => {
     const f = await fight(FAR, "combo-knock");
     const start = f.sim.state.position;
