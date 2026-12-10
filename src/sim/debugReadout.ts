@@ -21,7 +21,8 @@ function normaliseDegrees(radians: number): number {
 export function debugReadout(state: CharacterState, cameraYaw: number): DebugReadout {
   const { position, velocity } = state;
   return {
-    speedBodyLengths: Math.hypot(velocity.x, velocity.z) / BODY_HEIGHT,
+    // Spec 007d v3 ruling D9: the speed in 3D, so a climb or a dive counts, not only the speed along the ground.
+    speedBodyLengths: Math.hypot(velocity.x, velocity.y, velocity.z) / BODY_HEIGHT,
     feetHeightBodyLengths: (position.y - BODY_HEIGHT / 2) / BODY_HEIGHT,
     grounded: state.grounded,
     dashCharges: state.dashCharges,

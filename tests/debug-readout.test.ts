@@ -39,6 +39,17 @@ describe("debug panel readout (spec 001 checks 11 and 13)", () => {
     expect(landed.grounded).toBe(true);
   });
 
+  it("shows the speed in 3D, so a standing jump's climb counts (spec 007d v3, ruling D9)", async () => {
+    const sim = await makeSim();
+    run(sim, 0.2, input());
+    sim.step(input({ jump: true }), FIXED_DT);
+    run(sim, 0.05, input());
+    const { x, y, z } = sim.state.velocity;
+    expect(Math.hypot(x, z)).toBeLessThan(0.01);
+    expect(y).toBeGreaterThan(1);
+    expect(debugReadout(sim.state, 0).speedBodyLengths).toBeCloseTo(Math.hypot(x, y, z) / BODY_HEIGHT, 6);
+  });
+
   it("shows one dash charge fewer after a dash, then refills", async () => {
     const sim = await makeSim();
     run(sim, 0.2, input({ forward: true }));
