@@ -1366,3 +1366,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## User rulings after verify 3 (2026-12-10)
 - **Ruling:** the user took every pick on the verify 3 page ("Yes, all picks"). R1-R3, R5 and R6 are Pass; R4 (a high flight onto the Ninja's head) waits for the next update. Written as spec v11, "Verify 3 rulings".
 - **Next:** a short re-check of BH2 with a full position trace, plus install, tests, build and smoke. `src/` is unchanged since round 3 (a193261), so the re-check can PASS.
+
+## Run 176: tester short re-check (round 4) on spec 007c v11 (2026-12-10)
+- **Goal:** re-check BH2 with a full trace, plus the v11 rulings R1-R6, on 8bdad23. `src/` is unchanged since round 3.
+- **Prompt / spec:** the call-tester short re-check prompt on Opus, effort low.
+- **Produced:** PASS-PENDING-RULINGS: 0 FAIL, 1 INCOMPLETE. The free Brute takes the body hit, stops with nothing in its path, and stays stunned about 0.45 s from the stop. Its throw stopped at 12.83, 11.67 and 12.25 m, against "more than 12 m". 601 unit tests pass, and install, build and smoke pass.
+- **Ruling:** the user ruled the 11.67 m throw a Pass, because the move is reworked in the next update. Written as spec v12, "Re-check 4 ruling".
+- **Next:** a short re-check applying the ruling sets the final status. After a PASS, the evidence goes into the repo and the PR waits for the user's push OK.
