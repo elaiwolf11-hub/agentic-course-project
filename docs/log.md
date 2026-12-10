@@ -1377,3 +1377,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## 007c: evidence and PR (2026-12-10)
 - **Decision:** the user skipped the final short re-check ("Why retest we already retested its time for PR?"). Re-check 4 had 0 FAIL, and their ruling (spec v12) closed its one INCOMPLETE line; `src/` is unchanged since round 3, so a re-check would only restate the ruling. Then the user's OK: "Yes, push and PR".
 - **Evidence:** the full round 3 report and the round 4 short re-check are copied into `docs/evidence/` (007c-feet-blast-walk-3.md and -4.md). Round 3's two FAILs are closed by the round 4 report and the v11/v12 rulings.
+
+## Run 177: spec 007d v1, the body hit follows its angle (2026-12-10)
+- **Goal:** the next update the user asked for after 007c ("merged, start the next update spec"). It covers the play-test notes in 007c v10: an impact that follows the angle of the hit as a physics-based attack, and a flying pose while the feet beam fires. It also covers verify 3 ruling R4: the hit lands when the bodies touch.
+- **Prompt / spec:** the write-spec skill; 007c's "Out of scope" next-update lines.
+- **Produced:** `docs/specs/007d-body-hit-physics.md` v1 has 3 behaviours, 9 criteria and 5 Tuning numbers. The throw runs along the line between the two bodies, like one ball striking another. A glancing hit throws less far. A hit flying up throws the Enemy up, and a hit flying down drives it into the ground. The figure lies along the flight. The spec is also listed in `feature_list.json`.
+- **Next:** the user's spec OK on a question page. It asks what "physics-based" means, the damage, Spirit Warrior after the hit, and the pose.

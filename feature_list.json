@@ -233,5 +233,18 @@
       "Open ?character=test and see Ctrl + Space do nothing",
       "Run the run speed, feet beam and burst logic tests without a browser"
     ]
+  },
+  {
+    "id": "007d-body-hit-physics",
+    "description": "The feet beam's body hit throws the Enemy along the angle of the hit, lands whenever the bodies touch, and Spirit Warrior flies lying along its flight.",
+    "spec": "docs/specs/007d-body-hit-physics.md",
+    "steps": [
+      "Hold Ctrl + Space aimed level and fly square into a Brute: it is thrown along the flight and stops more than 12 m away",
+      "Fly past a Brute so only its side is met: it is thrown to the other side of the flight and stops closer",
+      "Fly up into an Enemy at about 45 degrees: it rises higher than after a level hit, then lands",
+      "Fly down onto an Enemy at about 45 degrees: it slides forward a shorter way",
+      "Fly slightly high into a Ninja: the body hit still lands (HP -25)",
+      "Watch Spirit Warrior while the beam fires: it lies along the flight, and stands upright again when the beam stops"
+    ]
   }
 ]
