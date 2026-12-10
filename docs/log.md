@@ -1457,3 +1457,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - C8-SUPERMAN arms: from behind, the camera cannot show whether the arms reach past the head. The legs pass.
 - **User play-test note on 4d16a1c:** "The pose is fine I played with it and it feels good".
 - **Next:** one question page on the 5 INCOMPLETE lines.
+- **Verify 2 rulings (2026-12-10):** the user answered the verify 2 page: "ARMS. A: Pass; the arms reach past the head, and the pose is fine." and "INC2. A: all four Pass". Spec v7 records them (e7d1c2a) with the user's play-test notes on 4d16a1c (no change). No file under `src/` changed since 4d16a1c, so a short re-check of the ruled checks sets the final status.
