@@ -1445,3 +1445,15 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Question page `2026-12-10-007d-verify1`:** L1 (superman pose in 007d, picked), C7b (a near-sideways graze is no body hit, picked), INC (five INCOMPLETE lines that the rulings settle: Pass), POSE (Pass by the look, re-checked next round). Waits on the user.
 - **Verify 1 rulings (2026-12-10):** the user answered the verify 1 page: "L1. A: fix in 007d ... he holds a superman pose", "C7b. A: Pass; a slight graze is still a body hit, as now", "INC. A: all five Pass", "POSE. A: Pass by the look; the next full round re-checks the pose". Spec v6 records them (5ce4ef3). The builder had picked B on C7b; the user kept the graze as a hit, so nothing changes there.
 - **Superman pose (2026-12-10, 9dceec9):** while the feet beam flies **Spirit Warrior**, the figure holds `poseSuperman` (legs straight, both arms past the head) and the walk phase stops. The new test failed first, then passed. A headless screenshot (Playwright with a fake pointer lock, own port 4187, stopped after) shows the legs straight and still across two frames. 619/619 tests, `tsc` clean.
+
+## Run 180: 007d verify 2 by the blind tester (2026-12-10)
+- **Goal:** a full verify round on spec v6, commit 4d16a1c (started by the hub from `tester-requests/007d-body-hit-physics-verify.md`).
+- **Produced:** PASS-PENDING-RULINGS. 0 FAIL, 5 INCOMPLETE, old checks 114 PASS / 0 FAIL. C7-STUN passes now (23 hits, all stunned from where they stopped). The level and steep pose frames now measure as lying, and C8-UPRIGHT-AGAIN passes.
+- **INCOMPLETE:**
+  - C6-SHORT-LONG-BRUTE: the short-hop scene was not met.
+  - C6-SHORT-LONG-NINJA: the parallel run passed; in the alone run the long throw moved 0.79 m, likely into a solid.
+  - C7-ONCE-NINJA: a 4 HP drop after the body hit, the size of a beam tick; a body hit takes at least 13 HP.
+  - CL2-ENEMY-FIRST-BRUTE: the alone run did not meet the scene; the parallel run showed the 007c pattern.
+  - C8-SUPERMAN arms: from behind, the camera cannot show whether the arms reach past the head. The legs pass.
+- **User play-test note on 4d16a1c:** "The pose is fine I played with it and it feels good".
+- **Next:** one question page on the 5 INCOMPLETE lines.
