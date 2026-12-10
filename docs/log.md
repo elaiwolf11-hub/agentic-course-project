@@ -1249,3 +1249,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the user's answer, relayed by the hub: 1 A (approved), 2 B (the flash hurts a close Enemy a little), 3 A (aim down on the ground lifts the launch to 15 degrees), 4 A (jumps untouched), and on the keys: "Shift dash and Ctr + shift dash are the same dash its not a new mechanic simply 2 Ctrl not getting in the way of activating dash". The user also said the answer text did not show on the page.
 - **Produced:** spec `docs/specs/007c-feet-blast-walk.md` v2: approval banner; reading 5 replaced (flash damage 8 within 1.5 m of the feet, once per Enemy, no push, no ki; both Tuning, chosen by the builder as first values); new criterion 8; reading 9 gains the Ctrl + Shift ruling; readings 2 and 4 marked confirmed. `feature_list.json` gains a flash step.
 - **Accepted / rejected:** accepted. Next: write-checks for v2 through the hub, the build meanwhile.
+
+## Run 161: tester write-checks for 007c v2 (2026-12-10)
+- **Goal:** the blind tester writes its checks for spec 007c v2 and lists every spec line that reads two ways.
+- **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007c-feet-blast-walk`, spec v2, on a detached worktree at f8c4f33 so the build on the branch does not move under it; a new tester session on Opus started by the hub, with the standing guardrails.
+- **Produced:** requested; the result is logged here when it comes back.
+- **Accepted / rejected:** pending.
