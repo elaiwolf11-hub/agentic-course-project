@@ -1291,3 +1291,16 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** a v3 check set (status PENDING) and a wording file with 13 items (W1-W13). The builder put them on one voiced question page, each with a pick that matches what is built (checked against the code: the beam stops at any solid, the menu rescales every frame, beam timers reset when it stops).
 - **Accepted:** the user agreed with the picks on W1-W4 and the rest; on W5 the user left the ki the beam spends to the builder, to tune after playing. Written into the spec as version 4 ("Wording rulings"), with no behaviour change, so the build needs no change.
 - **Next:** a full verify round on spec v4.
+
+## Run 167: verify round 1 on spec 007c v4, and the fixes (2026-12-10)
+- **Goal:** a full blind verify round on f901710, then fix what failed against clear spec lines.
+- **Prompt / spec:** the verify request on `docs/specs/007c-feet-blast-walk.md` v4, run by the hub in a fresh tester session.
+- **Produced:** FAIL: 7 FAIL lines, 3 INCOMPLETE, 114/114 old checks PASS. Report copied as evidence only on PASS; this one is summarised here.
+- **Causes found** (reproduced in tests with the game's own camera placement):
+  - P1-UP, P2-AIR-UP, P2-PITCH: the camera can look up only about 9 degrees (`CAMERA_MIN_PITCH`), so the aim never rises higher in the open. A player-visible choice, so it goes to the user.
+  - D2-WALL (two lines): at a wall the crosshair point sits above the chest, so the push climbed the wall and the beam left the Brute. Against W10. Fixed (4f6d9d2): in the air against a wall the push keeps only its flat part.
+  - D1-OPEN-BRUTE (INCOMPLETE): an Enemy between the camera and Spirit Warrior took the push's aim and threw it backwards into that Enemy. Fixed in the same commit: only Enemies past the chest count for the push.
+  - L4-NO-CARRY: the aim came from the last drawn camera, which a low frame rate left over a metre behind a fast strafe; with the aim point on the ground just ahead, the push went sideways. Fixed (16a8a70): the aim is taken each step from the camera's place for the Character now. At normal frame rates the aim is the same, so this is decided alone.
+  - S5-ZERO-AIR: no cause in the code (a test shows nothing starts at 0.63 ki); the passive refill puts the line at 1 after 0.5 s, which W9 allows. Evidence goes to the user.
+  - The tester's INFO line S4-AFTER showed W1 was only half built: the flat speed stopped after the push. Fixed (40ecafb): it carries on until landing, a dash or a move key.
+- **Tests:** 576/576, build green. **Waits on:** the user's answers (`question-pages/2026-12-10-007c-verify1.html` in the builder folder), then a full verify round, because `src/` changed.
