@@ -1310,3 +1310,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the answers V1 A, V2 A, V3 Pass, V4 Pass, V5 Fail-fixed; spec `docs/specs/007c-feet-blast-walk.md` now version 5 (a0c1269).
 - **Produced:** the camera looks up about 60 degrees instead of about 9 (f6f5516, Tuning), with tests that a push from the lowest pitch climbs more than it moves forward and that the camera stays above the ground. Rejected nothing. The user said the camera itself will get its own update later.
 - **Tests:** 578/578, `tsc` clean, build green. **Next:** verify round 2 (full, since `src/` changed), new tester session.
+
+## Run 169: spec 007c v6 and the body hit during the feet beam (2026-12-10)
+- **Goal:** add the body hit the user asked for during the feet beam, from the front only, and build it.
+- **Prompt / spec:** the user's request and their body-hit page answers (R1 A: 25 damage, thrown about 14 m, stunned 0.5 s; R2 A: Spirit Warrior keeps flying). Spec `docs/specs/007c-feet-blast-walk.md` version 6 (0fc109f): behaviour 5, criterion 11, reading 14, four Tuning numbers. The user's own word for the move names an anime technique, so the spec paraphrases it.
+- **Produced:** `src/sim/bodyHit.ts` (meets head-on within about 45 degrees and 0.3 m, the throw direction, once per press, stun on landing) wired into the feet beam. Tests: 7 unit tests and 5 Combat tests (Brute in front, once per press, side touch, after the beam stopped, Ninja in front).
+- **Found while testing:** the first Combat test threw the Brute into the 6 m box at z -9 to -15; the body-hit scenes now use a clear lane at x 45.
+- **Commits:** 689dee0 and 6562982. 689dee0's message says "refactor", but it also holds the body-hit wiring in `combat.ts`, so it does not build on its own; 6562982 adds the rest. Left as is (rewriting local history was refused by the permission check).
+- **Tests:** 590/590, `tsc` clean, build green. Smoke test not run (the `npm ci` lock from run 165). **Next:** write-checks for v6, then a full verify round; the old verify 2 request is on hold.
