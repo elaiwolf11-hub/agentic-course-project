@@ -1,6 +1,6 @@
 # 007c: Spirit Warrior's feet beam, faster run, bigger super menu and the ki blast burst
 
-> **Version 3: waiting for the user's OK** (the v3 spec-OK page). Version 2 was approved on 2026-12-10; the user then played its build and rejected its feet blast and menu. Every number is Tuning.
+> **Version 3: approved by the user on 2026-12-10** (the v3 spec-OK page: approved as written; the beam passes through and hurts every Enemy it touches, reading 7; the Test Character's "as before" is reading 10). Version 2 was approved on 2026-12-10; the user then played its build and rejected its feet blast and menu. Every number is Tuning.
 
 Version 3 (2026-12-10): the user's answers after playing the v2 build (feedback page: 1 B, 2 C, 3 A, and "for 1 also I still want the blast to hurt the enemies it touches"), and the ki blast burst the user asked to add ("Yes, add it"). The feet blast is now a held beam from the feet that pushes **Spirit Warrior** along the aim and hurts the **Enemies** it touches (behaviour 2, readings 2-8 rewritten); the super menu grows with the window and the Space row moves to the bottom (behaviour 3, reading 11); a ki blast that hits a wall or the ground bursts (new behaviour 4). The v2 numbers for the one-shot launch and its flash are gone. Readings also settle the wording items the tester found in v2 (W1-W10) that still apply. Version 2 (2026-12-10): the user's rulings on the v1 spec-OK page. Version 1 (2026-12-09): first version.
 
