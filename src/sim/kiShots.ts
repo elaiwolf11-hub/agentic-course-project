@@ -16,15 +16,18 @@ export function launchKiBlast(id: number, position: Vec3, direction: Vec3): KiBl
   return { id, position, direction, traveled: 0 };
 }
 
-/** Flies the ball for `dt` seconds; `blast` is null once it hit something or faded. */
+/**
+ * Flies the ball for `dt` seconds; `blast` is null once it hit something or faded. `burstAt` is where it met a wall
+ * or the ground (spec 007c v3 reading 12), null when it hit an Enemy or faded at the end of its range.
+ */
 export function stepKiBlast(
   blast: KiBlastState,
   dt: number,
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
-): { blast: KiBlastState | null; hitId: number | null; hitAt: Vec3 | null } {
-  const { shot, hitId, hitAt } = flyStraight(blast, KI_BLAST_FLIGHT, dt, targets, obstacleDistance);
-  return { blast: shot, hitId, hitAt };
+): { blast: KiBlastState | null; hitId: number | null; hitAt: Vec3 | null; burstAt: Vec3 | null } {
+  const { shot, hitId, hitAt, wallAt } = flyStraight(blast, KI_BLAST_FLIGHT, dt, targets, obstacleDistance);
+  return { blast: shot, hitId, hitAt, burstAt: wallAt ?? null };
 }
 
 /** The beam from `origin` along `direction` (unit): the first Enemy it meets before an obstacle, and where it ends. */

@@ -7,13 +7,26 @@ import * as THREE from "three";
 import type { FeetBlastEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
-import { FEET_FLASH_REACH, FEET_FLASH_SHOW_TIME, KI_BLAST_RADIUS, KI_MAX, WAVE_RADIUS, WAVE_SHOW_TIME } from "../sim/spiritConfig";
+import {
+  FEET_FLASH_REACH,
+  FEET_FLASH_SHOW_TIME,
+  KI_BLAST_RADIUS,
+  KI_BURST_RADIUS,
+  KI_BURST_SHOW_TIME,
+  KI_MAX,
+  WAVE_RADIUS,
+  WAVE_SHOW_TIME,
+} from "../sim/spiritConfig";
+import type { Vec3 } from "../sim/attacks";
 
 const KI_COLOR = 0x7fd8ff;
 const BALL_SEGMENTS = 12;
 const BEAM_SEGMENTS = 12;
 const FLASH_SEGMENTS = 24;
 const FLASH_OPACITY = 0.8;
+const BURST_OPACITY = 0.9;
+/** Spec 007c v3 reading 12: the burst starts at this share of its full size and grows to it. */
+const BURST_START_SCALE = 0.3;
 const UP = new THREE.Vector3(0, 1, 0);
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
@@ -49,6 +62,8 @@ interface Fading {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   readonly showTime: number;
   readonly opacity: number;
+  /** Scale at the start, growing to 1 over the show time; absent for parts that keep their size. */
+  readonly growFrom?: number;
   age: number;
 }
 
@@ -97,9 +112,19 @@ export class KiView {
     this.addFading(mesh, FEET_FLASH_SHOW_TIME, FLASH_OPACITY);
   }
 
-  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number): void {
+  /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
+  showBurst(at: Vec3): void {
+    const geometry = new THREE.SphereGeometry(KI_BURST_RADIUS, BALL_SEGMENTS, BALL_SEGMENTS);
+    const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: BURST_OPACITY, depthWrite: false });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(at.x, at.y, at.z);
+    mesh.scale.setScalar(BURST_START_SCALE);
+    this.addFading(mesh, KI_BURST_SHOW_TIME, BURST_OPACITY, BURST_START_SCALE);
+  }
+
+  private addFading(mesh: Fading["mesh"], showTime: number, opacity: number, growFrom?: number): void {
     this.scene.add(mesh);
-    this.fading.push({ mesh, showTime, opacity, age: 0 });
+    this.fading.push({ mesh, showTime, opacity, growFrom, age: 0 });
   }
 
   draw(ki: KiState | null, blasts: readonly KiBlastState[], superMenuOpen: boolean, dt: number): void {
@@ -145,6 +170,7 @@ export class KiView {
       item.age += dt;
       const t = Math.min(1, item.age / item.showTime);
       item.mesh.material.opacity = item.opacity * (1 - t);
+      if (item.growFrom !== undefined) item.mesh.scale.setScalar(item.growFrom + (1 - item.growFrom) * t);
       if (t < 1) continue;
       this.scene.remove(item.mesh);
       item.mesh.geometry.dispose();

@@ -135,6 +135,8 @@ export interface CombatEvents {
   /** Spec 007b (present only when they happen): a ki blast left the hand, a ki blast hit an Enemy there, a wave fired. */
   readonly kiBlastFired?: boolean;
   readonly kiBlastHitAt?: Vec3;
+  /** Spec 007c v3 behaviour 4: where a ki blast met a wall or the ground this step (present only then). */
+  readonly kiBlastBurstAt?: Vec3;
   readonly wave?: WaveEvent;
   /** Spec 007c (present only when it happens): the feet blast fired. */
   readonly feetBlast?: FeetBlastEvent;
@@ -567,6 +569,7 @@ export class Combat {
     const targets = this.targets();
     const obstacle = this.obstacleDistance();
     let hitAt: Vec3 | null = null;
+    let burstAt: Vec3 | null = null;
     const flying: KiBlastState[] = [];
     for (const blast of this.kiBlastList) {
       const result = stepKiBlast(blast, dt, targets, obstacle);
@@ -574,10 +577,11 @@ export class Combat {
         this.hitTarget(result.hitId, KI_BLAST_DAMAGE);
         hitAt = result.hitAt;
       }
+      if (result.burstAt) burstAt = result.burstAt;
       if (result.blast) flying.push(result.blast);
     }
     this.kiBlastList = flying;
-    return hitAt ? { kiBlastHitAt: hitAt } : {};
+    return { ...(hitAt ? { kiBlastHitAt: hitAt } : {}), ...(burstAt ? { kiBlastBurstAt: burstAt } : {}) };
   }
 
   /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */

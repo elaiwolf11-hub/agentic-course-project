@@ -87,3 +87,8 @@ export const FEET_FLASH_SHOW_TIME = 0.25;
 export const FEET_FLASH_DAMAGE = 8;
 /** Metres from the feet to an Enemy body's surface that the flash reaches. */
 export const FEET_FLASH_REACH = 1.5;
+
+/** Spec 007c v3 reading 12: the ki blast burst at a wall or the ground grows to this radius (m). Tuning. */
+export const KI_BURST_RADIUS = 1;
+/** Spec 007c v3 reading 12: how long the burst shows before it is gone (s). Tuning. */
+export const KI_BURST_SHOW_TIME = 0.3;
