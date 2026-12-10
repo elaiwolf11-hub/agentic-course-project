@@ -218,13 +218,14 @@
   },
   {
     "id": "007c-feet-blast-walk",
-    "description": "Spirit Warrior runs faster (its dash scales with it) and Ctrl + Space fires the feet blast, a ki launch toward the aim on the ground or in the air; the super menu Space row goes live.",
+    "description": "Spirit Warrior runs faster (its dash scales with it) and Ctrl + Space fires the feet blast, a ki launch toward the aim on the ground or in the air whose flash hurts a close Enemy a little; the super menu Space row goes live.",
     "spec": "docs/specs/007c-feet-blast-walk.md",
     "steps": [
       "As Spirit Warrior, hold W on open ground and see F3 speed clearly above 6.00 body lengths/s; open ?character=test and see 6.00",
       "Dash as Spirit Warrior and as the Test Character and compare the ground covered",
       "Aim level, press Ctrl + Space on the ground and see feet height rise, position move the way the camera looks, and ki drop by the cost",
       "Jump, then Ctrl + Space in the air and see a second launch toward the aim",
+      "Stand next to a held Brute, press Ctrl + Space and see its HP drop a little; from a few metres away see no HP change",
       "With debugHooks.setKi(5), press Ctrl + Space and see nothing happen and ki unchanged",
       "Hold C standing still, press Ctrl + Space and see no launch",
       "Hold Ctrl and see the feet blast row with its cost, not greyed and without soon",
