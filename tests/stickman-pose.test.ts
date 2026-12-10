@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { createStickman, poseCrouch, posePressed, poseWalk, PRESSED_SQUASH } from "../src/render/stickman";
+import { createStickman, poseCrouch, posePressed, poseSuperman, poseWalk, PRESSED_SQUASH } from "../src/render/stickman";
 
 const HEIGHT = 2;
 
@@ -51,5 +51,22 @@ describe("figure shadows (spec 006a item 4)", () => {
     });
     expect(meshes.length).toBeGreaterThan(0);
     expect(meshes.filter((m) => !m.castShadow)).toEqual([]);
+  });
+});
+
+describe("the flying pose (spec 007d v6, ruling L1)", () => {
+  it("superman: legs straight and together, both arms stretched past the head, whatever the walk swing was", () => {
+    const figure = createStickman(HEIGHT, 0xffffff);
+    poseWalk(figure, 0, 0);
+    const standing = box(figure);
+    poseWalk(figure, Math.PI / 2, 1);
+    poseSuperman(figure);
+    expect(figure.leftLeg.rotation.x).toBe(0);
+    expect(figure.rightLeg.rotation.x).toBe(0);
+    expect(figure.leftArm.rotation.x).toBeCloseTo(Math.PI);
+    expect(figure.rightArm.rotation.x).toBeCloseTo(Math.PI);
+    const flying = box(figure);
+    expect(flying.max.y).toBeGreaterThan(standing.max.y + 0.3); // the hands reach past the head
+    expect(flying.min.y).toBeCloseTo(standing.min.y, 1);
   });
 });

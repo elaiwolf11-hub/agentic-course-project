@@ -131,6 +131,7 @@ async function main(): Promise<void> {
   let heading = 0;
   let tilt = 0; // spec 007d: the flying pose, radians forward from upright
   let flightTarget = 0;
+  let flying = false; // spec 007d v6, ruling L1: the feet beam flies Spirit Warrior this step
   character.group.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it
 
   if (debugOn) {
@@ -166,6 +167,7 @@ async function main(): Promise<void> {
       if (events.wave) kiView.showWave(events.wave);
       kiView.showFeetBeam(events.feetBeam ?? null);
       flightTarget = events.feetBeam ? flightTilt(events.feetBeam.direction) : 0;
+      flying = events.feetBeam !== undefined;
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
       if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
       if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
@@ -198,7 +200,7 @@ async function main(): Promise<void> {
     character.group.rotation.x = -tilt; // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, character.group.position);
-    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja);
+    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja, flying);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
     camera.position.add(shake);
     renderer.render(scene, camera);
