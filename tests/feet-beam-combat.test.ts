@@ -404,28 +404,43 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     expect(f.stunnedWhereItStops).toBe(true);
   });
 
-  it("hits once per press: the Brute's HP drops by one body hit, not one per step", async () => {
+  const bodyHits = (events: readonly CombatEvents[]): number => events.filter((e) => e.bodyHitAt !== undefined).length;
+
+  it("hits once per press: one body hit, not one per step", async () => {
     const f = await bruteAt(0, -4);
-    const hp = f.combat.brute!.hp;
-    beamFor(f, 0.6);
-    expect(hp - f.combat.brute!.hp).toBeLessThan(50);
+    expect(bodyHits([...beamFor(f, 0.6), ...actFor(f, 1)])).toBe(1);
   });
 
-  it("a Brute touched from the side takes no body hit", async () => {
+  it("a Brute touched on its side just ahead takes a glancing hit: thrown to the other side, and short (007d behaviour 2, criterion 2)", async () => {
     const f = await bruteAt(1.1, -0.3);
-    const hp = f.combat.brute!.hp;
-    beamFor(f, 0.4);
-    expect(hp - f.combat.brute!.hp).toBeLessThan(25);
+    const start = { ...f.combat.brute!.position };
+    expect(bodyHits([...beamFor(f, 0.4), ...actFor(f, 1.5)])).toBe(1);
+    const moved = { x: f.combat.brute!.position.x - start.x, z: f.combat.brute!.position.z - start.z };
+    expect(moved.x).toBeGreaterThan(1);
+    expect(Math.hypot(moved.x, moved.z)).toBeLessThan(BODY_HIT_DISTANCE * (FEET_BEAM_START_SPEED / BODY_HIT_REFERENCE_SPEED));
+  });
+
+  it("a Brute the flight passes by, its body beyond reach, takes no body hit (007d criterion 7)", async () => {
+    const f = await bruteAt(1.6, -0.3);
+    expect(bodyHits([...beamFor(f, 0.4), ...actFor(f, 1)])).toBe(0);
     expect(f.combat.brute!.knocked).toBe(false);
   });
 
   it("a Brute met after the beam stopped takes no body hit", async () => {
     const f = await bruteAt(0, -6);
-    const hp = f.combat.brute!.hp;
-    beamFor(f, 0.1);
-    actFor(f, 0.5);
-    expect(hp - f.combat.brute!.hp).toBeLessThan(25);
+    expect(bodyHits([...beamFor(f, 0.1), ...actFor(f, 0.5)])).toBe(0);
     expect(f.combat.brute!.knocked).toBe(false);
+  });
+
+  it("a new press starts the push again from the press speed (007d reading 7)", async () => {
+    const f = await bruteAt(0, -30);
+    const speed = (): number => Math.hypot(f.sim.state.velocity.x, f.sim.state.velocity.y, f.sim.state.velocity.z);
+    beamFor(f, 1);
+    const held = speed();
+    act(f);
+    act(f, { ...PRESS, aim: cameraAim(f) });
+    expect(held).toBeGreaterThan(FEET_BEAM_START_SPEED + 10);
+    expect(speed()).toBeCloseTo(FEET_BEAM_START_SPEED, 0);
   });
 
   it("flying into a Ninja in front hits it the same way", async () => {

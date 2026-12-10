@@ -1403,3 +1403,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Check:** headless screenshots with faked pointer lock and no sound: `docs/evidence/007d-builder-pose-level.png` (lying along a level flight, feet at the beam), `007d-builder-pose-up45.png` (tilted up on a 45 degree aim), `007d-builder-pose-upright-after.png` (upright 0.25 s after letting go).
 - **Self-check:** `init.ps1`: install, 613/613 tests, build and smoke test all pass. `npx tsc --noEmit` is clean.
 - **Next:** the tester's write-checks (the hub starts them), then the wording file, then a verify round.
+
+## Build 007d step 3: guard tests that can fail again, and a check with the game's camera (2026-12-10)
+- **Why:** a review of step 1 found that three 007c guard tests still compared HP with 25 and 50. A short hop now takes about 13 HP, so those comparisons could no longer fail. It also asked whether criteria 1 and 6 hold with the game's own camera, not only with an aim set by hand.
+- **Changed:** the guard tests now count body hits. One press gives exactly one hit, a late meeting gives none, and a pass-by with the body beyond reach (1.6 m to the side) gives none. 007c's "touched from the side takes no body hit" is replaced by 007d behaviour 2 and criterion 2: a side touch just ahead is a glancing hit, which throws the Brute to the other side and short. This is a spec change, not a fix to make a test pass. New test: a new press starts the push again from 10 m/s. Every way the beam ends (letting go, ki running out, the clash) passes through the same reset.
+- **Probe, game camera (not committed):** a long run-up of about 1 s at a Brute 18 m ahead, at the start pitch or level, from the ground or 1 m up. Result: 29-30 HP and a 14.4-15.2 m throw. Aiming down at it (pitch -0.1) gives a short throw, as criterion 4 expects.
+- **For the wording page:** criterion 5 still says "HP drops by 25", from v1. Reading 8 (v2) scales the damage by speed.
+- **Result:** 618/618 tests, `tsc` clean.
