@@ -1324,3 +1324,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the call-tester write-checks prompt on Opus, spec `docs/specs/007c-feet-blast-walk.md` v6 (0fc109f).
 - **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 9 lines that read two ways (W14-W22: how strong "harder than any attack" is, whether a side touch still stops Spirit Warrior, the 45 degree angle in 3D or on the ground, the 0.3 m gap, held Enemies, the stun shown, a new press, the damage counted, the throw distance).
 - **Accepted:** the checks as written. **Next:** the user rules on W14-W22, then a full verify round.
+
+## Run 171: the user's v6 wording rulings and notes, spec 007c v7 and v8, the path rule and the clash flash (2026-12-10)
+- **Goal:** apply the user's answers to the v6 wording page (W14 B, W15-W22 A) and their two notes, asked back on a short page (N3 A: a body hit only when the flight would run into the Enemy, in place of 45 degrees; N2 C: a clash goes to whoever lands first and must be visible).
+- **Spec:** v7 (9ca1011) holds W14-W22; v8 holds N2, N3, new criterion 12 and two Tuning numbers for the flash.
+- **Produced:** `meetsHeadOn` now sweeps Spirit Warrior's body along the flight in 3D against the Enemy's body (the 45 degree constant is gone); the body hit and an Enemy's hit that ends the beam each send an event, shown as a short white flash. Tests: 4 new path tests (one replaces the 30/60 degree test, whose rule the user replaced) and 3 clash tests. Commit 168a5f1.
+- **Order slip:** the code was committed before spec v8; the spec follows in the next commit.
+- **Tests:** 596/596, `tsc` clean, build green. Not done: the smoke test (the `npm ci` lock from run 165) and a screenshot of the flash. **Next:** write-checks for v8 (new criterion 12 and the new "in front"), then a full verify round.
