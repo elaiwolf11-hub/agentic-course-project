@@ -2,6 +2,7 @@
  * Spec 006: the Ninja's side of the fight, one fixed step at a time: its spawns, Insert and Home, its plan and
  * body, and its shurikens. Combat owns it, gives it the camera view and applies what it does to the Character.
  */
+import { KNOCK_LIFT } from "./enemies/knock";
 import type { Target, Vec3 } from "./attacks";
 import { assassinationPush, NinjaActor, type NinjaStateLabel } from "./enemies/ninjaActor";
 import type { HookLine } from "./enemies/ninjaBody";
@@ -132,8 +133,8 @@ export class NinjaFight {
   }
 
   /** Spec 007a: the knock-away pushes the Ninja `distance` m along `direction` (flat unit vector); no Ninja, no-op. */
-  knock(direction: Vec2, distance: number): void {
-    this.actor?.knock(direction, distance);
+  knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
+    this.actor?.knock(direction, distance, lift);
   }
 
   /** Spec 007a-2: a Spirit Warrior blow stuns the Ninja for `seconds`; no Ninja, no-op. */

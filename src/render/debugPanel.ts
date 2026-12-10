@@ -4,10 +4,11 @@ import type { CharacterState } from "../sim/simulation";
 const UPDATE_INTERVAL_MS = 50; // 20 updates per second; the spec asks for at least 10
 const TOGGLE_KEY = "F3";
 
-function formatReadout(state: CharacterState, cameraYaw: number, extraLines: readonly string[]): string {
+export function formatReadout(state: CharacterState, cameraYaw: number, extraLines: readonly string[]): string {
   const r = debugReadout(state, cameraYaw);
   return [
     `speed: ${r.speedBodyLengths.toFixed(2)} body lengths/s`,
+    `speed 3D: ${r.speed3dBodyLengths.toFixed(2)} body lengths/s`,
     `feet height: ${Math.max(0, r.feetHeightBodyLengths).toFixed(2)} body lengths`,
     `on ground: ${r.grounded ? "yes" : "no"}`,
     `dash charges: ${r.dashCharges}`,

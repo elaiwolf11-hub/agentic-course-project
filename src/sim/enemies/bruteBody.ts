@@ -188,13 +188,13 @@ export class BruteBody {
   }
 
   /** Spec 007a: the knock-away pushes it along `direction` (flat) for `distance` m; a leap, step-off or pin drop ends. */
-  knock(direction: Vec2, distance: number): void {
+  knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
     this.knockNow = startKnock(direction, distance);
     this.leapFlight = null;
     this.steppingOff = false;
     this.droppingFromPin = false;
     this.blockedNow = false;
-    this.verticalSpeed = KNOCK_LIFT;
+    this.verticalSpeed = lift; // spec 007d: a body hit sets its own upward start
     this.jumped = false; // not its own jump: coming down from a push is no landing (no shockwave)
   }
 

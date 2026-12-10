@@ -4,6 +4,8 @@ import type { CharacterState } from "./simulation";
 /** The numbers the F3 debug panel shows, taken straight from the simulation state. */
 export interface DebugReadout {
   readonly speedBodyLengths: number;
+  /** Spec 007d v4 ruling D9b: the full speed in 3D, shown on its own line under the ground speed. */
+  readonly speed3dBodyLengths: number;
   readonly feetHeightBodyLengths: number;
   readonly grounded: boolean;
   readonly dashCharges: number;
@@ -22,6 +24,7 @@ export function debugReadout(state: CharacterState, cameraYaw: number): DebugRea
   const { position, velocity } = state;
   return {
     speedBodyLengths: Math.hypot(velocity.x, velocity.z) / BODY_HEIGHT,
+    speed3dBodyLengths: Math.hypot(velocity.x, velocity.y, velocity.z) / BODY_HEIGHT,
     feetHeightBodyLengths: (position.y - BODY_HEIGHT / 2) / BODY_HEIGHT,
     grounded: state.grounded,
     dashCharges: state.dashCharges,

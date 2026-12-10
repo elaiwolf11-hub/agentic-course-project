@@ -1,59 +1,61 @@
 /**
- * Spec 007c v6 behaviour 5 and reading 14: the body hit during the feet beam, as plain logic. Spirit Warrior flying
- * head-first into an Enemy in front of it hits it once per press. Combat deals the damage, the throw and the stun.
+ * Spec 007c v6 behaviour 5, as changed by spec 007d v2: the body hit during the feet beam, as plain logic. Spirit
+ * Warrior's body touching an Enemy's body while flying toward it hits it once per press. The throw follows the line
+ * between the two bodies, like one ball striking another, and the damage and throw scale with the flight's speed.
+ * Combat deals the damage, the throw and the stun.
  */
-import { flatAwayFrom, type Target } from "./attacks";
 import { BODY_HEIGHT, CHARACTER_RADIUS } from "./config";
+import type { Target } from "./attacks";
+import { KNOCK_LIFT } from "./enemies/knock";
 import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
-import { BODY_HIT_DAMAGE, BODY_HIT_DISTANCE, BODY_HIT_REACH } from "./spiritConfig";
+import {
+  BODY_HIT_DAMAGE,
+  BODY_HIT_DISTANCE,
+  BODY_HIT_REACH,
+  BODY_HIT_REFERENCE_SPEED,
+  BODY_HIT_UP_THROW,
+} from "./spiritConfig";
 
 /** Below this length a direction counts as having no part on that axis. */
 const FLAT_EPSILON = 1e-6;
+/** Half the straight middle of Spirit Warrior's upright body (its capsule's segment). */
+const OWN_HALF_SEGMENT = BODY_HEIGHT / 2 - CHARACTER_RADIUS;
+/** Ruling D13: a stunned Enemy that moves less than this in a step (metres) counts as stopped. */
+const STOPPED_EPSILON = 1e-3;
 
-/** The range of t >= 0 where a + t * v stays within `half` of 0 on one axis (null when never). */
-function axisRange(a: number, v: number, half: number): [number, number] | null {
-  if (Math.abs(v) < FLAT_EPSILON) return Math.abs(a) <= half ? [0, Infinity] : null;
-  const t1 = (-half - a) / v;
-  const t2 = (half - a) / v;
-  return [Math.min(t1, t2), Math.max(t1, t2)];
+function distance(a: Vec3, b: Vec3): number {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-/** The range of t where the flat point q + t * v is within `radius` of 0 (null when never). */
-function flatRange(q: { x: number; z: number }, v: { x: number; z: number }, radius: number): [number, number] | null {
-  const a = v.x * v.x + v.z * v.z;
-  const c = q.x * q.x + q.z * q.z - radius * radius;
-  if (a < FLAT_EPSILON) return c <= 0 ? [0, Infinity] : null;
-  const b = 2 * (q.x * v.x + q.z * v.z);
-  const disc = b * b - 4 * a * c;
-  if (disc < 0) return null;
-  const root = Math.sqrt(disc);
-  return [(-b - root) / (2 * a), (-b + root) / (2 * a)];
+/** 007d reading 5: the shortest gap between the two upright bodies' surfaces (capsules), in metres. */
+function surfaceGap(position: Vec3, target: Target): number {
+  const flat = Math.hypot(target.position.x - position.x, target.position.z - position.z);
+  const targetHalfSegment = Math.max(0, target.halfHeight - target.radius);
+  const up = Math.max(0, Math.abs(target.position.y - position.y) - OWN_HALF_SEGMENT - targetHalfSegment);
+  return Math.hypot(flat, up) - CHARACTER_RADIUS - target.radius;
 }
 
-/**
- * v8 (the user's N3 A): Spirit Warrior's body, continued straight along `direction` (in 3D), would run into the
- * Enemy's body: the two upright bodies overlap for some stretch ahead, not just graze at one point.
- */
-function runsInto(position: Vec3, direction: Vec3, target: Target): boolean {
-  const q = { x: position.x - target.position.x, z: position.z - target.position.z };
-  const flat = flatRange(q, { x: direction.x, z: direction.z }, CHARACTER_RADIUS + target.radius);
-  const up = axisRange(position.y - target.position.y, direction.y, BODY_HEIGHT / 2 + target.halfHeight);
-  if (!flat || !up) return false;
-  return Math.min(flat[1], up[1]) > Math.max(flat[0], up[0], 0);
+/** 007d reading 1: the unit line from Spirit Warrior's body centre to the Enemy's (null when they coincide). */
+function lineBetween(position: Vec3, target: Target): Vec3 | null {
+  const d = { x: target.position.x - position.x, y: target.position.y - position.y, z: target.position.z - position.z };
+  const length = Math.hypot(d.x, d.y, d.z);
+  return length > FLAT_EPSILON ? { x: d.x / length, y: d.y / length, z: d.z / length } : null;
+}
+
+/** 007d reading 2: how square the hit is, the cosine between the flight and the line between the bodies (0 if away). */
+function squareness(direction: Vec3, line: Vec3): number {
+  return Math.max(0, direction.x * line.x + direction.y * line.y + direction.z * line.z);
 }
 
 /**
- * Whether Spirit Warrior (centre `position`, flying along the unit `direction`) meets `target` head-on: their bodies
- * are within the reach (W17) and the flight, heading toward it, would run into it (v8, replacing the 45 degrees).
+ * 007d behaviour 2: whether Spirit Warrior (centre `position`, flying along the unit `direction`) hits `target`: the
+ * bodies touch (their surfaces within the reach) and the flight heads toward it, even only glancingly.
  */
 export function meetsHeadOn(position: Vec3, direction: Vec3, target: Target): boolean {
-  const d = { x: target.position.x - position.x, y: target.position.y - position.y, z: target.position.z - position.z };
-  const flatGap = Math.hypot(d.x, d.z) - CHARACTER_RADIUS - target.radius;
-  const verticalGap = Math.abs(d.y) - BODY_HEIGHT / 2 - target.halfHeight;
-  if (flatGap > BODY_HIT_REACH || verticalGap > BODY_HIT_REACH) return false;
-  const toward = d.x * direction.x + d.y * direction.y + d.z * direction.z > 0;
-  return toward && runsInto(position, direction, target);
+  if (surfaceGap(position, target) > BODY_HIT_REACH) return false;
+  const line = lineBetween(position, target);
+  return line !== null && squareness(direction, line) > 0;
 }
 
 /** The Enemies met head-on this step that this press has not hit yet. */
@@ -61,11 +63,31 @@ export function bodyHitIds(position: Vec3, direction: Vec3, targets: readonly Ta
   return targets.filter((t) => !hit.has(t.id) && meetsHeadOn(position, direction, t)).map((t) => t.id);
 }
 
-/** Reading 14: the throw goes along the flight's direction on the ground; straight up or down, away from the body. */
-export function bodyHitThrow(position: Vec3, direction: Vec3, target: Target): Vec2 {
-  const flat = Math.hypot(direction.x, direction.z);
-  if (flat > FLAT_EPSILON) return { x: direction.x / flat, z: direction.z / flat };
-  return flatAwayFrom(position, target.position, { x: 0, z: -1 });
+/** Where a body hit throws the Enemy: a flat heading, how far it slides to a stop, and its upward start (m/s). */
+export interface BodyHitThrow {
+  readonly away: Vec2;
+  readonly distance: number;
+  readonly lift: number;
+}
+
+/**
+ * 007d behaviour 1 and readings 1-4, 7: the throw along the line between the bodies, scaled by how square the hit is
+ * and by the flight's `speed`. The flat part of the line sets the heading and the slide; its upward part adds to the
+ * usual hop, and a downward part takes the hop away (driven into the ground).
+ */
+export function bodyHitThrow(position: Vec3, direction: Vec3, target: Target, speed: number): BodyHitThrow {
+  const line = lineBetween(position, target) ?? direction;
+  const strength = squareness(direction, line) * (speed / BODY_HIT_REFERENCE_SPEED);
+  const flat = Math.hypot(line.x, line.z);
+  const away = flat > FLAT_EPSILON ? { x: line.x / flat, z: line.z / flat } : { x: 0, z: 0 };
+  const distance = flat > FLAT_EPSILON ? BODY_HIT_DISTANCE * strength * flat : 0;
+  const lift = Math.max(0, KNOCK_LIFT + line.y * strength * BODY_HIT_UP_THROW);
+  return { away, distance, lift };
+}
+
+/** 007d reading 8: the damage at this flight `speed`, scaled from the reference, whole HP, at least 1. */
+export function bodyHitDamage(speed: number): number {
+  return Math.max(1, Math.round(BODY_HIT_DAMAGE * (speed / BODY_HIT_REFERENCE_SPEED)));
 }
 
 function midpoint(a: Vec3, b: Vec3): Vec3 {
@@ -78,6 +100,8 @@ export interface BodyHitBlow {
   readonly damage: number;
   readonly away: Vec2;
   readonly distance: number;
+  /** 007d: the Enemy's upward start (m/s) for this throw. */
+  readonly lift: number;
   /** v8 (N2 C): where the two bodies met, halfway between their centres, for the flash. */
   readonly at: Vec3;
 }
@@ -86,28 +110,37 @@ export interface BodyHitBlow {
 export class BodyHits {
   private hitThisPress: ReadonlySet<number> = new Set();
   private stunOnLanding: ReadonlySet<number> = new Set();
+  /** Ruling D13: each body-hit-stunned Enemy's position at the last look, to see whether it still moves. */
+  private settling: ReadonlyMap<number, Vec3> = new Map();
 
-  /** The blows for every Enemy met head-on this step that this press has not hit yet. */
-  hit(position: Vec3, direction: Vec3, targets: readonly Target[]): BodyHitBlow[] {
+  /** The blows for every Enemy met head-on this step that this press has not hit yet, at the flight's `speed`. */
+  hit(position: Vec3, direction: Vec3, speed: number, targets: readonly Target[]): BodyHitBlow[] {
     const ids = bodyHitIds(position, direction, targets, this.hitThisPress);
     this.hitThisPress = new Set([...this.hitThisPress, ...ids]);
     this.stunOnLanding = new Set([...this.stunOnLanding, ...ids]);
     return targets
       .filter((t) => ids.includes(t.id))
-      .map((t) => ({
-        id: t.id,
-        damage: BODY_HIT_DAMAGE,
-        away: bodyHitThrow(position, direction, t),
-        distance: BODY_HIT_DISTANCE,
-        at: midpoint(position, t.position),
-      }));
+      .map((t) => ({ id: t.id, damage: bodyHitDamage(speed), ...bodyHitThrow(position, direction, t, speed), at: midpoint(position, t.position) }));
   }
 
   /** The Enemies that have landed from a body-hit throw since the last call: stun them now. */
-  landed(isKnocked: (id: number) => boolean): number[] {
+  landed(isKnocked: (id: number) => boolean, targets: readonly Target[]): number[] {
     const landed = [...this.stunOnLanding].filter((id) => !isKnocked(id));
     this.stunOnLanding = new Set([...this.stunOnLanding].filter((id) => !landed.includes(id)));
+    const settling = targets.filter((t) => landed.includes(t.id)).map((t): [number, Vec3] => [t.id, t.position]);
+    this.settling = new Map([...this.settling, ...settling]);
     return landed;
+  }
+
+  /**
+   * Spec 007d ruling D13 (verify 1, C7-STUN): the stun counts from where the Enemy really stops. The Enemies stunned
+   * by a body hit that moved since the last call (Spirit Warrior, still flying, shoves one): restart their stun.
+   */
+  stillMoving(targets: readonly Target[], isStunned: (id: number) => boolean): number[] {
+    const stunned = targets.filter((t) => this.settling.has(t.id) && isStunned(t.id));
+    const moving = stunned.filter((t) => distance(t.position, this.settling.get(t.id)!) > STOPPED_EPSILON).map((t) => t.id);
+    this.settling = new Map(stunned.map((t): [number, Vec3] => [t.id, t.position]));
+    return moving;
   }
 
   /** The beam stopped: a new press can hit every Enemy again. */
@@ -118,5 +151,6 @@ export class BodyHits {
   reset(): void {
     this.hitThisPress = new Set();
     this.stunOnLanding = new Set();
+    this.settling = new Map();
   }
 }

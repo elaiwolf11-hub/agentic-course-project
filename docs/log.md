@@ -1377,3 +1377,94 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## 007c: evidence and PR (2026-12-10)
 - **Decision:** the user skipped the final short re-check ("Why retest we already retested its time for PR?"). Re-check 4 had 0 FAIL, and their ruling (spec v12) closed its one INCOMPLETE line; `src/` is unchanged since round 3, so a re-check would only restate the ruling. Then the user's OK: "Yes, push and PR".
 - **Evidence:** the full round 3 report and the round 4 short re-check are copied into `docs/evidence/` (007c-feet-blast-walk-3.md and -4.md). Round 3's two FAILs are closed by the round 4 report and the v11/v12 rulings.
+
+## Run 177: spec 007d v1, the body hit follows its angle (2026-12-10)
+- **Goal:** the next update the user asked for after 007c ("merged, start the next update spec"). It covers the play-test notes in 007c v10: an impact that follows the angle of the hit as a physics-based attack, and a flying pose while the feet beam fires. It also covers verify 3 ruling R4: the hit lands when the bodies touch.
+- **Prompt / spec:** the write-spec skill; 007c's "Out of scope" next-update lines.
+- **Produced:** `docs/specs/007d-body-hit-physics.md` v1 has 3 behaviours, 9 criteria and 5 Tuning numbers. The throw runs along the line between the two bodies, like one ball striking another. A glancing hit throws less far. A hit flying up throws the Enemy up, and a hit flying down drives it into the ground. The figure lies along the flight. The spec is also listed in `feature_list.json`.
+- **Next:** the user's spec OK on a question page. It asks what "physics-based" means, the damage, Spirit Warrior after the hit, and the pose.
+
+## Spec 007d v2: damage by speed, the user's addition (2026-12-10)
+- **Input:** the user saw a Gemini picture of the plan (built from the builder's prompt) and said "I like this". They then added: "it would be cool if the damage scaled based on your speed".
+- **Change:** today the feet beam always pushes at 20 m/s, so there is no speed to scale by. v2 makes the push build speed while held, from 10 to 30 m/s over about 1.5 s. The body hit's damage and its throw both scale with **Spirit Warrior**'s speed at the hit: 25 HP and 14 m at 20 m/s, as in 007c. This adds criterion 6, readings 7-8 and 4 Tuning numbers. The v1 page (S2, damage by angle) is replaced by a new page.
+- **Next:** the user's OK on the new page.
+- **Spec OK (2026-12-10):** the user approved v2 on the v2 page: "V1. A", "OK2. Yes". Next: tester write-checks, and the build while they run.
+
+## Build 007d step 1: throw by angle and speed, the push speed-up, the touch rule (2026-12-10)
+- **Goal:** behaviours 1 and 2 of spec 007d v2, test-first, while the tester writes its checks.
+- **Produced:** `bodyHit.ts` now lands the hit when the two bodies' surfaces are within reach and the flight heads toward the Enemy. The throw runs along the line between the bodies, scaled by how square the hit is and by **Spirit Warrior**'s speed. Its upward part adds to the hop; a downward part removes it. The damage is 25 HP at 20 m/s, scaled by speed and rounded, at least 1. `beamSpeed` builds the push from 10 to 30 m/s over 1.5 s held. The knock chain (Brute and Ninja) takes the hit's upward start. One builder Tuning value is new: `BODY_HIT_UP_THROW` = 12 m/s. New tests: 17 in `tests/body-hit.test.ts`.
+- **Old tests changed by the spec, not to make them pass:** 007c's fixed 20 m/s push, 25 HP and 14 m no longer hold. The level-flight test now checks that the climb keeps its share of a growing speed. The 4 m "more than a finisher" tests became a short hop (less than 25 HP) plus a new long run-up test (more than 25 HP, more than 12 m). The free-Brute test compares free against held on the long run-up. The path-rule tests in `body-hit.test.ts` became touch-rule tests.
+- **Found:** aiming the push at a point on the Enemy below the chest tilts the last stretch of flight down, which makes the hit less square and the throw shorter. The long run-up test aims at the Brute's middle.
+- **Result:** `npx vitest run`: 609/609 pass. `npx tsc --noEmit`: clean.
+
+## Build 007d step 2: the flying pose, then the self-check (2026-12-10)
+- **Goal:** behaviour 3 of spec 007d v2: while the feet beam fires, the figure lies along the flight, and it turns upright again within about 0.15 s after the beam stops.
+- **Produced:** `src/render/flightPose.ts` gives the tilt from the flight direction (0 straight up, level lies flat, straight down is head first) and turns toward it at a rate that covers even a half turn in 0.15 s (Tuning). The feet beam event now carries the flight direction. `main.ts` leans the figure forward along its heading by that tilt. It is the figure's tilt only: the body, hits and the camera are unchanged (reading 6). New tests: 4 in `tests/flight-pose.test.ts`.
+- **Check:** headless screenshots with faked pointer lock and no sound: `docs/evidence/007d-builder-pose-level.png` (lying along a level flight, feet at the beam), `007d-builder-pose-up45.png` (tilted up on a 45 degree aim), `007d-builder-pose-upright-after.png` (upright 0.25 s after letting go).
+- **Self-check:** `init.ps1`: install, 613/613 tests, build and smoke test all pass. `npx tsc --noEmit` is clean.
+- **Next:** the tester's write-checks (the hub starts them), then the wording file, then a verify round.
+
+## Build 007d step 3: guard tests that can fail again, and a check with the game's camera (2026-12-10)
+- **Why:** a review of step 1 found that three 007c guard tests still compared HP with 25 and 50. A short hop now takes about 13 HP, so those comparisons could no longer fail. It also asked whether criteria 1 and 6 hold with the game's own camera, not only with an aim set by hand.
+- **Changed:** the guard tests now count body hits. One press gives exactly one hit, a late meeting gives none, and a pass-by with the body beyond reach (1.6 m to the side) gives none. 007c's "touched from the side takes no body hit" is replaced by 007d behaviour 2 and criterion 2: a side touch just ahead is a glancing hit, which throws the Brute to the other side and short. This is a spec change, not a fix to make a test pass. New test: a new press starts the push again from 10 m/s. Every way the beam ends (letting go, ki running out, the clash) passes through the same reset.
+- **Probe, game camera (not committed):** a long run-up of about 1 s at a Brute 18 m ahead, at the start pitch or level, from the ground or 1 m up. Result: 29-30 HP and a 14.4-15.2 m throw. Aiming down at it (pitch -0.1) gives a short throw, as criterion 4 expects.
+- **For the wording page:** criterion 5 still says "HP drops by 25", from v1. Reading 8 (v2) scales the damage by speed.
+- **Result:** 615/615 tests, `tsc` clean.
+
+## 007d: new builder session, self-check at the branch tip (2026-12-10)
+- **Why:** the previous builder session grew too long. The user agreed to hand 007d to a fresh builder session, which starts from the handoff note.
+- **Check:** `init.ps1` at `eb4007b`: install, 615/615 tests (69 files), build and smoke test all pass.
+- **Next:** the 007d write-checks tester is still running. Its wording questions, plus criterion 5's leftover "HP drops by 25" (v2 scales damage by speed), go on one question page.
+
+## Run 178: 007d write-checks by the blind tester (2026-12-10)
+- **Goal:** the tester writes its hidden checks for spec 007d v2 (commit c2fbb30), started by the hub from the builder's request.
+- **Produced:** status PENDING (waits on the build). 60 judged check lines (46 for criteria 1-10 and the old checks, 6 clash lines kept from 007c, 8 error lines), plus INFO lines. A dry run on the base build ran every browser part with no page errors. One 007c clash line already fails on the base build; a FAIL of it in verify is not caused by 007d.
+- **Wording:** 13 spec lines that read two ways (D1-D13). D1 is criterion 5's leftover "HP drops by 25", which the builder also flagged. The builder's picks match the build: D1 B, D2 A, D3 A, D4 A, D5 A, D6 A, D7 B, D8 A, D9 B, D10 A, D11 B, D12 A, D13 A.
+- **Next:** the user rules on one question page. The rulings go into the spec as v3; then a full verify round.
+
+## Spec 007d v3: the user's wording rulings, and the F3 speed line (2026-12-10)
+- **Input:** the user's answers on the 007d wording page, forwarded word for word by the hub: D1-D8 and D10-D13 as the builder picked, D9 A. Notes: D7 "the opponent gets hit by the blast"; D8 "Next update is a camera update save it for there"; D9 "I assume you mean that you want F3 to display current speed instead ground speed"; D13, a question: the throw already keeps the **Enemy** from moving or attacking, so is it the same as a stun?
+- **Change:** spec v3 adds "Wording rulings" (D1-D13). Criterion 5 now follows the speed. A straight-down dive in play moves to the camera update. The F3 `speed:` line now shows the speed in 3D (`debugReadout.ts`). New test: a standing jump's climb shows on the line, which the old flat speed could not show. 616/616 tests, `tsc` clean.
+- **Checked for D13:** a knocked **Brute** only runs its knocked step, a knocked **Ninja** cannot act, and the stun waits until the knock ends. So the user is right. A short notes page confirms D7 and D13.
+- **Next:** the user's answer on the notes page, then a full verify round (`src/` changed with D9).
+- **Follow-up (2026-12-10):** the user confirmed D7 ("D7 you read correctly"). On D9 they asked whether ground speed and 3D speed should be two separate lines, which would help earlier features' checks that read `speed:` as ground speed. D9 is reopened on its own page (two lines, or one 3D line as built in 9302bbc). Nothing more is built until the answer. D13 waits on the notes page.
+- **D9b (2026-12-10):** the user: "For D9b: make it 2 different lines". The F3 `speed:` line is the ground speed again, and a new `speed 3D:` line under it shows the full speed. The D9 test from 9302bbc was changed by this ruling, not to make it pass: it now checks that a standing jump's climb shows only on `speed 3D:`. A new test checks that the line sits right under `speed:`. Spec v4 records D9b and the D7 confirmation; criterion 6 reads `speed 3D:`. 617/617 tests, `tsc` clean. D13 still waits on the notes page.
+- **D13 (2026-12-10):** on the notes page the user agreed with the builder's answer ("I agree with him on D13"): the throw keeps the **Enemy** from moving or attacking, and the stun starts where it stops. Spec v5 records it; no behaviour changes. All 007d wording items are now ruled. Next: a full verify round on spec v5 (`src/` changed with D9b).
+- **D13 quote corrected (2026-12-10):** the hub had glossed "I agree with him on D13" as agreeing with the builder. The user clarified: "I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard". The meaning is the same (the throw and the stun both keep the **Enemy** from moving), so the D13 ruling stands. Only the quote in spec v5 changes.
+
+## Run 179: 007d verify 1 by the blind tester (2026-12-10)
+- **Goal:** a full verify round on spec v5, commit 59c7d47 (started by the hub from `tester-requests/007d-body-hit-physics-verify.md`).
+- **Produced:** FAIL. 1 FAIL, 10 INCOMPLETE, old checks 114 PASS / 0 FAIL. Most own checks pass: the square throw (29 HP, 14.5-15.4 m), the glancing throws, up and down, the high hit, damage and throw by speed, `speed 3D:` climbing to 30, one hit per press, the head toward the aim.
+- **FAIL C7-STUN:** in 3 of 23 hits, a Brute thrown far was not stunned 100 ms after it stopped. It stopped 833 ms after the hit, while the base build stopped at 383 ms.
+- **INCOMPLETE:** C7-BESIDE (13 HP while flying away: a body hit, or beam damage?), C7-NEAR-PASS (D2 reads it as PASS), C7-ONCE-NINJA (the scene was missed), C4-STRAIGHT-DOWN (D8), CL2 (fails the same way on the base build), C8 and C9 pose (the pixel measure and the look disagree), G4 (earlier test names rewritten for 007d).
+- **User play-test notes on 59c7d47:** "The walking animation is played when flying instead of the superman type animation I expected"; "My character was flying and playing the walking animation really fast mid flight".
+- **Next:** find the cause of C7-STUN and fix it (a clear criterion 7 / D13 line); check C7-BESIDE; one question page for the walk cycle and the INCOMPLETE lines.
+- **C7-STUN fix (2026-12-10, 81835f6):** the cause, found with a unit probe: Spirit Warrior, still holding the beam after the hit (D11), caught up with the stopped Brute and shoved it about 0.14 m at a time after its stun had begun. The stun ran out about 0.1 s before the Brute really stopped, which matches the tester's 833 ms. Fix: a body-hit-stunned Enemy that still moves has its stun restarted, so the stun counts from where it really stops (D13). The new test fails without the fix and passes with it. 618/618 tests, `tsc` clean.
+- **C7-BESIDE cause (2026-12-10):** the Brute is taller, so a flight that is flat-sideways but tilted slightly up still points a little at its centre (squareness about 0.035): a body hit at full speed damage (13 HP) with a 0.23 m throw. This reads two ways, so it goes on the question page.
+- **Walk cycle in flight (2026-12-10):** `combatView.poseCharacter` drives the walk swing from the speed, so at 30 m/s in flight the legs swing very fast. The flying pose only tilts the body. Criterion 8 covers this pose, so it belongs in 007d. It is a visible choice, so it waits for the user.
+- **Question page `2026-12-10-007d-verify1`:** L1 (superman pose in 007d, picked), C7b (a near-sideways graze is no body hit, picked), INC (five INCOMPLETE lines that the rulings settle: Pass), POSE (Pass by the look, re-checked next round). Waits on the user.
+- **Verify 1 rulings (2026-12-10):** the user answered the verify 1 page: "L1. A: fix in 007d ... he holds a superman pose", "C7b. A: Pass; a slight graze is still a body hit, as now", "INC. A: all five Pass", "POSE. A: Pass by the look; the next full round re-checks the pose". Spec v6 records them (5ce4ef3). The builder had picked B on C7b; the user kept the graze as a hit, so nothing changes there.
+- **Superman pose (2026-12-10, 9dceec9):** while the feet beam flies **Spirit Warrior**, the figure holds `poseSuperman` (legs straight, both arms past the head) and the walk phase stops. The new test failed first, then passed. A headless screenshot (Playwright with a fake pointer lock, own port 4187, stopped after) shows the legs straight and still across two frames. 619/619 tests, `tsc` clean.
+
+## Run 180: 007d verify 2 by the blind tester (2026-12-10)
+- **Goal:** a full verify round on spec v6, commit 4d16a1c (started by the hub from `tester-requests/007d-body-hit-physics-verify.md`).
+- **Produced:** PASS-PENDING-RULINGS. 0 FAIL, 5 INCOMPLETE, old checks 114 PASS / 0 FAIL. C7-STUN passes now (23 hits, all stunned from where they stopped). The level and steep pose frames now measure as lying, and C8-UPRIGHT-AGAIN passes.
+- **INCOMPLETE:**
+  - C6-SHORT-LONG-BRUTE: the short-hop scene was not met.
+  - C6-SHORT-LONG-NINJA: the parallel run passed; in the alone run the long throw moved 0.79 m, likely into a solid.
+  - C7-ONCE-NINJA: a 4 HP drop after the body hit, the size of a beam tick; a body hit takes at least 13 HP.
+  - CL2-ENEMY-FIRST-BRUTE: the alone run did not meet the scene; the parallel run showed the 007c pattern.
+  - C8-SUPERMAN arms: from behind, the camera cannot show whether the arms reach past the head. The legs pass.
+- **User play-test note on 4d16a1c:** "The pose is fine I played with it and it feels good".
+- **Next:** one question page on the 5 INCOMPLETE lines.
+- **Verify 2 rulings (2026-12-10):** the user answered the verify 2 page: "ARMS. A: Pass; the arms reach past the head, and the pose is fine." and "INC2. A: all four Pass". Spec v7 records them (e7d1c2a) with the user's play-test notes on 4d16a1c (no change). No file under `src/` changed since 4d16a1c, so a short re-check of the ruled checks sets the final status.
+
+## Run 181: 007d short re-check by the blind tester (2026-12-10)
+- **Goal:** a short re-check on spec v7, commit 981604a, of the checks behind verify 2's five INCOMPLETE lines (from `tester-requests/007d-body-hit-physics-recheck.md`, started by the hub). No file under `src/` had changed since the full verify 2 on 4d16a1c.
+- **Produced:** PASS, with 0 FAIL and 0 INCOMPLETE in scope, plus install, 619/619 tests, build and smoke.
+  - The scenes the tester could not set up last round were met this time (C6-SHORT-LONG-BRUTE, CL2-ENEMY-FIRST-BRUTE).
+  - C7-ONCE-NINJA and C8-SUPERMAN pass by the v7 rulings.
+  - C8-TILT-STEEP was flaky on its first frame and passed when re-run alone.
+- **Accepted:** 007d's tester status is PASS. The full round (report 2) and this re-check (report 3) are copied into `docs/evidence/`.
+- **Next:** the PR, after the user's OK to push.
+- **PR (2026-12-10):** with the user's OK in chat ("Yes, push and open PR"), the branch was pushed and PR #15 opened to `main`, with the pr-evidence body. Not merged: the user merges.

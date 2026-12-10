@@ -215,10 +215,10 @@ export class NinjaBody {
   }
 
   /** Spec 007a: pushed `distance` m along `direction` (flat); a wall-run, hook pull, lunge or perch ends at once. */
-  knock(direction: Vec2, distance: number): void {
+  knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
     this.knockNow = startKnock(direction, distance);
     this.endOwnMove();
-    this.verticalSpeed = KNOCK_LIFT;
+    this.verticalSpeed = lift; // spec 007d: a body hit sets its own upward start
     this.stunLeft = 0;
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, DASH_CHARGES, DASH_REFILL_TIME, FIXED_DT, RUN_SPEED_BODY_LENGTHS, STAGE_HALF_SIZE } from "../src/sim/config";
 import { debugReadout } from "../src/sim/debugReadout";
+import { formatReadout } from "../src/render/debugPanel";
 import { input, makeSim, run, YAW_PLUS_X } from "./helpers";
 
 describe("debug panel readout (spec 001 checks 11 and 13)", () => {
@@ -37,6 +38,26 @@ describe("debug panel readout (spec 001 checks 11 and 13)", () => {
     const landed = debugReadout(sim.state, 0);
     expect(landed.feetHeightBodyLengths).toBeCloseTo(0, 1);
     expect(landed.grounded).toBe(true);
+  });
+
+  it("keeps speed on the ground and adds the 3D speed, so a standing jump's climb shows only in 3D (spec 007d v4, ruling D9b)", async () => {
+    const sim = await makeSim();
+    run(sim, 0.2, input());
+    sim.step(input({ jump: true }), FIXED_DT);
+    run(sim, 0.05, input());
+    const { x, y, z } = sim.state.velocity;
+    expect(Math.hypot(x, z)).toBeLessThan(0.01);
+    expect(y).toBeGreaterThan(1);
+    const r = debugReadout(sim.state, 0);
+    expect(r.speedBodyLengths).toBeCloseTo(Math.hypot(x, z) / BODY_HEIGHT, 6);
+    expect(r.speed3dBodyLengths).toBeCloseTo(Math.hypot(x, y, z) / BODY_HEIGHT, 6);
+  });
+
+  it("lists the speed 3D line right under the speed line (spec 007d v4, ruling D9b)", async () => {
+    const sim = await makeSim();
+    const lines = formatReadout(sim.state, 0, []).split("\n");
+    expect(lines[0]).toMatch(/^speed: [\d.]+ body lengths\/s$/);
+    expect(lines[1]).toMatch(/^speed 3D: [\d.]+ body lengths\/s$/);
   });
 
   it("shows one dash charge fewer after a dash, then refills", async () => {

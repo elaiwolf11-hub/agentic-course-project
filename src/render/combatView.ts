@@ -11,7 +11,7 @@ import { CombatEffects } from "./combatEffects";
 import { HealthHud, type HealthHudElements } from "./healthHud";
 import { NinjaFigure } from "./ninjaFigure";
 import { ShurikenMeshes } from "./shurikenMeshes";
-import { posePressed, posePunch, posePunchLeft, posePush, poseWalk, PRESSED_SQUASH, type Stickman } from "./stickman";
+import { posePressed, posePunch, posePunchLeft, posePush, poseSuperman, poseWalk, PRESSED_SQUASH, type Stickman } from "./stickman";
 
 /** After an attack the Character turns to where the camera looks for this long, in seconds. */
 const FACE_AIM_SECONDS = 0.4;
@@ -92,11 +92,12 @@ export class CombatView {
     speed: number,
     pinned: boolean,
     previousNinja: Vec3 | null = null,
+    flying = false,
   ): THREE.Vector3 {
     this.faceAimLeft = Math.max(0, this.faceAimLeft - dt);
     this.punchShowLeft = Math.max(0, this.punchShowLeft - dt);
     this.pushShowLeft = Math.max(0, this.pushShowLeft - dt);
-    this.poseCharacter(speed, dt, pinned);
+    this.poseCharacter(speed, dt, pinned, flying);
     this.hud.render(combat.health.hp, combat.health.maxHp, combat.recentDamage);
     this.el.runOver.hidden = !combat.runOver;
     this.el.spawnPaused.hidden = !combat.spawnPaused;
@@ -110,10 +111,12 @@ export class CombatView {
     return this.effects.update(dt);
   }
 
-  private poseCharacter(speed: number, dt: number, pinned: boolean): void {
-    this.walkPhase += speed * dt * WALK_PHASE_PER_METRE;
+  /** `flying`: the feet beam flies Spirit Warrior (spec 007d v6, ruling L1: the superman pose, no walking steps). */
+  private poseCharacter(speed: number, dt: number, pinned: boolean, flying: boolean): void {
+    if (!flying) this.walkPhase += speed * dt * WALK_PHASE_PER_METRE;
     poseWalk(this.character, this.walkPhase, Math.min(1, speed / RUN_SPEED));
     if (pinned) posePressed(this.character, BODY_HEIGHT);
+    else if (flying) poseSuperman(this.character);
     else if (this.pushShowLeft > 0) posePush(this.character);
     else if (this.punchShowLeft > 0 && this.leftArmPunch) posePunchLeft(this.character, 1);
     else if (this.punchShowLeft > 0) posePunch(this.character, 1);

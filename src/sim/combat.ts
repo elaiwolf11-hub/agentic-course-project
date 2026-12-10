@@ -2,6 +2,7 @@
  * Spec 004: the fight, one fixed step at a time. Runs after Simulation.step and holds everything about
  * combat: the Character's attacks and health, the Brute, its spawns, Del and End, and Run over.
  */
+import { KNOCK_LIFT } from "./enemies/knock";
 import {
   launchSlash,
   punchTargets,
@@ -44,14 +45,13 @@ import {
   BODY_HIT_STUN,
   FEET_BEAM_DAMAGE,
   FEET_BEAM_LENGTH,
-  FEET_BEAM_SPEED,
   KI_BLAST_DAMAGE,
   KI_STILL_SPEED,
   LAST_BLOW_PUSH_DISTANCE,
   STUN_TIME,
   WAVE_DAMAGE,
 } from "./spiritConfig";
-import { beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits, towardAimPoint } from "./feetBeam";
+import { beamSpeed, beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits, towardAimPoint } from "./feetBeam";
 import { BodyHits } from "./bodyHit";
 import { BODY_HEIGHT } from "./config";
 
@@ -153,6 +153,8 @@ export class Combat {
   /** Spec 007c v3: the feet beam fires, the seconds until each touched Enemy's next hit, and the throws seen so far. */
   private beamOn = false;
   private beamTimers: ReadonlyMap<number, number> = new Map();
+  /** Spec 007d v2: seconds this press of the feet beam has been held, for its speed. */
+  private beamHeld = 0;
   private readonly bodyHits = new BodyHits();
   private beamBroken = false;
   private throwsSeen = 0;
@@ -425,7 +427,9 @@ export class Combat {
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    for (const id of this.bodyHits.landed((id) => this.isKnocked(id))) this.stunTarget(id, BODY_HIT_STUN);
+    const targets = this.targets();
+    for (const id of this.bodyHits.stillMoving(targets, (id) => this.isStunned(id))) this.stunTarget(id, BODY_HIT_STUN);
+    for (const id of this.bodyHits.landed((id) => this.isKnocked(id), targets)) this.stunTarget(id, BODY_HIT_STUN);
     const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
     // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
     if (this.kiNow.ki <= 0) this.beamOn = false;
@@ -458,6 +462,7 @@ export class Combat {
     this.beamOn = nextBeamOn(this.beamOn, { pressed, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown });
     if (!this.beamOn) {
       this.beamTimers = new Map();
+      this.beamHeld = 0;
       this.bodyHits.endPress(); // spec 007c v6 reading 14: one body hit per Enemy per press
     }
     return this.beamOn;
@@ -496,21 +501,23 @@ export class Combat {
     // W10 and D1: an Enemy nearer the camera than Spirit Warrior's chest does not take the push's aim.
     const lifted = feetBeamDirection(this.slashDirection(this.launchPoint(), aim, true), grounded, cameraForward(yaw));
     const direction = pressedAgainstWall(lifted, grounded, (heading, max) => this.sim.freeDistance(position, heading, max));
-    this.sim.thrust({ x: direction.x * FEET_BEAM_SPEED, y: direction.y * FEET_BEAM_SPEED, z: direction.z * FEET_BEAM_SPEED });
+    const speed = beamSpeed(this.beamHeld);
+    this.beamHeld += dt;
+    this.sim.thrust({ x: direction.x * speed, y: direction.y * speed, z: direction.z * speed });
     const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
     const back = { x: -direction.x, y: -direction.y, z: -direction.z };
     const length = this.sim.freeDistance(feet, back, FEET_BEAM_LENGTH);
     const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
     this.beamTimers = timers;
     for (const id of hits) this.hitTarget(id, FEET_BEAM_DAMAGE);
-    const blows = this.bodyHits.hit(position, direction, this.targets());
+    const blows = this.bodyHits.hit(position, direction, speed, this.targets());
     for (const blow of blows) {
       this.hitTarget(blow.id, blow.damage);
-      this.knockTarget(blow.id, blow.away, blow.distance);
+      this.knockTarget(blow.id, blow.away, blow.distance, blow.lift);
     }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
     const shown = blows.length > 0 ? { bodyHitAt: blows[0].at } : {};
-    return { feetBeam: { from: feet, to, hits: hits.length }, ...shown };
+    return { feetBeam: { from: feet, to, hits: hits.length, direction }, ...shown };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
@@ -557,14 +564,20 @@ export class Combat {
     return strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true };
   }
 
-  private knockTarget(id: number, direction: Vec2, distance: number): void {
-    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.knock(direction, distance);
-    if (id === NINJA_TARGET_ID) this.ninjaFight?.knock(direction, distance);
+  private knockTarget(id: number, direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
+    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.knock(direction, distance, lift);
+    if (id === NINJA_TARGET_ID) this.ninjaFight?.knock(direction, distance, lift);
   }
 
   private isKnocked(id: number): boolean {
     if (id === BRUTE_TARGET_ID) return this.actor?.knocked === true;
     if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.knocked === true;
+    return false;
+  }
+
+  private isStunned(id: number): boolean {
+    if (id === BRUTE_TARGET_ID) return this.actor?.stunned === true;
+    if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.stunned === true;
     return false;
   }
 

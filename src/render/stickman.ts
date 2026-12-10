@@ -98,6 +98,21 @@ export function poseWalk(figure: Stickman, phase: number, amount: number): void 
   figure.rightArm.rotation.x = swing;
 }
 
+/** Arms pointing straight up past the head (radians forward from hanging down). */
+const ARMS_PAST_HEAD = Math.PI;
+
+/**
+ * Spec 007d v6, ruling L1: the superman pose while the feet beam flies Spirit Warrior. Legs straight and together, both
+ * arms stretched past the head; no walking swing. The figure's tilt along the flight is set apart (render/flightPose).
+ */
+export function poseSuperman(figure: Stickman): void {
+  figure.group.scale.set(1, 1, 1);
+  figure.leftLeg.rotation.x = 0;
+  figure.rightLeg.rotation.x = 0;
+  figure.leftArm.rotation.set(ARMS_PAST_HEAD, 0, 0);
+  figure.rightArm.rotation.set(ARMS_PAST_HEAD, 0, 0);
+}
+
 /** Right arm thrust forward, 0 (down) to 1 (straight ahead). */
 export function posePunch(figure: Stickman, amount: number): void {
   figure.rightArm.rotation.x = (Math.PI / 2) * amount;

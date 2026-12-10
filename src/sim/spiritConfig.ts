@@ -72,8 +72,11 @@ export const WAVE_SHOW_TIME = 0.4;
  * Spec 007c v3: the feet beam (Ctrl + Space, held). All Tuning.
  */
 
-/** Speed of the push along the aim, in m/s. */
-export const FEET_BEAM_SPEED = 20;
+/** Spec 007d v2 (V1 A): the push builds speed while held, evenly from the press speed to the top speed (m/s). */
+export const FEET_BEAM_START_SPEED = 10;
+export const FEET_BEAM_TOP_SPEED = 30;
+/** Seconds held to go from the press speed to the top speed. */
+export const FEET_BEAM_RAMP_TIME = 1.5;
 /** Ki per second while the beam fires (about 4 s from full ki). */
 export const FEET_BEAM_DRAIN = 25;
 /** The beam starts only with at least this much ki (F3 shows ki above 0), not on the passive trickle after 0. */
@@ -91,10 +94,17 @@ export const FEET_BEAM_HIT_INTERVAL = 0.2;
 /*
  * Spec 007c v6 behaviour 5 (the user's rulings R1 A, R2 A): the body hit during the feet beam. All Tuning.
  */
-/** HP an Enemy loses to the body hit: more than the finisher. */
+/** HP an Enemy loses to a body hit at the reference speed; spec 007d v2 scales it with the speed at the hit. */
 export const BODY_HIT_DAMAGE = 25;
-/** How far the body hit throws an Enemy, in metres. */
+/** How far a square body hit at the reference speed throws an Enemy, in metres (to where it stops). */
 export const BODY_HIT_DISTANCE = 14;
+/** Spec 007d v2 (reading 8): the speed (m/s) at which the body hit takes BODY_HIT_DAMAGE and throws BODY_HIT_DISTANCE. */
+export const BODY_HIT_REFERENCE_SPEED = 20;
+/**
+ * Spec 007d reading 3 (builder's Tuning value): extra upward speed (m/s) a square hit straight up at the reference
+ * speed gives the Enemy on top of the usual hop; an angled hit gives its upward share, a downward one takes it away.
+ */
+export const BODY_HIT_UP_THROW = 12;
 /** Seconds the Enemy stays stunned once it lands from the throw. */
 export const BODY_HIT_STUN = 0.5;
 /** Spec 007c v8 (N2 C): the white flash where a clash landed (a body hit, or an Enemy's hit that ends the beam). */

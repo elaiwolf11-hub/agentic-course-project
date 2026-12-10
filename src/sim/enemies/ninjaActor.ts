@@ -2,6 +2,7 @@
  * Spec 006: one Ninja on the Stage. Joins its senses (seen, in shadow, the line to the Character), its plan
  * (ninjaBrain.ts) and its body (ninjaBody.ts). Combat owns it and applies what it does to the Character.
  */
+import { KNOCK_LIFT } from "./knock";
 import type { Target, Vec3 } from "../attacks";
 import type { Vec2 } from "../movement";
 import { inShadow, isSeen, lineClear, type CameraView } from "../sight";
@@ -119,8 +120,8 @@ export class NinjaActor {
    * Spec 007a criteria 3 and 4: pushed `distance` m along `direction` (flat unit vector, away from the Character).
    * A wall-run, hook pull, lunge or perch ends; its plan carries on once it stands again. HP is untouched.
    */
-  knock(direction: Vec2, distance: number): void {
-    this.body.knock(direction, distance);
+  knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
+    this.body.knock(direction, distance, lift);
     this.brain = endLunge(this.brain);
   }
 
