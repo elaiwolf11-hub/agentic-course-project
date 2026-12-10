@@ -8,9 +8,11 @@ export const LOOK_AT_HEIGHT = 1.2;
 export const CAMERA_WALL_MARGIN = 0.3;
 /**
  * The camera's pitch limits (radians). A positive pitch puts the camera above the look-at point, looking down;
- * the lowest pitch puts it a little below, looking up at the sky (spec 007a-4 reading 1: "the camera's own limits").
+ * the lowest pitch puts it below, looking up at the sky (spec 007a-4 reading 1: "the camera's own limits").
+ * Spec 007c v5 ruling V1 (Tuning): it looks up about 60 degrees, so the feet beam can fly steeply up. The ground
+ * then stops the camera the way a wall does: it comes closer behind the Character.
  */
-export const CAMERA_MIN_PITCH = -0.15;
+export const CAMERA_MIN_PITCH = -1.05;
 export const CAMERA_MAX_PITCH = 1.3;
 
 export interface Vec3 {

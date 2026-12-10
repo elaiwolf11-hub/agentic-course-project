@@ -9,7 +9,7 @@ import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
 import { FEET_BEAM_DAMAGE, FEET_BEAM_DRAIN, KI_MAX } from "../src/sim/spiritConfig";
-import { placeCamera } from "../src/sim/camera";
+import { CAMERA_MIN_PITCH, placeCamera } from "../src/sim/camera";
 import { STAGE_HALF_SIZE } from "../src/sim/config";
 import { input, makeSim } from "./helpers";
 
@@ -248,5 +248,30 @@ describe("the feet beam with the game's camera (D1, D2, W10)", () => {
     expect(hpTimes.length).toBeGreaterThanOrEqual(5);
     expect(hpTimes[hpTimes.length - 1]).toBeGreaterThan(1.2 - 0.25);
     expect(g.combat.brute!.hp).toBeLessThan(hp);
+  });
+});
+
+describe("the feet beam with the camera looking up as far as it goes (verify 1 ruling V1)", () => {
+  it("climbs steeply in the open: more up than forward", async () => {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(0, 0, 0);
+    act(f);
+    const start = { ...f.sim.state.position };
+    beamFor(f, 0.5, CAMERA_MIN_PITCH);
+    const p = f.sim.state.position;
+    const rise = p.y - start.y;
+    const flat = Math.hypot(p.x - start.x, p.z - start.z);
+    expect(rise).toBeGreaterThan(3);
+    expect(rise).toBeGreaterThan(flat);
+  });
+
+  it("keeps the camera above the ground and looking at least 55 degrees up", async () => {
+    const f = await fight(FAR, "combo-knock");
+    f.sim.place(0, 0, 0);
+    act(f);
+    const { position } = placeCamera(f.sim, 0, CAMERA_MIN_PITCH);
+    const aim = cameraAim(f, CAMERA_MIN_PITCH);
+    expect(position.y).toBeGreaterThan(0.1);
+    expect(Math.asin(aim.direction.y)).toBeGreaterThan((55 * Math.PI) / 180);
   });
 });
