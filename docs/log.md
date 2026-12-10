@@ -1253,8 +1253,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 161: tester write-checks for 007c v2 (2026-12-10)
 - **Goal:** the blind tester writes its checks for spec 007c v2 and lists every spec line that reads two ways.
 - **Prompt / spec:** `MODE=write-checks PRODUCT=agentic-course-project FEATURE=007c-feet-blast-walk`, spec v2, on a detached worktree at f8c4f33 so the build on the branch does not move under it; a new tester session on Opus started by the hub, with the standing guardrails.
-- **Produced:** requested; the result is logged here when it comes back.
-- **Accepted / rejected:** pending.
+- **Produced:** checks written, status PENDING, and a wording file with 10 spec lines that read two ways (W1-W10): 9 about the feet blast (aim path, held Space/Shift during the launch, presses during the cooldown, Space held before Ctrl, aim straight down, jumps left after a launch, the pin window, flash reach from the body or its centre, carried run speed) and 1 about the Test Character run (exact digits or within noise).
+- **Accepted / rejected:** accepted as written for v2, but the user then rejected the v2 feet blast and menu (run 163), so these checks will not be run as they stand. Spec v3 settles the wording items that still apply in its own lines, and a new write-checks round follows its OK.
 
 ## Run 162: build of 007c v2 (2026-12-10)
 - **Goal:** build spec 007c v2 test-first while the write-checks tester runs (builder workflow step 3).
