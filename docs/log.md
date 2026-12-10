@@ -1342,3 +1342,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** write the user's answers to the v8 wording page (W23-W33) into the spec.
 - **Produced:** spec v9, "Clash wording rulings". Every ruling matches the build, so no code changes and no new write-checks. Behaviour 5 now says the energy wave being stronger is only today's numbers (W29).
 - **Next:** a full verify round on spec v9.
+
+## Run 174: tester verify round 2 on spec 007c v9 (2026-12-10)
+- **Goal:** a full blind verify of 007c on 0c0d64a (spec v9).
+- **Prompt / spec:** the call-tester verify prompt on Opus, effort low.
+- **Produced:** FAIL. 138 PASS lines, old checks 114/0, unit tests 596. 10 FAIL lines: the run's sideways speed carries 0.504 m into the push (L4), a rise at 0 ki in the air (S5-ZERO-AIR), no stun after the body-hit throw (BH1, BH2), a meeting again in the same push (BH6), no body hit on a new press while already touching (BH7, BH8), no white flash pixels (CL1), and a shuriken that did not end the beam (CL2, which W24 C allows). 4 INCOMPLETE (the throw distance, an edge overlap, two flash lines).
+- **Found:** the knock-away throw hops and then slides: the body hit first lands about 5 m out and comes to rest about 14 m out. The builder's v8 wording card (W22, W30) said there was no slide, which was wrong, so those two rulings were made on a wrong fact.
+- **Next:** fix the clear FAILs; ask the user about the throw and the lines a ruling may cover.
