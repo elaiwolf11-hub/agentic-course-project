@@ -1383,3 +1383,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Prompt / spec:** the write-spec skill; 007c's "Out of scope" next-update lines.
 - **Produced:** `docs/specs/007d-body-hit-physics.md` v1 has 3 behaviours, 9 criteria and 5 Tuning numbers. The throw runs along the line between the two bodies, like one ball striking another. A glancing hit throws less far. A hit flying up throws the Enemy up, and a hit flying down drives it into the ground. The figure lies along the flight. The spec is also listed in `feature_list.json`.
 - **Next:** the user's spec OK on a question page. It asks what "physics-based" means, the damage, Spirit Warrior after the hit, and the pose.
+
+## Spec 007d v2: damage by speed, the user's addition (2026-12-10)
+- **Input:** the user saw a Gemini picture of the plan (built from the builder's prompt) and said "I like this". They then added: "it would be cool if the damage scaled based on your speed".
+- **Change:** today the feet beam always pushes at 20 m/s, so there is no speed to scale by. v2 makes the push build speed while held, from 10 to 30 m/s over about 1.5 s. The body hit's damage and its throw both scale with **Spirit Warrior**'s speed at the hit: 25 HP and 14 m at 20 m/s, as in 007c. This adds criterion 6, readings 7-8 and 4 Tuning numbers. The v1 page (S2, damage by angle) is replaced by a new page.
+- **Next:** the user's OK on the new page.
