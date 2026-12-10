@@ -67,3 +67,23 @@ export const WAVE_COOLDOWN = 0.6;
 export const WAVE_RADIUS = 0.4;
 /** Seconds the beam stays drawn. */
 export const WAVE_SHOW_TIME = 0.4;
+
+/*
+ * Spec 007c: the feet blast (Ctrl + Space). All Tuning.
+ */
+
+/** Ki per feet blast: less than the wave's. */
+export const FEET_BLAST_COST = 20;
+/** Launch speed toward the aim, in m/s. */
+export const FEET_BLAST_SPEED = 22;
+/** Seconds after the blast in which the move keys, Space and Shift do not steer. */
+export const FEET_BLAST_LAUNCH_TIME = 0.3;
+export const FEET_BLAST_COOLDOWN = 0.8;
+/** On the ground a launch aims at least this many degrees above flat, so it always leaves the ground. */
+export const FEET_BLAST_MIN_LIFT_DEGREES = 15;
+/** Seconds the flash under the feet stays drawn. */
+export const FEET_FLASH_SHOW_TIME = 0.25;
+/** Damage the flash deals to each Enemy body within its reach (the user's ruling, 2026-12-10). */
+export const FEET_FLASH_DAMAGE = 8;
+/** Metres from the feet to an Enemy body's surface that the flash reaches. */
+export const FEET_FLASH_REACH = 1.5;

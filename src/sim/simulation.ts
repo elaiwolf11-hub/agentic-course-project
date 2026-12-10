@@ -97,7 +97,7 @@ export class Simulation {
   private readonly footingColumn = new RAPIER.Ball(FOOTING_RADIUS);
   private dash: DashState = INITIAL_DASH;
   private groundedNow = false;
-  /** Seconds left of a knockback; while it lasts, the push sets the speed instead of the keys. */
+  /** Seconds left of a knockback or a launch (spec 007c); while it lasts, the push sets the speed instead of the keys. */
   private knockbackLeft = 0;
   private pinnedNow = false;
   /** The collider the Character stands on (its footing), or null in the air. */
@@ -156,9 +156,17 @@ export class Simulation {
 
   /** A hit throws the Character: `push` is its new velocity (m/s) for a short while, whatever keys are held. It ends a dash. */
   knockback(push: Vec3): void {
-    this.horizontal = { x: push.x, z: push.z };
-    this.verticalSpeed = push.y;
-    this.knockbackLeft = KNOCKBACK_DURATION;
+    this.launch(push, KNOCKBACK_DURATION);
+  }
+
+  /**
+   * Spec 007c: throws the Character at `velocity` (m/s); for `seconds` the move keys, jump and dash do nothing, while
+   * gravity acts. A knockback is the same throw, so a hit ends a launch. Jumps are neither used nor given back.
+   */
+  launch(velocity: Vec3, seconds: number): void {
+    this.horizontal = { x: velocity.x, z: velocity.z };
+    this.verticalSpeed = velocity.y;
+    this.knockbackLeft = seconds;
     this.dash = { ...this.dash, remaining: 0 };
     this.groundedNow = false;
     this.publishState();
