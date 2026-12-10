@@ -1,4 +1,5 @@
 /** Spec 004: one Brute on the Stage: its brain, its body and its HP together. */
+import { KNOCK_LIFT } from "./knock";
 import { BODY_HEIGHT, GRAVITY } from "../config";
 import { KNOCKBACK_LIFT, KNOCKBACK_SPEED } from "../combatConfig";
 import type { Target, Vec3 } from "../attacks";
@@ -240,8 +241,8 @@ export class BruteActor {
    * Spec 007a criteria 3 and 4: the knock-away pushes it `distance` m along `direction` (flat unit vector, away from
    * the Character). A wind-up, crouch or leap is cancelled; when the push is over it chases again. HP is untouched.
    */
-  knock(direction: Vec2, distance: number): void {
-    this.body.knock(direction, distance);
+  knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
+    this.body.knock(direction, distance, lift);
     this.brain = { ...initialBrain(), leapCooldown: this.brain.leapCooldown };
     this.stunLeft = 0;
   }

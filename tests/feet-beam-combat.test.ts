@@ -8,7 +8,16 @@ import { SPIRIT_WARRIOR, type MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
-import { FEET_BEAM_DAMAGE, FEET_BEAM_DRAIN, KI_MAX } from "../src/sim/spiritConfig";
+import {
+  BODY_HIT_DAMAGE,
+  BODY_HIT_DISTANCE,
+  BODY_HIT_REFERENCE_SPEED,
+  FEET_BEAM_DAMAGE,
+  FEET_BEAM_DRAIN,
+  FEET_BEAM_START_SPEED,
+  KI_MAX,
+} from "../src/sim/spiritConfig";
+import { bodyHitDamage } from "../src/sim/bodyHit";
 import { CAMERA_MIN_PITCH, placeCamera } from "../src/sim/camera";
 import { STAGE_HALF_SIZE } from "../src/sim/config";
 import { input, makeSim } from "./helpers";
@@ -105,11 +114,15 @@ describe("the feet beam push (criteria 2 and 3)", () => {
     act(f, PRESS);
     actFor(f, 0.3, HOLD);
     expect(feetHeight(f)).toBeGreaterThan(0.05);
-    const rising = f.sim.state.velocity.y;
+    const speed = (): number => Math.hypot(f.sim.state.velocity.x, f.sim.state.velocity.y, f.sim.state.velocity.z);
+    const climb = f.sim.state.velocity.y / speed();
+    const before = speed();
     actFor(f, 0.3, HOLD);
-    expect(rising).toBeGreaterThanOrEqual(0);
-    expect(f.sim.state.velocity.y).toBeCloseTo(rising, 3);
-    expect(f.sim.state.position.z - start.z).toBeGreaterThan(10);
+    expect(climb).toBeGreaterThanOrEqual(0);
+    // Spec 007d v2: the push now builds speed while held, so the climb keeps its share of a growing speed (no gravity).
+    expect(f.sim.state.velocity.y / speed()).toBeCloseTo(climb, 3);
+    expect(speed()).toBeGreaterThan(before);
+    expect(f.sim.state.position.z - start.z).toBeGreaterThan(5);
   });
 
   it("letting go stops it: Spirit Warrior falls and ki stops dropping", async () => {
@@ -304,7 +317,53 @@ describe("the feet beam with the camera looking up as far as it goes (verify 1 r
   });
 });
 
-describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 14)", () => {
+/** What a long run-up body hit did: Spirit Warrior's speed at the hit, the HP lost, the throw, and the stun after it. */
+interface RunUp {
+  readonly speedAtHit: number;
+  readonly lost: number;
+  readonly thrown: number;
+  readonly stunnedWhereItStops: boolean;
+}
+
+/**
+ * Spec 007d criteria 1 and 6: Spirit Warrior just off the ground pushes level for about 1 s along -z at a Brute 18 m
+ * ahead, aimed at the Brute's middle (a square hit), and lets go on the hit. The lane holds nothing else for 35 m.
+ * A `free` Brute is held only until Spirit Warrior is 4 m away, so it neither walks off nor lands a blow first.
+ */
+async function longRunUp(free: boolean): Promise<RunUp> {
+  const lane = { x: 45, z: 21 };
+  const f = await fight(FAR, "combo-knock");
+  f.sim.place(lane.x, lane.z, 0);
+  expect(f.combat.placeEnemy("brute", { x: lane.x, z: lane.z - 18 }, 0)).toBe(true);
+  f.combat.holdEnemy("brute", true);
+  act(f);
+  f.sim.place(lane.x, lane.z, 0.1);
+  const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
+  const aim = (): CombatInput["aim"] => ({ origin: { ...f.sim.state.position, y: 1.45, z: f.sim.state.position.z + 4 }, direction: { x: 0, y: 0, z: -1 } });
+  const hp = brute().hp;
+  let speedAtHit = 0;
+  let start = { ...brute().position };
+  for (let i = 0; i < 120 && speedAtHit === 0; i++) {
+    if (free && Math.hypot(brute().position.z - f.sim.state.position.z) < 4) f.combat.holdEnemy("brute", false);
+    start = { ...brute().position };
+    const events = act(f, { ...(i === 0 ? PRESS : HOLD), aim: aim() });
+    const v = f.sim.state.velocity;
+    if (events.bodyHitAt !== undefined) speedAtHit = Math.hypot(v.x, v.y, v.z);
+  }
+  expect(speedAtHit).toBeGreaterThan(0);
+  const lost = hp - brute().hp;
+  for (let i = 0; i < 180 && brute().knocked; i++) act(f);
+  expect(brute().knocked).toBe(false);
+  act(f); // the stun is set on the step after the knock ends (Combat looks before the Brute steps)
+  const stoppedAt = brute().position;
+  const thrown = Math.hypot(stoppedAt.x - start.x, stoppedAt.z - start.z);
+  let stunned = brute().stunned === true;
+  actFor(f, 0.4);
+  stunned = stunned && brute().stunned === true && Math.hypot(brute().position.x - stoppedAt.x, brute().position.z - stoppedAt.z) < 0.05;
+  return { speedAtHit, lost, thrown, stunnedWhereItStops: stunned };
+}
+
+describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 14; spec 007d)", () => {
   /** A lane with nothing in it for 30 m along -z, so a thrown Enemy flies free. */
   const LANE = { x: 45, z: 15 };
 
@@ -317,12 +376,13 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     return f;
   }
 
-  it("flying into a Brute in front: it loses more than a finisher at once, flies far and is stunned after it lands", async () => {
+  it("a short hop into a Brute in front: it loses HP by the speed at the hit, less than a long run-up, and is stunned after it lands (007d)", async () => {
     const f = await bruteAt(0, -4);
     const hp = f.combat.brute!.hp;
     const start = { ...f.combat.brute!.position };
     const events = beamFor(f, 0.6);
-    expect(hp - f.combat.brute!.hp).toBeGreaterThanOrEqual(25);
+    expect(hp - f.combat.brute!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_START_SPEED));
+    expect(hp - f.combat.brute!.hp).toBeLessThan(BODY_HIT_DAMAGE);
     expect(events[events.length - 1].feetBeam).toBeDefined(); // Spirit Warrior keeps flying (R2 A)
     let landedStunned = false;
     for (let i = 0; i < 240; i++) {
@@ -330,8 +390,18 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
       if (!f.combat.brute!.knocked && f.combat.brute!.stunned) landedStunned = true;
     }
     const thrown = Math.hypot(f.combat.brute!.position.x - start.x, f.combat.brute!.position.z - start.z);
-    expect(thrown).toBeGreaterThan(12);
+    expect(thrown).toBeGreaterThan(3);
     expect(landedStunned).toBe(true);
+  });
+
+  it("a long run-up into a Brute, aimed at its middle: it loses more than 25 HP and stops more than 12 m away (007d criteria 1 and 6)", async () => {
+    const f = await longRunUp(false);
+    expect(f.lost).toBeGreaterThan(BODY_HIT_DAMAGE);
+    expect(f.lost).toBe(bodyHitDamage(f.speedAtHit));
+    expect(f.speedAtHit).toBeGreaterThan(BODY_HIT_REFERENCE_SPEED);
+    expect(f.thrown).toBeGreaterThan(12);
+    expect(f.thrown).toBeLessThan(BODY_HIT_DISTANCE * (f.speedAtHit / BODY_HIT_REFERENCE_SPEED) + 0.5);
+    expect(f.stunnedWhereItStops).toBe(true);
   });
 
   it("hits once per press: the Brute's HP drops by one body hit, not one per step", async () => {
@@ -366,7 +436,8 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     act(f);
     const hp = f.combat.ninja!.hp;
     beamFor(f, 0.6);
-    expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(25);
+    expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_START_SPEED)); // 007d: by the speed
+    expect(f.combat.ninja!.knocked).toBe(true);
   });
 });
 
@@ -400,24 +471,11 @@ describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands firs
   });
 
   it("a free Brute is thrown as far as a held one and stands stunned where it stops (verify 3, BH2; spec v10 P1)", async () => {
-    const f = await bruteAt(-8, false);
-    const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
-    const events = beamFor(f, 0.6);
-    const hit = events.findIndex((e) => e.bodyHitAt !== undefined);
-    expect(hit).toBeGreaterThanOrEqual(0);
-    let knockedSteps = 0;
-    while (brute().knocked && knockedSteps < 120) {
-      act(f);
-      knockedSteps++;
-    }
-    expect(brute().knocked).toBe(false);
-    expect(LANE.z - 8 - brute().position.z).toBeGreaterThan(12);
-    act(f); // the stun is set on the step after the knock ends (Combat looks before the Brute steps)
-    expect(brute().stunned).toBe(true);
-    const stoppedAt = brute().position;
-    actFor(f, 0.4);
-    expect(brute().stunned).toBe(true);
-    expect(Math.hypot(brute().position.x - stoppedAt.x, brute().position.z - stoppedAt.z)).toBeLessThan(0.05);
+    const held = await longRunUp(false);
+    const free = await longRunUp(true);
+    expect(free.thrown).toBeGreaterThan(12);
+    expect(free.thrown).toBeCloseTo(held.thrown * (free.speedAtHit / held.speedAtHit), 0);
+    expect(free.stunnedWhereItStops).toBe(true);
   });
 
   it("an Enemy landing first wins: the hit ends the beam, and it shows on Spirit Warrior", async () => {

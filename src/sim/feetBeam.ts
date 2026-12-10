@@ -6,7 +6,15 @@
 import { rayHitsTarget, type Target } from "./attacks";
 import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
-import { FEET_BEAM_HIT_INTERVAL, FEET_BEAM_MIN_LIFT_DEGREES, FEET_BEAM_RADIUS, FEET_BEAM_START_KI } from "./spiritConfig";
+import {
+  FEET_BEAM_HIT_INTERVAL,
+  FEET_BEAM_MIN_LIFT_DEGREES,
+  FEET_BEAM_RADIUS,
+  FEET_BEAM_RAMP_TIME,
+  FEET_BEAM_START_KI,
+  FEET_BEAM_START_SPEED,
+  FEET_BEAM_TOP_SPEED,
+} from "./spiritConfig";
 import { CHARACTER_RADIUS } from "./config";
 
 const MIN_LIFT = (FEET_BEAM_MIN_LIFT_DEGREES * Math.PI) / 180;
@@ -20,6 +28,12 @@ const WALL_TOUCH = CHARACTER_RADIUS + 0.1;
 function normalize(v: Vec3): Vec3 {
   const length = Math.hypot(v.x, v.y, v.z);
   return { x: v.x / length, y: v.y / length, z: v.z / length };
+}
+
+/** Spec 007d v2 reading 7: the push speed (m/s) after `heldSeconds` of this press, growing evenly to the top. */
+export function beamSpeed(heldSeconds: number): number {
+  const share = Math.min(1, Math.max(0, heldSeconds) / FEET_BEAM_RAMP_TIME);
+  return FEET_BEAM_START_SPEED + (FEET_BEAM_TOP_SPEED - FEET_BEAM_START_SPEED) * share;
 }
 
 /**
