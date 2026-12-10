@@ -1,8 +1,8 @@
 # 007c: Spirit Warrior's feet beam, faster run, bigger super menu and the ki blast burst
 
-> **Version 4: the user's rulings on the tester's v3 wording items, 2026-12-10** (the v3 wording page: "1-4 agree", the ki the beam spends is the builder's to set, "all the rest: agree with you"); see "Wording rulings". Version 3 was approved by the user on 2026-12-10 (approved as written; the beam passes through and hurts every Enemy it touches, reading 7; the Test Character's "as before" is reading 10). Version 2 was approved on 2026-12-10; the user then played its build and rejected its feet blast and menu. Every number is Tuning.
+> **Version 5: the user's rulings after verify round 1, 2026-12-10** (V1 A: the camera looks up about 60 degrees; V2 A: re-check the no-ki line; V3-V5: see "Verify 1 rulings"). **Version 4: the user's rulings on the tester's v3 wording items, 2026-12-10** (the v3 wording page: "1-4 agree", the ki the beam spends is the builder's to set, "all the rest: agree with you"); see "Wording rulings". Version 3 was approved by the user on 2026-12-10 (approved as written; the beam passes through and hurts every Enemy it touches, reading 7; the Test Character's "as before" is reading 10). Version 2 was approved on 2026-12-10; the user then played its build and rejected its feet blast and menu. Every number is Tuning.
 
-Version 4 (2026-12-10): rulings on the 13 wording items the tester found in v3 (W1-W13), written as "Wording rulings"; no behaviour changes. Version 3 (2026-12-10): the user's answers after playing the v2 build (feedback page: 1 B, 2 C, 3 A, and "for 1 also I still want the blast to hurt the enemies it touches"), and the ki blast burst the user asked to add ("Yes, add it"). The feet blast is now a held beam from the feet that pushes **Spirit Warrior** along the aim and hurts the **Enemies** it touches (behaviour 2, readings 2-8 rewritten); the super menu grows with the window and the Space row moves to the bottom (behaviour 3, reading 11); a ki blast that hits a wall or the ground bursts (new behaviour 4). The v2 numbers for the one-shot launch and its flash are gone. Readings also settle the wording items the tester found in v2 (W1-W10) that still apply. Version 2 (2026-12-10): the user's rulings on the v1 spec-OK page. Version 1 (2026-12-09): first version.
+Version 5 (2026-12-10): the user's rulings on verify round 1 (V1-V5), written as "Verify 1 rulings"; the camera now looks up about 60 degrees (new Tuning number). Version 4 (2026-12-10): rulings on the 13 wording items the tester found in v3 (W1-W13), written as "Wording rulings"; no behaviour changes. Version 3 (2026-12-10): the user's answers after playing the v2 build (feedback page: 1 B, 2 C, 3 A, and "for 1 also I still want the blast to hurt the enemies it touches"), and the ki blast burst the user asked to add ("Yes, add it"). The feet blast is now a held beam from the feet that pushes **Spirit Warrior** along the aim and hurts the **Enemies** it touches (behaviour 2, readings 2-8 rewritten); the super menu grows with the window and the Space row moves to the bottom (behaviour 3, reading 11); a ki blast that hits a wall or the ground bursts (new behaviour 4). The v2 numbers for the one-shot launch and its flash are gone. Readings also settle the wording items the tester found in v2 (W1-W10) that still apply. Version 2 (2026-12-10): the user's rulings on the v1 spec-OK page. Version 1 (2026-12-09): first version.
 
 Design source: [the 007 moveset design](../superpowers/specs/2026-12-07-007-moveset-design.md), sections 4.2 (walk, dash) and 4.3 (Ctrl+Space). Builds on [007b](007b-ki-and-supers.md): this is the slice 007b left for later (its readings 6 and 15), plus the burst 007b deferred (run 157).
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -38,6 +38,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 | Least upward angle of a push from the ground | 15 degrees | Tuning |
 | Feet beam length (from the feet) | 8 m | Tuning |
 | Feet beam thickness (radius) | 0.4 m, as the energy wave | Tuning |
+| How far up the camera can look (ruling V1) | about 60 degrees above level | Tuning |
 | Feet beam damage | 4 every 0.2 s while touched (20 per second) | Tuning |
 | Super menu height | about 1/6 of the window's height | Tuning |
 | Ki blast burst size (radius) | 1 m | Tuning |
@@ -77,6 +78,13 @@ The tester's v3 wording file listed 13 lines that read two ways. The user agreed
 - **W11. With two Ctrl keys** (or Ctrl and Cmd) held, letting go of either one stops the push.
 - **W12. After a push from the ground,** exactly one jump is left in the air: the double jump.
 - **W13. Every new touch** hurts at once: an **Enemy** that leaves the beam and comes back, or one touched by a new push, takes the beam damage straight away, then every 0.2 s while it stays touched.
+
+## Verify 1 rulings (version 5, the user's answers, 2026-12-10)
+- **V1. Looking up (A).** The camera can look up about 60 degrees (it stopped at about 9), so a push aimed steeply up in the open moves mostly up, as reading 2 says. Looking up, the camera comes closer behind **Spirit Warrior** when the ground is in its way, the way it does at a wall. The user said the camera itself will get its own update later; this ruling only widens the look-up.
+- **V2. No ki in the air (A).** Re-check S5-ZERO-AIR, with the F3 ki line recorded at the moment of the press. W9 holds: "0 ki" means the line reads 0; ki refills about 2 per second, so it reads 1 again about 0.5 s after reaching 0.
+- **V3. Aimed straight down from the ground (Pass).** P1-DOWN passes: the lift to the least upward angle applies only on the ground (W2), after which the push follows the down aim, so **Spirit Warrior** stays low and moves forward. The user added that it looks a little closer to a jump, and that both are fine.
+- **V4. A hit during the beam (Pass).** H1-HIT-ENDS and H1-NEW-PRESS pass on the code test's evidence: a hit ends the beam, holding the keys on does not restart it, and a new press does.
+- **V5. An Enemy between the camera and Spirit Warrior (Fail, fixed).** D1-OPEN-BRUTE was a real fault: that **Enemy** took the aim and the push went backwards into it. An **Enemy** nearer the camera than **Spirit Warrior**'s chest no longer takes the push's aim; it is re-checked.
 
 ## Out of scope
 - **Enemy** speeds: the **Brute** and the **Ninja** keep theirs.
