@@ -39,7 +39,19 @@ import type { MoveSet } from "./characters";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
 import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
-import { COMBO_BLOWS, KI_BLAST_DAMAGE, KI_STILL_SPEED, LAST_BLOW_PUSH_DISTANCE, STUN_TIME, WAVE_DAMAGE } from "./spiritConfig";
+import {
+  COMBO_BLOWS,
+  FEET_BLAST_LAUNCH_TIME,
+  FEET_BLAST_SPEED,
+  FEET_FLASH_DAMAGE,
+  KI_BLAST_DAMAGE,
+  KI_STILL_SPEED,
+  LAST_BLOW_PUSH_DISTANCE,
+  STUN_TIME,
+  WAVE_DAMAGE,
+} from "./spiritConfig";
+import { feetBlastDirection, feetFlashTargets } from "./feetBlast";
+import { BODY_HEIGHT } from "./config";
 
 /** The camera's line of sight through the crosshair. */
 export interface Aim {
@@ -73,6 +85,8 @@ export interface CombatInput {
    * A right click with Ctrl is a plain `slash` (spec 007a-3 reading 14).
    */
   readonly ctrlLeft?: boolean;
+  /** Spec 007c: Ctrl + Space pressed (Spirit Warrior's feet blast). Plain Space is the jump, in SimInput. */
+  readonly feetBlast?: boolean;
 }
 
 export const NO_ACTION: CombatInput = {
@@ -122,6 +136,14 @@ export interface CombatEvents {
   readonly kiBlastFired?: boolean;
   readonly kiBlastHitAt?: Vec3;
   readonly wave?: WaveEvent;
+  /** Spec 007c (present only when it happens): the feet blast fired. */
+  readonly feetBlast?: FeetBlastEvent;
+}
+
+/** Spec 007c: where the flash burst (the feet) and how many Enemies it hurt. */
+export interface FeetBlastEvent {
+  readonly at: Vec3;
+  readonly hits: number;
 }
 
 /** Spec 007b: the energy wave's beam, from the hand to where it stopped. */
@@ -481,11 +503,19 @@ export class Combat {
     this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
     const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));
     const meleeHits = struck.filter((e) => e.punchHit === true).length;
-    const kiInput = { charge: input.charge === true, still, canAct, blast: input.kiBlast === true, wave: input.ctrlLeft === true, meleeHits };
+    const kiInput = {
+      charge: input.charge === true,
+      still,
+      canAct,
+      blast: input.kiBlast === true,
+      wave: input.ctrlLeft === true,
+      feetBlast: input.feetBlast === true,
+      meleeHits,
+    };
     const ki = stepKi(this.kiNow, kiInput, dt);
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    return { ...blows, ...this.fireKi(ki.fired, input.aim) };
+    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...(ki.fired.feet ? this.feetBlast(input.aim, input.yaw) : {}) };
   }
 
   /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
@@ -510,6 +540,22 @@ export class Combat {
       events = { ...events, wave: { from, to: beam.end, hit: beam.hitId !== null } };
     }
     return events;
+  }
+
+  /**
+   * Spec 007c: the flash hurts each Enemy body within reach of the feet once (no push, no stun, no ki), then the
+   * launch throws Spirit Warrior toward the aim, lifted on the ground (readings 2, 3 and 5).
+   */
+  private feetBlast(aim: Aim, yaw: number): Partial<CombatEvents> {
+    const { position, grounded } = this.sim.state;
+    const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
+    const ids = feetFlashTargets(feet, this.targets());
+    for (const id of ids) this.hitTarget(id, FEET_FLASH_DAMAGE);
+    const from = this.launchPoint();
+    const direction = feetBlastDirection(this.slashDirection(from, aim), grounded, cameraForward(yaw));
+    const velocity = { x: direction.x * FEET_BLAST_SPEED, y: direction.y * FEET_BLAST_SPEED, z: direction.z * FEET_BLAST_SPEED };
+    this.sim.launch(velocity, FEET_BLAST_LAUNCH_TIME);
+    return { feetBlast: { at: feet, hits: ids.length } };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
