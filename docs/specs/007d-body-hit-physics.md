@@ -1,4 +1,5 @@
 # 007d: the body hit follows its angle, and Spirit Warrior flies lying down
+**Version 3: the user's rulings on the tester's v2 wording items, 2026-12-10** (the wording page: D1-D8 and D10-D13 as the builder picked; D9 A, the F3 `speed:` line shows the speed in 3D); see "Wording rulings". Criterion 5 now follows the speed (D1), and the F3 `speed:` line changes (D9).
 Version 2 was approved by the user on 2026-12-10 (the v2 page: V1 A, the push builds speed and the damage and throw scale with it; OK2 Yes, with the picture's picks: the ball-on-ball throw, **Spirit Warrior** keeps flying, the pose along the flight). Version 2 (2026-12-10): the user's addition after seeing the picture of the plan: "it would be cool if the damage scaled based on your speed". Today the push is always 20 m/s, so the push now builds speed the longer it is held, and a faster hit takes more HP and throws farther (behaviour 1, readings 7-8, three Tuning numbers). Version 1 (2026-12-10): first version, from the user's play-test notes on 007c (version 10, "next update") and the verify 3 ruling R4. Every number is Tuning.
 
 Builds on [007c](007c-feet-blast-walk.md) (the feet beam and the body hit). Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -23,7 +24,7 @@ The body hit should look and feel like one body striking another. Where **Spirit
 2. A level hit whose flight passes clearly to one side of the **Enemy**'s centre, while the bodies still meet: the **Enemy** is thrown toward the other side of the flight line, and it stops clearly closer than after a square hit.
 3. Flying up into an **Enemy** at about 45 degrees: its `feet height:` rises clearly higher than after a level body hit, and then it lands and stops.
 4. Flying down onto an **Enemy** at about 45 degrees: it is thrown forward along the ground, and it stops clearly closer than after a square, level hit.
-5. A flight slightly high, whose body would meet only the top of a standing **Ninja**'s or **Brute**'s body, lands the body hit (HP drops by 25).
+5. A flight slightly high, whose body would meet only the top of a standing **Ninja**'s or **Brute**'s body, lands the body hit (HP drops by the body hit's speed-scaled damage; v3, ruling D1).
 6. A body hit right after the press (a short hop) takes clearly less HP and throws clearly less far than one after a long run-up (about 1.5 s held); the long one takes more than 25 HP. While the push is held, the F3 `speed:` line climbs, then stays at its top.
 7. Every body hit takes at least 1 HP. The **Enemy** stands stunned for a moment from where it stops. The same **Enemy** takes one body hit per press. A flight that passes by without meeting the body gives none. The clash (whoever lands first, and the white flash) is as in 007c.
 8. While the feet beam fires, **Spirit Warrior**'s figure lies along the flight: head toward the aim, feet toward the beam, flat on a level aim and tilted on a steep one. Within a moment after the beam stops, it stands upright again.
@@ -54,7 +55,24 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 7. **"Your speed"** is **Spirit Warrior**'s own flight speed at the step the body hit lands. The **Enemy**'s own motion does not count. The push grows evenly from the press speed to the top speed, and a new press starts again from the press speed.
 8. **Damage by speed** is rounded to a whole HP and is never below 1. It can be below a finisher's 20 on a short hop; 007c's "more than a finisher" now holds for a hit at 20 m/s or faster.
 
+## Wording rulings (version 3, the user's answers, 2026-12-10)
+The tester's two-way lines in v2 (D1-D13) and the user's picks. The user's notes are quoted or paraphrased.
+- **D1 (B).** Criterion 5's HP drop follows the speed at the hit, as reading 8; "25" was left over from v1.
+- **D2 (A).** Surfaces within 0.3 m on a flight toward the **Enemy** count as meeting, and the body hit lands.
+- **D3 (A).** "About 45 degrees" in criteria 3 and 4 is **Spirit Warrior**'s flight (its aim), up or down.
+- **D4 (A).** "Clearly closer than a square hit" compares with a square hit at the same speed at the hit, so only the angle differs.
+- **D5 (A).** Criteria 1 and 5 hold for both the **Brute** and the **Ninja**.
+- **D6 (A).** Touching at the press, the speed at the hit is the press speed (10 m/s), about 13 HP.
+- **D7 (B).** The body hit lands only when the flight runs into the body. Starting beside an **Enemy** and flying away is passing by, with no body hit. The user's note: the **Enemy** is still hit by the blast; the feet beam behind **Spirit Warrior** hurts what it touches, as in 007c.
+- **D8 (A).** "Straight down" is an exactly vertical line only. It may be unreachable in play and is checked by unit tests. The user's note: the next update is a camera update, so a straight-down dive in play waits for it.
+- **D9 (A).** The F3 `speed:` line shows **Spirit Warrior**'s speed in 3D, not only along the ground. It keeps its unit (body lengths per second). The user's note: "F3 display current speed instead ground speed". On the ground the two are the same.
+- **D10 (A).** Where the flight line and the aim differ, the figure lies along the flight line.
+- **D11 (B).** "After about 1 s of push" means about 1 s of push behind the hit; only the speed reached matters, not whether the keys stay held after it.
+- **D12 (A).** "Its left side" is the **Enemy**'s left as **Spirit Warrior** sees it, so it is thrown to the right, along the line between the centres.
+- **D13 (A).** For an **Enemy** thrown up, the stun starts where it finally stops sliding. The user's note: from the hit on, the **Enemy** is thrown and can neither move nor attack, so the throw works like a stun until the real stun starts.
+
 ## Out of scope
+- A straight-down dive reachable in play: the camera update (ruling D8).
 - The **Enemies'** own attacks, speeds and stun length.
 - Any change to the feet beam's ki drain, damage ticks, direction or keys. Only its speed changes (v2).
 - New art: the pose uses today's stick figure.
