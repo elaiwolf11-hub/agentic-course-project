@@ -1318,3 +1318,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Found while testing:** the first Combat test threw the Brute into the 6 m box at z -9 to -15; the body-hit scenes now use a clear lane at x 45.
 - **Commits:** 689dee0 and 6562982. 689dee0's message says "refactor", but it also holds the body-hit wiring in `combat.ts`, so it does not build on its own; 6562982 adds the rest. Left as is (rewriting local history was refused by the permission check).
 - **Tests:** 590/590, `tsc` clean, build green. Smoke test not run (the `npm ci` lock from run 165). **Next:** write-checks for v6, then a full verify round; the old verify 2 request is on hold.
+
+## Run 170: tester write-checks for spec 007c v6 (2026-12-10)
+- **Goal:** the blind tester writes its checks for the body hit (v6) and keeps its earlier 007c checks.
+- **Prompt / spec:** the call-tester write-checks prompt on Opus, spec `docs/specs/007c-feet-blast-walk.md` v6 (0fc109f).
+- **Produced:** checks in the tester's own folder (not read by the builder); status PENDING; a wording list of 9 lines that read two ways (W14-W22: how strong "harder than any attack" is, whether a side touch still stops Spirit Warrior, the 45 degree angle in 3D or on the ground, the 0.3 m gap, held Enemies, the stun shown, a new press, the damage counted, the throw distance).
+- **Accepted:** the checks as written. **Next:** the user rules on W14-W22, then a full verify round.
