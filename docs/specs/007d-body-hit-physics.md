@@ -1,5 +1,5 @@
 # 007d: the body hit follows its angle, and Spirit Warrior flies lying down
-**Version 5: the user's answer on the notes page, 2026-12-10** ("I agree with him on D13"): D13 stands as written; no behaviour changes.
+**Version 5: the user's answer on D13, 2026-12-10** ("I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard"): D13 stands as written; no behaviour changes.
 **Version 4: the user's follow-up on D9, 2026-12-10** (the D9 page: "For D9b: make it 2 different lines"): the F3 `speed:` line keeps the ground speed, and a new `speed 3D:` line under it shows the full speed; criterion 6 reads `speed 3D:`. D7 was confirmed ("D7 you read correctly"). See ruling D9b.
 **Version 3: the user's rulings on the tester's v2 wording items, 2026-12-10** (the wording page: D1-D8 and D10-D13 as the builder picked; D9 A, the F3 `speed:` line shows the speed in 3D); see "Wording rulings". Criterion 5 now follows the speed (D1), and the F3 `speed:` line changes (D9).
 Version 2 was approved by the user on 2026-12-10 (the v2 page: V1 A, the push builds speed and the damage and throw scale with it; OK2 Yes, with the picture's picks: the ball-on-ball throw, **Spirit Warrior** keeps flying, the pose along the flight). Version 2 (2026-12-10): the user's addition after seeing the picture of the plan: "it would be cool if the damage scaled based on your speed". Today the push is always 20 m/s, so the push now builds speed the longer it is held, and a faster hit takes more HP and throws farther (behaviour 1, readings 7-8, three Tuning numbers). Version 1 (2026-12-10): first version, from the user's play-test notes on 007c (version 10, "next update") and the verify 3 ruling R4. Every number is Tuning.
@@ -72,7 +72,7 @@ The tester's two-way lines in v2 (D1-D13) and the user's picks. The user's notes
 - **D10 (A).** Where the flight line and the aim differ, the figure lies along the flight line.
 - **D11 (B).** "After about 1 s of push" means about 1 s of push behind the hit; only the speed reached matters, not whether the keys stay held after it.
 - **D12 (A).** "Its left side" is the **Enemy**'s left as **Spirit Warrior** sees it, so it is thrown to the right, along the line between the centres.
-- **D13 (A), confirmed by the user in v5 ("I agree with him on D13").** For an **Enemy** thrown up, the stun starts where it finally stops sliding. The user's note: from the hit on, the **Enemy** is thrown and can neither move nor attack, so the throw works like a stun until the real stun starts.
+- **D13 (A), confirmed by the user in v5 ("I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard").** For an **Enemy** thrown up, the stun starts where it finally stops sliding. The user's note: from the hit on, the **Enemy** is thrown and can neither move nor attack, so the throw works like a stun until the real stun starts.
 
 ## Out of scope
 - A straight-down dive reachable in play: the camera update (ruling D8).
