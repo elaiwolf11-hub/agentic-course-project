@@ -1284,3 +1284,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Decided alone:** the beam starts only with at least 1 ki (what F3 shows as above 0), so the passive trickle right after ki hits 0 does not restart it; while the beam fires, ki does not fill passively, so it drains at exactly 25/s. Both are Tuning, cheap to undo, and the player would not notice them.
 - **Self-check:** `npm test` and `npm run build` pass. `init.ps1` stopped at `npm ci` (EPERM): a dev server on port 5190 started outside this session held a file in `node_modules`. I left it running, restored the install with `npm install`, and ran the smoke test's page check in the browser instead (`id="app"` and `id="fps"` present). In the browser, holding Ctrl + Space lifted Spirit Warrior, showed the ki-blue rod from the feet, and dropped ki from 100 to 70; after letting go, ki rose again. The menu rows read Energy wave 33, Empty, Empty, Feet beam 25/s.
 - **Next:** a new write-checks round on spec v3 (`tester-requests/007c-feet-blast-walk-write-checks-v3.md` in the builder folder), worktree `-007c-checks` moved to 2e4feae.
+
+## Run 166: write-checks on spec 007c v3, and the user's wording rulings (2026-12-10)
+- **Goal:** the blind tester writes checks for spec 007c v3; the user rules on the lines it found that read two ways.
+- **Prompt / spec:** the write-checks request on `docs/specs/007c-feet-blast-walk.md` v3 (2e4feae), run by the hub in a fresh tester session.
+- **Produced:** a v3 check set (status PENDING) and a wording file with 13 items (W1-W13). The builder put them on one voiced question page, each with a pick that matches what is built (checked against the code: the beam stops at any solid, the menu rescales every frame, beam timers reset when it stops).
+- **Accepted:** the user agreed with the picks on W1-W4 and the rest; on W5 the user left the ki the beam spends to the builder, to tune after playing. Written into the spec as version 4 ("Wording rulings"), with no behaviour change, so the build needs no change.
+- **Next:** a full verify round on spec v4.
