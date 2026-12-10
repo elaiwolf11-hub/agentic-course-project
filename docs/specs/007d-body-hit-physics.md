@@ -1,4 +1,5 @@
 # 007d: the body hit follows its angle, and Spirit Warrior flies lying down
+**Version 6: the user's rulings after verify 1, 2026-12-10** (the verify 1 page: L1 A, C7b A, INC A, POSE A): in flight **Spirit Warrior** holds a superman pose with no walk cycle (behaviour 3, criterion 8); a slight graze is still a body hit; five INCOMPLETE checks and the pose-measure checks pass. See "Verify 1 rulings".
 **Version 5: the user's answer on D13, 2026-12-10** ("I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard"): D13 stands as written; no behaviour changes.
 **Version 4: the user's follow-up on D9, 2026-12-10** (the D9 page: "For D9b: make it 2 different lines"): the F3 `speed:` line keeps the ground speed, and a new `speed 3D:` line under it shows the full speed; criterion 6 reads `speed 3D:`. D7 was confirmed ("D7 you read correctly"). See ruling D9b.
 **Version 3: the user's rulings on the tester's v2 wording items, 2026-12-10** (the wording page: D1-D8 and D10-D13 as the builder picked; D9 A, the F3 `speed:` line shows the speed in 3D); see "Wording rulings". Criterion 5 now follows the speed (D1), and the F3 `speed:` line changes (D9).
@@ -19,7 +20,7 @@ The body hit should look and feel like one body striking another. Where **Spirit
    The stun from the stop and one body hit per press stay as in 007c.
    **Speed counts too (v2).** The push builds speed the longer Ctrl + Space is held, so a long run-up flies faster than a short hop. The faster **Spirit Warrior** flies when it hits, the more HP the hit takes and the farther the **Enemy** is thrown. At today's 20 m/s, it takes 25 HP and throws about 14 m, as in 007c.
 2. **The hit lands when the bodies touch.** A flight that meets any part of the **Enemy**'s body lands the body hit. This includes a flight slightly high that would stop on the **Ninja**'s head (007c ruling R4). A flight that only passes by, never running into the body, still gives no body hit.
-3. **The flying pose.** While the feet beam fires, **Spirit Warrior**'s figure lies along its flight line, head toward the aim and feet toward the beam. Aimed level, it lies flat. Aimed steeply up, it tilts up the same way. When the beam stops, it turns upright again within a moment and falls as after a jump. The **Test Character** has no feet beam and no pose.
+3. **The flying pose.** While the feet beam fires, **Spirit Warrior**'s figure lies along its flight line, head toward the aim and feet toward the beam. Aimed level, it lies flat. Aimed steeply up, it tilts up the same way. In flight it holds a superman pose: legs straight and together, both arms stretched forward past the head toward the flight, and no walking steps (v6, ruling L1). When the beam stops, it turns upright again within a moment and falls as after a jump. The **Test Character** has no feet beam and no pose.
 
 ## Acceptance criteria
 1. A square, level body hit on a **Brute** or a **Ninja** after about 1 s of push throws it along the flight, and it stops more than 12 m away (as in 007c P1).
@@ -29,7 +30,7 @@ The body hit should look and feel like one body striking another. Where **Spirit
 5. A flight slightly high, whose body would meet only the top of a standing **Ninja**'s or **Brute**'s body, lands the body hit (HP drops by the body hit's speed-scaled damage; v3, ruling D1).
 6. A body hit right after the press (a short hop) takes clearly less HP and throws clearly less far than one after a long run-up (about 1.5 s held); the long one takes more than 25 HP. While the push is held, the F3 `speed 3D:` line climbs, then stays at its top (v4, ruling D9b).
 7. Every body hit takes at least 1 HP. The **Enemy** stands stunned for a moment from where it stops. The same **Enemy** takes one body hit per press. A flight that passes by without meeting the body gives none. The clash (whoever lands first, and the white flash) is as in 007c.
-8. While the feet beam fires, **Spirit Warrior**'s figure lies along the flight: head toward the aim, feet toward the beam, flat on a level aim and tilted on a steep one. Within a moment after the beam stops, it stands upright again.
+8. While the feet beam fires, **Spirit Warrior**'s figure lies along the flight: head toward the aim, feet toward the beam, flat on a level aim and tilted on a steep one. Its legs stay straight and together and its arms stretch forward past its head; its legs and arms make no walking steps (v6, ruling L1). Within a moment after the beam stops, it stands upright again.
 9. Opened with `?character=test`, nothing changes.
 10. The throw direction and distance, the damage by speed, and the meeting rule, are plain logic with automated tests that run without a browser. All earlier tests still pass.
 
@@ -73,6 +74,14 @@ The tester's two-way lines in v2 (D1-D13) and the user's picks. The user's notes
 - **D11 (B).** "After about 1 s of push" means about 1 s of push behind the hit; only the speed reached matters, not whether the keys stay held after it.
 - **D12 (A).** "Its left side" is the **Enemy**'s left as **Spirit Warrior** sees it, so it is thrown to the right, along the line between the centres.
 - **D13 (A), confirmed by the user in v5 ("I meant agreed with the old hub on D13 that a stun is the same as a knockaway as in both the enemy can't move in that regard").** For an **Enemy** thrown up, the stun starts where it finally stops sliding. The user's note: from the hit on, the **Enemy** is thrown and can neither move nor attack, so the throw works like a stun until the real stun starts.
+
+## Verify 1 rulings (version 6, the user's answers, 2026-12-10)
+From the tester's report `007d-body-hit-physics-1` and the user's play-test notes on 59c7d47. The user picked the builder's pick on every item except C7b.
+- **L1 (A).** The user's note: "The walking animation is played when flying instead of the superman type animation I expected". While the feet beam flies **Spirit Warrior**, there is no walk cycle: it holds a superman pose, legs straight and together, both arms stretched forward past the head toward the flight. Fixed in 007d (behaviour 3, criterion 8).
+- **C7b (A): C7-BESIDE passes.** Standing beside a **Brute** and flying off sideways and slightly up still points a little at its centre, since it is taller. That slight graze is a body hit at the flight's speed (13 HP at the start speed), with a very short throw, as built.
+- **INC (A): five INCOMPLETE checks pass.** C7-NEAR-PASS (by D2), C4-STRAIGHT-DOWN (by D8, unit tests only), the CL2 **Ninja** lines (they behave as in 007c), G4 (earlier tests rewritten for 007d's behaviour are allowed), C7-ONCE-NINJA (the same code as the **Brute**, which passed).
+- **POSE (A).** Where the pixel measure and the look disagreed (C8-LIE-LEVEL, C8-TILT-STEEP, C8-UPRIGHT-AGAIN, C9-TC-POSE), the look decides: pass. The next full round checks the pose again with the L1 pose.
+- **C7-STUN (a FAIL against D13, fixed without a ruling).** **Spirit Warrior**, still holding the beam, shoved the stopped **Brute** after its stun had started, so the stun ran out before it really stopped. Now an **Enemy** stunned by a body hit that is still being moved has its stun restarted, so the stun counts from where it really stops.
 
 ## Out of scope
 - A straight-down dive reachable in play: the camera update (ruling D8).
