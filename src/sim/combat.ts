@@ -15,7 +15,8 @@ import {
   type SlashState,
   type Vec3,
 } from "./attacks";
-import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE, SLASH_LAUNCH_HEIGHT } from "./combatConfig";
+import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE } from "./combatConfig";
+import { STICKMAN_FIGURE, type FigureSpec } from "./figureSpec";
 import { BRUTE_TARGET_ID, BruteActor, pinPush, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
 import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
 import {
@@ -111,6 +112,8 @@ export interface CombatOptions {
   readonly pickNinjaSpawn?: (random: () => number, player: Vec2) => Vec2;
   /** Spec 007a: the Character's moves (default: the Test Character's punch and slash). */
   readonly moves?: MoveSet;
+  /** Spec 008a: the Character's figure, whose hand point launches leave from (default: the stickman). */
+  readonly figure?: FigureSpec;
 }
 
 /** What made a shockwave: a leap or jump landing, the end of a pin, or a leap touching the Character's side. */
@@ -142,6 +145,8 @@ export class Combat {
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
   private readonly ninjaFight: NinjaFight | null;
   private readonly moves: MoveSet;
+  /** Spec 008a: the figure whose hand point launches leave from. */
+  private readonly figure: FigureSpec;
   /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
   private spirit: SpiritMovesState = initialSpiritMoves();
   /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
@@ -166,6 +171,7 @@ export class Combat {
     this.random = options.random ?? Math.random;
     this.pickSpawn = options.pickSpawn ?? randomSpawnPoint;
     this.moves = options.moves ?? "punch-slash";
+    this.figure = options.figure ?? STICKMAN_FIGURE;
     this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.actor?.position ?? null) : null;
   }
 
@@ -589,7 +595,7 @@ export class Combat {
 
   private launchPoint(): Vec3 {
     const p = this.sim.state.position;
-    return { x: p.x, y: p.y + SLASH_LAUNCH_HEIGHT, z: p.z };
+    return { x: p.x, y: p.y + this.figure.handHeight, z: p.z }; // spec 008a behaviour 3: the figure's hand point
   }
 
   /** Toward what the crosshair is on (first obstacle or Enemy); `beyondFrom`: only Enemies past `from` (feet beam). */

@@ -27,8 +27,6 @@ export const SLASH_COOLDOWN = 1.5;
 export const SLASH_SPEED = 40;
 /** Radius of the crescent when it is tested against Enemies, in metres. */
 export const SLASH_RADIUS = 0.3;
-/** Height above the Character's centre where the crescent starts (about the chest). */
-export const SLASH_LAUNCH_HEIGHT = 0.4;
 
 /** Seconds the "Run over" message shows before the Character respawns. */
 export const RUN_OVER_SECONDS = 2;
