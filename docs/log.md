@@ -1485,3 +1485,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Corrected:** 008b v1 said the model squashes in the crouch before a leap. **Spirit Warrior** has no crouch pose (only the **Brute** and the **Ninja** crouch), so v2 drops it.
 - **Decided alone:** only **Spirit Warrior** goes behind the interface now; the **Brute** and the **Ninja** keep their pose code. The punch's rising percentage is checked by a unit test, because the F3 panel refreshes every 50 ms and a punch lasts 0.15 s.
 - **Next:** one page that replaces the 008a start page: 008a OK, 008b v2 OK, the Rodin questions, and the dev server.
+- **Question page `2026-12-11-008-plan`** (replaces the 008a start page): FIG (008a v1 OK), 008b SPEC (v2 OK), QS (the Rodin questions, renumbered to the 6 parts), DEV (stop the dev server on 5190). Waits on the user.
