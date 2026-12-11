@@ -246,5 +246,17 @@
       "Fly slightly high into a Ninja: the body hit still lands (HP -25)",
       "Watch Spirit Warrior while the beam fires: it lies along the flight, and stands upright again when the beam stops"
     ]
+  },
+  {
+    "id": "008a-rodin-model",
+    "description": "With ?model=rodin, Spirit Warrior is drawn as one static Rodin model of the stickman's size and facing; without it nothing changes.",
+    "spec": "docs/specs/008a-rodin-model.md",
+    "steps": [
+      "Open the game with ?model=rodin: Spirit Warrior is the Rodin model, not the stickman, and casts a shadow",
+      "Stand still, walk in each direction and turn the camera: the model is as tall as the stickman, feet on the ground, facing the way the stickman faces",
+      "Hold Ctrl + Space: the model lies along the flight; crouch before a leap: it squashes",
+      "Punch a Brute in reach with the switch on: the hit lands and takes the same HP as without it",
+      "Open the game without the switch: Spirit Warrior is the stickman with all its poses"
+    ]
   }
 ]

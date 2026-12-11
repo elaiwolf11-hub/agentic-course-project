@@ -1468,3 +1468,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Accepted:** 007d's tester status is PASS. The full round (report 2) and this re-check (report 3) are copied into `docs/evidence/`.
 - **Next:** the PR, after the user's OK to push.
 - **PR (2026-12-10):** with the user's OK in chat ("Yes, push and open PR"), the branch was pushed and PR #15 opened to `main`, with the pr-evidence body. Not merged: the user merges.
+
+## Run 182: 008a spec v1, Spirit Warrior's Rodin model, part 1 (2026-12-11)
+- **Goal:** part 1 of the 5-part model split the user approved with the hub on 2026-12-11: one static Rodin model of **Spirit Warrior**, drawn in place of the stickman behind a switch. The stickman stays the default until part 5, so the old checks keep passing.
+- **Spec:** `docs/specs/008a-rodin-model.md` v1 (3 behaviours, 6 criteria; height 1.8 m and facing are User, from the split's "same size, same facing"; the 5 cm tolerance is Tuning), plus its `feature_list.json` entry.
+- **Decided alone:** the switch is the address option `model=rodin`, read once at load like `character=` and `debug=1`. The model sits inside the stickman's group with the stickman's parts hidden, so turning, the flight tilt and the squashes need no new logic.
+- **Rodin tools:** this session can reach the hyper3d (Rodin) tools. They come from the user-level config, not the repo's `.mcp.json`. Only free reads were used: Rodin's stock human animations include idle, walking, boxing, kicks, hit reactions and crouched walking, but no superman flight, punch-up or wind-up.
+- **init.ps1:** failed at `npm ci` (EPERM). The user's dev server on port 5190 locks a rolldown file, and `npm ci` had already removed most of `node_modules`. It needs a re-run after the dev server stops.
+- **Next:** one question page: the look, who generates, the user's Rodin questions, and the spec OK.
