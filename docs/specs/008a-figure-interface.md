@@ -1,5 +1,5 @@
 # 008a: one figure interface for Spirit Warrior, with no visible change
-Version 1 (2026-12-11): first version. Part 1 of the 6-part model split the user approved on 2026-12-11 through the hub ("Yes, add it"): 1 figure interface, 2 static model behind a switch ([008b](008b-rodin-model.md)), 3 skeleton with idle and walk, 4 flight, 5 punch and wind-up, 6 the rest and the model becomes the default; then the camera. Waits on the user's OK.
+Version 1 (2026-12-11): first version. Part 1 of the 6-part model split the user approved on 2026-12-11 through the hub ("Yes, add it"): 1 figure interface, 2 static model behind a switch ([008b](008b-rodin-model.md)), 3 skeleton with idle and walk, 4 flight, 5 punch and wind-up, 6 the rest and the model becomes the default; then the camera. Approved by the user on 2026-12-11 (the 008 plan page: "FIG. A: spec 008a v1 (figure interface) OK.").
 
 Builds on [007d](007d-body-hit-physics.md) (the superman pose) and [004](004-combat-brute.md) items 9 and 21 (the stickman, built so a real model can replace it). Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
