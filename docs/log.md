@@ -1498,3 +1498,20 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Self-check:** `npm test` 630/630 (11 new), `tsc` clean, `npm run build` OK, `init.ps1` smoke OK. No headless screenshot this round: the poses come from the same 007d pose functions, which unit tests check move by move, and the tester checks the look.
 - **Tester requests:** `tester-requests/008a-figure-interface-write-checks.md` (write-checks, Opus) and `...-verify.md` (verify on 560981c, held until the wording file is settled).
 - **Next:** the hub starts write-checks; then the wording questions go to the user, then a full verify round.
+
+## Run 185: 008a write-checks by the blind tester (2026-12-11)
+- **Goal:** checks for spec 008a v1 (started by the hub from `tester-requests/008a-figure-interface-write-checks.md`).
+- **Produced:** 34 checks (status PENDING) and a wording file with 11 lines that read two ways (W1-W11).
+- **Builder's readings:** each is what the code does now, and what 007d did:
+  - W1: the **Test Character's** slash leaves from the stickman's hand point.
+  - W2: the feet beam's aim starts at the hand point, the same point as 007c's "chest".
+  - W3: the F3 line may trail the pose by one panel refresh (50 ms).
+  - W4: a ki blast with no punch before it uses the right arm and does not change the next punch's arm.
+  - W5: jumps, dashes, falls, throws and ki charging read `none`.
+  - W6: only the pose may move one step; hits do not.
+  - W7: whole percentages, and 100% never shows.
+  - W8: `push` is only the knock-away and the wave pose.
+  - W9: the line also shows for the **Test Character**.
+  - W10: only the top move's pose is drawn.
+  - W11: the arm follows the combo blow number.
+- **Question page `2026-12-11-008a-wording`:** WORD (accept all 11, picked). Waits on the user. Verify is held until the ruling is in the spec.
