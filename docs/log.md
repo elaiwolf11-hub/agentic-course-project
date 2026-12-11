@@ -1487,3 +1487,14 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Next:** one page that replaces the 008a start page: 008a OK, 008b v2 OK, the Rodin questions, and the dev server.
 - **Question page `2026-12-11-008-plan`** (replaces the 008a start page): FIG (008a v1 OK), 008b SPEC (v2 OK), QS (the Rodin questions, renumbered to the 6 parts), DEV (stop the dev server on 5190). Waits on the user.
 - **008 plan page answers (2026-12-11, forwarded by the hub word for word):** "FIG. A: spec 008a v1 (figure interface) OK.", "008b SPEC. A: spec 008b v2 OK.", "QS. A: my Rodin questions are in the chat.", "DEV. A: I stopped the dev server on 5190; reinstall." Both specs are approved. The Rodin questions have not arrived yet; the hub has asked for them. Next: re-run `init.ps1`, then write-checks for 008a, then build 008a. 008b's write-checks wait for the user's model.
+
+## Run 184: 008a build, the figure interface (2026-12-11)
+- **Goal:** build spec 008a v1 (approved) on branch `feat/008a-figure-interface` (renamed from `feat/008a-rodin-model`; the static model is 008b now). `init.ps1` passed again after the user stopped the 5190 dev server (619/619).
+- **Produced (test-first, each test failed before its code):**
+  - `src/sim/characterMove.ts` (9e9c63f) reports the move and its progress, counted in game steps, as behaviour 2. Overlaps keep the 007d order, and a ki blast keeps the last punch's arm.
+  - `src/sim/figureSpec.ts` (fce4165) adds the figure's height and hand point. `Combat.launchPoint` reads the hand point (0.4 m for the stickman) in place of `SLASH_LAUNCH_HEIGHT`, which is gone (behaviour 3).
+  - `src/render/figure.ts` and `stickmanFigure.ts` (93b06d7) add the interface (`place`, `show`, `root`, `spec`) and the stickman behind it.
+  - `main.ts` and `CombatView` (560981c) now pose **Spirit Warrior** only through the figure. `CombatView` lost its punch and push timers and the walk phase. The F3 `move:` line shows with `?debug=1`, just above the three hook lines.
+- **Self-check:** `npm test` 630/630 (11 new), `tsc` clean, `npm run build` OK, `init.ps1` smoke OK. No headless screenshot this round: the poses come from the same 007d pose functions, which unit tests check move by move, and the tester checks the look.
+- **Tester requests:** `tester-requests/008a-figure-interface-write-checks.md` (write-checks, Opus) and `...-verify.md` (verify on 560981c, held until the wording file is settled).
+- **Next:** the hub starts write-checks; then the wording questions go to the user, then a full verify round.
