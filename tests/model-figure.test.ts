@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-import { ModelFigure, modelOrStickman, showsRodinModel } from "../src/render/modelFigure";
+import { ModelFigure, modelOrStickman, showsRodinModel, withColours } from "../src/render/modelFigure";
 import { createStickman, posePressed, poseWalk } from "../src/render/stickman";
 import { StickmanFigure } from "../src/render/stickmanFigure";
 import { SPIRIT_WARRIOR, TEST_CHARACTER } from "../src/sim/characters";
@@ -112,5 +112,14 @@ describe("spec 008b behaviour 3: a failed load keeps the stickman", () => {
     expect(scene.children).toEqual([old.root]);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe("spec 008b reading 8: a model without its colours counts as a failed load", () => {
+  it("rejects a body whose texture did not load, and passes one that has it", () => {
+    expect(() => withColours(standIn())).toThrow(/colour/);
+    const body = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
+    const model = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), body));
+    expect(withColours(model)).toBe(model);
   });
 });

@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import type { Vec3 } from "../sim/attacks";
 import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
@@ -59,15 +60,29 @@ export class ModelFigure implements CharacterFigure {
   }
 }
 
-export async function loadRodinModel(): Promise<THREE.Object3D> {
-  return (await new GLTFLoader().loadAsync(MODEL_URL)).scene;
+/** The loader hands over a model without its colours when only the texture fails; that counts as a failed load too. */
+export function withColours(model: THREE.Object3D): THREE.Object3D {
+  model.traverse((o) => {
+    if (o instanceof THREE.Mesh && !(o.material as THREE.MeshStandardMaterial).map) throw new Error("the model's colour texture did not load");
+  });
+  return model;
+}
+
+/** Loads the packed model. Its colours are a KTX2 texture, whose decoder ships in the game's own build. */
+export async function loadRodinModel(renderer: THREE.WebGLRenderer): Promise<THREE.Object3D> {
+  const textures = new KTX2Loader().detectSupport(renderer);
+  try {
+    return withColours((await new GLTFLoader().setKTX2Loader(textures).loadAsync(MODEL_URL)).scene);
+  } finally {
+    textures.dispose();
+  }
 }
 
 /** Puts the model in the stickman's place in the scene; if it cannot load, the stickman stays (reading 8). */
 export async function modelOrStickman(
   scene: THREE.Scene,
   stickman: CharacterFigure,
-  load: () => Promise<THREE.Object3D> = loadRodinModel,
+  load: () => Promise<THREE.Object3D>,
 ): Promise<CharacterFigure> {
   try {
     const figure = new ModelFigure(await load(), stickman.spec);

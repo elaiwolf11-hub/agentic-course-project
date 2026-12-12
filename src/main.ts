@@ -5,7 +5,7 @@ import { CombatControls } from "./render/combatControls";
 import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
-import { modelOrStickman, showsRodinModel } from "./render/modelFigure";
+import { loadRodinModel, modelOrStickman, showsRodinModel } from "./render/modelFigure";
 import { StickmanFigure } from "./render/stickmanFigure";
 import { characterMove, moveDebugLine, nextMoveClock, NO_MOVE_CLOCK } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
   const stickman = new StickmanFigure(character, STICKMAN_FIGURE); // spec 008a: Spirit Warrior is drawn through the figure interface
-  const figure = showsRodinModel(window.location.search, characterChoice) ? await modelOrStickman(scene, stickman) : stickman; // spec 008b
+  const figure = showsRodinModel(window.location.search, characterChoice) ? await modelOrStickman(scene, stickman, () => loadRodinModel(renderer)) : stickman; // spec 008b
   const rig = new CameraRig(camera);
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
