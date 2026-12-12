@@ -1515,3 +1515,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - W10: only the top move's pose is drawn.
   - W11: the arm follows the combo blow number.
 - **Question page `2026-12-11-008a-wording`:** WORD (accept all 11, picked). Waits on the user. Verify is held until the ruling is in the spec.
+
+## Run 186: 008b build, the Rodin model behind the switch (2026-12-12)
+- **Goal:** build spec 008b v2 (approved 2026-12-11). The user's model arrived through the hub with the words "There are artifacts on the face but I don't see how we can surpass this level without wasting too much time, send the model to hub so he can start working". The face artifacts are accepted for now.
+- **Where:** branch `feat/008b-rodin-model` in its own git worktree, on top of `feat/008a-figure-interface`, so 008a stays still for its verify round.
+- **Produced (test-first, 9 new tests; commit 9aad07c):** `src/render/modelFigure.ts` holds the switch, the model figure (scaled to 1.8 m, feet at the stickman's feet, turned from +z to -z, shadow, lean, pinned squash) and the fallback to the stickman. `main.ts` waits for the model before the first frame, so no stickman flashes first. The pinned squash is now one function shared with the stickman.
+- **Packaging:** a copy with the base colour only, stored as lossless WebP: 7.4 MB down to 2.2 MB, every pixel of the colour texture unchanged, 16,000 triangles, 1 mesh, 1 material, 1 texture. The metal/roughness map is gone, so the material is set to non-metal and fully rough; without that the glTF default is full metal, which would draw him almost black.
+- **Seen in the built game (built-in browser, pointer lock faked):** same height as the stickman at the same camera aim; back to the camera at the start, face when the camera turns round; shadow; head first along the feet beam with `move: superman`; with the file missing, the stickman and one warning. Load to playable: 673 ms with the model, 643 ms without (one local run each).
+- **Not checked by eye:** the pinned squash (a unit test covers it).
+- **Waits on the user:** question page `2026-12-12-008b-model`: PUB (is this the right model, and original enough for the public repo) and PACK (WebP now, KTX2 with the rigged model). The `.glb` stays out of git until PUB is answered.
