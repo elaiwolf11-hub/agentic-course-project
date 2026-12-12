@@ -1,4 +1,5 @@
 # 008a: one figure interface for Spirit Warrior, with no visible change
+**Version 2: the user's rulings on the tester's wording items, 2026-12-13** (the wording page: "WORD. A: all 11 builder readings (W1-W11) as written."); no behaviour changes. See "Wording rulings".
 Version 1 (2026-12-11): first version. Part 1 of the 6-part model split the user approved on 2026-12-11 through the hub ("Yes, add it"): 1 figure interface, 2 static model behind a switch ([008b](008b-rodin-model.md)), 3 skeleton with idle and walk, 4 flight, 5 punch and wind-up, 6 the rest and the model becomes the default; then the camera. Approved by the user on 2026-12-11 (the 008 plan page: "FIG. A: spec 008a v1 (figure interface) OK.").
 
 Builds on [007d](007d-body-hit-physics.md) (the superman pose) and [004](004-combat-brute.md) items 9 and 21 (the stickman, built so a real model can replace it). Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -39,6 +40,20 @@ running"), never a band around the number.
 8. **Which arm:** the punch arm alternates with the combo blow, as in 007a; a ki blast uses the arm of the last punch, as today.
 9. **When moves overlap,** the reported move keeps today's order: `pinned` first, then `superman`, then `push`, then the punch.
 10. **The game logic stays as it is.** Damage, reach, speeds, hit boxes and **Enemy** behaviour do not change.
+
+## Wording rulings (the user, 2026-12-13: all 11 as the builder read them)
+Each one is what the game already did in 007d.
+- **W1, the slash:** only the **Test Character** slashes. Its slash leaves from the stickman's hand point too, 0.4 m above the body's centre, as before.
+- **W2, the feet beam's aim:** the aim starts at the hand point. For the stickman this is the same point as the "chest" in 007c reading 2, so nothing moves.
+- **W3, "while it shows":** the `move:` line may trail the pose by up to one redraw of the F3 panel (50 ms).
+- **W4, the ki blast's arm:** with no punch before it, a ki blast uses the right arm. A ki blast never changes which arm the next punch uses.
+- **W5, moves the list does not name:** a jump, a dash, a fall (also after the flight), being thrown by a strike and charging ki all read `move: none`.
+- **W6, the one-step allowance:** only the pose may start or end one game step earlier or later. Hits, HP and positions stay on the same step as in 007d.
+- **W7, the percentage:** a whole number. `100%` never shows, because when the pose ends the line already reads `none`.
+- **W8, `push`:** only the knock-away and the wave. The feet beam always reads `superman`, from the moment it fires.
+- **W9, the Test Character:** the `move:` line shows for it too, since it is the same stickman. Its punch reads as a punch with the arm it used in 007d; its slash reads `none`.
+- **W10, overlaps:** the order decides both the line and the pose. Only the top move's pose is drawn, as in 007d.
+- **W11, the punch arm:** the arm follows the combo blow number, as in 007a. After the combo resets, the next punch is blow 1 again, with the right arm.
 
 ## Out of scope
 - The Rodin model, the switch, bones and new poses (008b and later).

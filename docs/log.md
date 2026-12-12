@@ -1515,3 +1515,5 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - W10: only the top move's pose is drawn.
   - W11: the arm follows the combo blow number.
 - **Question page `2026-12-11-008a-wording`:** WORD (accept all 11, picked). Waits on the user. Verify is held until the ruling is in the spec.
+- **Wording rulings (2026-12-13, through the hub):** the user answered the wording page: "WORD. A: all 11 builder readings (W1-W11) as written." Spec 008a v2 records them; no behaviour and no file under `src/` changes. Next: a full verify round on v2.
+- **A rule for the later model parts (2026-12-13, the user's words through the hub):** "בכללי אני רוצה שהיד תישאר בתנוחת אגרוף זה בכוונה כדי להקל על עבודה עם אצבעות" (in general the hand stays in a fist, on purpose, to make work with fingers easier). 008a and 008b do not change: the model file already has closed fists. The skeleton and move parts keep the fists closed.
