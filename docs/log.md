@@ -1576,3 +1576,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Not covered:** a real slow connection, the public game's server, frame rate with the model on a real computer, and whether the model looks good enough (the user's eye).
 - **Next:** the user's OK to push, then the PR. Only `docs/` changed after `abf8065`.
 - **The user's verdict on the model's look, after playing it on `16a255c` (through the hub):** "המודל לא מושלם אבל זה דברים קטנים מידי בשביל שיהיה שווה את הזמן לתקן" (not perfect, but the things are too small to be worth the time). No model fixes now.
+
+## Run 191: 008b merged, spec 008c v1 (2026-12-13)
+- **008b:** the user approved the push and the PR in the builder's chat and merged PR 17 with a merge commit (b763491). A review by another model advised a squash merge; not followed, because the commit trail is part of the grade.
+- **Goal:** the spec for part 3, the Toon + Outline look (`docs/specs/008c-toon-outline.md` v1). Waits for the user's OK.
+- **Trial pictures first (throwaway code on a local branch, never merged):** the real model in the real game with the style test's preset (three steps, line 0.004), a softer one and a bolder one, and the preset on the fighters and on the whole **Stage**. They are on the question page.
+- **Measured in the trial (RTX 4070 Ti, 1024 x 768):** one drawn frame took 1 to 3 ms with and without the look. The readings vary too much to name a difference; the build measures it again.

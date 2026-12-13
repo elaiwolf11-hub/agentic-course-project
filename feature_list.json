@@ -270,5 +270,17 @@
       "Open the game without the switch: Spirit Warrior is the stickman with all its poses",
       "Open the game with ?model=rodin and the model file missing: a loading sign, 3 retries, then the message and the try-again button, never the stickman"
     ]
+  },
+  {
+    "id": "008c-toon-outline",
+    "description": "With ?model=rodin, Spirit Warrior's model is drawn with three hard steps of light and a black line around him; nothing else changes.",
+    "spec": "docs/specs/008c-toon-outline.md",
+    "steps": [
+      "Open the game with ?model=rodin: the model shows three hard steps of brightness, brightest on the sun's side, and a black line around him",
+      "Turn, fly with Ctrl + Space and get pinned under the Brute: the line and the steps stay on him",
+      "Look at him from close and from far: the line is as thick on the screen",
+      "Look at the Brute, the Ninja and the Stage: no line and no steps",
+      "Open the game without the switch: nothing looks different"
+    ]
   }
 ]
