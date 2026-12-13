@@ -1,11 +1,12 @@
 # 008b: Spirit Warrior's Rodin model, static, behind a switch
-Version 2 (2026-12-11): renamed from 008a. The user added a figure-interface part first ([008a](008a-figure-interface.md), through the hub: "Yes, add it"), so this is now part 2 of 6. The user makes the model file. The crouch is dropped from behaviour 1 and criterion 3: **Spirit Warrior** has no crouch pose today, so there is nothing to keep. The model is the second figure behind the 008a interface (reading 5). Approved by the user on 2026-12-11 (the 008 plan page: "008b SPEC. A: spec 008b v2 OK.").
+**Version 3: the user's rulings on the tester's wording items, 2026-12-13** (through the hub: "Take all 5 picks", the builder's pick on every card of the wording page); no behaviour changes. See "Wording rulings". The part numbers now follow the 7-part split: 1 figure interface ([008a](008a-figure-interface.md)), 2 this static model, 3 Toon + Outline shader, 4 skeleton with idle and walk, 5 flight, 6 punch and wind-up, 7 the rest and the model becomes the default; then the camera.
+Version 2 (2026-12-11): renamed from 008a. The user added a figure-interface part first ([008a](008a-figure-interface.md), through the hub: "Yes, add it"), so this is now part 2. The user makes the model file. The crouch is dropped from behaviour 1 and criterion 3: **Spirit Warrior** has no crouch pose today, so there is nothing to keep. The model is the second figure behind the 008a interface (reading 5). Approved by the user on 2026-12-11 (the 008 plan page: "008b SPEC. A: spec 008b v2 OK.").
 Version 1 (2026-12-11): first version, as 008a, part 1 of 5.
 
 Builds on [008a](008a-figure-interface.md) (the figure interface), [007a-0](007a-0-spirit-warrior.md) (**Spirit Warrior**) and [004](004-combat-brute.md) items 9 and 21 (the stickman, built so a real model can replace it). Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Why
-**Spirit Warrior** should look like a real fighter, not a stickman. Part 1 puts one real 3D model, made in Rodin, into the game, so the user sees its size, look and limits before the camera update is planned around it. It plugs into the figure interface from 008a. The model has no bones yet, so it stays behind a switch and the stickman stays the default.
+**Spirit Warrior** should look like a real fighter, not a stickman. This part puts one real 3D model, made in Rodin, into the game, so the user sees its size, look and limits before the camera update is planned around it. It plugs into the figure interface from 008a. The model has no bones yet, so it stays behind a switch and the stickman stays the default.
 
 ## Behaviour
 1. **The switch shows the model.** The player opens the game with `?model=rodin` in the address. **Spirit Warrior** is drawn as the Rodin model instead of the stickman: as tall as the stickman, feet on the ground where the stickman's feet are, facing the way the stickman faces, and casting a shadow. The model turns with him, and it tilts and squashes as the whole figure does today: lying along the flight while the feet beam flies him, and squashed when pinned under the **Brute**. It holds one still pose: arms and legs do not swing, punch or reach.
@@ -34,15 +35,36 @@ running"), never a band around the number.
 ## Readings (settled now, so the checks and the build agree)
 1. **"Same size"** is height: the model is scaled so its height equals the stickman's 1.8 m and its feet sit where the stickman's feet are. Its width and depth follow the model's own proportions.
 2. **"Same facing"** is the front of the model's face and chest, pointing where the stickman's white visor points.
-3. **The still pose is expected.** Arms and legs do not move in part 1, so a punch, a wind-up, the superman arms or a flinch show no limb motion with the switch on. That is not a fail; parts 2-5 add them. Whole-body moves (turning, the flight tilt and the pinned squash) do show.
+3. **The still pose is expected.** Arms and legs do not move in this part, so a punch, a wind-up, the superman arms or a flinch show no limb motion with the switch on. That is not a fail; parts 4-7 add them. Whole-body moves (turning, the flight tilt and the pinned squash) do show.
 4. **The switch** is the address option `model=rodin`, read once when the page loads, like `character=` (007a-0) and `debug=1` (007a-4). Any other value, or none, is the stickman. With `character=test`, the **Test Character** stays the stickman even with `model=rodin`.
 5. **Only the look changes.** The model is a second figure behind the 008a figure interface: it gets the same body centre, heading, lean and move as the stickman, and turns the centre into its own origin (its feet). It keeps the stickman's hand point, so launches do not move. With the switch on, the stickman is not drawn.
 6. **The model file** is one `.glb` committed in the repo (under `public/models/`), so the public game and the tester load the same file.
 7. **The user makes the model** (the hub forwards the `.glb`). Before it arrives, the build is tested with a small stand-in model. The tester verifies only after the real model is committed.
 8. **A failed load** keeps the stickman and writes one warning to the browser console.
 
+## Wording rulings (the user, 2026-12-13: all 17 as the builder read them)
+Each one is what the build already does.
+- **W1, the 5 cm:** a starting value, not a hard limit. What counts is that a player sees no difference in size.
+- **W2, top and bottom while walking:** the size match holds for the standing figure. While he walks, the model's feet stay at ground level and only the facing must match; they do not follow the stickman's swinging feet.
+- **W3, the model's height:** 1.8 m from the lowest to the highest point of the whole model, hair included.
+- **W4, "lies along the flight":** at every moment the model tilts exactly as the stickman does: the same angle, starting and ending on the same step.
+- **W5, "squashes":** by the same amount as the stickman, with the feet staying on the ground.
+- **W6, while the file is loading:** the game does not start until the file has loaded or failed. There is no time limit: a connection that stalls without an error keeps the game waiting.
+- **W7, "cannot load":** any failure: the file is missing, the connection breaks, or the file arrives damaged, cut short or empty. A model that arrives without its colours counts as a failed load too.
+- **W8, "like `character=`":** the 007a-0 rulings W3 and W4 hold here too: the option counts anywhere in the address, an encoded value is decoded, and when it appears twice the first one decides.
+- **W9, "one warning":** the game itself writes exactly one new warning. Lines from the browser, three.js's own error line, and warnings that show without the switch do not count.
+- **W10, "no stickman part shows":** no part of **Spirit Warrior's** own stickman, in the picture or in his shadow. The **Brute** and the **Ninja** stay stickmen.
+- **W11, the ground shadow:** in the model's own shape, moving and tilting with it.
+- **W12, facing after turning the camera:** the model does what the stickman does: it keeps its heading until **Spirit Warrior** moves or attacks.
+- **W13, where launches leave from:** the stickman's hand point, even where that looks off the model's hand.
+- **W14, whole-body moves:** turning, the flight tilt and the pinned squash are the full list.
+- **W15, "nothing changes" without the switch:** the model file is not downloaded either.
+- **W16, "looks as in 007d":** with the allowance of 008a reading 1: a pose may start or end one game step earlier or later.
+- **W17, "one `.glb`":** the repo holds exactly one model file.
+
 ## Out of scope
-- Bones, idle, walk, flight, punch and every other pose (parts 3-6).
-- The model as the default (part 6).
+- Bones, idle, walk, flight, punch and every other pose (parts 4-7).
+- The model as the default (part 7).
+- The Toon + Outline look (part 3).
 - Move effects, the **Brute**, the **Ninja** and the camera.
 - Any change to the hit box, fist, beam start points or game logic.
