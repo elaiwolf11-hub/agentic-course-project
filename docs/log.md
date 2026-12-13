@@ -1575,3 +1575,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Blind tester, full round on `abf8065` (008b v7, 005 v1.11): PASS.** 650 lines PASS, 0 FAIL, 0 INCOMPLETE; old checks 114 PASS / 0 FAIL; 005-G1 and 005-D1 both pass. Report: `docs/evidence/008b-rodin-model-3.md`.
 - **Not covered:** a real slow connection, the public game's server, frame rate with the model on a real computer, and whether the model looks good enough (the user's eye).
 - **Next:** the user's OK to push, then the PR. Only `docs/` changed after `abf8065`.
+- **The user's verdict on the model's look, after playing it on `16a255c` (through the hub):** "המודל לא מושלם אבל זה דברים קטנים מידי בשביל שיהיה שווה את הזמן לתקן" (not perfect, but the things are too small to be worth the time). No model fixes now.
