@@ -43,3 +43,21 @@
 - The real mouse lock and fullscreen (faked), window sizes other than 1280 x 720, and sound (never played).
 - V17 when the Brute's way home is blocked: the spec knows no such spot.
 - Whether the model looks good enough: the user's eye.
+
+## Judged by eye
+Pictures are in `checks/agentic-course-project/008b-rodin-model/.ev/`.
+
+| What | Result | What a player sees | Pictures |
+|---|---|---|---|
+| Face | PASS | face and chest point where the visor points, from all eight sides | `look/face-cam*.png` |
+| Look | PASS | one whole fighter in full colour, nothing floating or see-through | `look/look-stand-back.png`, `address/address-plain.png` |
+| Shadow | PASS | a shadow in his own shape, also in flight and pinned | `look/look-flight-*.png`, `pin/pin-18.png` |
+| Flight | PASS | head first, face down, like the stickman | `look/look-flight-*.png` |
+| Launches (W13) | PASS | they leave from the same point as the stickman's, in front of his chest; his hands are held out to the sides, as ruled | `look/look-kiblast-5.png`, `look/look-wave-5.png` |
+| Loading sign and message | PASS | readable, in the middle of a plain dark page; the button looks like a button | `sign/sign.png`, `fail/message-*.png`, `stall/stall-message.png` |
+
+## Evidence
+- Results of each part: the same `.ev/` folder, one `.log` and one folder per part.
+- Old checks: `checks/agentic-course-project/old-checks/out/20261213-153832-p4610/` (`summary.md`; fights in `005-fight-rows.json`).
+- Brute strikes: just before each hit its feet were 0.01 to 0.05 m above the ground (`.ev/above/above-rows.json`).
+- The repo has 53 more tests than the earlier 630. Their names cannot show what they check.
