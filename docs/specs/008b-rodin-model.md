@@ -52,7 +52,7 @@ running"), never a band around the number.
 8. **Loading and failing** (version 4):
    - **Loading sign:** it shows from the start of the load until the model is ready, also during the waits between tries.
    - **A failed try** is any failure in W7, or no progress for 20 s. Progress is any part of the model or of its texture decoder arriving. The time limit starts over with every bit of progress and with every try.
-   - **After the last try:** the sign makes way for the message and the button, and the game writes one line to the browser console. Failed tries before that write nothing.
+   - **After the last try:** the sign makes way for the message and the button, and the game writes one line to the browser console. For the failed tries before that, the game's own code writes nothing; the browser and three.js may add their own lines on every try (W9).
    - **The button** loads the page again, so the address keeps its options.
    - **The language:** English, like the rest of the game (the user, 2026-12-13, replacing the Hebrew text: "ההודעה תיהיה בשפה שהשחקן בוחר, בינתיים המשחק באנגלית אז באנגלית"). The player choosing a language is a later idea, not part of 008b. All loading text sits in `index.html`, in one place, so it is easy to translate then.
 

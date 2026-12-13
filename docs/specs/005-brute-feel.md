@@ -201,7 +201,7 @@ The user's ruling on old check 005-G1 (008b re-check), after watching it in the 
 ## Reading (v1.11)
 The user's answer (2026-12-13, through the hub): "תתקן עם זה את הBrute שנתקע" (fix the stuck **Brute** together with this), to the option "it comes down beside you and strikes; if it can't get down, it gives up after about 4 s and leaves".
 - **When:** a chasing **Brute** stands on a box or platform, and the **Character** is below it, more than 1 m lower and close enough sideways for a strike. This covers both forms seen: hanging still over him, and hopping in place over him.
-- **What it does:** it walks off the edge and comes down beside the **Character**, without hopping first, then winds up and strikes as usual. Coming down like this is walking, not an attack: no ring, no shockwave, no damage (004 v1.2, item 2 here).
+- **What it does:** it walks off the edge and comes down beside the **Character**, without hopping first, then winds up and strikes as usual. A hop means its feet rise above the box top. The F3 panel says "jumping" whenever the **Brute** is in the air, so "jumping" while it falls or slides down is not a hop. Coming down like this is walking, not an attack: no ring, no shockwave, no damage (004 v1.2, item 2 here).
 - **On his head:** it may touch or stand on the **Character**'s head on the way down (v1.8 still holds for where a step-off ends), but not forever: the next line covers it too.
 - **If it cannot get down:** after about 4 s over the **Character** it gives up and leaves, like any **Brute** that cannot reach him (004 item 16). Hopping meanwhile does not restart the 4 s.
 - The 1 m and "close enough for a strike" are the **Brute**'s existing strike limits; no new number.
