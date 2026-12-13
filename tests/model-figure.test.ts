@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-import { ModelFigure, modelOrStickman, showsRodinModel, withColours } from "../src/render/modelFigure";
+import { ModelFigure, modelInPlaceOf, showsRodinModel, withColours } from "../src/render/modelFigure";
 import { createStickman, posePressed, poseWalk } from "../src/render/stickman";
 import { StickmanFigure } from "../src/render/stickmanFigure";
 import { SPIRIT_WARRIOR, TEST_CHARACTER } from "../src/sim/characters";
@@ -90,12 +90,12 @@ describe("spec 008b behaviour 1: the model as a figure", () => {
   });
 });
 
-describe("spec 008b behaviour 3: a failed load keeps the stickman", () => {
+describe("spec 008b behaviour 4: the game waits for its fighter", () => {
   it("a loaded model takes the stickman's place in the scene", async () => {
     const scene = new THREE.Scene();
     const old = stickman();
     scene.add(old.root);
-    const figure = await modelOrStickman(scene, old, () => Promise.resolve(standIn()));
+    const figure = await modelInPlaceOf(scene, old, () => Promise.resolve(standIn()));
     expect(figure).toBeInstanceOf(ModelFigure);
     expect(scene.children).toEqual([figure.root]);
   });
@@ -103,15 +103,14 @@ describe("spec 008b behaviour 3: a failed load keeps the stickman", () => {
   it.each([
     ["missing", () => Promise.reject(new Error("404"))],
     ["empty", () => Promise.resolve(new THREE.Group())],
-  ])("a %s file leaves the stickman and warns once", async (_name, load) => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const scene = new THREE.Scene();
-    const old = stickman();
-    scene.add(old.root);
-    expect(await modelOrStickman(scene, old, load)).toBe(old);
-    expect(scene.children).toEqual([old.root]);
-    expect(warn).toHaveBeenCalledTimes(1);
-    warn.mockRestore();
+  ])("a %s file is tried 4 times, then fails instead of giving the stickman", async (_name, load) => {
+    vi.useFakeTimers();
+    const attempt = vi.fn(load);
+    const result = modelInPlaceOf(new THREE.Scene(), stickman(), attempt).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await result).toBeInstanceOf(Error);
+    expect(attempt).toHaveBeenCalledTimes(4);
+    vi.useRealTimers();
   });
 });
 

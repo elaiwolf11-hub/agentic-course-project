@@ -5,7 +5,9 @@ import { CombatControls } from "./render/combatControls";
 import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
-import { loadRodinModel, modelOrStickman, showsRodinModel } from "./render/modelFigure";
+import type { CharacterFigure } from "./render/figure";
+import { behindLoadingScreen } from "./render/loadingScreen";
+import { loadRodinModel, modelInPlaceOf, showsRodinModel } from "./render/modelFigure";
 import { StickmanFigure } from "./render/stickmanFigure";
 import { characterMove, moveDebugLine, nextMoveClock, NO_MOVE_CLOCK } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
@@ -60,6 +62,15 @@ function requireElement<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
+/** Spec 008b reading 8: the model, or null with the "try again" screen showing. */
+function loadModel(scene: THREE.Scene, stickman: StickmanFigure, renderer: THREE.WebGLRenderer): Promise<CharacterFigure | null> {
+  requireElement("model-retry").addEventListener("click", () => window.location.reload());
+  const parts = { screen: requireElement("model-loading"), sign: requireElement("model-loading-sign"), failed: requireElement("model-failed") };
+  return behindLoadingScreen(parts, () =>
+    modelInPlaceOf(scene, stickman, (progress, cancelled) => loadRodinModel(renderer, progress, cancelled)),
+  );
+}
+
 async function main(): Promise<void> {
   const characterChoice = chooseCharacter(window.location.search); // spec 007a-0, read once at load
   const debugOn = debugHooksEnabled(window.location.search); // spec 007a-4, read once at load
@@ -71,7 +82,8 @@ async function main(): Promise<void> {
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
   const stickman = new StickmanFigure(character, STICKMAN_FIGURE); // spec 008a: Spirit Warrior is drawn through the figure interface
-  const figure = showsRodinModel(window.location.search, characterChoice) ? await modelOrStickman(scene, stickman, () => loadRodinModel(renderer)) : stickman; // spec 008b
+  const figure = showsRodinModel(window.location.search, characterChoice) ? await loadModel(scene, stickman, renderer) : stickman; // spec 008b
+  if (!figure) return; // the game never starts without the chosen character (spec 008b behaviour 4)
   const rig = new CameraRig(camera);
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));

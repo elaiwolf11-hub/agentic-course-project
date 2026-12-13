@@ -237,6 +237,29 @@
         left: 50%;
         transform: translateX(-50%);
       }
+      #model-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-content: center;
+        color: #fff;
+        background: #10141c;
+        font-size: 22px;
+        text-align: center;
+      }
+      #model-loading[hidden] {
+        display: none;
+      }
+      #model-retry {
+        padding: 10px 28px;
+        color: #fff;
+        background: #b3261e;
+        border: 0;
+        border-radius: 4px;
+        font: inherit;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -291,6 +314,13 @@
     <div id="hint" class="overlay">
       Click to look around · WASD move · Space jump · Shift dash · Left click punch · Right click slash · Del erase Brute ·
       End pause Brute spawns · Insert erase Ninja · Home pause Ninja spawns · F3 debug panel
+    </div>
+    <div id="model-loading" hidden>
+      <p id="model-loading-sign" role="status">Loading…</p>
+      <div id="model-failed" role="alert" lang="he" dir="rtl" hidden>
+        <p>המשחק לא נטען</p>
+        <button id="model-retry" type="button">נסה שוב</button>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

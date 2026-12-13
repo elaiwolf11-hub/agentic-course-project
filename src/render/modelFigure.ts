@@ -5,11 +5,14 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import decoderScriptUrl from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
+import decoderBinaryUrl from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import type { Vec3 } from "../sim/attacks";
 import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
 import type { CharacterFigure } from "./figure";
+import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { squashPressed } from "./stickman";
 
 const OPTION = "model";
@@ -68,29 +71,39 @@ export function withColours(model: THREE.Object3D): THREE.Object3D {
   return model;
 }
 
-/** Loads the packed model. Its colours are a KTX2 texture, whose decoder ships in the game's own build. */
-export async function loadRodinModel(renderer: THREE.WebGLRenderer): Promise<THREE.Object3D> {
-  const textures = new KTX2Loader().detectSupport(renderer);
-  try {
-    return withColours((await new GLTFLoader().setKTX2Loader(textures).loadAsync(MODEL_URL)).scene);
-  } finally {
+/**
+ * Loads the packed model. Its colours are a KTX2 texture, whose decoder ships in the game's own build. All three files
+ * are downloaded here, not by three.js, so every arriving part counts as progress and a stuck download can be cancelled.
+ */
+export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: () => void, cancelled: AbortSignal): Promise<THREE.Object3D> {
+  const [model, script, binary] = await Promise.all([
+    download(MODEL_URL, progress, cancelled),
+    download(decoderScriptUrl, progress, cancelled),
+    download(decoderBinaryUrl, progress, cancelled),
+  ]);
+  const scriptUrl = URL.createObjectURL(script);
+  const binaryUrl = URL.createObjectURL(binary);
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((url) => (url.endsWith("basis_transcoder.js") ? scriptUrl : url.endsWith("basis_transcoder.wasm") ? binaryUrl : url));
+  const textures = new KTX2Loader(manager).setTranscoderPath("decoder/").detectSupport(renderer);
+  // The signal also fires after a load that worked, so this runs once for every try.
+  cancelled.addEventListener("abort", () => {
     textures.dispose();
-  }
+    URL.revokeObjectURL(scriptUrl);
+    URL.revokeObjectURL(binaryUrl);
+  });
+  const { scene } = await new GLTFLoader().setKTX2Loader(textures).parseAsync(await model.arrayBuffer(), "");
+  return withColours(scene);
 }
 
-/** Puts the model in the stickman's place in the scene; if it cannot load, the stickman stays (reading 8). */
-export async function modelOrStickman(
+/** Puts the model in the stickman's place in the scene. Rejects when every try failed: there is no stickman instead. */
+export async function modelInPlaceOf(
   scene: THREE.Scene,
   stickman: CharacterFigure,
-  load: () => Promise<THREE.Object3D>,
+  load: LoadTry<THREE.Object3D>,
 ): Promise<CharacterFigure> {
-  try {
-    const figure = new ModelFigure(await load(), stickman.spec);
-    scene.remove(stickman.root);
-    scene.add(figure.root);
-    return figure;
-  } catch (error: unknown) {
-    console.warn("The Rodin model could not load; Spirit Warrior stays the stickman.", error);
-    return stickman;
-  }
+  const figure = await loadWithRetries(async (progress, cancelled) => new ModelFigure(await load(progress, cancelled), stickman.spec));
+  scene.remove(stickman.root);
+  scene.add(figure.root);
+  return figure;
 }
