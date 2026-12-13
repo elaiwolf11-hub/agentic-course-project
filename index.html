@@ -237,9 +237,44 @@
         left: 50%;
         transform: translateX(-50%);
       }
+      #model-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-content: center;
+        color: #fff;
+        background: #10141c;
+        font-size: 22px;
+        text-align: center;
+      }
+      #model-loading[hidden] {
+        display: none;
+      }
+      #model-retry {
+        padding: 10px 28px;
+        color: #fff;
+        background: #b3261e;
+        border: 0;
+        border-radius: 4px;
+        font: inherit;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
+    <div id="model-loading" hidden>
+      <p id="model-loading-sign" role="status">Loading…</p>
+      <div id="model-failed" role="alert" hidden>
+        <p>The game didn't load</p>
+        <button id="model-retry" type="button">Try again</button>
+      </div>
+    </div>
+    <script>
+      // Spec 008b V3: the sign shows before the game's code has arrived. The same switch as showsRodinModel in modelFigure.ts (a test compares them).
+      const options = new URLSearchParams(location.search);
+      if (options.get("model") === "rodin" && options.get("character") !== "test") document.getElementById("model-loading").hidden = false;
+    </script>
     <canvas id="app"></canvas>
     <div id="health" class="overlay">
       <div id="health-name"></div>

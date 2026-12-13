@@ -279,6 +279,7 @@ export class BruteActor {
       spawnPoint: this.spawnPoint,
       leapTarget: this.leapTarget(player, dt),
       playerOnHead: this.body.carriesCharacter,
+      offRim: this.body.offRim,
     };
     const { brain, intent } = stepBrain(this.brain, perception, dt);
     this.brain = brain;

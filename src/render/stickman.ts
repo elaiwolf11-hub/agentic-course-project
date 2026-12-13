@@ -125,14 +125,21 @@ export function poseWindUp(figure: Stickman, amount: number): void {
 }
 
 /** Squashes the figure to `share` of its height with its feet where they were (the group is placed at its centre first). */
-function squashOnFeet(figure: Stickman, share: number, height: number): void {
-  figure.group.scale.y = share;
-  figure.group.position.y -= ((1 - share) * height) / 2;
+function squashOnFeet(body: THREE.Object3D, share: number, height: number): void {
+  body.scale.y = share;
+  body.position.y -= ((1 - share) * height) / 2;
+}
+
+/** The whole-body part of the pinned look, shared with the Rodin model (spec 008b). Call after the figure is placed. */
+export function squashPressed(body: THREE.Object3D, height: number): void {
+  squashOnFeet(body, PRESSED_SQUASH, height);
+  body.scale.x = PRESSED_BULGE;
+  body.scale.z = PRESSED_BULGE;
 }
 
 /** Spec 005 item 4: crouched before a leap (and tucked in the air), 0 to 1. Call after the figure is placed. */
 export function poseCrouch(figure: Stickman, amount: number, height: number): void {
-  squashOnFeet(figure, 1 - (1 - CROUCH_SQUASH) * amount, height);
+  squashOnFeet(figure.group, 1 - (1 - CROUCH_SQUASH) * amount, height);
   figure.leftArm.rotation.x = -0.35 * Math.PI * amount;
   figure.rightArm.rotation.x = -0.35 * Math.PI * amount;
   figure.leftLeg.rotation.x = 0.3 * amount;
@@ -141,9 +148,7 @@ export function poseCrouch(figure: Stickman, amount: number, height: number): vo
 
 /** Spec 005 item 9: pressed down under the Brute's weight. Call after the figure is placed. */
 export function posePressed(figure: Stickman, height: number): void {
-  squashOnFeet(figure, PRESSED_SQUASH, height);
-  figure.group.scale.x = PRESSED_BULGE;
-  figure.group.scale.z = PRESSED_BULGE;
+  squashPressed(figure.group, height);
   figure.leftArm.rotation.set(0, 0, -PRESSED_ARM_SPREAD);
   figure.rightArm.rotation.set(0, 0, PRESSED_ARM_SPREAD);
 }

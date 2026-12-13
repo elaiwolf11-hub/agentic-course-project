@@ -45,6 +45,8 @@ export interface Perception {
   readonly leapTarget?: Vec3 | null;
   /** Spec 005 items 10 to 12: the Character stands on its head. */
   readonly playerOnHead?: boolean;
+  /** Spec 005 v1.11: it hangs on the rim of a box; the flat unit way off it. Null or absent: it does not. */
+  readonly offRim?: Vec2 | null;
 }
 
 export interface Intent {
@@ -120,6 +122,11 @@ function overHead(self: Vec3, player: Vec3): boolean {
   return flat < BRUTE.radius + CHARACTER_RADIUS && heightAbove(self, player) >= BRUTE.height - OVER_HEAD_SLACK;
 }
 
+/** Spec 005 v1.11: the Character is right below it: too low for a strike, but close enough sideways for one. */
+function rightBelow(self: Vec3, player: Vec3): boolean {
+  return closeSideways(self, player) && heightAbove(self, player) < -ABOVE_MARGIN;
+}
+
 function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainState; intent: Intent } {
   if (overHead(p.self, p.player)) return { brain, intent: IDLE };
   if (p.grounded && inStrikeReach(p.self, p.player)) {
@@ -131,12 +138,15 @@ function chase(brain: BrainState, p: Perception, dt: number): { brain: BrainStat
   const { dir, distance } = towards(p.self, p.player);
   const above = heightAbove(p.self, p.player) > ABOVE_MARGIN;
   // Once it has started trying, it keeps counting while the Character stays above it, even if it drifts away.
-  const trying = p.blocked || (above && (distance < TRYING_DISTANCE || brain.unreachable > 0));
+  const below = rightBelow(p.self, p.player);
+  const trying = p.blocked || below || (above && (distance < TRYING_DISTANCE || brain.unreachable > 0));
   const unreachable = trying ? brain.unreachable + dt : above ? brain.unreachable : 0;
   if (unreachable >= BRUTE_TUNING.giveUpAfter) {
     const gaveUpAt = { x: p.player.x, z: p.player.z, wasAbove: above };
     return { brain: { ...initialBrain(), mode: "leaving", gaveUpAt }, intent: IDLE };
   }
+  // Right over the Character on a rim: it walks off it to come down, instead of turning back over him or hopping.
+  if (below && p.offRim) return { brain: { ...brain, unreachable }, intent: { ...IDLE, move: p.offRim } };
   const jump = jumpsWhatBlocks(p) || (p.grounded && above && distance < JUMP_AT_DISTANCE);
   // In the air it stops drifting once it is beside the Character, so it comes down next to it, not on its head.
   const move = !p.grounded && closeSideways(p.self, p.player) ? STAND_STILL : dir;

@@ -54,6 +54,10 @@ const PATH_CHUNK = 4;
 const NO_ROTATION = { x: 0, y: 0, z: 0, w: 1 } as const;
 /** How far down it checks what holds it up, in metres. */
 const SUPPORT_PROBE = 0.05;
+/** Wedged so tightly on the Character that every level way off is closed, it rises this much (metres) in that step. */
+const STEP_OFF_LIFT = 0.05;
+/** Its centre this far (metres, flat) past the edge that holds it up means it hangs on that rim. */
+const RIM_OVERHANG = 0.01;
 /**
  * After a pin it only drops straight down until it stands somewhere (the shockwave throws the Character clear).
  * Still on the Character after these seconds (its push was blocked by a box face), it steps off like from a walk.
@@ -121,23 +125,27 @@ export class BruteBody {
 
   /**
    * Spec 005 item 2: resting on the Character is no attack. It moves off sideways at walking speed, away from the
-   * Character, or across if a box face is in that way, and drops beside it. No jump, no landing ring.
+   * Character, or across or along the box face if that way is closed, and drops beside it. No jump, no landing ring.
    */
   private stepOff(dt: number): boolean {
     this.updateVerticalSpeed(false, dt);
     const step = BRUTE.speed * dt;
-    const free = this.offDirections().find((d) => {
-      const move = this.computeMove({ x: d.x * step, y: 0, z: d.z * step }, true);
-      return move.x * d.x + move.z * d.z >= step * BLOCKED_FRACTION;
-    });
-    const dir = free ?? { x: 0, z: 0 };
-    this.moveBody({ x: dir.x * step, y: this.verticalSpeed * dt, z: dir.z * step });
+    const ways = this.offDirections();
+    const firstFree = (lift: number): Vec2 | undefined =>
+      ways.find((d) => {
+        const move = this.computeMove({ x: d.x * step, y: lift, z: d.z * step }, true);
+        return move.x * d.x + move.z * d.z >= step * BLOCKED_FRACTION;
+      });
+    const level = firstFree(0);
+    const lifted = level ? undefined : firstFree(STEP_OFF_LIFT);
+    const dir = level ?? lifted ?? { x: 0, z: 0 };
+    this.moveBody({ x: dir.x * step, y: lifted ? STEP_OFF_LIFT : this.verticalSpeed * dt, z: dir.z * step });
     this.blockedNow = false;
     this.jumped = false;
     return this.trackLanding(dt);
   }
 
-  /** Away from the Character flat, then the two ways across. */
+  /** Away from the Character flat, then the two ways across, then the two ways along a box face beside it. */
   private offDirections(): Vec2[] {
     const me = this.body.translation();
     const them = this.sim.state.position;
@@ -145,7 +153,28 @@ export class BruteBody {
     const dz = me.z - them.z;
     const length = Math.hypot(dx, dz);
     const away = length > MOVE_EPSILON ? { x: dx / length, z: dz / length } : { x: 1, z: 0 };
-    return [away, { x: -away.z, z: away.x }, { x: away.z, z: -away.x }];
+    return [away, { x: -away.z, z: away.x }, { x: away.z, z: -away.x }, ...this.alongFace(away)];
+  }
+
+  /**
+   * Wedged between the Character and a box, every way measured from the Character runs a little into one of them; the
+   * way straight along the face does not. Both ways along it, the one more away from the Character first.
+   */
+  private alongFace(away: Vec2): Vec2[] {
+    const me = this.body.translation();
+    const face = this.nearestSolid(me);
+    if (!face) return [];
+    const out = { x: me.x - face.x, z: me.z - face.z };
+    const length = Math.hypot(out.x, out.z);
+    if (length <= MOVE_EPSILON) return [];
+    const along = { x: -out.z / length, z: out.x / length };
+    const back = { x: -along.x, z: -along.z };
+    return along.x * away.x + along.z * away.z >= 0 ? [along, back] : [back, along];
+  }
+
+  /** The point of the Stage (ground, boxes, walls; no bodies) nearest to `p`, or null. */
+  private nearestSolid(p: Vec3): Vec3 | null {
+    return this.sim.physics.world.projectPoint(p, true, RAPIER.QueryFilterFlags.ONLY_FIXED)?.point ?? null;
   }
 
   /**
@@ -175,6 +204,21 @@ export class BruteBody {
   /** The Character stands on its head. */
   get carriesCharacter(): boolean {
     return this.sim.isStandingOn(this.collider);
+  }
+
+  /**
+   * Spec 005 v1.11: the flat way off the rim it rests on (its centre is past the edge, only its rounded bottom still
+   * holds), or null when it stands on a flat top or on no box at all.
+   */
+  get offRim(): Vec2 | null {
+    if (!this.grounded) return null;
+    const p = this.body.translation();
+    const bottom = { x: p.x, y: p.y - BRUTE.height / 2 + BRUTE.radius, z: p.z }; // the centre of its rounded bottom
+    const nearest = this.nearestSolid(bottom);
+    if (!nearest || nearest.y >= bottom.y) return null;
+    const out = { x: p.x - nearest.x, z: p.z - nearest.z };
+    const length = Math.hypot(out.x, out.z);
+    return length > RIM_OVERHANG ? { x: out.x / length, z: out.z / length } : null;
   }
 
   /** In the air on a leap. */
