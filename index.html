@@ -263,6 +263,18 @@
     </style>
   </head>
   <body>
+    <div id="model-loading" hidden>
+      <p id="model-loading-sign" role="status">Loading…</p>
+      <div id="model-failed" role="alert" hidden>
+        <p>The game didn't load</p>
+        <button id="model-retry" type="button">Try again</button>
+      </div>
+    </div>
+    <script>
+      // Spec 008b V3: the sign shows before the game's code has arrived. The same switch as showsRodinModel in modelFigure.ts (a test compares them).
+      const options = new URLSearchParams(location.search);
+      if (options.get("model") === "rodin" && options.get("character") !== "test") document.getElementById("model-loading").hidden = false;
+    </script>
     <canvas id="app"></canvas>
     <div id="health" class="overlay">
       <div id="health-name"></div>
@@ -314,13 +326,6 @@
     <div id="hint" class="overlay">
       Click to look around · WASD move · Space jump · Shift dash · Left click punch · Right click slash · Del erase Brute ·
       End pause Brute spawns · Insert erase Ninja · Home pause Ninja spawns · F3 debug panel
-    </div>
-    <div id="model-loading" hidden>
-      <p id="model-loading-sign" role="status">Loading…</p>
-      <div id="model-failed" role="alert" hidden>
-        <p>The game didn't load</p>
-        <button id="model-retry" type="button">Try again</button>
-      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

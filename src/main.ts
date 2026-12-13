@@ -167,6 +167,7 @@ async function main(): Promise<void> {
     });
   }
 
+  const loadingScreen = requireElement("model-loading");
   const frame = (now: number): void => {
     requestAnimationFrame(frame);
     const frameSeconds = Math.min((now - last) / 1000, MAX_FRAME_SECONDS);
@@ -224,6 +225,7 @@ async function main(): Promise<void> {
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
     camera.position.add(shake);
     renderer.render(scene, camera);
+    loadingScreen.hidden = true; // spec 008b V2: gone together with the first picture of the game
     camera.position.sub(shake); // the aim ray uses the steady camera
     courseHud.render(course.timer);
     fps.tick(now);

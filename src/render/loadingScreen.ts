@@ -10,13 +10,14 @@ export interface LoadingScreenParts {
   readonly failed: Shown;
 }
 
-/** Runs `load` behind the loading sign. Gives null if it failed; then the message and the button stay on screen. */
+/**
+ * Runs `load` behind the loading sign. The sign stays until the game takes it away with its first picture (V2), so the
+ * player never sees an empty page. Gives null if it failed; then the message and the button stay on screen.
+ */
 export async function behindLoadingScreen<T>(parts: LoadingScreenParts, load: () => Promise<T>): Promise<T | null> {
   parts.screen.hidden = false;
   try {
-    const loaded = await load();
-    parts.screen.hidden = true;
-    return loaded;
+    return await load();
   } catch (error: unknown) {
     console.error("Spirit Warrior's model could not load, so the game did not start.", error);
     parts.sign.hidden = true;
