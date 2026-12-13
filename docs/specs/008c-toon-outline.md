@@ -1,4 +1,5 @@
 # 008c: Soft light and a thin outline for the Rodin model
+Version 4 (2026-12-13): wording only. The tester's 13 items are settled (T1 to T13), and one known issue is added. No behaviour changed.
 Version 3 (2026-12-13): **approved by the user, with one addition: the look is one shared piece (reading 1).** Also corrected: how thick the line is on a wide screen.
 Version 2 (2026-12-13): soft light instead of three hard steps, and a line half as thick, after the user played a trial.
 Version 1 (2026-12-13): first version, part 3 of the 7-part split. Never approved.
@@ -50,7 +51,24 @@ The light fade and the line's thickness and colour sit together in one named pla
 10. **Shadows of other things do not fall on the model,** as in 008b.
 11. **Frame rate:** not measured yet. The builder measures it with and without the look on a real graphics card and tells the user before the PR. It is not a tester check, because the tester's browser draws without a graphics card.
 
+## Wording readings (the builder, 2026-12-13)
+The tester's items T1 to T13. Settled by the builder, because the spec, an earlier ruling or the variant the user picked already answers them.
+- **T1, "the brightest side":** compared on the same painted colour. The same patch of skin is brighter when it faces the sun.
+- **T2, where there is no hard edge:** on his whole body, clothes and boots too.
+- **T3, where his body bends sharply** (under the chin, between two fingers): a sudden change there comes from his shape and is fine.
+- **T4, his own shadow:** it does not fall on him either, as in 008b.
+- **T5, where he touches something:** the line may be missing there, because the ground or the wall hides it (reading 6).
+- **T6, a gap beside black hair or clothes:** it does not count if the player sees no gap, because black on black shows none (reading 3).
+- **T7, "the normal camera distance":** every distance the camera takes in the open, also while the player looks up or down.
+- **T8, "far away":** as far as the game's camera goes today.
+- **T9, lines inside the body:** the line must show where an arm or the hair clearly stands out in front of him. Where the gap in depth is tiny, such as the jaw just in front of the neck, it may be thin or missing.
+- **T10, the stray line and the marks at his mouth:** excused only close up. At the normal camera distance criterion 4 decides: his face stays clear to see. A dark dot of a pixel or two does not cover it.
+- **T11, while he moves fast:** on every picture the line is at his edge. It never trails him.
+- **T12, squashed under the Brute:** the line keeps its thickness on the screen.
+- **T13, "nothing looks different" without the switch:** with the allowance of 008a reading 1: a pose may start or end one game step earlier or later.
+
 ## Known issues (not a fail)
+- **Small flat patches with a faint edge of light round his eyes and nose,** seen close up. They come from the model's uneven surface and are in the variant the user picked. At the normal camera distance criterion 1 decides.
 - **A thin stray line over his eye and small marks at the corner of his mouth,** seen close up. The cause is probably the model's surface; not proven.
 - **Red specks on the trousers and the belt's edge at the normal camera distance.** They come from the small versions of the model's picture and are already in 008b. No change to the picture or the model without the user's OK.
 

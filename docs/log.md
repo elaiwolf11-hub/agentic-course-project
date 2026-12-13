@@ -1605,3 +1605,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Frame cost (RTX 4070 Ti, only the drawing of him on the Stage, middle of 21 rounds):** 0.80 ms with the look and 0.84 ms without at 1920 x 1080; 0.92 and 0.89 ms at 2560 x 1440. The rounds vary by more than that, so no cost could be measured. The look adds about 13 ms once, while loading. Not measured on a weaker computer.
 - **Unchanged:** the model file, byte for byte. Only files under `src/render` changed. The known issues in the spec are still there.
 - **Checks:** 692/692 tests, type check, build and `init.ps1` pass. Next: the tester's checks, then a full verify round.
+
+## Run 195: the tester's 13 wording items on 008c (2026-12-13)
+- **Tester (write-checks, spec v3 at 6912e40):** 13 wording items, no verify round yet.
+- **Settled by the builder, all 13:** written into spec 008c v4. No code change. One known issue was added: faint flat patches round his eyes and nose, close up. They are in the variant the user picked; the user is told about it.
+- **Measured first, so the stricter reading could be taken (T7, T12):** the game's own camera, 1920 x 1080, 7 heights from looking steeply up to steeply down, 8 turns each. On about 56,000 pixels of his edge 4 had no line beside them, never more than 2 together. Standing, flying and squashed: no gap. The line is on average 1.6 pixels thick, standing and squashed alike, and 1.4 to 1.6 in flight.
+- **Next:** the full verify round.
