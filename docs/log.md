@@ -1596,3 +1596,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's ruling (through the hub):** spec v2 is OK, the look is only for **Spirit Warrior**, with one addition: "Build the look as one shared piece that any character model can turn on, but turn it on only for Spirit Warrior now." Written into reading 1.
 - **Corrected by the builder:** the line is 0.002 of half the picture's height on upper and lower edges, but of half its width on the sides, so about 1 and 2 pixels on a wide screen. This is how the variant the user picked already looked.
 - **Next:** the tester writes its checks while the builder builds, test-first.
+
+## Run 194: 008c built (2026-12-13)
+- **Goal:** spec 008c v3, test-first: 9 new tests (`tests/character-look.test.ts`), each seen failing first. No old test changed.
+- **Built:** `src/render/characterLook.ts` is the one shared look; a character model turns it on for itself. Only the `?model=rodin` model does. The trial code was not merged. All its numbers sit in `CHARACTER_LOOK`.
+- **Different from the trial, builder's call:** the trial's line used a list of face triangles that fits only this one model file, so it could not be shared. Instead the line lies 4 mm behind the body, for every model. Seen close up: his eye is as clean as in the variant the user picked, and a short piece of the line under his jaw is thinner or gone. At play distance no difference was seen.
+- **Checked in the running game:** in 22 s with new Enemies, an erased Brute and Ninja and a shuriken, 22 things came into the scene later and none got the look. Without the switch, and with `character=test`, nothing has it. In pictures the line and the light stay on him standing, turned, flying and pinned, near and far.
+- **Frame cost (RTX 4070 Ti, only the drawing of him on the Stage, middle of 21 rounds):** 0.80 ms with the look and 0.84 ms without at 1920 x 1080; 0.92 and 0.89 ms at 2560 x 1440. The rounds vary by more than that, so no cost could be measured. The look adds about 13 ms once, while loading. Not measured on a weaker computer.
+- **Unchanged:** the model file, byte for byte. Only files under `src/render` changed. The known issues in the spec are still there.
+- **Checks:** 692/692 tests, type check, build and `init.ps1` pass. Next: the tester's checks, then a full verify round.
