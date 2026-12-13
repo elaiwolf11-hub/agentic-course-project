@@ -1569,3 +1569,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Two of them changed the build (test-first):** the loading sign used to appear only after the game's code had arrived, and went away before the first picture. Now a small script in the page shows it at once (V3) and the game takes it away with its first picture (V2). In the built game: on at 17 ms, off right after the first picture was drawn.
 - **Measured for V16:** 1,216 strikes after coming down from a box, all with the **Brute**'s feet on the ground; 13 of the wind-ups began in the last metre of the slide.
 - **Asked the user (V8 and V18 together):** whether the 20 s also cover unpacking.
+- **The user's ruling on V8 and V18 (through the hub):** "A, להשאיר ככה". The 20 s also cover unpacking; a damaged decoder may fail late. Spec 008b v7, no code change. Next: the full verify round.
