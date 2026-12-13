@@ -267,7 +267,8 @@
       "Stand still, walk in each direction and turn the camera: the model is as tall as the stickman, feet on the ground, facing the way the stickman faces",
       "Hold Ctrl + Space: the model lies along the flight",
       "Punch a Brute in reach with the switch on: the hit lands and takes the same HP as without it",
-      "Open the game without the switch: Spirit Warrior is the stickman with all its poses"
+      "Open the game without the switch: Spirit Warrior is the stickman with all its poses",
+      "Open the game with ?model=rodin and the model file missing: a loading sign, 3 retries, then the message and the try-again button, never the stickman"
     ]
   }
 ]
