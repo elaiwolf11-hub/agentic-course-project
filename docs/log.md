@@ -1582,3 +1582,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Goal:** the spec for part 3, the Toon + Outline look (`docs/specs/008c-toon-outline.md` v1). Waits for the user's OK.
 - **Trial pictures first (throwaway code on a local branch, never merged):** the real model in the real game with the style test's preset (three steps, line 0.004), a softer one and a bolder one, and the preset on the fighters and on the whole **Stage**. They are on the question page.
 - **Measured in the trial (RTX 4070 Ti, 1024 x 768):** one drawn frame took 1 to 3 ms with and without the look. The readings vary too much to name a difference; the build measures it again.
+
+## Run 192: 008c look trial and spec v2 (2026-12-13)
+- **Goal:** the user saw the hard light steps break into patches on the model and asked for a code fix on a copy before picking a look.
+- **Cause:** the model's light directions are split along edges. That opens the black line's shell, and the few large triangles of the face turn hard steps into patches.
+- **Trial (local branch, never merged):** one direction per spot for the line, and a rounded light for the face. The model file stayed byte-identical. In 36 before/after picture pairs no pixel changed outside the face light and the line.
+- **Result:** the line got clean. The hard steps still left patches on ears, neck, arms and hands, and the face went flat.
+- **Found by a second session in the trial:** an **Enemy** or a shuriken that appears later also got a line, and the 0.004 line covered hair, face and boots at play distance.
+- **The user's choice after playing the variants (through the hub):** "For now lets stick with soft and thin line, fixing that issue is a time sink and will probably be doable with newer technology". Accepted: soft light, the clean line at 0.002. Rejected: the three hard steps, the face light, cleaning the model.
+- **Spec 008c v2** written from that. It waits for the user's OK, also on who gets the look. Nothing is built yet. Not measured: the look's frame cost.

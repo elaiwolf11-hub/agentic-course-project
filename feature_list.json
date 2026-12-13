@@ -273,13 +273,13 @@
   },
   {
     "id": "008c-toon-outline",
-    "description": "With ?model=rodin, Spirit Warrior's model is drawn with three hard steps of light and a black line around him; nothing else changes.",
+    "description": "With ?model=rodin, Spirit Warrior's model gets soft light and a thin black line around him; nothing else changes.",
     "spec": "docs/specs/008c-toon-outline.md",
     "steps": [
-      "Open the game with ?model=rodin: the model shows three hard steps of brightness, brightest on the sun's side, and a black line around him",
-      "Turn, fly with Ctrl + Space and get pinned under the Brute: the line and the steps stay on him",
+      "Open the game with ?model=rodin: the model goes softly from light to shadow, brightest on the sun's side, with a thin black line around him",
+      "Turn, fly with Ctrl + Space and get pinned under the Brute: the line and the light stay on him",
       "Look at him from close and from far: the line is as thick on the screen",
-      "Look at the Brute, the Ninja and the Stage: no line and no steps",
+      "Look at the Brute, the Ninja, a shuriken and the Stage, also at an Enemy that appears later: no line on them",
       "Open the game without the switch: nothing looks different"
     ]
   }
