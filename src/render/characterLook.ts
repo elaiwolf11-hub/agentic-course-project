@@ -62,8 +62,8 @@ export function wearCharacterLook(model: THREE.Object3D): THREE.Object3D {
     side: THREE.BackSide,
   });
   for (const mesh of meshes) {
-    const { color, map } = mesh.material;
-    (mesh as THREE.Mesh).material = new THREE.MeshToonMaterial({ color, map, gradientMap: fade });
+    const { color, map, side } = mesh.material;
+    (mesh as THREE.Mesh).material = new THREE.MeshToonMaterial({ color, map, side, gradientMap: fade });
     mesh.add(new OutlineShell(closedShell(mesh.geometry), line));
   }
   return model;

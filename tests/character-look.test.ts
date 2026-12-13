@@ -43,6 +43,15 @@ describe("spec 008c behaviour 1: soft light", () => {
     expect(worn.map).toBe(file.map);
     expect(worn.color.getHex()).toBe(file.color.getHex());
   });
+
+  it("is drawn from the same sides as the model file says, so his ground shadow stays as in 008b", () => {
+    for (const side of [THREE.DoubleSide, THREE.FrontSide]) {
+      const mesh = body();
+      mesh.material.side = side;
+      wearCharacterLook(mesh);
+      expect((mesh as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.side).toBe(side);
+    }
+  });
 });
 
 describe("spec 008c behaviour 2: the thin line", () => {
