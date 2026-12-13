@@ -1562,3 +1562,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked:** 24 new tests (`tests/brute-rim.test.ts`); no old test changed. A sweep of 10,170 other starts around every box, Pillar and platform: none stuck. In the built game both reported spots end in a strike (HP 100 to 75) within about 2 s, and the failed-load screen shows the English text. The "gives up after about 4 s" part is checked in the decision logic only: no spot on this Stage was found where the **Brute** cannot get down.
 - **Checks:** 674/674 tests, type check, build and `init.ps1` pass. Next: the tester updates its checks for 008b v5 and 005 v1.11, then a full verify round.
 - **Wording only, builder's call:** 008b reading 8 now says three.js may log its own line on every failed try; 005 v1.11 says what counts as a hop. No behaviour changed.
+
+## Run 189: the tester's 17 wording items on 008b v5 and 005 v1.11 (2026-12-13)
+- **Tester (write-checks, specs at 86228f7):** PENDING with 17 wording items, no verify round yet.
+- **Settled by the builder, 15 items:** written into spec 008b v6 and spec 005 "Reading (v1.11)". They follow from the spec or the user's words, or the build does what both readings ask.
+- **Two of them changed the build (test-first):** the loading sign used to appear only after the game's code had arrived, and went away before the first picture. Now a small script in the page shows it at once (V3) and the game takes it away with its first picture (V2). In the built game: on at 17 ms, off right after the first picture was drawn.
+- **Measured for V16:** 1,216 strikes after coming down from a box, all with the **Brute**'s feet on the ground; 13 of the wind-ups began in the last metre of the slide.
+- **Asked the user (V8 and V18 together):** whether the 20 s also cover unpacking.

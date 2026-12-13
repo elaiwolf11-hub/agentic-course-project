@@ -206,6 +206,14 @@ The user's answer (2026-12-13, through the hub): "תתקן עם זה את הBrut
 - **If it cannot get down:** after about 4 s over the **Character** it gives up and leaves, like any **Brute** that cannot reach him (004 item 16). Hopping meanwhile does not restart the 4 s.
 - The 1 m and "close enough for a strike" are the **Brute**'s existing strike limits; no new number.
 
+The tester's wording items V13 to V17 on these lines, settled by the builder (2026-12-13) as the build does it:
+- **V13, "more than 1 m lower":** feet to feet, like the strike's own height limit.
+- **V14, "close enough sideways":** the gap between the edges of the two bodies, seen from above, like the strike's own reach.
+- **V15, "about 4 s over the Character":** time on his head and time hopping over him count too. If he steps out of reach sideways, the 4 s start over when the **Brute** is over him again.
+- **V16, "comes down beside, then strikes":** the strike lands only with the **Brute** standing on the ground beside him, never from on top of him. Its wind-up may begin while it slides down the last metre.
+- **V17, "gives up and leaves":** item 15 holds here too: a leaving **Brute** whose way home is blocked stops and stands where it is.
+- No spot is known on this **Stage** where the **Brute** cannot get down, so V15 and V17 may be impossible to see in the game.
+
 ## Left to the builder
 
 - How the lookup refresh is done each step (it must not move bodies on its own or change the **Character**'s movement).
