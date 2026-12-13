@@ -1570,3 +1570,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Measured for V16:** 1,216 strikes after coming down from a box, all with the **Brute**'s feet on the ground; 13 of the wind-ups began in the last metre of the slide.
 - **Asked the user (V8 and V18 together):** whether the 20 s also cover unpacking.
 - **The user's ruling on V8 and V18 (through the hub):** "A, להשאיר ככה". The 20 s also cover unpacking; a damaged decoder may fail late. Spec 008b v7, no code change. Next: the full verify round.
+
+## Run 190: 008b verify 3 (2026-12-13)
+- **Blind tester, full round on `abf8065` (008b v7, 005 v1.11): PASS.** 650 lines PASS, 0 FAIL, 0 INCOMPLETE; old checks 114 PASS / 0 FAIL; 005-G1 and 005-D1 both pass. Report: `docs/evidence/008b-rodin-model-3.md`.
+- **Not covered:** a real slow connection, the public game's server, frame rate with the model on a real computer, and whether the model looks good enough (the user's eye).
+- **Next:** the user's OK to push, then the PR. Only `docs/` changed after `abf8065`.
