@@ -1591,3 +1591,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Found by a second session in the trial:** an **Enemy** or a shuriken that appears later also got a line, and the 0.004 line covered hair, face and boots at play distance.
 - **The user's choice after playing the variants (through the hub):** "For now lets stick with soft and thin line, fixing that issue is a time sink and will probably be doable with newer technology". Accepted: soft light, the clean line at 0.002. Rejected: the three hard steps, the face light, cleaning the model.
 - **Spec 008c v2** written from that. It waits for the user's OK, also on who gets the look. Nothing is built yet. Not measured: the look's frame cost.
+
+## Run 193: spec 008c approved (v3), build started (2026-12-13)
+- **The user's ruling (through the hub):** spec v2 is OK, the look is only for **Spirit Warrior**, with one addition: "Build the look as one shared piece that any character model can turn on, but turn it on only for Spirit Warrior now." Written into reading 1.
+- **Corrected by the builder:** the line is 0.002 of half the picture's height on upper and lower edges, but of half its width on the sides, so about 1 and 2 pixels on a wide screen. This is how the variant the user picked already looked.
+- **Next:** the tester writes its checks while the builder builds, test-first.

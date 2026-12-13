@@ -1,5 +1,6 @@
 # 008c: Soft light and a thin outline for the Rodin model
-Version 2 (2026-12-13): soft light instead of three hard steps, and a line half as thick, after the user played a trial. **Not approved yet: waits for the user's OK, also on who gets the look (reading 1).**
+Version 3 (2026-12-13): **approved by the user, with one addition: the look is one shared piece (reading 1).** Also corrected: how thick the line is on a wide screen.
+Version 2 (2026-12-13): soft light instead of three hard steps, and a line half as thick, after the user played a trial.
 Version 1 (2026-12-13): first version, part 3 of the 7-part split. Never approved.
 
 Builds on [008b](008b-rodin-model.md) (the model behind `?model=rodin`). Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md). The user placed this part "Right after 008b" and picked the Toon + Outline style earlier, in a side-by-side test of five styles. On the real model the hard steps broke into patches, so the user compared variants in a trial and chose (2026-12-13): "For now lets stick with soft and thin line, fixing that issue is a time sink and will probably be doable with newer technology".
@@ -27,7 +28,7 @@ Builds on [008b](008b-rodin-model.md) (the model behind `?model=rodin`). Framing
 | What | Value | Whose |
 |---|---|---|
 | Light on the model, of 255 | from 90 in full shadow to 255 in full sun, with a smooth fade between them | Tuning (from the variant the user picked) |
-| Line thickness | 0.002 of half the picture's height, about 1 pixel on a 1080-pixel-high screen | Tuning (from the variant the user picked) |
+| Line thickness | 0.002 of half the picture: about 1 pixel on his upper and lower edges and 2 pixels on his sides, on a 1920 x 1080 screen | Tuning (from the variant the user picked) |
 | Line colour | black | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
@@ -37,7 +38,7 @@ running"), never a band around the number.
 The light fade and the line's thickness and colour sit together in one named place in the code, so hard steps can be tried again on a cleaner model. That is all that is prepared for it: no menu, no second look.
 
 ## Readings (settled now, so the checks and the build agree)
-1. **Who gets the look: only Spirit Warrior's model. Waits for the user's OK.** The user's words after the trial, where the line also landed on other things: "The outlines were added to everything and it doesn't feel like it truely fixed the issue".
+1. **Who gets the look (the user's ruling, 2026-12-13):** "Build the look as one shared piece that any character model can turn on, but turn it on only for Spirit Warrior now." So a character model turns the look on for itself, and nothing gets it by itself. Only **Spirit Warrior's** model turns it on now. There are no settings per character. How the code is built is the builder's side; the tester checks what the player sees (criteria 6 and 7).
 2. **The light fade is the sun's light only.** The sky's even light is added on top, so the shadow side is darker but never black.
 3. **The model's own colours stay:** skin, hair, clothes and belt keep the colours of the model file, with the details painted in them. An edge that is painted in the picture on the model is not an edge of light. On black hair and black clothes the light and the line are hard to see. That is expected, not a fail.
 4. **Brighter or darker than 008b is expected,** because the light is worked out in another way.
@@ -58,5 +59,6 @@ The light fade and the line's thickness and colour sit together in one named pla
 - Hard steps of light, and the trial's special light for the face: not needed with soft light.
 - Cleaning or changing the model file, for now.
 - A bright rim of light around him, coloured lines, and a menu to change the look.
+- A line that bends with a model's bones: part 4, when the model gets them.
 - Bones and poses (parts 4-7), and the model as the default (part 7).
 - Move effects and the camera.
