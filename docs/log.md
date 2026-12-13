@@ -1468,3 +1468,53 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Accepted:** 007d's tester status is PASS. The full round (report 2) and this re-check (report 3) are copied into `docs/evidence/`.
 - **Next:** the PR, after the user's OK to push.
 - **PR (2026-12-10):** with the user's OK in chat ("Yes, push and open PR"), the branch was pushed and PR #15 opened to `main`, with the pr-evidence body. Not merged: the user merges.
+
+## Run 182: 008a spec v1, Spirit Warrior's Rodin model, part 1 (2026-12-11)
+- **Goal:** part 1 of the 5-part model split the user approved with the hub on 2026-12-11: one static Rodin model of **Spirit Warrior**, drawn in place of the stickman behind a switch. The stickman stays the default until part 5, so the old checks keep passing.
+- **Spec:** `docs/specs/008a-rodin-model.md` v1 (3 behaviours, 6 criteria; height 1.8 m and facing are User, from the split's "same size, same facing"; the 5 cm tolerance is Tuning), plus its `feature_list.json` entry.
+- **Decided alone:** the switch is the address option `model=rodin`, read once at load like `character=` and `debug=1`. The model sits inside the stickman's group with the stickman's parts hidden, so turning, the flight tilt and the squashes need no new logic.
+- **Rodin tools:** this session can reach the hyper3d (Rodin) tools. They come from the user-level config, not the repo's `.mcp.json`. Only free reads were used: Rodin's stock human animations include idle, walking, boxing, kicks, hit reactions and crouched walking, but no superman flight, punch-up or wind-up.
+- **init.ps1:** failed at `npm ci` (EPERM). The user's dev server on port 5190 locks a rolldown file, and `npm ci` had already removed most of `node_modules`. It needs a re-run after the dev server stops.
+- **Next:** one question page: the look, who generates, the user's Rodin questions, and the spec OK.
+- **Question page `2026-12-11-008a-start`:** LOOK (the builder's A-pose text prompt, picked), WHO (the builder generates through the Rodin tools at the Medium tier, with the user's OK before each generation, picked), QS (the user's open Rodin questions; a seeded list sorted by the part that answers each one), SPEC (v1 OK), DEV (stop the dev server on 5190 so `npm ci` can reinstall). Waits on the user.
+- **WHO and LOOK (2026-12-11):** through the hub, the user wrote: "עצור אני אצור את המודל בעזרת מודל אנימאטור ואשלח לך שתשתח לו" (stop, I will make the model myself with a model animator and send it on). The user makes the model and picks its look; the builder generates nothing in Rodin. The `.glb` comes through the hub. The page's LOOK and WHO cards are settled this way. QS, SPEC and DEV still wait.
+
+## Run 183: re-plan, 008a becomes the figure interface (2026-12-11)
+- **Goal:** the user added a new first part to the model split, through the hub. The hub asked "Add a figure-interface step as part 1 of the model split?"; the user answered "Yes, add it". New split: 1 figure interface, 2 static model behind the switch, 3 skeleton with idle and walk, 4 flight, 5 punch and wind-up, 6 the rest and the model becomes the default, then the camera. The hub's read-only scan pointed at `combatView.poseCharacter`, the render-side 0.15 s timers, `SLASH_LAUNCH_HEIGHT` and the centre-vs-feet origin.
+- **Produced:** `docs/specs/008a-figure-interface.md` v1. It has 3 behaviours: **Spirit Warrior** is drawn through one figure interface; the game reports the move and its progress (F3 `move:` line with `?debug=1`); launches leave from the figure's hand point. There is no visible change, and both numbers are Tuning at today's values. The static-model spec moved to `docs/specs/008b-rodin-model.md` v2.
+- **Corrected:** 008b v1 said the model squashes in the crouch before a leap. **Spirit Warrior** has no crouch pose (only the **Brute** and the **Ninja** crouch), so v2 drops it.
+- **Decided alone:** only **Spirit Warrior** goes behind the interface now; the **Brute** and the **Ninja** keep their pose code. The punch's rising percentage is checked by a unit test, because the F3 panel refreshes every 50 ms and a punch lasts 0.15 s.
+- **Next:** one page that replaces the 008a start page: 008a OK, 008b v2 OK, the Rodin questions, and the dev server.
+- **Question page `2026-12-11-008-plan`** (replaces the 008a start page): FIG (008a v1 OK), 008b SPEC (v2 OK), QS (the Rodin questions, renumbered to the 6 parts), DEV (stop the dev server on 5190). Waits on the user.
+- **008 plan page answers (2026-12-11, forwarded by the hub word for word):** "FIG. A: spec 008a v1 (figure interface) OK.", "008b SPEC. A: spec 008b v2 OK.", "QS. A: my Rodin questions are in the chat.", "DEV. A: I stopped the dev server on 5190; reinstall." Both specs are approved. The Rodin questions have not arrived yet; the hub has asked for them. Next: re-run `init.ps1`, then write-checks for 008a, then build 008a. 008b's write-checks wait for the user's model.
+
+## Run 184: 008a build, the figure interface (2026-12-11)
+- **Goal:** build spec 008a v1 (approved) on branch `feat/008a-figure-interface` (renamed from `feat/008a-rodin-model`; the static model is 008b now). `init.ps1` passed again after the user stopped the 5190 dev server (619/619).
+- **Produced (test-first, each test failed before its code):**
+  - `src/sim/characterMove.ts` (9e9c63f) reports the move and its progress, counted in game steps, as behaviour 2. Overlaps keep the 007d order, and a ki blast keeps the last punch's arm.
+  - `src/sim/figureSpec.ts` (fce4165) adds the figure's height and hand point. `Combat.launchPoint` reads the hand point (0.4 m for the stickman) in place of `SLASH_LAUNCH_HEIGHT`, which is gone (behaviour 3).
+  - `src/render/figure.ts` and `stickmanFigure.ts` (93b06d7) add the interface (`place`, `show`, `root`, `spec`) and the stickman behind it.
+  - `main.ts` and `CombatView` (560981c) now pose **Spirit Warrior** only through the figure. `CombatView` lost its punch and push timers and the walk phase. The F3 `move:` line shows with `?debug=1`, just above the three hook lines.
+- **Self-check:** `npm test` 630/630 (11 new), `tsc` clean, `npm run build` OK, `init.ps1` smoke OK. No headless screenshot this round: the poses come from the same 007d pose functions, which unit tests check move by move, and the tester checks the look.
+- **Tester requests:** `tester-requests/008a-figure-interface-write-checks.md` (write-checks, Opus) and `...-verify.md` (verify on 560981c, held until the wording file is settled).
+- **Next:** the hub starts write-checks; then the wording questions go to the user, then a full verify round.
+
+## Run 185: 008a write-checks by the blind tester (2026-12-11)
+- **Goal:** checks for spec 008a v1 (started by the hub from `tester-requests/008a-figure-interface-write-checks.md`).
+- **Produced:** 34 checks (status PENDING) and a wording file with 11 lines that read two ways (W1-W11).
+- **Builder's readings:** each is what the code does now, and what 007d did:
+  - W1: the **Test Character's** slash leaves from the stickman's hand point.
+  - W2: the feet beam's aim starts at the hand point, the same point as 007c's "chest".
+  - W3: the F3 line may trail the pose by one panel refresh (50 ms).
+  - W4: a ki blast with no punch before it uses the right arm and does not change the next punch's arm.
+  - W5: jumps, dashes, falls, throws and ki charging read `none`.
+  - W6: only the pose may move one step; hits do not.
+  - W7: whole percentages, and 100% never shows.
+  - W8: `push` is only the knock-away and the wave pose.
+  - W9: the line also shows for the **Test Character**.
+  - W10: only the top move's pose is drawn.
+  - W11: the arm follows the combo blow number.
+- **Question page `2026-12-11-008a-wording`:** WORD (accept all 11, picked). Waits on the user. Verify is held until the ruling is in the spec.
+- **Wording rulings (2026-12-13, through the hub):** the user answered the wording page: "WORD. A: all 11 builder readings (W1-W11) as written." Spec 008a v2 records them; no behaviour and no file under `src/` changes. Next: a full verify round on v2.
+- **A rule for the later model parts (2026-12-13, the user's words through the hub):** "בכללי אני רוצה שהיד תישאר בתנוחת אגרוף זה בכוונה כדי להקל על עבודה עם אצבעות" (in general the hand stays in a fist, on purpose, to make work with fingers easier). 008a and 008b do not change: the model file already has closed fists. The skeleton and move parts keep the fists closed.
+- **Verify 1 (tester, 2026-12-13, on e731096, spec v2): PASS.** 0 FAIL, 0 INCOMPLETE, old checks 114 PASS / 0 FAIL, 630/630 unit tests. The tester played the 007d game and this build side by side: frames and F3 lines match, except that the punch pose while walking can end one game step later, which 008a reading 1 allows. Report: `docs/evidence/008a-figure-interface-1.md`. Next: the user's OK to push, then the PR.

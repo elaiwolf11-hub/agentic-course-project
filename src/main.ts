@@ -5,6 +5,9 @@ import { CombatControls } from "./render/combatControls";
 import { CombatView } from "./render/combatView";
 import { CourseHud } from "./render/courseHud";
 import { DebugPanel } from "./render/debugPanel";
+import { StickmanFigure } from "./render/stickmanFigure";
+import { characterMove, moveDebugLine, nextMoveClock, NO_MOVE_CLOCK } from "./sim/characterMove";
+import { STICKMAN_FIGURE } from "./sim/figureSpec";
 import { flightTilt, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
@@ -66,6 +69,7 @@ async function main(): Promise<void> {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 500);
   const { scene, character } = createStageScene();
+  const figure = new StickmanFigure(character, STICKMAN_FIGURE); // spec 008a: Spirit Warrior is drawn through the figure interface
   const rig = new CameraRig(camera);
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
@@ -73,7 +77,7 @@ async function main(): Promise<void> {
   const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight, runSpeed: characterChoice.kit.runSpeed }); // spec 007a behaviour 3
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
-  const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves });
+  const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves, figure: figure.spec }); // spec 008a: launches leave from the figure's hand point
   const controls = new CombatControls(canvas, window);
   // Spec 007b (DRAFT): Q, C and Ctrl, and the ki on screen; only Spirit Warrior has ki.
   const kiKeys = new KiKeys(window);
@@ -86,7 +90,7 @@ async function main(): Promise<void> {
     superMenu: requireElement("super-menu"),
     hint: requireElement("hint"),
   } : null);
-  const view = new CombatView(scene, character, {
+  const view = new CombatView(scene, figure, {
     health: {
       name: requireElement("health-name"),
       fill: requireElement("health-fill"),
@@ -132,7 +136,7 @@ async function main(): Promise<void> {
   let tilt = 0; // spec 007d: the flying pose, radians forward from upright
   let flightTarget = 0;
   let flying = false; // spec 007d v6, ruling L1: the feet beam flies Spirit Warrior this step
-  character.group.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it
+  let moveClock = NO_MOVE_CLOCK; // spec 008a behaviour 2: the move the game reports, counted in game steps
 
   if (debugOn) {
     window.debugHooks = createDebugHooks({
@@ -168,6 +172,7 @@ async function main(): Promise<void> {
       kiView.showFeetBeam(events.feetBeam ?? null);
       flightTarget = events.feetBeam ? flightTilt(events.feetBeam.direction) : 0;
       flying = events.feetBeam !== undefined;
+      moveClock = nextMoveClock(moveClock, events, FIXED_DT);
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
       if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
       if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
@@ -186,21 +191,22 @@ async function main(): Promise<void> {
     // Draw between the last two simulation states so motion stays smooth on any display rate.
     const alpha = accumulator / FIXED_DT;
     const current = sim.state.position;
-    character.group.position.set(
-      previous.x + (current.x - previous.x) * alpha,
-      previous.y + (current.y - previous.y) * alpha,
-      previous.z + (current.z - previous.z) * alpha,
-    );
+    const centre = {
+      x: previous.x + (current.x - previous.x) * alpha,
+      y: previous.y + (current.y - previous.y) * alpha,
+      z: previous.z + (current.z - previous.z) * alpha,
+    };
     const { x: vx, z: vz } = sim.state.velocity;
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
     else if (speed > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
-    character.group.rotation.y = heading;
     tilt = nextTilt(tilt, flightTarget, frameSeconds);
-    character.group.rotation.x = -tilt; // spec 007d: the flying pose leans the figure forward along the flight
+    figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
-    rig.follow(sim, character.group.position);
-    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, speed, sim.state.pinned, previousNinja, flying);
+    rig.follow(sim, figure.root.position);
+    const move = characterMove(moveClock, { pinned: sim.state.pinned, flying }); // spec 008a behaviour 2
+    figure.show(move, speed, frameSeconds); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
     camera.position.add(shake);
     renderer.render(scene, camera);
@@ -215,6 +221,7 @@ async function main(): Promise<void> {
       ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
       ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3
       ...(combat.ki ? kiDebugLines(combat.ki, kiKeys.superMenuOpen) : []), // spec 007b: before the ?debug=1 lines
+      ...(debugOn ? [moveDebugLine(move)] : []), // spec 008a reading 3: just above the three ?debug=1 hook lines
       ...(debugOn ? debugHookLines(combat.bruteHeld, combat.ninjaHeld) : []), // spec 007a-4 reading 6: the last three
     ]);
   };
