@@ -1,4 +1,5 @@
 # 008c: Soft light and a thin outline for the Rodin model
+Version 5 (2026-12-13): wording only. The tester's last two items are settled (T14 and T15).
 Version 4 (2026-12-13): wording only. The tester's 13 items are settled (T1 to T13), and one known issue is added. No behaviour changed.
 Version 3 (2026-12-13): **approved by the user, with one addition: the look is one shared piece (reading 1).** Also corrected: how thick the line is on a wide screen.
 Version 2 (2026-12-13): soft light instead of three hard steps, and a line half as thick, after the user played a trial.
@@ -52,7 +53,7 @@ The light fade and the line's thickness and colour sit together in one named pla
 11. **Frame rate:** not measured yet. The builder measures it with and without the look on a real graphics card and tells the user before the PR. It is not a tester check, because the tester's browser draws without a graphics card.
 
 ## Wording readings (the builder, 2026-12-13)
-The tester's items T1 to T13. Settled by the builder, because the spec, an earlier ruling or the variant the user picked already answers them.
+The tester's items T1 to T15. Settled by the builder, because the spec, an earlier ruling or the variant the user picked already answers them.
 - **T1, "the brightest side":** compared on the same painted colour. The same patch of skin is brighter when it faces the sun.
 - **T2, where there is no hard edge:** on his whole body, clothes and boots too.
 - **T3, where his body bends sharply** (under the chin, between two fingers): a sudden change there comes from his shape and is fine.
@@ -66,6 +67,8 @@ The tester's items T1 to T13. Settled by the builder, because the spec, an earli
 - **T11, while he moves fast:** on every picture the line is at his edge. It never trails him.
 - **T12, squashed under the Brute:** the line keeps its thickness on the screen.
 - **T13, "nothing looks different" without the switch:** with the allowance of 008a reading 1: a pose may start or end one game step earlier or later.
+- **T14, how the player looks for a gap:** also on a still picture at its real size, not enlarged. A break that can be seen there counts. A place where the line is only thinner or fainter is not a gap.
+- **T15, "look as in 008b":** compared at the same moment of the fight, every point of the picture away from him and his line is the same as in 008b. That includes his ground shadow.
 
 ## Known issues (not a fail)
 - **Small flat patches with a faint edge of light round his eyes and nose,** seen close up. They come from the model's uneven surface and are in the variant the user picked. At the normal camera distance criterion 1 decides.

@@ -1611,3 +1611,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Settled by the builder, all 13:** written into spec 008c v4. No code change. One known issue was added: faint flat patches round his eyes and nose, close up. They are in the variant the user picked; the user is told about it.
 - **Measured first, so the stricter reading could be taken (T7, T12):** the game's own camera, 1920 x 1080, 7 heights from looking steeply up to steeply down, 8 turns each. On about 56,000 pixels of his edge 4 had no line beside them, never more than 2 together. Standing, flying and squashed: no gap. The line is on average 1.6 pixels thick, standing and squashed alike, and 1.4 to 1.6 in flight.
 - **Next:** the full verify round.
+
+## Run 196: the tester's last two wording items, and one small fix (2026-12-13)
+- **Tester:** two items were added after Run 195, T14 and T15. Both settled by the builder with the stricter reading, in spec 008c v5.
+- **Found while checking T15:** the edge of his ground shadow was slightly different from 008b (up to 21 of 255 on a pixel, in 29 of 72 views). The model file asks to be drawn from both sides, and the new material was drawn from the front only. The builder's own check of Run 194 had missed it.
+- **Fixed, test-first:** the look keeps the sides of the model's own material. After it, 0 pixels outside him differ from 008b in 72 views (standing, squashed and flying, three camera heights, eight turns, 1920 x 1080; him, his shadow and the Stage, without other fighters in the picture).
+- **The line measured again, for T14, with the game's smooth edges:** it is missing on none of about 64,000 edge pixels, and fainter than half on 194. In the two worst views no break is seen at real size. Without smoothing, which the game does not use, 12 pixels have no line, up to 9 in one flying view. The fix changed none of these numbers.
+- **Checks:** 693/693 tests, type check, build and `init.ps1` pass. Next: the full verify round.
