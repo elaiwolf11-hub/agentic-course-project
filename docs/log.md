@@ -1598,7 +1598,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Next:** the tester writes its checks while the builder builds, test-first.
 
 ## Run 194: 008c built (2026-12-13)
-- **Goal:** spec 008c v3, test-first: 9 new tests (`tests/character-look.test.ts`), each seen failing first. No old test changed.
+- **Goal:** spec 008c v3, test-first: 9 new tests (`tests/character-look.test.ts`), written before the code. Their first run failed as a whole, because the look did not exist yet; only the check for the 4 mm was seen failing on its own. No old test changed.
 - **Built:** `src/render/characterLook.ts` is the one shared look; a character model turns it on for itself. Only the `?model=rodin` model does. The trial code was not merged. All its numbers sit in `CHARACTER_LOOK`.
 - **Different from the trial, builder's call:** the trial's line used a list of face triangles that fits only this one model file, so it could not be shared. Instead the line lies 4 mm behind the body, for every model. Seen close up: his eye is as clean as in the variant the user picked, and a short piece of the line under his jaw is thinner or gone. At play distance no difference was seen.
 - **Checked in the running game:** in 22 s with new Enemies, an erased Brute and Ninja and a shuriken, 22 things came into the scene later and none got the look. Without the switch, and with `character=test`, nothing has it. In pictures the line and the light stay on him standing, turned, flying and pinned, near and far.
