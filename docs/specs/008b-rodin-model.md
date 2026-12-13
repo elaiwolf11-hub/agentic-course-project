@@ -1,5 +1,5 @@
 # 008b: Spirit Warrior's Rodin model, static, behind a switch
-**Version 4, DRAFT (2026-12-13), not approved to build: a failed load no longer falls back to the stickman.** The user changed the LOAD answer on the wording page to B (through the hub): "אין כזה דבר במשחק האמיתי ששחקן בוחר דמות ומקבל סטיקמן, זה כמו לשחק טאקן ולקבל מקל במקום, היחידי שמותר לו להיות סטיקמן זה הדמות הישנה לבדיקות" (in the real game a player never picks a character and gets a stickman, like playing Tekken and getting a stick; only the old test character may be a stickman). Changed: behaviour 3, criterion 6, reading 8, W6, W7, W9. **Open, waits for the user:** what the player sees instead; the lines marked [open] hold the builder's proposal. Without `?model=rodin`, **Spirit Warrior** stays the stickman until part 7, as planned.
+**Version 4 (2026-12-13): a failed load no longer falls back to the stickman; a loading sign, retries, a time limit without progress, and a "try again" screen.** The user changed the LOAD answer on the wording page to B (through the hub): "אין כזה דבר במשחק האמיתי ששחקן בוחר דמות ומקבל סטיקמן, זה כמו לשחק טאקן ולקבל מקל במקום, היחידי שמותר לו להיות סטיקמן זה הדמות הישנה לבדיקות" (in the real game a player never picks a character and gets a stickman, like playing Tekken and getting a stick; only the old test character may be a stickman). The hub then proposed the four points of reading 8, and the user accepted them with two changes: "בהודעה פשוט תרשום: "המשחק לא נטען" ואז כפתור של נסה שוב שאמרת ואת ה20 שניות תעשה משהו שאני יכול לשנות בקלות אחר כך בהמשך הפיתוח" (in the message simply write "המשחק לא נטען", then the try again button; and make the 20 seconds something I can easily change later). Changed: behaviour 3, criterion 6, the numbers, reading 8, W6, W7, W9. Without `?model=rodin`, **Spirit Warrior** stays the stickman until part 7, as planned.
 Version 3: the user's rulings on the tester's wording items, 2026-12-13 (through the hub: "Take all 5 picks", the builder's pick on every card of the wording page); no behaviour changes. See "Wording rulings". The part numbers now follow the 7-part split: 1 figure interface ([008a](008a-figure-interface.md)), 2 this static model, 3 Toon + Outline shader, 4 skeleton with idle and walk, 5 flight, 6 punch and wind-up, 7 the rest and the model becomes the default; then the camera.
 Version 2 (2026-12-11): renamed from 008a. The user added a figure-interface part first ([008a](008a-figure-interface.md), through the hub: "Yes, add it"), so this is now part 2. The user makes the model file. The crouch is dropped from behaviour 1 and criterion 3: **Spirit Warrior** has no crouch pose today, so there is nothing to keep. The model is the second figure behind the 008a interface (reading 5). Approved by the user on 2026-12-11 (the 008 plan page: "008b SPEC. A: spec 008b v2 OK.").
 Version 1 (2026-12-11): first version, as 008a, part 1 of 5.
@@ -12,7 +12,8 @@ Builds on [008a](008a-figure-interface.md) (the figure interface), [007a-0](007a
 ## Behaviour
 1. **The switch shows the model.** The player opens the game with `?model=rodin` in the address. **Spirit Warrior** is drawn as the Rodin model instead of the stickman: as tall as the stickman, feet on the ground where the stickman's feet are, facing the way the stickman faces, and casting a shadow. The model turns with him, and it tilts and squashes as the whole figure does today: lying along the flight while the feet beam flies him, and squashed when pinned under the **Brute**. It holds one still pose: arms and legs do not swing, punch or reach.
 2. **Without the switch, nothing changes.** The player opens the game as before: **Spirit Warrior** is the stickman with every pose (walk, superman flight, punch, wind-up, flinch, pressed). The **Test Character**, the **Brute** and the **Ninja** look as before, with or without the switch.
-3. **The model changes only the look.** With the switch on, the game plays exactly as without it: the same hit box, fist reach, beam start points, damage, speeds and **Enemy** behaviour. If the model file cannot load, the game never shows the stickman instead. [open] The game does not start: the player sees a short message that **Spirit Warrior** could not load, with a "Try again" button that loads the page again.
+3. **The model changes only the look.** With the switch on, the game plays exactly as without it: the same hit box, fist reach, beam start points, damage, speeds and **Enemy** behaviour. 
+4. **The game waits for its fighter.** With the switch on, the player sees a loading sign until the model is ready, then the game starts. If loading fails, the game tries again by itself, up to 3 times. If every try fails, the player sees "המשחק לא נטען" and a button "נסה שוב" that starts the loading over. The game never starts without the model, and **Spirit Warrior** is never the stickman instead.
 
 ## Acceptance criteria
 1. With `?model=rodin`, **Spirit Warrior** is the Rodin model, not the stickman: no stickman part shows.
@@ -20,7 +21,10 @@ Builds on [008a](008a-figure-interface.md) (the figure interface), [007a-0](007a
 3. With `?model=rodin`, the model casts a ground shadow, turns with **Spirit Warrior**, lies along the flight while the feet beam flies him, and squashes when pinned under the **Brute**.
 4. Without the switch, every old check passes, and **Spirit Warrior** looks as in 007d.
 5. With `?model=rodin`, the same inputs give the same hits, damage and positions as without it (a punch at a **Brute** in reach still lands; the feet beam still starts at his feet).
-6. With `?model=rodin` and the model file missing, no stickman of **Spirit Warrior** ever shows. [open] The message and the "Try again" button show and the game does not start; once the file is back, "Try again" starts the game with the model.
+6. With `?model=rodin`, a loading sign shows while the model loads, and it is gone when the game starts.
+7. With `?model=rodin` and a load that fails once and then works, the game starts with the model and the player never sees the message.
+8. With `?model=rodin` and the model file missing, the game tries 4 times in all, then shows "המשחק לא נטען" and the button "נסה שוב". The game has not started, and no stickman of **Spirit Warrior** was ever shown. When the file is back, the button leads to the game with the model.
+9. With `?model=rodin` and a download that stops moving, the try counts as failed after about 20 s. A slow download that keeps moving is never cut off.
 
 ## Numbers
 | What | Value | Whose |
@@ -28,6 +32,10 @@ Builds on [008a](008a-figure-interface.md) (the figure interface), [007a-0](007a
 | Model height | the stickman's full height, 1.8 m | User (the split: "same size as the stickman") |
 | Model facing | the stickman's facing (its visor side, -z in the figure) | User (the split: "same facing") |
 | Height match tolerance | 5 cm | Tuning |
+| Tries by itself after the first one fails | up to 3 | User (accepted 2026-12-13) |
+| Text of the message and the button | "המשחק לא נטען", "נסה שוב" | User |
+| Time without progress that fails a try | 20 s, one named setting in one place (`noProgressSeconds` in `src/render/modelLoad.ts`) | Tuning (the user wants to change it later) |
+| Waits before the 3 retries | 2, 4 and 8 s | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
 value: check the behaviour a player would notice (for example "clearly faster than
@@ -41,19 +49,24 @@ running"), never a band around the number.
 5. **Only the look changes.** The model is a second figure behind the 008a figure interface: it gets the same body centre, heading, lean and move as the stickman, and turns the centre into its own origin (its feet). It keeps the stickman's hand point, so launches do not move. With the switch on, the stickman is not drawn.
 6. **The model file** is one `.glb` committed in the repo (under `public/models/`), so the public game and the tester load the same file.
 7. **The user makes the model** (the hub forwards the `.glb`). Before it arrives, the build is tested with a small stand-in model. The tester verifies only after the real model is committed.
-8. **A failed load** never shows the stickman in the model's place, and writes one line about it to the browser console. [open] It shows the message and the button from behaviour 3.
+8. **Loading and failing** (version 4):
+   - **Loading sign:** it shows from the start of the load until the model is ready, also during the waits between tries.
+   - **A failed try** is any failure in W7, or no progress for 20 s. Progress is any part of the model or of its texture decoder arriving. The time limit starts over with every bit of progress and with every try.
+   - **After the last try:** the sign makes way for the message and the button, and the game writes one line to the browser console. Failed tries before that write nothing.
+   - **The button** loads the page again, so the address keeps its options.
+   - **The language:** the message and the button are in Hebrew, as the user wrote them; the rest of the game's text stays in English.
 
 ## Wording rulings (the user, 2026-12-13: as the builder read them, except the failed load, changed the same day in version 4)
-Each one is what the build already does, except the new failed-load rule.
+Each one is what the build already does, except the loading rules of version 4.
 - **W1, the 5 cm:** a starting value, not a hard limit. What counts is that a player sees no difference in size.
 - **W2, top and bottom while walking:** the size match holds for the standing figure. While he walks, the model's feet stay at ground level and only the facing must match; they do not follow the stickman's swinging feet.
 - **W3, the model's height:** 1.8 m from the lowest to the highest point of the whole model, hair included.
 - **W4, "lies along the flight":** at every moment the model tilts exactly as the stickman does: the same angle, starting and ending on the same step.
 - **W5, "squashes":** by the same amount as the stickman, with the feet staying on the ground.
-- **W6, while the file is loading:** the game does not start until the file has loaded. If the load fails, reading 8 applies. There is no time limit: a connection that stalls without an error keeps the game waiting.
-- **W7, "cannot load":** any failure: the file is missing, the connection breaks, or the file arrives damaged, cut short or empty. A model that arrives without its colours counts as a failed load too. None of them brings the stickman back (version 4).
+- **W6, while the file is loading:** the game does not start until the file has loaded. Version 4 replaces "no time limit": a try without progress for about 20 s has failed (reading 8).
+- **W7, "cannot load":** any failure: the file is missing, the connection breaks, or the file arrives damaged, cut short or empty. A model that arrives without its colours counts as a failed load too. None of them brings the stickman back; each one fails the try (reading 8, version 4).
 - **W8, "like `character=`":** the 007a-0 rulings W3 and W4 hold here too: the option counts anywhere in the address, an encoded value is decoded, and when it appears twice the first one decides.
-- **W9, "one warning":** the game itself writes exactly one new line (a warning or an error). Lines from the browser, three.js's own error line, and warnings that show without the switch do not count.
+- **W9, "one warning":** when every try has failed, the game itself has written exactly one new line (a warning or an error). Lines from the browser, three.js's own error line, and warnings that show without the switch do not count.
 - **W10, "no stickman part shows":** no part of **Spirit Warrior's** own stickman, in the picture or in his shadow. The **Brute** and the **Ninja** stay stickmen.
 - **W11, the ground shadow:** in the model's own shape, moving and tilting with it.
 - **W12, facing after turning the camera:** the model does what the stickman does: it keeps its heading until **Spirit Warrior** moves or attacks.
