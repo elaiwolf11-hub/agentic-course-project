@@ -45,6 +45,8 @@ export class ModelFigure implements CharacterFigure {
   /** Empty when the model lacks one of them. */
   private readonly toeTips: readonly THREE.Object3D[];
   private lastJump = ON_GROUND;
+  /** He jumped in the air during a blow: the flip starts once the blow is over (reading 15). */
+  private flipWaits = false;
 
   constructor(
     model: THREE.Object3D,
@@ -80,7 +82,7 @@ export class ModelFigure implements CharacterFigure {
 
   show(move: CharacterMove, groundSpeed = 0, dt = 0, jump = ON_GROUND): void {
     this.root.scale.set(1, 1, 1);
-    this.followJumps(jump, dt, jump.grounded || move.name !== "none");
+    this.followJumps(jump, move, dt);
     switch (move.name) {
       case "pinned":
         squashPressed(this.root, this.spec.height);
@@ -111,11 +113,14 @@ export class ModelFigure implements CharacterFigure {
   }
 
   /** Every jump raises the other knee, and a jump in the air is a flip (criteria 16 and 17). */
-  private followJumps(jump: JumpState, dt: number, mustBeUpright: boolean): void {
+  private followJumps(jump: JumpState, move: CharacterMove, dt: number): void {
+    const mayFlip = !jump.grounded && move.name === "none";
     if (jump.jumps > this.lastJump.jumps) this.moves?.jump();
-    if (jump.airJumps > this.lastJump.airJumps) this.flip.start();
+    if (jump.airJumps > this.lastJump.airJumps) this.flipWaits = true;
     this.lastJump = jump;
-    this.flip.advance(dt, mustBeUpright);
+    if (this.flipWaits && mayFlip) this.flip.start();
+    if (mayFlip || jump.grounded || move.name === "superman" || move.name === "pinned") this.flipWaits = false;
+    this.flip.advance(dt, !mayFlip);
     this.flipping.rotation.x = -this.flip.angle;
   }
 }

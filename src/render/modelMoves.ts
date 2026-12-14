@@ -22,6 +22,8 @@ const MODEL_MOVES = {
   outOfAirSeconds: 0.15,
   /** Seconds to pass from one raised knee to the other, when he jumps again in the air. */
   otherKneeSeconds: 0.2,
+  /** Seconds at least to pass between the rising and the falling pose: a jump turns his speed up at once. */
+  otherWaySeconds: 0.2,
   /** Seconds to close his legs when the feet beam starts. */
   intoFlightSeconds: 0.1,
   /** Going up this fast (m/s) he is all in the rising pose, and going down this fast all in the falling one. */
@@ -79,6 +81,8 @@ export class ModelMoves {
   private readonly actions: ReadonlyMap<MoveName, THREE.AnimationAction>;
   private mix: Mix = { running: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0 };
   private nextKnee: 0 | 1 = 0;
+  /** He comes out of the feet beam: he falls, whatever his speed, until he lands or jumps (spec reading 4). */
+  private leavesBeam = false;
 
   /** The clips have passed `requireMoves`. */
   constructor(body: THREE.Object3D, clips: readonly THREE.AnimationClip[]) {
@@ -91,11 +95,13 @@ export class ModelMoves {
   /** He jumps: from now on he raises his other knee. */
   jump(): void {
     this.nextKnee = this.nextKnee === 0 ? 1 : 0;
+    this.leavesBeam = false;
     if (this.mix.airborne === 0) this.mix = { ...this.mix, rightKnee: this.nextKnee };
   }
 
   /** He stands or runs, as fast as the game moves him. */
   onGround(speed: number, dt: number): void {
+    this.leavesBeam = false;
     this.setPace(1, Math.min(MODEL_MOVES.fastestRun, speed / MODEL_MOVES.runStepSpeed));
     this.show(this.backOnGround(speed > MOVING_SPEED ? 1 : 0, dt), dt);
   }
@@ -108,12 +114,13 @@ export class ModelMoves {
 
   /** He jumps or falls. `climb` is his speed upwards in m/s, `tuck` how far the flip rolls him up. His run waits for him to land. */
   inAir(climb: number, tuck: number, dt: number): void {
-    const { allInPoseSpeed, intoAirSeconds, outOfAirSeconds, otherKneeSeconds } = MODEL_MOVES;
+    const { allInPoseSpeed, intoAirSeconds, outOfAirSeconds, otherKneeSeconds, otherWaySeconds } = MODEL_MOVES;
+    const falling = this.leavesBeam ? 1 : THREE.MathUtils.smoothstep(-climb, -allInPoseSpeed, allInPoseSpeed);
     this.setPace(0, 0);
     this.show({
       ...this.mix,
       airborne: towards(this.mix.airborne, 1, dt, intoAirSeconds),
-      falling: THREE.MathUtils.smoothstep(-climb, -allInPoseSpeed, allInPoseSpeed),
+      falling: this.mix.airborne === 0 ? falling : towards(this.mix.falling, falling, dt, otherWaySeconds),
       rightKnee: towards(this.mix.rightKnee, this.nextKnee, dt, otherKneeSeconds),
       tuck,
       flying: towards(this.mix.flying, 0, dt, outOfAirSeconds),
@@ -122,6 +129,7 @@ export class ModelMoves {
 
   /** The feet beam flies him. Once he lies in that pose, the one he leaves it for is the falling pose. */
   inFlight(dt: number): void {
+    this.leavesBeam = true;
     this.setPace(0, 0);
     const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};

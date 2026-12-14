@@ -100,6 +100,38 @@ describe("spec 008d criterion 14: a jump has poses of its own", () => {
   });
 });
 
+/** The biggest change of his pose from one picture to the next while `act` plays `frames` pictures. */
+function biggestStep(f: Shown, frames: number, act: () => void): number {
+  const steps: number[] = [];
+  for (let i = 0; i < frames; i++) {
+    const before = f.turn();
+    act();
+    steps.push(Math.abs(f.turn() - before));
+  }
+  return Math.max(...steps);
+}
+
+describe("spec 008d criterion 14: a jump while he falls", () => {
+  it("passes smoothly from the falling pose to the rising one", () => {
+    const f = rising();
+    f.show(0.5, { climb: GOING_DOWN });
+    expect(isFall(f.turn())).toBe(true);
+    expect(biggestStep(f, 60, () => f.show(FRAME, { climb: GOING_UP, jumps: 2, airJumps: 1 }))).toBeLessThan(0.15);
+    expect(isRise(f.turn())).toBe(true);
+  });
+
+  it("a new jump from the ground starts in the rising pose, not in the falling one of the last landing", () => {
+    const f = rising();
+    f.show(0.5, { climb: GOING_DOWN });
+    f.show(0.5, { grounded: true, climb: 0 });
+    const highest = TURN["rise-right"];
+    for (let i = 0; i < 30; i++) {
+      f.show(FRAME, { grounded: false, climb: GOING_UP, jumps: 2 });
+      expect(f.turn()).toBeLessThan(highest + 0.01);
+    }
+  });
+});
+
 describe("spec 008d criterion 16: every jump raises the other knee", () => {
   it("changes the leg with every jump", () => {
     const f = rising();
@@ -180,6 +212,26 @@ describe("spec 008d criterion 17: the double jump is a flip", () => {
     expect(turned(f, 0.8, AGAIN).at(-1)).toBeCloseTo(360, 1);
   });
 
+  it.each(["punch-right", "push"] as const)("a jump during a %s flips as soon as it is over (reading 15)", (name) => {
+    const f = rising();
+    f.show(0.05, {}, name);
+    expect(turned(f, 0.1, AGAIN, name).at(-1)).toBeCloseTo(0, 3);
+    expect(turned(f, 0.8, {}).at(-1)).toBeCloseTo(360, 1);
+    expect(turned(f, 0.8, {}).at(-1)).toBeCloseTo(0, 3); // once
+  });
+
+  it.each([
+    ["he lands", { grounded: true, climb: 0 }, "none"],
+    ["the feet beam takes him", {}, "superman"],
+    ["he is pinned", {}, "pinned"],
+  ] as const)("a flip that still waits for a blow is off when %s", (_what, jump, name) => {
+    const f = rising();
+    f.show(0.05, {}, "punch-right");
+    f.show(0.05, AGAIN, "punch-right");
+    f.show(0.3, jump, name);
+    expect(turned(f, 0.8, { grounded: false, climb: GOING_UP }).at(-1)).toBeCloseTo(0, 3);
+  });
+
   it.each([
     ["landing", { grounded: true, climb: 0 }, "none"],
     ["a blow", {}, "punch-right"],
@@ -206,6 +258,24 @@ describe("spec 008d criterion 15: the feet beam flies him", () => {
     expect(f.turn()).toBeCloseTo(TURN.fly, 3);
     f.show(0.5, { climb: GOING_DOWN });
     expect(isFall(f.turn())).toBe(true);
+  });
+
+  it.each([["a long one", 0.5], ["one so short that he is not yet all in the flight pose", 0.05]])("keeps the falling pose after a beam that went up, until he jumps again: %s", (_what, seconds) => {
+    const f = shown();
+    f.show(0.5);
+    f.show(seconds, { grounded: false, climb: GOING_UP }, "superman");
+    f.show(0.4, { climb: GOING_UP / 2 });
+    expect(isFall(f.turn())).toBe(true);
+    f.show(1, { climb: GOING_UP, jumps: 1, airJumps: 1 });
+    expect(isRise(f.turn())).toBe(true);
+  });
+
+  it("the jump after he landed from a beam rises as always", () => {
+    const f = shown();
+    f.show(0.5, { grounded: false, climb: GOING_UP }, "superman");
+    f.show(0.5, { grounded: true, climb: 0 });
+    f.show(0.5, { grounded: false, climb: GOING_UP }); // thrown up, so no jump of his own (reading 4)
+    expect(isRise(f.turn())).toBe(true);
   });
 
   it("starts the beam between the tips of his feet, as he is drawn", () => {
