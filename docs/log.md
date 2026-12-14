@@ -1638,3 +1638,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **005-G2, the user's ruling:** "Yes, fix the test". Spec 005 v1.13.
 - **For a later spec, the user's words:** "put the models in the game in a way that is easily replaceable". It goes into the spec of the next model part (skeleton, idle and walk). After the model parts and the cleanup update, the user plans a new **Spirit Warrior** model of about 20,000 triangles.
 - **No file under `src/` changed** since the full round on 8bbd21f. Next: a short re-check.
+
+## Run 200: 008c verify 3 PASS (2026-12-14)
+- **Tester, short re-check 2 on 7909569: PASS.** Nothing failed and nothing is INCOMPLETE. No full run is owed: the full round ran on 8bbd21f, and `src/` has not changed since.
+- **The swing, checked again by the tester:** with the swing started at the same point in both games, no limb and no point of the picture differs. Old check 005-G2 passes in 4 of 4 runs with the corrected script.
+- **Evidence:** `docs/evidence/008c-toon-outline-1.md` (the full round, FAIL on one line, later ruled on), `docs/evidence/008c-toon-outline-3.md` (PASS) and `docs/evidence/008c-builder-before-after.jpg` (008b left, 008c right, the same moment in the game).
+- **The user played it next to 008b:** "Looks good".
+- **Next:** the user's OK to push and open the PR.
