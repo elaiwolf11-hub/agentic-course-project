@@ -54,6 +54,8 @@ export class StickmanFigure implements CharacterFigure {
         break;
       case "none":
         break;
+      default:
+        move.name satisfies never; // a move name this figure forgets does not compile
     }
   }
 }

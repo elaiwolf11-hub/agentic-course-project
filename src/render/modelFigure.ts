@@ -1,6 +1,6 @@
 /**
- * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, shown only with `?model=rodin`. It has no
- * bones yet, so it holds one still pose; turning, the flight's lean and the pinned squash move the whole body.
+ * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, shown only with `?model=rodin`. Its bones
+ * stand and run (008d); turning, the flight's lean and the pinned squash still move the whole body.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -14,12 +14,15 @@ import type { FigureSpec } from "../sim/figureSpec";
 import { isOutline, wearCharacterLook } from "./characterLook";
 import type { CharacterFigure } from "./figure";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
+import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
 
 const OPTION = "model";
 const RODIN_VALUE = "rodin";
 /** Relative to the page, so the game works under any address. */
 const MODEL_URL = "models/spirit-warrior.glb";
+/** The moves, apart from the body, so a new body does not touch them (spec 008d reading 7). */
+const MOVES_URL = "models/spirit-warrior-moves.glb";
 /** Rodin's front is +z; a figure faces -z. */
 const MODEL_TURN = Math.PI;
 
@@ -31,11 +34,14 @@ export function showsRodinModel(search: string, character: CharacterChoice): boo
 export class ModelFigure implements CharacterFigure {
   /** Its origin is the body's centre; the model hangs inside it, scaled, turned and moved to fit (readings 1, 2 and 5). */
   readonly root = new THREE.Group();
+  /** Null for a model without moves: it keeps the pose of its file. */
+  private readonly moves: ModelMoves | null;
 
   constructor(
     model: THREE.Object3D,
     readonly spec: FigureSpec,
   ) {
+    model.updateMatrixWorld(true); // his bones must stand in place before he is measured
     const box = new THREE.Box3().setFromObject(model, true);
     const size = box.getSize(new THREE.Vector3());
     if (!(size.y > 0)) throw new Error("the model has no body to draw");
@@ -46,6 +52,7 @@ export class ModelFigure implements CharacterFigure {
     fit.scale.setScalar(spec.height / size.y);
     fit.rotation.y = MODEL_TURN;
     this.root.add(fit);
+    this.moves = model.animations.length > 0 ? new ModelMoves(model, model.animations) : null;
     this.root.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it, as the stickman
     this.root.traverse((o) => {
       if (o instanceof THREE.SkinnedMesh) o.frustumCulled = false; // three.js measures it in one pose and could hide it in another
@@ -59,9 +66,25 @@ export class ModelFigure implements CharacterFigure {
     this.root.rotation.x = -lean;
   }
 
-  show(move: CharacterMove): void {
+  show(move: CharacterMove, groundSpeed = 0, dt = 0, grounded = true): void {
     this.root.scale.set(1, 1, 1);
-    if (move.name === "pinned") squashPressed(this.root, this.spec.height);
+    switch (move.name) {
+      case "pinned":
+        squashPressed(this.root, this.spec.height);
+        this.moves?.holdStanding(dt);
+        break;
+      case "superman":
+        this.moves?.holdStanding(dt);
+        break;
+      case "none":
+      case "push":
+      case "punch-left":
+      case "punch-right":
+        if (grounded) this.moves?.onGround(groundSpeed, dt); // reading 4: in the air his limbs hold still
+        break;
+      default:
+        move.name satisfies never;
+    }
   }
 }
 
@@ -78,13 +101,21 @@ export function readySpiritWarrior(model: THREE.Object3D): THREE.Object3D {
   return wearCharacterLook(withColours(model));
 }
 
+/** Gives a loaded body the moves of the moves file. Throws, as a failed load, when the body lacks a bone they need. */
+export function withMoves(model: THREE.Object3D, moves: THREE.AnimationClip[]): THREE.Object3D {
+  requireMoves(model, moves);
+  model.animations = moves;
+  return model;
+}
+
 /**
- * Loads the packed model. Its colours are a KTX2 texture, whose decoder ships in the game's own build. All three files
+ * Loads the packed model and its moves. Its colours are a KTX2 texture, whose decoder ships in the game's own build. All the files
  * are downloaded here, not by three.js, so every arriving part counts as progress and a stuck download can be cancelled.
  */
 export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: () => void, cancelled: AbortSignal): Promise<THREE.Object3D> {
-  const [model, script, binary] = await Promise.all([
+  const [model, moves, script, binary] = await Promise.all([
     download(MODEL_URL, progress, cancelled),
+    download(MOVES_URL, progress, cancelled),
     download(decoderScriptUrl, progress, cancelled),
     download(decoderBinaryUrl, progress, cancelled),
   ]);
@@ -100,7 +131,8 @@ export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: ()
     URL.revokeObjectURL(binaryUrl);
   });
   const { scene } = await new GLTFLoader().setKTX2Loader(textures).parseAsync(await model.arrayBuffer(), "");
-  return readySpiritWarrior(scene);
+  const { animations } = await new GLTFLoader().parseAsync(await moves.arrayBuffer(), "");
+  return withMoves(readySpiritWarrior(scene), animations);
 }
 
 /** Puts the model in the stickman's place in the scene. Rejects when every try failed: there is no stickman instead. */

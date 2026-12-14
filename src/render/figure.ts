@@ -14,6 +14,9 @@ export interface CharacterFigure {
   readonly spec: FigureSpec;
   /** Puts the body's centre, heading (radians about up) and lean (radians forward along the heading). Call once per frame first. */
   place(centre: Vec3, heading: number, lean: number): void;
-  /** Shows the move the game reports; `groundSpeed` (m/s) drives the walk swing. Call after `place`. */
-  show(move: CharacterMove, groundSpeed: number, dt: number): void;
+  /**
+   * Shows the move the game reports; `groundSpeed` (m/s) drives the legs, and `grounded` says whether he stands on
+   * something (spec 008d reading 12). Call after `place`.
+   */
+  show(move: CharacterMove, groundSpeed: number, dt: number, grounded: boolean): void;
 }
