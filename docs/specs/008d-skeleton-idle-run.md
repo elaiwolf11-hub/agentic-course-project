@@ -1,5 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
-Version 6 (2026-12-14): DRAFT, waits for the user's OK on a test page. The user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criterion 14.
+Version 6 (2026-12-14): DRAFT, waits for the user's OK on a test page. The user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criterion 14. The user also found a gap between his feet and the feet beam in flight, and ruled "Now, in 008d": criterion 15 and reading 14 are new, and criterion 12 names the one exception.
 Version 5 (2026-12-14): the user approved the chin fix of reading 13. No criterion changes.
 Version 4 (2026-12-14): the user watched the three-move test and has no problem with the skeleton. One fault found, the chin in the run: criterion 13 and reading 13 are new. The rest is unchanged.
 Version 3 (2026-12-14): approved by the user, through the hub, with no change of behaviour. "RUN. A: use the sprint, up to 2 times its own speed." "AIR. A: his legs hold still mid-step and go on when he lands." "SWAP. A: a new model comes with the same skeleton and bone names." "SPEC. A: spec 008d v2 OK. Start with the three-move test."
@@ -34,9 +34,10 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 9. Replacing the model file with a second body on the same skeleton (the builder supplies one for the test) shows that body standing and running, 1.8 m tall, with the feet on the ground. Only model files change.
 10. Replacing the model file with a body that lacks a bone the moves need counts as a failed load: the "The game didn't load" screen of 008b, never a broken figure.
 11. With `?model=rodin`, the same inputs give the same hits, damage and positions as in 008c, and the loading rules of 008b hold.
-12. Without the switch, every old check passes and nothing looks different.
+12. Without the switch, every old check passes and nothing looks different, except the feet beam of criterion 15.
 13. While he runs, his chin does not flap: a player who looks at his face sees no chin or mouth that slides or stretches with the steps (the user's finding, 2026-12-14).
 14. In a jump he never looks frozen mid-step: on the way up one knee is raised, around the top he passes smoothly into a falling pose with his arms opened to the sides, and he keeps that until he lands. Stepping off an edge shows the falling pose only.
+15. While the feet beam flies him, level, steep or straight up, the beam starts at his feet with no gap a player would notice, from the first moment until it stops. Seen from behind, it does not hide his body. This holds for the model and for the stickman.
 
 ## Numbers
 | What | Value | Whose |
@@ -49,6 +50,7 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 | Time to pass between standing and running | 0.15 s | Tuning |
 | Time to pass into the pose in the air, and out of it on landing | 0.2 s and 0.15 s | Tuning |
 | The change from the rising to the falling pose | from 8 m/s up to 8 m/s down | Tuning |
+| Width of the feet beam at his feet, and at its end | 0.24 m, growing to 0.8 m as before | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
 value: check the behaviour a player would notice (for example "clearly faster than
@@ -78,6 +80,11 @@ running"), never a band around the number.
    - a figure that forgets a move name does not compile.
    - Left for the part that needs it: one shared clock for all moves with a length of their own (the punch, part 6).
 13. **Why the chin flapped, and the fix.** The model file ties the chin about half to the head and half to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin slid up to 5 cm against the face. In the packed model the head alone carries the chin and the jaw, and the throat still bends with the neck. His head still moves with the run. The user watched Before and After and approved it (2026-12-14, through the hub): "Yes, use it".
+14. **Why the beam stood apart from his feet, and the fix.** The beam starts straight below his middle, where his feet are when he stands. In flight he lies along his way, so in level flight his feet were about 1.3 m away from it.
+   - Only the drawing changes: the beam is drawn from the feet the player sees to the same end point as before. It starts narrow, because at its full width it would hide him from behind.
+   - The beam's hits keep their own line, start and width, so criterion 11 holds. In level flight an **Enemy** right below his body can still be hurt where no beam is drawn, as that line passes there.
+   - The fix covers the stickman too: both figures share one drawing of the beam, and the fault is the same. It was there before 008d.
+   - His real flying pose stays in part 5.
 
 ## Out of scope
 - Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7).

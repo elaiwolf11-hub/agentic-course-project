@@ -1714,3 +1714,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **A trial, not merged (`trial/008d-air`):** a test page with today's freeze, the two poses, and one single pose, in four kinds of jump; the game plays it too. Looked at as film strips and in the game (60 FPS, no errors). With one pose he still looks frozen for most of the jump, so two poses are the pick.
 - **Spec v6 is a draft.** Nothing of it is in the game code before the user's OK. The checks written for v4 are out of date for the air.
 - **The user also found a gap between his feet and the feet beam in flight.** Confirmed: the beam starts 0.9 m straight below his middle, but in flight he lies along his way, so in level flight his feet are 0.9 m behind his middle and the beam starts about 1.3 m from them. The stickman shows it too, and 008d did not touch that code, so it is older. Whether it is fixed here or in part 5 is the user's choice.
+
+## Run 208: the feet beam's gap joins 008d (2026-12-14)
+- **The user's ruling on when to fix it (through the hub):** "Now, in 008d".
+- **Tried on the trial branch:** the beam is drawn from the feet the player sees; its hits are not touched (no file of the simulation changed). First try rejected: at full width the beam hid most of him from the game's camera. Second try kept: it starts narrow at his feet and grows to its old width at its end. Looked at in the game from behind with both figures, and from the side on the test page.
+- **Draft spec v6 now has criterion 15 and reading 14.** The fix covers the stickman too, so criterion 12 names that one exception. The user rules on the jump and the beam together; nothing of either is in the 008d code yet.
