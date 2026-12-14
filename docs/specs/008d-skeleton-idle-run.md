@@ -1,4 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
+Version 5 (2026-12-14): the user approved the chin fix of reading 13. No criterion changes.
 Version 4 (2026-12-14): the user watched the three-move test and has no problem with the skeleton. One fault found, the chin in the run: criterion 13 and reading 13 are new. The rest is unchanged.
 Version 3 (2026-12-14): approved by the user, through the hub, with no change of behaviour. "RUN. A: use the sprint, up to 2 times its own speed." "AIR. A: his legs hold still mid-step and go on when he lands." "SWAP. A: a new model comes with the same skeleton and bone names." "SPEC. A: spec 008d v2 OK. Start with the three-move test."
 Version 2 (2026-12-14): the two open lines are filled in from an earlier code review (readings 3, 4, 6 and 12), and his legs now hold still in a jump. A draft for the user's OK.
@@ -66,7 +67,7 @@ running"), never a band around the number.
    - which move he plays is worked out inside the game's simulation, not in the page's start-up code, and a test plays a real fight to check it: five combo blows read right, left, right, left, right, the feet beam reads `superman` from its first step, and a pin reads `pinned`;
    - a figure that forgets a move name does not compile.
    - Left for the parts that need them: his up-and-down speed (the jump pose, part 7) and one shared clock for all moves with a length of their own (the punch, part 6).
-13. **Why the chin flapped, and the fix.** The model file ties the chin about half to the head and half to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin slid up to 5 cm against the face. In the packed model the head alone carries the chin and the jaw, and the throat still bends with the neck. His head still moves with the run. This way of fixing it waits for the user's OK on a Before/After page; criterion 13 holds whichever way is chosen.
+13. **Why the chin flapped, and the fix.** The model file ties the chin about half to the head and half to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin slid up to 5 cm against the face. In the packed model the head alone carries the chin and the jaw, and the throat still bends with the neck. His head still moves with the run. The user watched Before and After and approved it (2026-12-14, through the hub): "Yes, use it".
 
 ## Out of scope
 - Flight, punch, wind-up, flinch, jump and pressed poses (parts 5-7).

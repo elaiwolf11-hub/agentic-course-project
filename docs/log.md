@@ -1703,3 +1703,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked in the real game (headless, at 58-60 FPS, no errors):** standing, running four ways, a jump while running, the feet beam, the block body in his place, the stickman without the switch, and a body without bones ("The game didn't load").
 - **Not checked yet:** the code review, the tester's round, and the user's look at the chin.
 - **Self-check:** the first `init.ps1` run failed at `npm ci`, because a test server of the builder held a file in `node_modules`. After moving that server: install, 730/730 tests, build and smoke test all pass.
+
+## Run 206: the chin fix is approved (2026-12-14)
+- **The user's ruling, after watching Before/After (through the hub):** "Yes, use it". The head alone carries the chin and jaw. The body file already has this fix, so no code and no model file changes. Spec v5 records it.
+- **Waits on:** the code review, and the user's answers on the 20 lines of the spec that the tester found can be read two ways.
