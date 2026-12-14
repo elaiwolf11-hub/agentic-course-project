@@ -38,6 +38,7 @@ import type { CameraView } from "./sight";
 import { flatAwayFrom, type Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
+import { characterMove, NO_MOVE_CLOCK, nextMoveClock, type CharacterMove, type MoveClock } from "./characterMove";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
 import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
@@ -149,6 +150,9 @@ export class Combat {
   private readonly figure: FigureSpec;
   /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
   private spirit: SpiritMovesState = initialSpiritMoves();
+  /** Spec 008a behaviour 2: the timed moves Spirit Warrior shows, and whether the feet beam flies him this step. */
+  private moveClock: MoveClock = NO_MOVE_CLOCK;
+  private flying = false;
   /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
   private lastBlowPushed: readonly number[] = [];
   /** Spec 007b: Spirit Warrior's ki and the ki blasts in flight. */
@@ -302,7 +306,19 @@ export class Combat {
     return true;
   }
 
+  /** Spec 008a behaviour 2: the move Spirit Warrior is playing now and how far along it is, for his figure to show. */
+  get move(): CharacterMove {
+    return characterMove(this.moveClock, { pinned: this.sim.state.pinned, flying: this.flying });
+  }
+
   step(input: CombatInput, dt: number): CombatEvents {
+    const events = this.fight(input, dt);
+    this.moveClock = nextMoveClock(this.moveClock, events, dt);
+    this.flying = events.feetBeam !== undefined;
+    return events;
+  }
+
+  private fight(input: CombatInput, dt: number): CombatEvents {
     let events: CombatEvents = NO_EVENTS;
     // The test keys work at any time, also while "Run over" shows.
     this.handleTestKeys(input);
