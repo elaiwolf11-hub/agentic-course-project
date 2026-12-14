@@ -1,4 +1,5 @@
 # 008c: Soft light and a thin outline for the Rodin model
+Version 6 (2026-12-14): the user's ruling on verify 1, F1 and I1 (see "Verify 1 ruling"). No behaviour changed.
 Version 5 (2026-12-13): wording only. The tester's last two items are settled (T14 and T15).
 Version 4 (2026-12-13): wording only. The tester's 13 items are settled (T1 to T13), and one known issue is added. No behaviour changed.
 Version 3 (2026-12-13): **approved by the user, with one addition: the look is one shared piece (reading 1).** Also corrected: how thick the line is on a wide screen.
@@ -68,7 +69,13 @@ The tester's items T1 to T15. Settled by the builder, because the spec, an earli
 - **T12, squashed under the Brute:** the line keeps its thickness on the screen.
 - **T13, "nothing looks different" without the switch:** with the allowance of 008a reading 1: a pose may start or end one game step earlier or later.
 - **T14, how the player looks for a gap:** also on a still picture at its real size, not enlarged. A break that can be seen there counts. A place where the line is only thinner or fainter is not a gap.
-- **T15, "look as in 008b":** compared at the same moment of the fight, every point of the picture away from him and his line is the same as in 008b. That includes his ground shadow.
+- **T15, "look as in 008b":** compared at the same moment of the fight, every point of the picture away from him and his line is the same as in 008b. That includes his ground shadow. One exception since version 6: see "Verify 1 ruling".
+
+## Verify 1 ruling (the user, 2026-12-14)
+On F1 and I1 of the tester's report 1, the user chose: "A: pass. A difference of up to 0.1 mm in how an Enemy's arms and legs stand, and the single picture points it changes, is fine. Hits, damage and positions as the game shows them stay equal."
+- **Criterion 6 and T15:** an **Enemy's** arms and legs may stand up to 0.1 mm away from where they stand in 008b. The single points of the picture that this changes are not a fail. Anything more, such as a line or new light on an **Enemy**, still is.
+- **Criterion 8 and "plays exactly the same" (behaviour 3):** the same hits, damage and positions as the game shows them (reading A of I1), not the last digit of how a limb stands.
+- **Where it comes from:** the look draws a few more random numbers while the game loads, and the **Brute's** walking swing keeps a tiny trace of that.
 
 ## Known issues (not a fail)
 - **Small flat patches with a faint edge of light round his eyes and nose,** seen close up. They come from the model's uneven surface and are in the variant the user picked. At the normal camera distance criterion 1 decides.

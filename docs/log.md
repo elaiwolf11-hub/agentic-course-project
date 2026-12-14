@@ -1625,3 +1625,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Proof:** with the same random numbers at the start of the fight, 008b and 008c are equal to the last digit, limbs included. 008b with 24 extra random numbers equals 008c to the last digit, in four scenes. The random numbers are different in every real game anyway.
 - **005-D1:** `src/sim` has no change since 008b, and the **Test Character's** fight is equal to the last digit in both. Staged on 008b: 7.80 m on open ground, 4.59 and 3.59 m with the box at (0, -12) in the way, 3.55 and 2.09 m against the pillar at (10, 8). 008c gives the same numbers.
 - **Not decided by the builder:** whether the tiny difference is fine, and whether the old script is outdated. Both go to the user. No code or spec changed in this run.
+
+## Run 198: the user's two rulings on 008c verify 1 (2026-12-14)
+- **F1 and I1, the Brute's limbs:** accepted, up to 0.1 mm, with the single picture points it changes. Hits, damage and shown positions stay equal. Written into spec 008c v6.
+- **Old check 005-D1:** the script is outdated. A throw that a box, wall or pillar stops or turns aside on the way may land short. Written into spec 005 v1.12. The tester corrects its script.
+- **No file under `src/` changed** since the full round on 8bbd21f, so the next step is a short re-check.
