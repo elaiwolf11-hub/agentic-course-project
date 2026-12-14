@@ -1669,3 +1669,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 202: spec 008d approved, the three-move test starts (2026-12-14)
 - **The user's answers (through the hub), all four A:** the sprint, up to 2 times its own speed (RUN); his legs hold still mid-step in the air (AIR); a new model comes with the same skeleton and bone names (SWAP); "spec 008d v2 OK. Start with the three-move test." (SPEC). Spec v3 records them.
 - **Goal now:** only the three-move test, on the local branch `trial/008d-three-moves`. It is not merged. Checks by the tester, the code review and the build start only after the user says to go on.
+
+## Run 203: the three-move test is ready to watch (2026-12-14)
+- **Goal:** step 1 of spec 008d: the user watches sprint, boxing and high kick on the model with bones and rules on the skeleton.
+- **Produced, on the local branch `trial/008d-three-moves` (890f70b, not for merging):**
+  - `scripts/pack-rigged-model.mjs` adds the bones, the weights and three moves to the body the game already has. The body's points and packed colours stay as they were. The test model is 1.4 MB; the game's own model file is unchanged;
+  - the line now bends with the bones (`characterLook.ts`); the soft light and the ground shadow bend by themselves;
+  - a page of its own, `three-move-test.html`, on the game's **Stage** with its sun and camera distance. Buttons: move, distance, side and speed. Close up, the camera goes along with him.
+- **Checked by the builder:** every button, and 216 pictures (3 moves, 3 distances, 4 sides, 6 moments). No errors. 693/693 tests. This is a trial, so the line was changed without a test of its own; the real build writes one first.
+- **Seen by the builder, for the user to judge:** in boxing the right fist touches the cheek or goes into it, and he looks down at the ground. No gap in the line was seen in the pictures looked at.
+- **Next:** the user watches it and rules: go on, fix the skeleton, or get a better model.
