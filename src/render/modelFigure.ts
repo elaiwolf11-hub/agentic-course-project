@@ -1,6 +1,7 @@
 /**
- * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, shown only with `?model=rodin`. Its bones
- * stand, run, jump and fly (008d); turning, the flight's lean, the flip and the pinned squash move the whole body.
+ * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, unless `?model=stickman` asks for the
+ * Stickman. Its bones stand, run, jump and fly (008d); turning, the flight's lean, the flip and the pinned squash move
+ * the whole body.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -19,7 +20,7 @@ import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
 
 const OPTION = "model";
-const RODIN_VALUE = "rodin";
+const STICKMAN_VALUE = "stickman";
 /** Relative to the page, so the game works under any address. */
 const MODEL_URL = "models/spirit-warrior.glb";
 /** The moves, apart from the body, so a new body does not touch them (spec 008d reading 7). */
@@ -29,9 +30,9 @@ const MODEL_TURN = Math.PI;
 /** The bones at the tips of his feet. */
 const TOE_TIPS = ["LeftToesEnd", "RightToesEnd"];
 
-/** Reading 4: read once at load; the Test Character always stays the stickman. */
+/** Spec 008d criterion 20: read once at load; the Test Character always stays the stickman. */
 export function showsRodinModel(search: string, character: CharacterChoice): boolean {
-  return character.id === "spirit-warrior" && new URLSearchParams(search).get(OPTION) === RODIN_VALUE;
+  return character.id === "spirit-warrior" && new URLSearchParams(search).get(OPTION) !== STICKMAN_VALUE;
 }
 
 export class ModelFigure implements CharacterFigure {

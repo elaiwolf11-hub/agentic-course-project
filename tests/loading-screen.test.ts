@@ -38,12 +38,15 @@ describe("spec 008b V3: the sign is there from the moment the page opens", () =>
     return !screen.hidden;
   }
 
-  it.each(["", "?model=rodin", "?debug=1&model=rodin", "?model=%72odin", "?model=other", "?model=rodin&character=test", "?character=test", "?model=x&model=rodin"])(
+  it.each(["", "?model=rodin", "?debug=1&model=rodin", "?model=%72odin", "?model=other", "?model=rodin&character=test", "?character=test", "?model=x&model=rodin", "?model=stickman", "?model=%73tickman", "?model=stickman&character=test"])(
     "follows the same switch as the game: '%s'",
     (search) => {
       expect(showsSign(search)).toBe(showsRodinModel(search, chooseCharacter(search)));
     },
   );
 
-  it("shows it with the switch", () => expect(showsSign("?model=rodin")).toBe(true));
+  it("shows it on the plain link, and not for the Stickman (spec 008d criterion 20)", () => {
+    expect(showsSign("")).toBe(true);
+    expect(showsSign("?model=stickman")).toBe(false);
+  });
 });

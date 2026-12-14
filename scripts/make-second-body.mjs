@@ -4,7 +4,7 @@
  *
  *   node scripts/make-second-body.mjs public/models/spirit-warrior.glb tests/fixtures/second-body.glb
  *
- * To see it in the game, put it in the place of public/models/spirit-warrior.glb and open the game with ?model=rodin.
+ * To see it in the game, put it in the place of public/models/spirit-warrior.glb and open the game.
  */
 import * as THREE from "three";
 import { growingGlb, readGlb, readNumbers } from "./glb.mjs";

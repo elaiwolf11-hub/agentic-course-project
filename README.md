@@ -78,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File init.ps1
 
 ## Spirit Warrior's 3D model
 
-Open the game with `?model=rodin` in the address to see it. It is two files in `public/models/`: the body with its bones (`spirit-warrior.glb`), and the moves (`spirit-warrior-moves.glb`).
+The game opens with it. `?model=stickman` in the address shows the Stickman instead: a plain figure for trying out the game's logic. The model is two files in `public/models/`: the body with its bones (`spirit-warrior.glb`), and the moves (`spirit-warrior-moves.glb`).
 
 To use another body:
 

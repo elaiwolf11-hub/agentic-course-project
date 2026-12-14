@@ -273,7 +273,7 @@
     <script>
       // Spec 008b V3: the sign shows before the game's code has arrived. The same switch as showsRodinModel in modelFigure.ts (a test compares them).
       const options = new URLSearchParams(location.search);
-      if (options.get("model") === "rodin" && options.get("character") !== "test") document.getElementById("model-loading").hidden = false;
+      if (options.get("model") !== "stickman" && options.get("character") !== "test") document.getElementById("model-loading").hidden = false;
     </script>
     <canvas id="app"></canvas>
     <div id="health" class="overlay">

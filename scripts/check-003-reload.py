@@ -5,7 +5,7 @@ Usage: npm run build, then npm run preview in another terminal, then: python scr
 import math, re, sys
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:4173/"
+URL = "http://localhost:4173/?model=stickman"  # these checks are about the game's logic, not the model (spec 008d reading 17)
 KEY = "agentic-course.bestTime"
 BODY = 1.8
 SENS = 0.0025
