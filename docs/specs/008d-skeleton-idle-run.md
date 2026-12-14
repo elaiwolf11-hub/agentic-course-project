@@ -1,7 +1,8 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
-Version 7 (2026-12-14, DRAFT, waits for the user's OK): three rulings of the user, through the hub.
+Version 7 (2026-12-14, DRAFT, waits for the user's OK): four rulings of the user, through the hub.
 - **How he stands:** "When he stands its with the B pose , if 2-3 seconds pass he starts the A fighting stance animation loop". New: criteria 18 and 19, reading 16. Changed: behaviour 1, criteria 1 and 6, the numbers.
+- **The tester's wording questions:** accepted (reading 19), except the one about gaps in the black line, which gets a rule of its own: criterion 8 and reading 20.
 - **The stickman:** "Don't bother fixing visual bugs for stickman, the stickman version is only for pure game logic, the model versions is the main one". So the beam of criterion 15 changes only with the model; the open question of version 6 is closed (reading 14). The general rule is in reading 18 and in the glossary.
 - **The plain link:** "in general I want to change the direct local link sending you to the stickman instead of the model one". New: behaviour 4, criterion 20, reading 17. Changed: criterion 12, out of scope. It replaces reading 4 of 008b.
 Version 6 (2026-12-14): the jump, the double jump and the flip are approved on the test page (through the hub): "Flips and jump I like it", "I like the running animations and the jumps as well as the double jumps". They named no direction for the flip, so it goes forward, as the page showed it first. The beam: "Feet beam is almost complete would prefer if the hand I pointed to paralleled the other hand during the animation"; with that change it goes in. STILL OPEN: whether the stickman's beam changes too (criterion 15, reading 14), and the standing pose, which stays as it is until the user rules. How it came to this: the user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. After watching a first try, the user asked for three changes (translated): the left leg leans too far to the side and looks slightly broken; each jump from the other leg; a flip on the double jump. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criteria 14, 16 and 17, reading 15. The user also found a gap between his feet and the feet beam in flight, and ruled "Now, in 008d": criterion 15 and reading 14 are new, and criterion 12 names the one exception. After a first try they asked that his feet fit the beam and that it looks like it comes from both, so he also gets a still flight pose.
@@ -36,7 +37,7 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 5. His legs move faster at full speed than while he speeds up. In the air they do not run; they run again when he lands.
 6. He moves only where the game moves him: while he stands or runs, his body stays over the same spot as the stickman's would, and does not drift or jump back. In the fighting stance his hips sway from foot to foot (up to about 25 cm) and his feet take small steps, but he stays around that spot for as long as he stands.
 7. His hands stay closed fists all the time.
-8. In every pose of criteria 1-5, 14, 16, 17, 18 and 19, the line surrounds him with no gap a player would notice at the normal camera distance, and the light and the ground shadow show the same pose as his body.
+8. In every pose of criteria 1-5, 14, 16, 17, 18 and 19, the line surrounds him with no gap that a person who searches for one would see, except the gaps the user has allowed (reading 20), and the light and the ground shadow show the same pose as his body.
 9. Replacing the model file with a second body on the same skeleton (the builder supplies one for the test) shows that body standing and running, 1.8 m tall, with the feet on the ground. Only model files change.
 10. Replacing the model file with a body that lacks a bone the moves need counts as a failed load: the "The game didn't load" screen of 008b, never a broken figure.
 11. With `?model=rodin`, the same inputs give the same hits, damage and positions as in 008c, and the loading rules of 008b hold.
@@ -123,6 +124,31 @@ running"), never a band around the number.
    - **What the player will see until parts 5 to 7:** a punch, a wave, a wind-up and a flinch hit and hurt as always, but the model's arms do not move with them yet (reading 5). On the plain link that is now the normal view.
    - Checks and scripts that were written for the **Stickman** on the plain link have to open `?model=stickman`.
 18. **The Stickman's looks are not fixed any more.** He stays in the game to try out the game's logic, and he must keep working: moving, hitting, being hit. A fault that only changes how he looks is not a fail, in this spec and in later ones (the user, 2026-12-14).
+19. **The tester's wording questions U1 to U20,** accepted by the user on 2026-12-14, except the one about gaps in the line (reading 20):
+   - **Standing (U1, U2):** it is enough that his breathing can be seen close up. His feet may shift or roll a few millimetres with it, but he takes no step. This holds until the fighting stance starts.
+   - **Passing smoothly (U3)** in criterion 3 is about standing and running, leaving the ground and landing. The other changes have their own criteria (14, 15, 17, 19).
+   - **How fast his legs go (U4, U5):** slower at any lower speed, not only in the first moment. His speed is how fast he really moves: against a wall that stops him, he stands.
+   - **A dash from standing (U6)** shows the run.
+   - **Over his spot (U7):** his hips may sway a little with the steps, as long as he does not drift.
+   - **In the air (U8 to U12):** settled by version 6, reading 4.
+   - **The chin (U14)** is checked close up: if an eye sees it slide or stretch, it fails.
+   - **The fists (U15):** the fingers may move a little, as long as each hand always looks like a closed fist.
+   - **His height (U16)** is 1.8 m in the resting pose of the model file. In the game he is lower, because his knees bend and his feet are apart: about 5 cm in the standing pose of criterion 18, about 2 cm where the stance starts. The card the user saw said about 3 cm, for the old standing pose.
+   - **The same skeleton (U17)** also means bones of the same length.
+   - **A missing bone (U18, U19):** any bone the moves file gives a pose to, also a finger. It is a failed load like every other: 4 tries, then the message.
+   - **The moves file (U20)** is part of the load: if it is missing or damaged, that is a failed load. The game has one body file and one moves file; the second body stays in the tests folder.
+20. **Gaps in the black line (U13).** The user, 2026-12-14: "only issue I see is the gap in outline only being a problem if I can notice it while playing, I expect geometrical analysis that alerts me to a problem you find if its realistic to notice while directly searching which I then say if I allow or ont". For this spec it replaces "a player would notice" and T14 of 008c.
+   - **How it is looked for:** by measuring, not only by watching. He is drawn in every move, from all sides, from below his shoulders up to steep above, at the camera's normal 6 m and at 3 m, where a wall pushes the camera. Every edge of him is checked for the line beside it: the outer edge, and an inner edge where one part of him stands clearly in front of another.
+   - **A gap worth asking about (the builder's proposal, Tuning, the user can correct it):** on a screen of 1920 x 1080, at its real size, at least 3 points long, with no line there at all, for at least 0.1 s in a row. The line itself is about 1 point thick.
+   - **What happens with it:** it is not a pass and not a fail. It goes to the user with a picture, the place, the size and the time, and the user says: allowed or not. Until then it is open (INCOMPLETE).
+   - **Smaller or shorter gaps** are listed in one line, with no question.
+   - **Not a gap:** a thinner or fainter line; a place beside black hair or black clothes, where a missing black line does not show (008c T6); the rim of a part in front of the same part, such as a sole in front of itself.
+   - 008c stays as it is. A gap that was there before 008d is shown to the user in the same way.
+   - **Measured on 2026-12-14** (builder, on the trial with the new standing pose and the stance; about 13,000 pictures). The outer line has no gap worth asking about in any move. Two inner places wait for the user's ruling:
+     1. **OPEN: the jaw in front of the neck and the collar,** seen from the front: up to 12 points long, for the whole run, and for part of the stance, the jump and the flip.
+     2. **OPEN: the forearm in front of the wrist and its wraps,** mostly seen from above or behind: up to 10 points long, up to 0.8 s at a time in the stance, and about 4 points for as long as he stands when the camera is at 3 m.
+   - Shorter than 0.1 s, so only listed: the same two places in the run and the jump, the upper arm in front of the forearm, a boot in front of the shin in the flip, and the edge of a sleeve.
+   - In the pose of 008c, without bones, the longest gap is 2 points. So these two came with the moves, not with the model.
 
 ## Out of scope
 - Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7).

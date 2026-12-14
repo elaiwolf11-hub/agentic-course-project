@@ -1757,3 +1757,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Draft spec v7:** criteria 18 to 20 and readings 16 to 18 are new; the open question on the Stickman's beam is closed; the Stickman is in the glossary with the rule that his looks are not fixed. Draft because the user has not seen the standing pose on the test page yet.
 - **Said openly in the spec:** with the model on the plain link, a punch, a wave, a wind-up and a flinch show no arm movement until parts 5 to 7.
 - **Not touched:** nothing of this is in the 008d code. The code handed over for review is still the one of Run 212.
+
+## Run 214: measuring the gaps in the black line (2026-12-14)
+- **The user, through the hub, on the tester's wording questions:** everything accepted except one: "only issue I see is the gap in outline only being a problem if I can notice it while playing, I expect geometrical analysis that alerts me to a problem you find if its realistic to notice while directly searching which I then say if I allow or ont".
+- **Made, on the trial branch:** a measurement that draws him 4 times finer than a 1080p screen, marks every point as body, line or nothing, and reports every edge with no line beside it, with its length, place and time. It ran over standing, the stance, running, starting and stopping, both jumps, the flip and the flight, from 24 sides, at 6 m and at 3 m.
+- **Does it really find gaps?** Holes cut into the line on purpose, 9 cm wide at the hands, were found at the right spot, and with the line switched off it reports his whole outline.
+- **Wrong at first, then fixed:** it called the soles a gap. A sole seen nearly edge-on changes its depth so fast that it looked like an edge. Every find is now checked again 6 times finer, and one part in front of itself does not count. The first rule for "another part" was too strict and lost the jaw; colour decides too now. The last version was run again over everything.
+- **Found:** no gap worth asking about in the outer line. Two inner places, the jaw in front of the neck and the forearm in front of the wrist. Both are open until the user rules; pictures are on the question page.
+- **Also noticed while writing down the accepted wording:** in the new standing pose he is about 5 cm lower than in his resting pose, not the 3 cm of the old one that the card named. It is in reading 19 and on the page.
+- **Not done:** no fix was tried, and the measurement is not in the 008d code yet. It goes in with the build, so it can be run again.
