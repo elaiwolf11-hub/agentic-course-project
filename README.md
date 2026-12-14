@@ -76,6 +76,18 @@ npm run build       # typecheck + production build into dist/
 powershell -NoProfile -ExecutionPolicy Bypass -File init.ps1
 ```
 
+## Spirit Warrior's 3D model
+
+Open the game with `?model=rodin` in the address to see it. It is two files in `public/models/`: the body with its bones (`spirit-warrior.glb`), and the moves (`spirit-warrior-moves.glb`).
+
+To use another body:
+
+1. Its bones must have the same names and the same resting pose. Other bones first need renaming, or new moves.
+2. Put it in the place of `public/models/spirit-warrior.glb`. No code and no moves change. The game scales it to 1.8 m and puts its feet on the ground.
+3. Run `npm test`: `tests/model-files.test.ts` checks its size, its feet, its fists and its chin.
+
+A body that lacks a bone the moves need shows the "The game didn't load" screen. `scripts/pack-rigged-model.mjs` makes both files from a rigged `.fbx`; its first lines say how.
+
 ## Project layout
 
 - `src/sim/`: game simulation in plain TypeScript (no three.js): movement, jump, dash, the Rapier world, combat and health. Movement numbers are in `src/sim/config.ts`, the Character's combat numbers in `src/sim/combatConfig.ts`, and the Brute's in `src/sim/enemies/bruteTuning.ts`.

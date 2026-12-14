@@ -1689,3 +1689,16 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced on the trial branch (ead8abc, not for merging):** `--steady-chin` in the packer, a second test model, and a Before/After switch with a face camera on the test page. Without the option the packer writes the same test model as before, byte for byte.
 - **Checked by the builder:** pictures of both versions at the same 6 moments, in 3 moves from 2 sides; the four sheets looked at show a pulled, crooked mouth before and a steady face after.
 - **Next:** the user watches Before/After and rules. Meanwhile the tester writes checks for v4 and the build starts.
+
+## Run 205: 008d built, ready for the code review (2026-12-14)
+- **Goal:** spec 008d v4 on `feat/008d-skeleton`, test first. The tester writes checks at the same time.
+- **Produced:**
+  - the fight itself reports the move (`Combat.move`); `main.ts` no longer puts it together. `tests/move-report.test.ts` plays real fights: five blows read right, left, right, left, right; the feet beam reads `superman` from its first step; a pin reads `pinned`;
+  - every figure is told whether he is on the ground. A figure that forgets a move name does not compile (tried with an extra name: both figures failed to compile);
+  - the line bends with the bones (`characterLook.ts`), and `modelMoves.ts` stands, runs, passes between them in 0.15 s and holds still in the air;
+  - the model is two files now: the body with 59 bones (1.3 MB, was 1.0) and the moves (0.13 MB). `scripts/pack-rigged-model.mjs` makes both from the rigged .fbx;
+  - a second body of plain blocks on the same bones (`tests/fixtures/second-body.glb`) for criterion 9, and a README part about swapping the model.
+- **Decided alone:** the two clips do not travel over the ground, so nothing had to be taken out; the packer refuses a clip that does. While the feet beam flies him, his breathing stops too.
+- **The chin:** the body is packed with the proposed fix. The check for it fails on a body without the fix (the gap from chin to nose changes by 1.5 cm) and passes with it. If the user picks another fix, only the body file changes.
+- **Checked in the real game (headless, at 58-60 FPS, no errors):** standing, running four ways, a jump while running, the feet beam, the block body in his place, the stickman without the switch, and a body without bones ("The game didn't load").
+- **Not checked yet:** the code review, the tester's round, and the user's look at the chin.
