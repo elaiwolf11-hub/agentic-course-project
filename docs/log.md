@@ -1766,3 +1766,17 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Found:** no gap worth asking about in the outer line. Two inner places, the jaw in front of the neck and the forearm in front of the wrist. Both are open until the user rules; pictures are on the question page.
 - **Also noticed while writing down the accepted wording:** in the new standing pose he is about 5 cm lower than in his resting pose, not the 3 cm of the old one that the card named. It is in reading 19 and on the page.
 - **Not done:** no fix was tried, and the measurement is not in the 008d code yet. It goes in with the build, so it can be run again.
+
+## Run 215: the second code review, the plain link, and the new way of standing (2026-12-14)
+- **Goal:** fix the 3 faults of code review round 2 on 3e1f8fb, and build what the user ruled today: the plain link now, the standing pose "Fix 2, bigger", and the fighting stance. Spec 008d v7; the user still has to OK the version as a whole.
+- **The review's faults, each with a failing test first:**
+  1. After a feet beam that went up he took the rising pose. He now keeps the falling pose until he lands or jumps.
+  2. A second jump while falling turned his arm 41 to 51 degrees in one picture. Now 12 at most, like a jump on the way up.
+  3. A second jump during a blow had no flip. The flip now waits for the blow to end.
+- **Not taken from the review:** its three LATER items. One suggested the falling pose whenever he did not jump himself; reading 4 says that someone thrown up by an Enemy rises as in a jump.
+- **The plain link** opens the model; `?model=stickman` opens the Stickman and downloads no model file. The builder's own logic checks in `scripts/` now ask for the Stickman.
+- **Standing:** the pose is made by the packing script and matches the one the user picked to less than a thousandth of a millimetre. The body file, the run and the poses in the air did not change. His fists stay at least 10 cm away from his clothes while he breathes.
+- **Found on the way:** a Ninja's shuriken hurts him without moving him, and the figure could not know. The fight now counts every hit he takes, so that also ends the stance.
+- **Changed tests, and why:** four tests of `tests/model-files.test.ts` and the address tests followed the old spec lines (8 s of standing still with no stance, the switch `model=rodin`). They now follow v7.
+- **Checks:** 814 tests, typecheck, build and smoke test pass. In the built game every address of criterion 20 gives the right figure, at 60 pictures a second.
+- **The black line, measured again on the final code:** the standing pose has no gap left that is worth asking about. The jaw and the bent arm are still open. The measurement stays on the local trial branch: it is a tool for the builder, not a part of the game.
