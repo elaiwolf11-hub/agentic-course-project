@@ -214,7 +214,9 @@ async function main(): Promise<void> {
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, figure.root.position);
-    figure.show(combat.move, speed, frameSeconds, sim.state.grounded); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const { grounded, velocity, jumps, airJumps } = sim.state;
+    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
     camera.position.add(shake);

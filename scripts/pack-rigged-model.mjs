@@ -6,12 +6,14 @@
  *   node scripts/pack-rigged-model.mjs <rigged.fbx> <body without bones.glb> <out body.glb> <out moves.glb> [--steady-chin] <clip=name> ...
  *
  * Spirit Warrior's own files were made with: --steady-chin 000093=stand 000067=run
+ * The moves file also gets his still poses for the air, made from the move called "stand" (scripts/still-poses.mjs).
  * A new body with the same bone names and resting pose needs only its body file; the moves file stays as it is.
  *   --steady-chin  lets the head alone carry the chin and jaw (spec 008d reading 13)
  */
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { growingGlb, readGlb, readNumbers } from "./glb.mjs";
+import { stillPoses } from "./still-poses.mjs";
 
 const CM = 0.01;
 /** The .fbx keeps the body lying down (z is up); the .glb has y up. */
@@ -67,7 +69,10 @@ function packBody() {
 function packMoves() {
   const out = growingGlb();
   const nodeOf = addBones(out);
-  out.json.animations = clipArgs.map((arg) => moveOf(out, nodeOf, ...arg.split("=")));
+  const moves = clipArgs.map((arg) => clipOf(...arg.split("=")));
+  const stand = moves.find((clip) => clip.name === "stand");
+  if (!stand) throw new Error('one of the moves must be called "stand": the still poses are made from it');
+  out.json.animations = [...moves, ...stillPoses(uprightBones(), stand)].map((clip) => moveOf(out, nodeOf, clip));
   out.write(outMoves);
   console.log(`${outMoves}: ${out.json.animations.map((a) => `${a.name} (${a.channels.length} moving parts)`).join(", ")}`);
 }
@@ -80,9 +85,21 @@ function addBones({ json }) {
     const children = bone.children.filter((c) => nodeOf.has(c)).map((c) => nodeOf.get(c));
     json.nodes.push({ name: bone.name, translation: bone.position.toArray(), rotation: bone.quaternion.toArray(), scale: bone.scale.toArray(), ...(children.length ? { children } : {}) });
   }
-  const standing = new THREE.Matrix4().makeScale(CM, CM, CM).multiply(root.parent.matrixWorld);
-  json.scenes[0].nodes.push(json.nodes.push({ name: "Skeleton", matrix: standing.toArray(), children: [nodeOf.get(root)] }) - 1);
+  json.scenes[0].nodes.push(json.nodes.push({ name: "Skeleton", matrix: uprightMatrix(root).toArray(), children: [nodeOf.get(root)] }) - 1);
   return nodeOf;
+}
+
+/** Stands the .fbx's bones up in the .glb's frame, in metres. */
+function uprightMatrix(root) {
+  return new THREE.Matrix4().makeScale(CM, CM, CM).multiply(root.parent.matrixWorld);
+}
+
+/** A copy of the bones in their resting pose, as the .glb holds them. */
+function uprightBones() {
+  const root = bones.find((b) => !bones.includes(b.parent));
+  const body = new THREE.Group();
+  body.applyMatrix4(uprightMatrix(root));
+  return body.add(root.clone());
 }
 
 /**
@@ -154,9 +171,14 @@ function nearby(spots, [x, y, z]) {
   return undefined;
 }
 
-function moveOf(out, nodeOf, id, name) {
+/** The move whose name in the .fbx ends with `id`, under its name in the game. */
+function clipOf(id, name) {
   const clip = rig.clips.find((c) => c.name.endsWith(id));
   if (!clip || !name) throw new Error(`no move ${id} in the .fbx`);
+  return new THREE.AnimationClip(name, clip.duration, clip.tracks);
+}
+
+function moveOf(out, nodeOf, { name, tracks }) {
   const times = new Map();
   const timesOf = (track) => {
     const key = track.times.join();
@@ -165,12 +187,12 @@ function moveOf(out, nodeOf, id, name) {
   };
   const channels = [];
   const samplers = [];
-  for (const track of clip.tracks) {
+  for (const track of tracks) {
     const [part, what] = track.name.split(".");
     const bone = bones.find((b) => b.name === part);
     if (!changes(track, (bone ?? rig.holder)[what].toArray())) continue;
-    if (!bone) throw new Error(`the move ${id} moves ${part}, which is not a bone`);
-    if (what === "position" && travels(track)) throw new Error(`the move ${id} travels over the ground; the game owns his position (spec 008d reading 6)`);
+    if (!bone) throw new Error(`the move ${name} moves ${part}, which is not a bone`);
+    if (what === "position" && travels(track)) throw new Error(`the move ${name} travels over the ground; the game owns his position (spec 008d reading 6)`);
     const turns = what === "quaternion";
     const output = out.addNumbers(new Float32Array(track.values), turns ? "VEC4" : "VEC3", track.times.length);
     channels.push({ sampler: samplers.push({ input: timesOf(track), output, interpolation: "LINEAR" }) - 1, target: { node: nodeOf.get(bone), path: { position: "translation", quaternion: "rotation", scale: "scale" }[what] } });

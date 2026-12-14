@@ -1,6 +1,6 @@
 /**
  * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, shown only with `?model=rodin`. Its bones
- * stand and run (008d); turning, the flight's lean and the pinned squash still move the whole body.
+ * stand, run, jump and fly (008d); turning, the flight's lean, the flip and the pinned squash move the whole body.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -12,7 +12,8 @@ import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
 import { isOutline, wearCharacterLook } from "./characterLook";
-import type { CharacterFigure } from "./figure";
+import { ON_GROUND, type CharacterFigure, type JumpState } from "./figure";
+import { Flip } from "./flip";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
@@ -25,6 +26,8 @@ const MODEL_URL = "models/spirit-warrior.glb";
 const MOVES_URL = "models/spirit-warrior-moves.glb";
 /** Rodin's front is +z; a figure faces -z. */
 const MODEL_TURN = Math.PI;
+/** The bones at the tips of his feet. */
+const TOE_TIPS = ["LeftToesEnd", "RightToesEnd"];
 
 /** Reading 4: read once at load; the Test Character always stays the stickman. */
 export function showsRodinModel(search: string, character: CharacterChoice): boolean {
@@ -36,6 +39,12 @@ export class ModelFigure implements CharacterFigure {
   readonly root = new THREE.Group();
   /** Null for a model without moves: it keeps the pose of its file. */
   private readonly moves: ModelMoves | null;
+  /** Holds the model and turns it about the body's middle in a flip, so the root stays with the game's body. */
+  private readonly flipping = new THREE.Group();
+  private readonly flip = new Flip();
+  /** Empty when the model lacks one of them. */
+  private readonly toeTips: readonly THREE.Object3D[];
+  private lastJump = ON_GROUND;
 
   constructor(
     model: THREE.Object3D,
@@ -51,7 +60,10 @@ export class ModelFigure implements CharacterFigure {
     model.position.sub(centre);
     fit.scale.setScalar(spec.height / size.y);
     fit.rotation.y = MODEL_TURN;
-    this.root.add(fit);
+    this.flipping.add(fit);
+    this.root.add(this.flipping);
+    const tips = TOE_TIPS.map((name) => model.getObjectByName(name));
+    this.toeTips = tips.every((tip) => tip !== undefined) ? tips : [];
     this.moves = model.animations.length > 0 ? new ModelMoves(model, model.animations) : null;
     this.root.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it, as the stickman
     this.root.traverse((o) => {
@@ -66,25 +78,45 @@ export class ModelFigure implements CharacterFigure {
     this.root.rotation.x = -lean;
   }
 
-  show(move: CharacterMove, groundSpeed = 0, dt = 0, grounded = true): void {
+  show(move: CharacterMove, groundSpeed = 0, dt = 0, jump = ON_GROUND): void {
     this.root.scale.set(1, 1, 1);
+    this.followJumps(jump, dt, jump.grounded || move.name !== "none");
     switch (move.name) {
       case "pinned":
         squashPressed(this.root, this.spec.height);
         this.moves?.holdStanding(dt);
         break;
       case "superman":
-        this.moves?.holdStanding(dt);
+        this.moves?.inFlight(dt);
         break;
       case "none":
       case "push":
       case "punch-left":
       case "punch-right":
-        if (grounded) this.moves?.onGround(groundSpeed, dt); // reading 4: in the air his limbs hold still
+        if (jump.grounded) this.moves?.onGround(groundSpeed, dt);
+        else this.moves?.inAir(jump.climb, this.flip.tuck, dt);
         break;
       default:
         move.name satisfies never;
     }
+  }
+
+  /** Between the tips of his feet, wherever his pose puts them. */
+  feetBeamStart(): Vec3 | null {
+    if (this.toeTips.length === 0) return null;
+    this.root.updateWorldMatrix(true, true);
+    const middle = new THREE.Vector3();
+    for (const tip of this.toeTips) middle.add(tip.getWorldPosition(new THREE.Vector3()));
+    return middle.divideScalar(this.toeTips.length);
+  }
+
+  /** Every jump raises the other knee, and a jump in the air is a flip (criteria 16 and 17). */
+  private followJumps(jump: JumpState, dt: number, mustBeUpright: boolean): void {
+    if (jump.jumps > this.lastJump.jumps) this.moves?.jump();
+    if (jump.airJumps > this.lastJump.airJumps) this.flip.start();
+    this.lastJump = jump;
+    this.flip.advance(dt, mustBeUpright);
+    this.flipping.rotation.x = -this.flip.angle;
   }
 }
 

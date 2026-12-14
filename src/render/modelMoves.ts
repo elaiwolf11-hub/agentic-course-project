@@ -1,13 +1,13 @@
 /**
- * Spec 008d: how a model with bones stands and runs. The moves come from a file of their own, apart from the body, so
- * another body with the same bones plays them too.
+ * Spec 008d: how a model with bones stands, runs, jumps and flies. The moves come from a file of their own, apart from
+ * the body, so another body with the same bones plays them too.
  */
 import * as THREE from "three";
 import { MOVING_SPEED } from "../sim/config";
 
-/** The names of the moves in the file. */
-const STAND = "stand";
-const RUN = "run";
+/** The names of the moves in the file. The last six are still poses. */
+const MOVES = ["stand", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"] as const;
+type MoveName = (typeof MOVES)[number];
 
 /** Change how the moves play here; nothing else repeats these numbers. */
 const MODEL_MOVES = {
@@ -17,11 +17,20 @@ const MODEL_MOVES = {
   fastestRun: 2,
   /** Seconds to pass between standing and running. */
   passSeconds: 0.15,
+  /** Seconds to pass into a pose of the air, and out of it on landing. */
+  intoAirSeconds: 0.2,
+  outOfAirSeconds: 0.15,
+  /** Seconds to pass from one raised knee to the other, when he jumps again in the air. */
+  otherKneeSeconds: 0.2,
+  /** Seconds to close his legs when the feet beam starts. */
+  intoFlightSeconds: 0.1,
+  /** Going up this fast (m/s) he is all in the rising pose, and going down this fast all in the falling one. */
+  allInPoseSpeed: 8,
 } as const;
 
 /** Turns a file that cannot play the moves into a failed load (criterion 10): a move or a bone is missing. */
 export function requireMoves(body: THREE.Object3D, clips: readonly THREE.AnimationClip[]): void {
-  for (const name of [STAND, RUN]) {
+  for (const name of MOVES) {
     const clip = clips.find((c) => c.name === name);
     if (!clip) throw new Error(`the moves file has no "${name}"`);
     for (const track of clip.tracks) {
@@ -31,40 +40,115 @@ export function requireMoves(body: THREE.Object3D, clips: readonly THREE.Animati
   }
 }
 
+/** `from`, moved towards `to` by `dt` out of the `seconds` that a whole change takes. */
+function towards(from: number, to: number, dt: number, seconds: number): number {
+  return from + THREE.MathUtils.clamp(to - from, -dt / seconds, dt / seconds);
+}
+
+/** What he is doing now, each 0 to 1. Their mix is the pose the player sees. */
+interface Mix {
+  readonly running: number;
+  readonly airborne: number;
+  readonly falling: number;
+  /** The knee he raises: 0 the left one, 1 the right one. */
+  readonly rightKnee: number;
+  /** Rolled up for the flip. */
+  readonly tuck: number;
+  readonly flying: number;
+}
+
+/** How much each move has in the pose; together they make 1. */
+function shares({ running, airborne, falling, rightKnee, tuck, flying }: Mix): Readonly<Record<MoveName, number>> {
+  const air = THREE.MathUtils.smoothstep(airborne, 0, 1) * (1 - flying);
+  const ground = 1 - flying - air;
+  const open = air * (1 - tuck);
+  return {
+    stand: ground * (1 - running),
+    run: ground * running,
+    "rise-left": open * (1 - falling) * (1 - rightKnee),
+    "rise-right": open * (1 - falling) * rightKnee,
+    "fall-left": open * falling * (1 - rightKnee),
+    "fall-right": open * falling * rightKnee,
+    tuck: air * tuck,
+    fly: flying,
+  };
+}
+
 export class ModelMoves {
   private readonly mixer: THREE.AnimationMixer;
-  private readonly stand: THREE.AnimationAction;
-  private readonly run: THREE.AnimationAction;
-  /** How much of the pose is the run: 0 stands, 1 runs. */
-  private running = 0;
+  private readonly actions: ReadonlyMap<MoveName, THREE.AnimationAction>;
+  private mix: Mix = { running: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0 };
+  private nextKnee: 0 | 1 = 0;
 
   /** The clips have passed `requireMoves`. */
   constructor(body: THREE.Object3D, clips: readonly THREE.AnimationClip[]) {
     this.mixer = new THREE.AnimationMixer(body);
-    const play = (name: string): THREE.AnimationAction => this.mixer.clipAction(clips.find((c) => c.name === name)!).play();
-    this.stand = play(STAND);
-    this.run = play(RUN);
-    this.advance(0, 0);
+    this.actions = new Map(MOVES.map((name) => [name, this.mixer.clipAction(clips.find((c) => c.name === name)!).play()]));
+    for (const action of this.actions.values()) action.timeScale = 0;
+    this.show(this.mix, 0);
+  }
+
+  /** He jumps: from now on he raises his other knee. */
+  jump(): void {
+    this.nextKnee = this.nextKnee === 0 ? 1 : 0;
+    if (this.mix.airborne === 0) this.mix = { ...this.mix, rightKnee: this.nextKnee };
   }
 
   /** He stands or runs, as fast as the game moves him. */
   onGround(speed: number, dt: number): void {
-    this.stand.timeScale = 1;
-    this.run.timeScale = Math.min(MODEL_MOVES.fastestRun, speed / MODEL_MOVES.runStepSpeed);
-    this.advance(speed > MOVING_SPEED ? 1 : 0, dt);
+    this.setPace(1, Math.min(MODEL_MOVES.fastestRun, speed / MODEL_MOVES.runStepSpeed));
+    this.show(this.backOnGround(speed > MOVING_SPEED ? 1 : 0, dt), dt);
   }
 
   /** He goes to the standing pose and holds it still. */
   holdStanding(dt: number): void {
-    this.stand.timeScale = 0;
-    this.advance(0, dt);
+    this.setPace(0, 0);
+    this.show(this.backOnGround(0, dt), dt);
   }
 
-  private advance(towards: 0 | 1, dt: number): void {
-    const most = dt / MODEL_MOVES.passSeconds;
-    this.running += THREE.MathUtils.clamp(towards - this.running, -most, most);
-    this.run.setEffectiveWeight(this.running);
-    this.stand.setEffectiveWeight(1 - this.running);
+  /** He jumps or falls. `climb` is his speed upwards in m/s, `tuck` how far the flip rolls him up. His run waits for him to land. */
+  inAir(climb: number, tuck: number, dt: number): void {
+    const { allInPoseSpeed, intoAirSeconds, outOfAirSeconds, otherKneeSeconds } = MODEL_MOVES;
+    this.setPace(0, 0);
+    this.show({
+      ...this.mix,
+      airborne: towards(this.mix.airborne, 1, dt, intoAirSeconds),
+      falling: THREE.MathUtils.smoothstep(-climb, -allInPoseSpeed, allInPoseSpeed),
+      rightKnee: towards(this.mix.rightKnee, this.nextKnee, dt, otherKneeSeconds),
+      tuck,
+      flying: towards(this.mix.flying, 0, dt, outOfAirSeconds),
+    }, dt);
+  }
+
+  /** The feet beam flies him. Once he lies in that pose, the one he leaves it for is the falling pose. */
+  inFlight(dt: number): void {
+    this.setPace(0, 0);
+    const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
+    const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
+    this.show({ ...this.mix, ...next, flying }, dt);
+  }
+
+  private backOnGround(running: 0 | 1, dt: number): Mix {
+    const { passSeconds, outOfAirSeconds, otherKneeSeconds } = MODEL_MOVES;
+    return {
+      ...this.mix,
+      running: towards(this.mix.running, running, dt, passSeconds),
+      airborne: towards(this.mix.airborne, 0, dt, outOfAirSeconds),
+      rightKnee: towards(this.mix.rightKnee, this.nextKnee, dt, otherKneeSeconds),
+      tuck: towards(this.mix.tuck, 0, dt, outOfAirSeconds),
+      flying: towards(this.mix.flying, 0, dt, outOfAirSeconds),
+    };
+  }
+
+  private setPace(stand: number, run: number): void {
+    this.actions.get("stand")!.timeScale = stand;
+    this.actions.get("run")!.timeScale = run;
+  }
+
+  private show(mix: Mix, dt: number): void {
+    this.mix = mix;
+    const share = shares(mix);
+    for (const [name, action] of this.actions) action.setEffectiveWeight(share[name]);
     this.mixer.update(dt);
   }
 }

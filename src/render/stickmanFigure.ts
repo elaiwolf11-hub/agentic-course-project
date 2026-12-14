@@ -32,6 +32,11 @@ export class StickmanFigure implements CharacterFigure {
     this.root.rotation.x = -lean;
   }
 
+  /** The stickman's beam is drawn as before 008d (spec 008d reading 14). */
+  feetBeamStart(): null {
+    return null;
+  }
+
   show(move: CharacterMove, groundSpeed: number, dt: number): void {
     const st = this.stickman;
     if (move.name !== "superman") this.walkPhase += groundSpeed * dt * WALK_PHASE_PER_METRE; // 007d v6, ruling L1

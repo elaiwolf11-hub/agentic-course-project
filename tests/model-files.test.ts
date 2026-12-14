@@ -3,7 +3,9 @@ import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import MOVES from "../public/models/spirit-warrior-moves.glb?inline";
 import SPIRIT_WARRIOR_BODY from "../public/models/spirit-warrior.glb?inline";
+import { ON_GROUND, type JumpState } from "../src/render/figure";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
+import type { CharacterMoveName } from "../src/sim/characterMove";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
 import SECOND_BODY from "./fixtures/second-body.glb?inline";
@@ -12,13 +14,13 @@ import { bodyOf, readModel } from "./modelFiles";
 const BODIES = { "Spirit Warrior": SPIRIT_WARRIOR_BODY, "the second test body": SECOND_BODY };
 const FRAME = 1 / 60;
 const HALF = STICKMAN_FIGURE.height / 2;
-const NONE = { name: "none", progress: null } as const;
+const IN_AIR: JumpState = { grounded: false, climb: 0, jumps: 0, airJumps: 0 };
 
 interface Standing {
   readonly figure: ModelFigure;
   readonly body: THREE.SkinnedMesh;
   /** Plays `seconds` at `speed` and calls `look` on every sixth picture. */
-  readonly play: (seconds: number, speed: number, look?: () => void) => void;
+  readonly play: (seconds: number, speed: number, look?: () => void, jump?: JumpState, name?: CharacterMoveName) => void;
   readonly boneAt: (name: string) => THREE.Vector3;
   readonly pointsAt: (points: readonly number[]) => THREE.Vector3[];
 }
@@ -34,10 +36,10 @@ async function standing(file: string): Promise<Standing> {
   return {
     figure,
     body,
-    play: (seconds, speed, look) => {
+    play: (seconds, speed, look, jump = ON_GROUND, name = "none") => {
       for (let i = 0; i < Math.round(seconds / FRAME); i++) {
         place();
-        figure.show(NONE, speed, FRAME, true);
+        figure.show({ name, progress: null }, speed, FRAME, jump);
         if (!look || i % 6 !== 0) continue;
         figure.root.updateMatrixWorld(true);
         look();
@@ -110,13 +112,56 @@ describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_nam
       }
     });
   });
+
+  /** How many degrees the way from one bone to the next leans out to his side (he faces -z). In the standing move his left thigh leans 19. */
+  const asideOf = (from: string, to: string): number => {
+    const way = he.boneAt(to).sub(he.boneAt(from)).normalize();
+    return Math.abs(THREE.MathUtils.radToDeg(Math.asin(way.x)));
+  };
+  const pose = (jump: Partial<JumpState>, name: CharacterMoveName = "none"): void => he.play(1, 0, () => undefined, { ...IN_AIR, ...jump }, name);
+
+  it.each([20, -20])("in the air at %s m/s one knee is raised and points ahead, the other one with the next jump (criteria 14 and 16)", (climb) => {
+    const raised = [1, 2].map((jumps) => {
+      he.play(1, 0);
+      pose({ climb, jumps });
+      const left = he.boneAt("LeftLowerLeg").y - he.boneAt("RightLowerLeg").y;
+      expect(Math.abs(left)).toBeGreaterThan(0.05);
+      const side = left > 0 ? "Left" : "Right";
+      for (const [from, to] of [["UpperLeg", "LowerLeg"], ["LowerLeg", "Foot"], ["Foot", "Toes"]]) expect(asideOf(`${side}${from}`, `${side}${to}`)).toBeLessThan(12);
+      expect(he.boneAt(`${side}LowerLeg`).z).toBeLessThan(he.boneAt(`${side}UpperLeg`).z - 0.2);
+      return side;
+    });
+    expect(new Set(raised).size).toBe(2);
+  });
+
+  it("flies with straight legs together and both arms alike, in the middle (criterion 15)", () => {
+    he.play(1, 0);
+    pose({ climb: 20 }, "superman");
+    const [left, right] = ["Left", "Right"].map((side) => ["UpperLeg", "LowerLeg", "Foot", "ToesEnd", "UpperArm", "LowerArm", "Hand"].map((part) => he.boneAt(`${side}${part}`)));
+    const mirrored = right!.map((p) => new THREE.Vector3(-p.x, p.y, p.z));
+    left!.forEach((p, i) => expect(p.distanceTo(mirrored[i]!)).toBeLessThan(0.025));
+    expect(he.boneAt("LeftToesEnd").distanceTo(he.boneAt("RightToesEnd"))).toBeLessThan(0.15);
+    for (const [hip, knee, foot] of [left!, right!]) expect(knee!.clone().sub(hip!).angleTo(foot!.clone().sub(knee!))).toBeLessThan(0.2);
+    const start = he.figure.feetBeamStart()!;
+    expect(Math.abs(start.x)).toBeLessThan(0.02);
+    expect(Math.abs(start.z)).toBeLessThan(0.15);
+  });
+
+  it.each(["rise", "fall", "flip", "fly"])("keeps his fists closed in the %s (criterion 7)", (what) => {
+    he.play(1, 0);
+    const closed = (): void => {
+      for (const side of ["Left", "Right"]) expect(he.boneAt(`${side}MiddleDistal`).distanceTo(he.boneAt(`${side}MiddleProximal`))).toBeLessThan(0.045);
+    };
+    const jump = { ...IN_AIR, climb: what === "fall" ? -20 : 20, jumps: 9, airJumps: what === "flip" ? 9 : 0 };
+    he.play(0.6, 0, closed, jump, what === "fly" ? "superman" : "none");
+  });
 });
 
 describe("spec 008d: the two files", () => {
   it("keep the body and the moves apart (reading 7)", async () => {
     const [body, moves] = await Promise.all([readModel(BODIES["Spirit Warrior"]), readModel(MOVES)]);
     expect(body.animations).toEqual([]);
-    expect(moves.animations.map((c) => c.name)).toEqual(["stand", "run"]);
+    expect(moves.animations.map((c) => c.name)).toEqual(["stand", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"]);
     expect(moves.scene.getObjectByProperty("isMesh", true)).toBeUndefined();
   });
 
