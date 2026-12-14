@@ -1787,3 +1787,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Result:** CLEAN. The 3 faults of round 2 are fixed, and nothing new has to be fixed. The reviewer ran all 814 tests and broke 15 lines on purpose to see if a test notices.
 - **Accepted now:** the steps of 008a and 008b in `feature_list.json` still looked for the Stickman on the plain link. They now open `?model=stickman`.
 - **Left for the cleanup update:** three rules that no test protects (one of them is a test of Run 215 that cannot fail), and a few lines the two pose scripts share. The reviewed code stays as it is.
+
+## Run 217: the user approves spec 008d version 7 (2026-12-14)
+- **The question, through the hub:** "Do you OK the final plan (v7), including the two new tiny gaps?" **The answer:** "I am fine with your plan".
+- **Written into the spec:** version 7 is approved. The white sole against its boot and the spot on the upper arm are allowed at the size that was measured. No gap is open now.
+- **Also ruled, for part 6:** "for the melee animations I want us to plan before we add". So the melee animations start with a talk with the user, not with a trial.
+- **Next:** the blind tester writes its checks for version 7.

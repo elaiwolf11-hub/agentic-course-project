@@ -1,6 +1,6 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
-Version 7 (2026-12-14, built, waits for the user's OK on the whole version): the user's rulings, through the hub.
+Version 7 (2026-12-14, built, approved by the user through the hub): "I am fine with your plan", in answer to "Do you OK the final plan (v7), including the two new tiny gaps?". The user's rulings in it:
 - **How he stands:** "When he stands its with the B pose , if 2-3 seconds pass he starts the A fighting stance animation loop". After seeing it: "The stance looks a bit weird from behind but I can put my finger on why / the standing animation is good I like it", and of two corrected poses they picked "Fix 2, bigger": he no longer leans back, and his fists show from behind. New: criteria 18 and 19, reading 16. Changed: behaviour 1, criteria 1 and 6, the numbers.
 - **The tester's wording questions:** accepted (reading 19), except the one about gaps in the black line, which gets a rule of its own: criterion 8 and reading 20.
 - **The stickman:** "Don't bother fixing visual bugs for stickman, the stickman version is only for pure game logic, the model versions is the main one". So the beam of criterion 15 changes only with the model; the open question of version 6 is closed (reading 14). The general rule is in reading 18 and in the glossary.
@@ -150,14 +150,14 @@ running"), never a band around the number.
    - **Measured on 2026-12-14** (builder, on the final code, about 15,000 pictures). The outer line has no gap worth asking about in any move, and the standing pose has none at all. The inner places:
      1. **ALLOWED by the user (2026-12-14, through the hub: "I barely found Allow both"): the jaw in front of the neck and the collar,** seen from the front: up to 12 points long, for the whole run, and for part of the stance, the jump and the flip.
      2. **ALLOWED by the user (the same answer): the elbow and forearm in front of the wrist and its wraps,** seen from above or behind: up to 10 points long and up to 0.8 s at a time, in the stance, in the passing into it and in the jump.
-     3. **OPEN: the white sole against the brown boot it belongs to:** up to 6 points and 0.4 s from 6 m, and up to 16 points and 0.4 s from 3 m, in the flight, the jump, the flip and the stance.
-     4. **OPEN: a spot on the upper arm, at the sleeve or just below it:** up to 6 points and 0.3 s, in the stance and the jump.
+     3. **ALLOWED by the user (2026-12-14, with the OK on version 7): the white sole against the brown boot it belongs to:** up to 6 points and 0.4 s from 6 m, and up to 16 points and 0.4 s from 3 m, in the flight, the jump, the flip and the stance.
+     4. **ALLOWED by the user (the same answer): a spot on the upper arm, at the sleeve or just below it:** up to 6 points and 0.3 s, in the stance and the jump.
    - An allowed gap is allowed at about the size written here. One that gets clearly longer, or one in a new place, goes to the user again.
    - Shorter than 0.1 s, so only listed: the same places in the run and in other moves, and a boot in front of the shin in the flip.
    - In the pose of 008c, without bones, the longest gap is 2 points. So these came with the moves, not with the model.
 
 ## Out of scope
-- Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7).
+- Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7). The melee animations (part 6) are first planned together with the user, before any trial or building: "for the melee animations I want us to plan before we add" (2026-12-14).
 - Any fix of how the **Stickman** looks (reading 18).
 - A walk, turning on the spot, leaning into a turn, feet that fit a slope.
 - The new model of about 20,000 triangles. It comes after the cleanup update.
