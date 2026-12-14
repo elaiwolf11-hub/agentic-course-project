@@ -1748,3 +1748,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **A test of mine was wrong, not the code:** it measured a foot that points straight down by its direction seen from above, which means nothing. It now measures how far the leg leans to the side (at most 9 degrees; the old fault was 19).
 - **Result:** 772 of 772 tests, typecheck, build and smoke pass. Played in the real build with no page errors: both knees in turn, the flip, a blow in the middle of a flip, the beam level, and the stickman, who looks as before.
 - **Open:** the user's ruling on the stickman's beam, the standing pose, and the three wording questions. Then code review round 2 and new tester checks for v6.
+
+## Run 213: a stronger standing pose, the fighting stance, and the model on the plain link (2026-12-14)
+- **The user, through the hub:** "When he stands its with the B pose , if 2-3 seconds pass he starts the A fighting stance animation loop". B is a pose the hub tried out on a page of its own; A is clip 040 from the user's file. And: "Don't bother fixing visual bugs for stickman, the stickman version is only for pure game logic, the model versions is the main one, in general I want to change the direct local link sending you to the stickman instead of the model one".
+- **Measured first:** the standing clip has its right foot 18 cm away from where the fighting stance starts, so simply passing from one to the other would slide that foot.
+- **Made, on a trial branch only:** pose B on top of the standing clip, breathing included, with both feet set flat where the fighting stance begins. The stance starts after 2.5 seconds of standing still. Measured on the drawn model: while he passes into it his feet move at most 3 mm, and the soles stay within 4 mm of the ground. The stance closes on its own first moment.
+- **Looked at:** from four sides, through one whole round of the stance, and going from it into a run and a punch.
+- **Draft spec v7:** criteria 18 to 20 and readings 16 to 18 are new; the open question on the Stickman's beam is closed; the Stickman is in the glossary with the rule that his looks are not fixed. Draft because the user has not seen the standing pose on the test page yet.
+- **Said openly in the spec:** with the model on the plain link, a punch, a wave, a wind-up and a flinch show no arm movement until parts 5 to 7.
+- **Not touched:** nothing of this is in the 008d code. The code handed over for review is still the one of Run 212.
