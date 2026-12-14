@@ -1652,3 +1652,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Tried, with throwaway copies outside the repo:** the game of today, served from a folder the way GitHub does it, stays dark, because it looks for its code in the wrong place. With one setting changed, both `main` and 008d play at 60 pictures a second and no file is missing.
 - **Made:** spec 009, version 1, with the steps only the user can do. Nothing is built or published.
 - **Next:** the user's OK on the spec.
+
+## Run 219: 009 built, nothing published (2026-12-15)
+- **The user's OK, for building only:** "Yes, after 008", through the hub. The game goes online right after 008d is merged. Spec 009 v2.
+- **Built, test-first:** one setting in `vite.config.ts` makes the addresses in the build relative. `.github/workflows/publish.yml` runs the tests and the build on every push to `main` and then publishes `dist`. The README names the link. 8 new tests; all 8 failed before the build, the first two because the page and its code asked for files at the root of the site.
+- **Do the tests of the publishing file really fail?** The builder broke the file in eight ways (every branch, a manual start, no tests, ignored tests, publishing alone, the whole repo, a loose version, more rights). Each one was caught.
+- **Played, in a browser without a window, from a folder `/agentic-course-project/`:** the plain link, `?model=rodin`, `?character=test` and `?debug=1` load, walk and run at 60 pictures a second. No file is missing.
+- **Left out on purpose:** GitHub's step `configure-pages`, which Vite's example has. The game does not need to know its address, so publishing needs one part less.
+- **GitHub's computers are slower:** all tests also pass on 4 and on 2 processor threads, far under the time limit. The list of packages has what Linux needs. Not checked: the tests on Linux itself, and the publishing.
+- **Checks:** 701/701 tests, type check, build, `init.ps1` and `init.sh` pass.
+- **Next:** the code review. After 008d is merged: take the new `main` in, then the full verify round.
