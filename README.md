@@ -2,6 +2,16 @@
 
 A third-person 3D browser roguelike in the spirit of Risk of Rain 2, with growth inspired by shonen anime. The player roams an open area, and each character grows in two ways: a Run Tree that gives power during one run, and a Mastery Tree that keeps the Techniques the player has mastered across runs. The twist is Summon: at any time the player can add enemies of their own choice to the stage, and more danger means more Run Points. Right now the game has five features: moving one placeholder character around a bounded stage (spec 001), a superhuman jump and double jump (spec 002), a timed Test Course in one corner of the stage (spec 003), basic combat against the first Enemy, the Brute (spec 004), and the Brute's leap, head and knockback (spec 005).
 
+## Play online
+
+**https://elaiwolf11-hub.github.io/agentic-course-project/** (the link works once the game is published for the first time)
+
+Use Chrome or Edge on a computer, with a mouse and keyboard. In other browsers, pressing Ctrl and W together while you play can close the tab.
+
+Every merge into `main` runs the tests and the build on GitHub (`.github/workflows/publish.yml`). If both pass, the new game goes online a few minutes later. If one fails, the old game stays.
+
+**To take the game offline:** on GitHub open **Settings**, then **Pages**, then the menu next to "Your site is live at", and choose **Unpublish site**. The next merge that passes puts it online again.
+
 ## Requirements
 
 - Node.js 20 or newer (developed on Node 26 with npm 11)
