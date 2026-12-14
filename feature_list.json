@@ -285,12 +285,15 @@
   },
   {
     "id": "008d-skeleton-idle-run",
-    "description": "With ?model=rodin, Spirit Warrior's model has bones: he breathes while standing and swings his legs while running, and his model file can be swapped.",
+    "description": "With ?model=rodin, Spirit Warrior's model has bones: he breathes while standing, swings his legs while running, jumps with a pose of its own, flips in the double jump, and his model file can be swapped.",
     "spec": "docs/specs/008d-skeleton-idle-run.md",
     "steps": [
       "Open the game with ?model=rodin and stand still: he breathes, fists closed, feet in place",
       "Run in each direction, then stop: legs and arms swing, with no jump between running and standing",
       "Look at elbows, knees, shoulders and hips while he runs: the thin line stays closed and the light stays on him",
+      "Jump, land and jump again: one knee goes up, then the other; on the way down his arms open",
+      "Jump twice: the second jump is one whole forward flip, and a blow, a landing or the feet beam ends it upright",
+      "Hold Left Ctrl and Space: he flies with legs together and arms alike, and the beam leaves both feet",
       "Replace the model file with the second test body: it stands and runs, 1.8 m tall, feet on the ground",
       "Open the game without the switch: nothing looks different"
     ]

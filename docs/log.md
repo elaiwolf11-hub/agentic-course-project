@@ -1739,3 +1739,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The arm:** in flight his arms came from the standing move, whose right arm stands further out. His right arm is now the mirror image of his left one, measured from the even resting pose. Both hands are 0.23 m from his middle.
 - **A fault of the trial page:** it showed the changed standing pose (left toes turned in) by default, also in the game link, without saying so there. So "auraless" may be about that pose and not about the one in the build. The hub got a link to compare the two.
 - **Not ruled yet:** the standing pose and the stickman's beam. The build goes on without changing either.
+
+## Run 212: the jump, the flip and the flight are built into 008d (2026-12-14)
+- **Goal:** spec 008d v6, criteria 14 to 17, from the trial the user approved. Test-first.
+- **Tests first:** 33 failed before the code was written, each because the behaviour was missing. Two checks of spec v5 were replaced, because v6 rules the opposite: the limbs that freeze in the air, and the standing pose during the feet beam.
+- **Made:** the packing script turns single bones into six still poses (rising and falling with either knee, rolled up, flight) and keeps them in the moves file. One table in the code now says how much each of the eight moves has in the pose. The simulation counts jumps. The flip and the beam's start are only drawing.
+- **Checked against the trial:** all 59 bones of all six poses are in the same place as in the approved trial. The standing and running moves and the body file are unchanged, number for number.
+- **A test of mine was wrong, not the code:** it measured a foot that points straight down by its direction seen from above, which means nothing. It now measures how far the leg leans to the side (at most 9 degrees; the old fault was 19).
+- **Result:** 772 of 772 tests, typecheck, build and smoke pass. Played in the real build with no page errors: both knees in turn, the flip, a blow in the middle of a flip, the beam level, and the stickman, who looks as before.
+- **Open:** the user's ruling on the stickman's beam, the standing pose, and the three wording questions. Then code review round 2 and new tester checks for v6.
