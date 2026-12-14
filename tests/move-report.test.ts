@@ -72,3 +72,27 @@ describe("spec 008d reading 12: the move comes from the fight itself", () => {
     expect(seen.filter((s) => s.pinned !== (s.move === "pinned"))).toEqual([]);
   });
 });
+
+describe("spec 008d criterion 19: the fight reports every hit he takes", () => {
+  const hurtBy = async (enemy: "brute" | "ninja"): Promise<void> => {
+    const { jumpHeight, runSpeed, moves } = SPIRIT_WARRIOR.kit;
+    const sim = await makeSim({ jumpHeight, runSpeed });
+    const f = { sim, combat: new Combat(sim, { random: () => 0.5, moves, withNinja: enemy === "ninja", pickSpawn: () => ({ x: 0, z: -3 }) }) };
+    act(f, enemy === "brute" ? {} : { togglePause: true, erase: true });
+    expect(f.combat.hitsTaken).toBe(0);
+    for (let i = 0; i < (3 * LONGEST_WAIT_SECONDS) / FIXED_DT; i++) {
+      const [hp, hits] = [f.combat.health.hp, f.combat.hitsTaken];
+      act(f);
+      if (f.combat.health.hp >= hp) {
+        expect(f.combat.hitsTaken).toBe(hits);
+        continue;
+      }
+      expect(f.combat.hitsTaken).toBeGreaterThan(hits);
+      return;
+    }
+    throw new Error("nobody hit him");
+  };
+
+  it("counts the Brute's blow", () => hurtBy("brute"));
+  it("counts a hit of the Ninja", () => hurtBy("ninja"));
+});

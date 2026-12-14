@@ -1,7 +1,7 @@
 /** Spec 008d v6: how the model jumps, flips and flies with the feet beam. */
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import type { JumpState } from "../src/render/figure";
+import { ON_GROUND, type BodyState } from "../src/render/figure";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
 import type { CharacterMoveName } from "../src/sim/characterMove";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
@@ -21,13 +21,13 @@ interface Shown {
   readonly turn: () => number;
   /** Where the top of his body points, seen from the side: 0 is up, 90 the way he faces, -90 behind him. */
   readonly tilt: () => number;
-  readonly show: (seconds: number, jump?: Partial<JumpState>, name?: CharacterMoveName, speed?: number) => void;
+  readonly show: (seconds: number, jump?: Partial<BodyState>, name?: CharacterMoveName, speed?: number) => void;
 }
 
 function shown(): Shown {
   const { model, lower, upper } = barWithBones();
   const figure = new ModelFigure(withMoves(model, standInMoves()), STICKMAN_FIGURE);
-  let last: JumpState = { grounded: true, climb: 0, jumps: 0, airJumps: 0 };
+  let last = ON_GROUND;
   return {
     figure,
     turn: () => new THREE.Euler().setFromQuaternion(upper.quaternion).x,
@@ -84,7 +84,7 @@ describe("spec 008d criterion 14: a jump has poses of its own", () => {
   it("passes smoothly into the air and out of it (criterion 3)", () => {
     const f = shown();
     f.show(0.5);
-    const changes: Partial<JumpState>[] = [{ grounded: false, climb: GOING_UP, jumps: 1 }, { grounded: true, climb: 0 }];
+    const changes: Partial<BodyState>[] = [{ grounded: false, climb: GOING_UP, jumps: 1 }, { grounded: true, climb: 0 }];
     for (const change of changes) {
       let before = f.turn();
       let frames = 0;
@@ -166,7 +166,7 @@ describe("spec 008d criterion 16: every jump raises the other knee", () => {
 
 describe("spec 008d criterion 17: the double jump is a flip", () => {
   /** The tilt after each picture of `seconds`, added up, so a whole turn reads as 360. */
-  function turned(f: Shown, seconds: number, jump: Partial<JumpState>, name: CharacterMoveName = "none"): number[] {
+  function turned(f: Shown, seconds: number, jump: Partial<BodyState>, name: CharacterMoveName = "none"): number[] {
     const sums: number[] = [];
     let sum = 0;
     let before = f.tilt();
@@ -208,7 +208,7 @@ describe("spec 008d criterion 17: the double jump is a flip", () => {
 
   it("still flips when the game shows a picture with no time in between", () => {
     const f = rising();
-    f.figure.show({ name: "none", progress: null }, 0, 0, { grounded: false, climb: GOING_UP, ...AGAIN });
+    f.figure.show({ name: "none", progress: null }, 0, 0, { ...ON_GROUND, grounded: false, climb: GOING_UP, ...AGAIN });
     expect(turned(f, 0.8, AGAIN).at(-1)).toBeCloseTo(360, 1);
   });
 

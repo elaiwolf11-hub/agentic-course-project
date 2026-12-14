@@ -13,7 +13,7 @@ import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
 import { isOutline, wearCharacterLook } from "./characterLook";
-import { ON_GROUND, type CharacterFigure, type JumpState } from "./figure";
+import { ON_GROUND, type CharacterFigure, type BodyState } from "./figure";
 import { Flip } from "./flip";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { ModelMoves, requireMoves } from "./modelMoves";
@@ -45,7 +45,8 @@ export class ModelFigure implements CharacterFigure {
   private readonly flip = new Flip();
   /** Empty when the model lacks one of them. */
   private readonly toeTips: readonly THREE.Object3D[];
-  private lastJump = ON_GROUND;
+  /** What the game said for the picture before. */
+  private last = ON_GROUND;
   /** He jumped in the air during a blow: the flip starts once the blow is over (reading 15). */
   private flipWaits = false;
 
@@ -81,9 +82,10 @@ export class ModelFigure implements CharacterFigure {
     this.root.rotation.x = -lean;
   }
 
-  show(move: CharacterMove, groundSpeed = 0, dt = 0, jump = ON_GROUND): void {
+  show(move: CharacterMove, groundSpeed = 0, dt = 0, body = ON_GROUND): void {
     this.root.scale.set(1, 1, 1);
-    this.followJumps(jump, move, dt);
+    const busy = move.name !== "none" || body.hits > this.last.hits;
+    this.followJumps(body, move, dt);
     switch (move.name) {
       case "pinned":
         squashPressed(this.root, this.spec.height);
@@ -96,8 +98,8 @@ export class ModelFigure implements CharacterFigure {
       case "push":
       case "punch-left":
       case "punch-right":
-        if (jump.grounded) this.moves?.onGround(groundSpeed, dt);
-        else this.moves?.inAir(jump.climb, this.flip.tuck, dt);
+        if (body.grounded) this.moves?.onGround(groundSpeed, busy, dt);
+        else this.moves?.inAir(body.climb, this.flip.tuck, dt);
         break;
       default:
         move.name satisfies never;
@@ -114,13 +116,13 @@ export class ModelFigure implements CharacterFigure {
   }
 
   /** Every jump raises the other knee, and a jump in the air is a flip (criteria 16 and 17). */
-  private followJumps(jump: JumpState, move: CharacterMove, dt: number): void {
-    const mayFlip = !jump.grounded && move.name === "none";
-    if (jump.jumps > this.lastJump.jumps) this.moves?.jump();
-    if (jump.airJumps > this.lastJump.airJumps) this.flipWaits = true;
-    this.lastJump = jump;
+  private followJumps(body: BodyState, move: CharacterMove, dt: number): void {
+    const mayFlip = !body.grounded && move.name === "none";
+    if (body.jumps > this.last.jumps) this.moves?.jump();
+    if (body.airJumps > this.last.airJumps) this.flipWaits = true;
+    this.last = body;
     if (this.flipWaits && mayFlip) this.flip.start();
-    if (mayFlip || jump.grounded || move.name === "superman" || move.name === "pinned") this.flipWaits = false;
+    if (mayFlip || body.grounded || move.name === "superman" || move.name === "pinned") this.flipWaits = false;
     this.flip.advance(dt, !mayFlip);
     this.flipping.rotation.x = -this.flip.angle;
   }

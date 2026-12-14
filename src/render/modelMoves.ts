@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { MOVING_SPEED } from "../sim/config";
 
 /** The names of the moves in the file. The last six are still poses. */
-const MOVES = ["stand", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"] as const;
+const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"] as const;
 type MoveName = (typeof MOVES)[number];
 
 /** Change how the moves play here; nothing else repeats these numbers. */
@@ -17,6 +17,11 @@ const MODEL_MOVES = {
   fastestRun: 2,
   /** Seconds to pass between standing and running. */
   passSeconds: 0.15,
+  /** Seconds of standing still before he goes into his fighting stance (the user, 2026-12-14: 2 to 3). */
+  stanceAfterSeconds: 2.5,
+  /** Seconds to pass into the stance, and back to the standing pose when he strikes or is hit on the spot. */
+  intoStanceSeconds: 0.5,
+  outOfStanceSeconds: 0.2,
   /** Seconds to pass into a pose of the air, and out of it on landing. */
   intoAirSeconds: 0.2,
   outOfAirSeconds: 0.15,
@@ -50,6 +55,8 @@ function towards(from: number, to: number, dt: number, seconds: number): number 
 /** What he is doing now, each 0 to 1. Their mix is the pose the player sees. */
 interface Mix {
   readonly running: number;
+  /** In his fighting stance, as far as he stands. */
+  readonly stance: number;
   readonly airborne: number;
   readonly falling: number;
   /** The knee he raises: 0 the left one, 1 the right one. */
@@ -60,12 +67,13 @@ interface Mix {
 }
 
 /** How much each move has in the pose; together they make 1. */
-function shares({ running, airborne, falling, rightKnee, tuck, flying }: Mix): Readonly<Record<MoveName, number>> {
+function shares({ running, stance, airborne, falling, rightKnee, tuck, flying }: Mix): Readonly<Record<MoveName, number>> {
   const air = THREE.MathUtils.smoothstep(airborne, 0, 1) * (1 - flying);
   const ground = 1 - flying - air;
   const open = air * (1 - tuck);
   return {
-    stand: ground * (1 - running),
+    stand: ground * (1 - running) * (1 - stance),
+    stance: ground * (1 - running) * stance,
     run: ground * running,
     "rise-left": open * (1 - falling) * (1 - rightKnee),
     "rise-right": open * (1 - falling) * rightKnee,
@@ -79,10 +87,12 @@ function shares({ running, airborne, falling, rightKnee, tuck, flying }: Mix): R
 export class ModelMoves {
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions: ReadonlyMap<MoveName, THREE.AnimationAction>;
-  private mix: Mix = { running: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0 };
+  private mix: Mix = { running: 0, stance: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0 };
   private nextKnee: 0 | 1 = 0;
   /** He comes out of the feet beam: he falls, whatever his speed, until he lands or jumps (spec reading 4). */
   private leavesBeam = false;
+  /** Seconds he has stood still by now. */
+  private stillFor = 0;
 
   /** The clips have passed `requireMoves`. */
   constructor(body: THREE.Object3D, clips: readonly THREE.AnimationClip[]) {
@@ -99,17 +109,29 @@ export class ModelMoves {
     if (this.mix.airborne === 0) this.mix = { ...this.mix, rightKnee: this.nextKnee };
   }
 
-  /** He stands or runs, as fast as the game moves him. */
-  onGround(speed: number, dt: number): void {
+  /** He stands or runs, as fast as the game moves him. `busy`: he strikes or is hit, so he does not stand still. */
+  onGround(speed: number, busy: boolean, dt: number): void {
+    const runs = speed > MOVING_SPEED;
     this.leavesBeam = false;
+    this.stillFor = runs || busy ? 0 : this.stillFor + dt;
     this.setPace(1, Math.min(MODEL_MOVES.fastestRun, speed / MODEL_MOVES.runStepSpeed));
-    this.show(this.backOnGround(speed > MOVING_SPEED ? 1 : 0, dt), dt);
+    const next = this.backOnGround(runs ? 1 : 0, dt);
+    this.show(runs ? next : { ...next, stance: this.nextStance(dt) }, dt);
+  }
+
+  /** The stance starts from its first moment, where his feet stand as they do in the standing move. */
+  private nextStance(dt: number): number {
+    const { stanceAfterSeconds, intoStanceSeconds, outOfStanceSeconds } = MODEL_MOVES;
+    if (this.stillFor < stanceAfterSeconds) return towards(this.mix.stance, 0, dt, outOfStanceSeconds);
+    if (this.mix.stance === 0) this.actions.get("stance")!.time = 0;
+    return towards(this.mix.stance, 1, dt, intoStanceSeconds);
   }
 
   /** He goes to the standing pose and holds it still. */
   holdStanding(dt: number): void {
     this.setPace(0, 0);
-    this.show(this.backOnGround(0, dt), dt);
+    this.stillFor = 0;
+    this.show({ ...this.backOnGround(0, dt), stance: this.nextStance(dt) }, dt);
   }
 
   /** He jumps or falls. `climb` is his speed upwards in m/s, `tuck` how far the flip rolls him up. His run waits for him to land. */
@@ -117,6 +139,7 @@ export class ModelMoves {
     const { allInPoseSpeed, intoAirSeconds, outOfAirSeconds, otherKneeSeconds, otherWaySeconds } = MODEL_MOVES;
     const falling = this.leavesBeam ? 1 : THREE.MathUtils.smoothstep(-climb, -allInPoseSpeed, allInPoseSpeed);
     this.setPace(0, 0);
+    this.stillFor = 0;
     this.show({
       ...this.mix,
       airborne: towards(this.mix.airborne, 1, dt, intoAirSeconds),
@@ -131,6 +154,7 @@ export class ModelMoves {
   inFlight(dt: number): void {
     this.leavesBeam = true;
     this.setPace(0, 0);
+    this.stillFor = 0;
     const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
     this.show({ ...this.mix, ...next, flying }, dt);
@@ -150,12 +174,15 @@ export class ModelMoves {
 
   private setPace(stand: number, run: number): void {
     this.actions.get("stand")!.timeScale = stand;
+    this.actions.get("stance")!.timeScale = stand;
     this.actions.get("run")!.timeScale = run;
   }
 
   private show(mix: Mix, dt: number): void {
-    this.mix = mix;
-    const share = shares(mix);
+    // He runs, jumps or flies straight out of the stance; it is over once nothing of it shows.
+    const standsNoMore = mix.running === 1 || mix.airborne === 1 || mix.flying === 1;
+    this.mix = standsNoMore ? { ...mix, stance: 0 } : mix;
+    const share = shares(this.mix);
     for (const [name, action] of this.actions) action.setEffectiveWeight(share[name]);
     this.mixer.update(dt);
   }

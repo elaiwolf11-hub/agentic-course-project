@@ -5,7 +5,7 @@
  *
  *   node scripts/pack-rigged-model.mjs <rigged.fbx> <body without bones.glb> <out body.glb> <out moves.glb> [--steady-chin] <clip=name> ...
  *
- * Spirit Warrior's own files were made with: --steady-chin 000093=stand 000067=run
+ * Spirit Warrior's own files were made with: --steady-chin 000093=stand 000067=run 000040=stance
  * The moves file also gets his still poses for the air, made from the move called "stand" (scripts/still-poses.mjs).
  * A new body with the same bone names and resting pose needs only its body file; the moves file stays as it is.
  *   --steady-chin  lets the head alone carry the chin and jaw (spec 008d reading 13)
@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { growingGlb, readGlb, readNumbers } from "./glb.mjs";
 import { stillPoses } from "./still-poses.mjs";
+import { strongStand } from "./strong-stand.mjs";
 
 const CM = 0.01;
 /** The .fbx keeps the body lying down (z is up); the .glb has y up. */
@@ -70,9 +71,12 @@ function packMoves() {
   const out = growingGlb();
   const nodeOf = addBones(out);
   const moves = clipArgs.map((arg) => clipOf(...arg.split("=")));
-  const stand = moves.find((clip) => clip.name === "stand");
-  if (!stand) throw new Error('one of the moves must be called "stand": the still poses are made from it');
-  out.json.animations = [...moves, ...stillPoses(uprightBones(), stand)].map((clip) => moveOf(out, nodeOf, clip));
+  const named = (name) => moves.find((clip) => clip.name === name);
+  const [stand, stance] = [named("stand"), named("stance")];
+  if (!stand || !stance) throw new Error('two of the moves must be called "stand" and "stance": his standing move and the still poses are made from them');
+  const stronger = strongStand(uprightBones(), stand, stance);
+  const all = [...moves.map((clip) => (clip === stand ? stronger : clip)), ...stillPoses(uprightBones(), stand)];
+  out.json.animations = all.map((clip) => moveOf(out, nodeOf, clip));
   out.write(outMoves);
   console.log(`${outMoves}: ${out.json.animations.map((a) => `${a.name} (${a.channels.length} moving parts)`).join(", ")}`);
 }

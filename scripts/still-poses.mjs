@@ -3,6 +3,7 @@
  * model, so each is made from the first moment of his standing move, or from his resting pose, by turning single bones.
  */
 import * as THREE from "three";
+import { keepPose, pointAs, poseAt, turnBone, turnInBody } from "./pose-bones.mjs";
 
 /** A turn is [bone, axis of his body (x: to his left side, y: up, z: to his front), degrees]. */
 const LEGS_IN = [["LeftUpperLeg", "y", -14], ["RightUpperLeg", "y", 14], ["LeftUpperLeg", "z", -4], ["RightUpperLeg", "z", 4]];
@@ -64,13 +65,9 @@ export function stillPoses(body, stand) {
   const bones = [];
   body.traverse((o) => o.isBone && bones.push(o));
   const putBack = keepPose(bones);
-  const tracks = stand.tracks.filter((t) => body.getObjectByName(t.name.split(".")[0])); // the rest moves the .fbx's own holder
-  const standing = new THREE.AnimationClip(stand.name, stand.duration, tracks);
   const clips = Object.entries(POSES).map(([name, { turns, resting, evenArms }]) => {
     putBack(bones);
-    const mixer = new THREE.AnimationMixer(body);
-    mixer.clipAction(standing).play();
-    mixer.update(0);
+    poseAt(body, stand, 0);
     putBack(bones.filter((b) => resting.some((r) => r.test(b.name))));
     if (evenArms) mirrorLeftArm(body, bones, putBack);
     turns.forEach((turn) => turnBone(body, ...turn));
@@ -84,25 +81,6 @@ export function stillPoses(body, stand) {
   return clips;
 }
 
-/** Remembers how the bones are now; the answer puts all of them, or some, back that way. */
-function keepPose(bones) {
-  const kept = new Map(bones.map((b) => [b, { turn: b.quaternion.clone(), spot: b.position.clone() }]));
-  return (some) => {
-    for (const bone of some) {
-      bone.quaternion.copy(kept.get(bone).turn);
-      bone.position.copy(kept.get(bone).spot);
-    }
-  };
-}
-
-const turnInBody = (o) => o.getWorldQuaternion(new THREE.Quaternion());
-
-function turnBone(body, name, axis, degrees) {
-  const bone = body.getObjectByName(name);
-  const about = new THREE.Vector3(+(axis === "x"), +(axis === "y"), +(axis === "z")).applyQuaternion(turnInBody(bone.parent).invert());
-  bone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(about, THREE.MathUtils.degToRad(degrees)));
-}
-
 /** Turns his right arm as far from its resting pose as the left one is from its own, to the other side. */
 function mirrorLeftArm(body, bones, putBack) {
   const arm = (side) => ARM.map((part) => body.getObjectByName(`${side}${part}`));
@@ -113,7 +91,6 @@ function mirrorLeftArm(body, bones, putBack) {
   poseAgain(bones);
   arm("Right").forEach((bone, i) => {
     const turn = posedLeft[i].multiply(restLeft[i].invert());
-    const wanted = new THREE.Quaternion(turn.x, -turn.y, -turn.z, turn.w).multiply(restRight[i]);
-    bone.quaternion.copy(turnInBody(bone.parent).invert().multiply(wanted));
+    pointAs(bone, new THREE.Quaternion(turn.x, -turn.y, -turn.z, turn.w).multiply(restRight[i]));
   });
 }

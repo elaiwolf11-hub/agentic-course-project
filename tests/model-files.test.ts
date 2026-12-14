@@ -1,9 +1,9 @@
 /** Spec 008d: the model files the game ships, checked as files: the body, and the moves that any body on these bones plays. */
 import * as THREE from "three";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import MOVES from "../public/models/spirit-warrior-moves.glb?inline";
 import SPIRIT_WARRIOR_BODY from "../public/models/spirit-warrior.glb?inline";
-import { ON_GROUND, type JumpState } from "../src/render/figure";
+import { ON_GROUND, type BodyState } from "../src/render/figure";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
 import type { CharacterMoveName } from "../src/sim/characterMove";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
@@ -14,13 +14,17 @@ import { bodyOf, readModel } from "./modelFiles";
 const BODIES = { "Spirit Warrior": SPIRIT_WARRIOR_BODY, "the second test body": SECOND_BODY };
 const FRAME = 1 / 60;
 const HALF = STICKMAN_FIGURE.height / 2;
-const IN_AIR: JumpState = { grounded: false, climb: 0, jumps: 0, airJumps: 0 };
+/** Seconds that he certainly stands in his first pose, and after which he is certainly all in his fighting stance (criterion 19). */
+const FIRST_POSE = 2;
+const IN_STANCE = 4;
+const STANCE_SECONDS = 11;
+const IN_AIR: BodyState = { ...ON_GROUND, grounded: false };
 
 interface Standing {
   readonly figure: ModelFigure;
   readonly body: THREE.SkinnedMesh;
   /** Plays `seconds` at `speed` and calls `look` on every sixth picture. */
-  readonly play: (seconds: number, speed: number, look?: () => void, jump?: JumpState, name?: CharacterMoveName) => void;
+  readonly play: (seconds: number, speed: number, look?: () => void, jump?: BodyState, name?: CharacterMoveName) => void;
   readonly boneAt: (name: string) => THREE.Vector3;
   readonly pointsAt: (points: readonly number[]) => THREE.Vector3[];
 }
@@ -56,7 +60,7 @@ function everyPoint({ body }: Standing, every = 5): number[] {
 
 describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_name, file) => {
   let he: Standing;
-  beforeAll(async () => {
+  beforeEach(async () => {
     he = await standing(file);
   });
 
@@ -74,7 +78,7 @@ describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_nam
     const points = everyPoint(he);
     const feet = new THREE.Box3();
     const chest = new THREE.Box3();
-    he.play(8, 0, () => {
+    he.play(FIRST_POSE, 0, () => {
       const lowest = Math.min(...he.pointsAt(points).map((p) => p.y));
       expect(Math.abs(lowest)).toBeLessThan(0.02);
       feet.expandByPoint(he.boneAt("LeftFoot"));
@@ -99,9 +103,50 @@ describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_nam
     expect(Math.max(...lowest)).toBeLessThan(0.2); // in a sprint both feet leave the ground for a moment
   });
 
-  it.each([0, SPIRIT_WARRIOR.kit.runSpeed])("at %s m/s his body stays over its spot (criterion 6)", (speed) => {
+  it("stands upright, both soles flat, feet apart and turned out alike, fists clear of his body (criterion 18)", () => {
+    const points = everyPoint(he, 1);
+    const bonesOf = he.body.skeleton.bones;
+    const pulledBy = he.body.geometry.getAttribute("skinIndex");
+    const weight = he.body.geometry.getAttribute("skinWeight");
+    const solePoints = ["Left", "Right"].map((side) => points.filter((i) => weight.getX(i) > 0.5 && bonesOf[pulledBy.getX(i)]!.name.startsWith(`${side}Foot`)));
+    he.play(FIRST_POSE, 0, () => {
+      expect(Math.abs(he.boneAt("Neck").z - he.boneAt("Hips").z)).toBeLessThan(0.03); // the user: no leaning back
+      for (const sole of solePoints) expect(Math.abs(Math.min(...he.pointsAt(sole).map((p) => p.y)))).toBeLessThan(0.02);
+      const out = ["Left", "Right"].map((side) => {
+        const way = he.boneAt(`${side}Toes`).sub(he.boneAt(`${side}Foot`));
+        return Math.abs(THREE.MathUtils.radToDeg(Math.atan2(way.x, -way.z)));
+      });
+      expect(Math.abs(out[0]! - out[1]!)).toBeLessThan(15);
+      expect(he.boneAt("LeftFoot").distanceTo(he.boneAt("RightFoot"))).toBeGreaterThan(0.3);
+      for (const side of ["Left", "Right"]) expect(Math.abs(he.boneAt(`${side}Hand`).x)).toBeGreaterThan(Math.abs(he.boneAt(`${side}UpperLeg`).x) + 0.15);
+    });
+  });
+
+  it("passes into his fighting stance on feet that do not slide, and then moves in it (criterion 19)", () => {
+    he.play(FIRST_POSE, 0);
+    const before = ["LeftFoot", "RightFoot", "Hips"].map((name) => he.boneAt(name));
+    const furthest = [0, 0, 0];
+    const measure = (): void => ["LeftFoot", "RightFoot", "Hips"].forEach((name, i) => (furthest[i] = Math.max(furthest[i]!, he.boneAt(name).distanceTo(before[i]!))));
+    he.play(1, 0, measure); // the pass itself: from 2.5 to 3 seconds
+    expect(furthest[0]).toBeLessThan(0.02);
+    expect(furthest[1]).toBeLessThan(0.02);
+    he.play(STANCE_SECONDS, 0, measure);
+    expect(furthest[2]).toBeGreaterThan(0.1);
+  });
+
+  it("in his fighting stance he stays around his spot, on the ground, with closed fists (criteria 6, 7 and 19)", () => {
+    const points = everyPoint(he);
+    he.play(IN_STANCE, 0);
+    he.play(STANCE_SECONDS, 0, () => {
+      expect(he.boneAt("Hips").setY(0).length()).toBeLessThan(0.3);
+      expect(Math.abs(Math.min(...he.pointsAt(points).map((p) => p.y)))).toBeLessThan(0.03);
+      for (const side of ["Left", "Right"]) expect(he.boneAt(`${side}MiddleDistal`).distanceTo(he.boneAt(`${side}MiddleProximal`))).toBeLessThan(0.045);
+    });
+  });
+
+  it.each([[0, FIRST_POSE - 0.5], [SPIRIT_WARRIOR.kit.runSpeed!, 9]])("at %s m/s his body stays over its spot (criterion 6)", (speed, seconds) => {
     he.play(0.5, speed);
-    he.play(9, speed, () => expect(he.boneAt("Hips").setY(0).length()).toBeLessThan(0.15));
+    he.play(seconds, speed, () => expect(he.boneAt("Hips").setY(0).length()).toBeLessThan(0.15));
   });
 
   it.each([0, SPIRIT_WARRIOR.kit.runSpeed])("at %s m/s his fists stay closed (criterion 7)", (speed) => {
@@ -118,7 +163,7 @@ describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_nam
     const way = he.boneAt(to).sub(he.boneAt(from)).normalize();
     return Math.abs(THREE.MathUtils.radToDeg(Math.asin(way.x)));
   };
-  const pose = (jump: Partial<JumpState>, name: CharacterMoveName = "none"): void => he.play(1, 0, () => undefined, { ...IN_AIR, ...jump }, name);
+  const pose = (jump: Partial<BodyState>, name: CharacterMoveName = "none"): void => he.play(1, 0, () => undefined, { ...IN_AIR, ...jump }, name);
 
   it.each([20, -20])("in the air at %s m/s one knee is raised and points ahead, the other one with the next jump (criteria 14 and 16)", (climb) => {
     const raised = [1, 2].map((jumps) => {
@@ -161,7 +206,7 @@ describe("spec 008d: the two files", () => {
   it("keep the body and the moves apart (reading 7)", async () => {
     const [body, moves] = await Promise.all([readModel(BODIES["Spirit Warrior"]), readModel(MOVES)]);
     expect(body.animations).toEqual([]);
-    expect(moves.animations.map((c) => c.name)).toEqual(["stand", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"]);
+    expect(moves.animations.map((c) => c.name)).toEqual(["stand", "run", "stance", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"]);
     expect(moves.scene.getObjectByProperty("isMesh", true)).toBeUndefined();
   });
 
