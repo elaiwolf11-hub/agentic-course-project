@@ -252,21 +252,21 @@
     "description": "Spirit Warrior is drawn through one figure interface fed by the game's current move and progress; the stickman sits behind it and nothing looks different.",
     "spec": "docs/specs/008a-figure-interface.md",
     "steps": [
-      "Play without ?debug=1: walking, punches on alternating arms, the push, the superman flight and the pinned squash look as in 007d",
-      "Open with ?debug=1 and punch: the F3 move: line reads punch-left or punch-right while the arm is out, its percentage rising, then move: none",
+      "Play with ?model=stickman and without ?debug=1: walking, punches on alternating arms, the push, the superman flight and the pinned squash look as in 007d",
+      "Open with ?model=stickman&debug=1 and punch: the F3 move: line reads punch-left or punch-right while the arm is out, its percentage rising, then move: none",
       "Hold Ctrl + Space with ?debug=1: the move: line reads superman while the beam flies Spirit Warrior",
       "Fire a slash and a ki blast at a Brute: they leave from the same height and hit as in 007d"
     ]
   },
   {
     "id": "008b-rodin-model",
-    "description": "With ?model=rodin, Spirit Warrior is drawn as one static Rodin model of the stickman's size and facing; without it nothing changes.",
+    "description": "With ?model=rodin, Spirit Warrior is drawn as one static Rodin model of the stickman's size and facing; with ?model=stickman (since 008d) he is the stickman as before.",
     "spec": "docs/specs/008b-rodin-model.md",
     "steps": [
       "Open the game with ?model=rodin: Spirit Warrior is the Rodin model, not the stickman, and casts a shadow",
       "Stand still, walk in each direction and turn the camera: the model is as tall as the stickman, feet on the ground, facing the way the stickman faces",
       "Hold Ctrl + Space: the model lies along the flight",
-      "Punch a Brute in reach with the switch on: the hit lands and takes the same HP as without it",
+      "Punch a Brute in reach with ?model=rodin: the hit lands and takes the same HP as with ?model=stickman",
       "Open the game with ?model=stickman: Spirit Warrior is the stickman with all its poses",
       "Open the game with ?model=rodin and the model file missing: a loading sign, 3 retries, then the message and the try-again button, never the stickman"
     ]

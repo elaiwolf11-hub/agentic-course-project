@@ -1781,3 +1781,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checks:** 814 tests, typecheck, build and smoke test pass. In the built game every address of criterion 20 gives the right figure, at 60 pictures a second.
 - **The black line, measured again on the final code:** the standing pose has no gap left that is worth asking about. The jaw, the bent arm, and the white sole against its boot are open. The last one was first left out as "a part in front of itself", but it is as long and lasts as long as the others, so the user rules on it too. The measurement stays on the local trial branch: it is a tool for the builder, not a part of the game.
 - **Ruling (2026-12-14, through the hub):** the user allows the gaps at the jaw and at the elbow: "I barely found Allow both". The sole against the boot and a spot on the upper arm were not in the pictures they saw, so those two stay open.
+
+## Run 216: the third code review is clean (2026-12-14)
+- **Goal:** a fresh reviewer checks the fixes and the new parts of 008d, on commit a2c81e2.
+- **Result:** CLEAN. The 3 faults of round 2 are fixed, and nothing new has to be fixed. The reviewer ran all 814 tests and broke 15 lines on purpose to see if a test notices.
+- **Accepted now:** the steps of 008a and 008b in `feature_list.json` still looked for the Stickman on the plain link. They now open `?model=stickman`.
+- **Left for the cleanup update:** three rules that no test protects (one of them is a test of Run 215 that cannot fail), and a few lines the two pose scripts share. The reviewed code stays as it is.
