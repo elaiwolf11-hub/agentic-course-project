@@ -1726,3 +1726,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Second try, on the trial branch:** the legs of the air poses start from the resting pose; every pose also has a mirrored twin, so the knee changes with each jump; the double jump turns the drawn body once around its middle, rolled up. No credits, no new move from outside. Looked at from four sides, close up, and in the game, also with the feet beam started in the middle of a flip.
 - **For the user to choose:** the flip forward (the pick) or backward, and whether the standing pose gets its left toes turned in as well (52 to about 30 degrees; the ankle stays where it is).
 - **Draft spec v6:** criteria 16 and 17 and reading 15 are new. Still nothing of it in the 008d code.
+
+## Run 210: the feet beam leaves both feet (2026-12-14)
+- **The user, after watching the beam's first try (through the hub):** "This feet makes the beam looks bad it need to fit better", and "the beam doesn't look like it comes from both of them". Rejected as it was.
+- **The cause:** in flight he held the standing move, the same one whose left leg leans 19 degrees out. One foot was outside the beam.
+- **Second try, on the trial branch:** a still flight pose made from the even resting pose: legs straight and together, toes back. The beam starts at the end of his toes, as wide as his two feet (0.28 m measured, beam 0.3 m), and its middle is the middle of his feet. Looked at from behind, from the side, at take-off, at the stop, and in the game.
+- **Not touched:** where the beam hits and how much it hurts. The trial changes the simulation only by counting jumps.
+- **Draft spec v6** has it in criterion 15 and readings 4 and 14. The user rules on the jump, the flip, the standing foot and the beam together.

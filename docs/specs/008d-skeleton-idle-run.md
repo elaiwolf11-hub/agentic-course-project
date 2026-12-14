@@ -1,5 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
-Version 6 (2026-12-14): DRAFT, waits for the user's OK on a test page. The user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. After watching a first try, the user asked for three changes (translated): the left leg leans too far to the side and looks slightly broken; each jump from the other leg; a flip on the double jump. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criteria 14, 16 and 17, reading 15. The user also found a gap between his feet and the feet beam in flight, and ruled "Now, in 008d": criterion 15 and reading 14 are new, and criterion 12 names the one exception.
+Version 6 (2026-12-14): DRAFT, waits for the user's OK on a test page. The user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. After watching a first try, the user asked for three changes (translated): the left leg leans too far to the side and looks slightly broken; each jump from the other leg; a flip on the double jump. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criteria 14, 16 and 17, reading 15. The user also found a gap between his feet and the feet beam in flight, and ruled "Now, in 008d": criterion 15 and reading 14 are new, and criterion 12 names the one exception. After a first try they asked that his feet fit the beam and that it looks like it comes from both, so he also gets a still flight pose.
 Version 5 (2026-12-14): the user approved the chin fix of reading 13. No criterion changes.
 Version 4 (2026-12-14): the user watched the three-move test and has no problem with the skeleton. One fault found, the chin in the run: criterion 13 and reading 13 are new. The rest is unchanged.
 Version 3 (2026-12-14): approved by the user, through the hub, with no change of behaviour. "RUN. A: use the sprint, up to 2 times its own speed." "AIR. A: his legs hold still mid-step and go on when he lands." "SWAP. A: a new model comes with the same skeleton and bone names." "SPEC. A: spec 008d v2 OK. Start with the three-move test."
@@ -37,7 +37,7 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 12. Without the switch, every old check passes and nothing looks different, except the feet beam of criterion 15.
 13. While he runs, his chin does not flap: a player who looks at his face sees no chin or mouth that slides or stretches with the steps (the user's finding, 2026-12-14).
 14. In a jump he never looks frozen mid-step: on the way up one knee is raised, around the top he passes smoothly into a falling pose with his arms opened to the sides, and he keeps that until he lands. Stepping off an edge shows the falling pose only.
-15. While the feet beam flies him, level, steep or straight up, the beam starts at his feet with no gap a player would notice, from the first moment until it stops. Seen from behind, it does not hide his body. This holds for the model and for the stickman.
+15. While the feet beam flies him, level, steep or straight up, the beam starts at both of his feet with no gap a player would notice, from the first moment until it stops. With the model, his legs are straight and together, with the feet side by side in the middle of the beam. Seen from behind, it does not hide his body. This holds for the model and for the stickman.
 16. Every jump raises the other knee than the jump before it. In the air neither leg leans out to the side: seen from the front or from behind, the raised knee, shin and foot point the way he faces.
 17. A second jump in the air is one whole forward flip: he rolls up, turns over once, and opens upright into the rising or the falling pose. The flip is only how he is drawn: his position, his hits, his **Health** and the camera are the same as without it.
 
@@ -53,7 +53,8 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 | Time to pass into the pose in the air, and out of it on landing | 0.2 s and 0.15 s | Tuning |
 | The change from the rising to the falling pose | from 8 m/s up to 8 m/s down | Tuning |
 | The flip | one turn forward in 0.55 s; ended early within 0.12 s | Tuning |
-| Width of the feet beam at his feet, and at its end | 0.24 m, growing to 0.8 m as before | Tuning |
+| Width of the feet beam at his feet, and at its end | 0.3 m, about as wide as his two feet, growing to 0.8 m as before | Tuning |
+| Time to close his legs when the feet beam starts | 0.1 s | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
 value: check the behaviour a player would notice (for example "clearly faster than
@@ -68,7 +69,7 @@ running"), never a band around the number.
    - stepping off an edge: the falling pose;
    - a dash in the air: the pose that fits his speed up or down, with no pose of its own;
    - thrown or knocked up by an **Enemy**: the same two poses, until part 7;
-   - the feet beam: while it flies him he holds the standing pose without breathing, lying along the flight as today, until part 5. When it ends in the air he passes into the falling pose.
+   - the feet beam: while it flies him he holds a flight pose without breathing, lying along the flight: legs straight and together, toes pointed back, back straight, arms along his body. Part 5 adds the real flight. When it ends in the air he passes into the falling pose.
    - A hop so short that he lands before the pose is full shows only a part of it. The poses are made by the packing script and stay in the moves file, so a new body gets them too. Their legs start from the model's resting pose, which is even. The first try started from the standing move, where his left leg leans 19 degrees out and its toes point 52 degrees out (the right: 2 and 30), so the lean went along into the jump. A jump with a take-off and a landing of its own stays in part 7. The stickman keeps swinging its legs in the air, as before.
 5. **The other moves still have no limbs of their own.** During a punch, a wave, a wind-up or a flinch he goes on standing or running. Pinned under the **Brute** he is squashed as in 008b. Parts 5-7 add them.
 6. **The game owns his position.** A move's own travel over the ground is taken out; its up-and-down bob stays. Without this he would move twice: once by the game and once by the move.
@@ -87,7 +88,9 @@ running"), never a band around the number.
    - Only the drawing changes: the beam is drawn from the feet the player sees to the same end point as before. It starts narrow, because at its full width it would hide him from behind.
    - The beam's hits keep their own line, start and width, so criterion 11 holds. In level flight an **Enemy** right below his body can still be hurt where no beam is drawn, as that line passes there.
    - The fix covers the stickman too: both figures share one drawing of the beam, and the fault is the same. It was there before 008d.
-   - His real flying pose stays in part 5.
+   - In the first try he still held the standing move in flight, whose left leg leans out, so one foot was outside the beam. The flight pose is made from the even resting pose, like the jump.
+   - The stickman keeps his own flight pose; only his beam changes.
+   - The real flight, with arms and movement, stays in part 5.
 15. **The legs and the flip.**
    - Only a jump changes the leg. Stepping off an edge or being thrown keeps the leg of the last jump. The second jump in the air counts as a jump too.
    - A jump in the air after stepping off an edge is also a flip, as it uses up the same jump.
