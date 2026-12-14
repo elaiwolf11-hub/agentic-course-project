@@ -1707,3 +1707,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 206: the chin fix is approved (2026-12-14)
 - **The user's ruling, after watching Before/After (through the hub):** "Yes, use it". The head alone carries the chin and jaw. The body file already has this fix, so no code and no model file changes. Spec v5 records it.
 - **Waits on:** the code review, and the user's answers on the 20 lines of the spec that the tester found can be read two ways.
+
+## Run 207: code review round 1, and the user's finding in the air (2026-12-14)
+- **Code review of abbd2b9:** FIX, two small items, both accepted and fixed in 8f3126f. One number (`MOVING_SPEED`) now decides from which speed he turns and from which he runs, with a test that failed first; two exports that nothing used are gone. 731/731 tests pass. The four LATER items stay for later.
+- **The user played the build (through the hub):** "The freezing mid jump doesn't look good we need an inbetween animation". His ten moves hold no jump, and a new one from the model service costs credits. So the proposal is free: two poses, rising and falling, made from his standing move by turning single bones.
+- **A trial, not merged (`trial/008d-air`):** a test page with today's freeze, the two poses, and one single pose, in four kinds of jump; the game plays it too. Looked at as film strips and in the game (60 FPS, no errors). With one pose he still looks frozen for most of the jump, so two poses are the pick.
+- **Spec v6 is a draft.** Nothing of it is in the game code before the user's OK. The checks written for v4 are out of date for the air.
+- **The user also found a gap between his feet and the feet beam in flight.** Confirmed: the beam starts 0.9 m straight below his middle, but in flight he lies along his way, so in level flight his feet are 0.9 m behind his middle and the beam starts about 1.3 m from them. The stickman shows it too, and 008d did not touch that code, so it is older. Whether it is fixed here or in part 5 is the user's choice.

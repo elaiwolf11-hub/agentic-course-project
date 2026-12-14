@@ -1,4 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
+Version 6 (2026-12-14): DRAFT, waits for the user's OK on a test page. The user played the build: "The freezing mid jump doesn't look good we need an inbetween animation". In the air he now passes into a pose of his own instead of holding still. Changed: behaviour 1, criteria 3, 5 and 8, readings 4 and 12, the numbers, out of scope. New: criterion 14.
 Version 5 (2026-12-14): the user approved the chin fix of reading 13. No criterion changes.
 Version 4 (2026-12-14): the user watched the three-move test and has no problem with the skeleton. One fault found, the chin in the run: criterion 13 and reading 13 are new. The rest is unchanged.
 Version 3 (2026-12-14): approved by the user, through the hub, with no change of behaviour. "RUN. A: use the sprint, up to 2 times its own speed." "AIR. A: his legs hold still mid-step and go on when he lands." "SWAP. A: a new model comes with the same skeleton and bone names." "SPEC. A: spec 008d v2 OK. Start with the three-move test."
@@ -17,24 +18,25 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 2. **The behaviours below are built only after "go on".** The tester's checks are also written only then. With another ruling this spec gets a new version and a new OK.
 
 ## Behaviour
-1. **He stands and he runs.** The player opens the game with `?model=rodin`. **Spirit Warrior** stands on the **Stage** with closed fists and breathes quietly. The player presses W: he goes smoothly into a run, with his legs and arms swinging. The player lets go: he goes smoothly back to standing. His legs move faster when he moves faster.
+1. **He stands and he runs.** The player opens the game with `?model=rodin`. **Spirit Warrior** stands on the **Stage** with closed fists and breathes quietly. The player presses W: he goes smoothly into a run, with his legs and arms swinging. The player lets go: he goes smoothly back to standing. His legs move faster when he moves faster. He jumps: he goes smoothly into a jump pose with one knee up, opens his arms as he starts to fall, and lands back in his run or in his standing pose.
 2. **His look bends with him.** The soft light, the thin black line and the ground shadow follow his arms and legs in every pose. The line stays closed at his elbows, knees, shoulders and hips, and no line stays behind in the air.
 3. **His model can be swapped.** The developer puts another model with the same skeleton in place of this one, and the new body stands and runs with no change to the moves or to the game's code. The player sees the new body at the same height, with the feet on the ground. Without the switch nothing changes, and with it the game plays exactly as before.
 
 ## Acceptance criteria
 1. With `?model=rodin`, standing still, his chest and arms move slightly and his feet stay in place on the ground.
 2. With `?model=rodin`, running in any direction, his legs swing in turn, his arms swing against them, and he faces the way he runs.
-3. Starting and stopping show no jump: he passes smoothly between standing and running.
+3. Starting and stopping show no jump: he passes smoothly between standing and running. Leaving the ground and landing show no jump either.
 4. Standing or running for a long time shows no jerk where the move starts over.
-5. His legs move faster at full speed than while he speeds up. In a jump they hold still, and they move again when he lands.
+5. His legs move faster at full speed than while he speeds up. In the air they do not run; they run again when he lands.
 6. He moves only where the game moves him: while he stands or runs, his body stays over the same spot as the stickman's would, and does not drift or jump back.
 7. His hands stay closed fists all the time.
-8. In every pose of criteria 1-5, the line surrounds him with no gap a player would notice at the normal camera distance, and the light and the ground shadow show the same pose as his body.
+8. In every pose of criteria 1-5 and 14, the line surrounds him with no gap a player would notice at the normal camera distance, and the light and the ground shadow show the same pose as his body.
 9. Replacing the model file with a second body on the same skeleton (the builder supplies one for the test) shows that body standing and running, 1.8 m tall, with the feet on the ground. Only model files change.
 10. Replacing the model file with a body that lacks a bone the moves need counts as a failed load: the "The game didn't load" screen of 008b, never a broken figure.
 11. With `?model=rodin`, the same inputs give the same hits, damage and positions as in 008c, and the loading rules of 008b hold.
 12. Without the switch, every old check passes and nothing looks different.
 13. While he runs, his chin does not flap: a player who looks at his face sees no chin or mouth that slides or stretches with the steps (the user's finding, 2026-12-14).
+14. In a jump he never looks frozen mid-step: on the way up one knee is raised, around the top he passes smoothly into a falling pose with his arms opened to the sides, and he keeps that until he lands. Stepping off an edge shows the falling pose only.
 
 ## Numbers
 | What | Value | Whose |
@@ -45,6 +47,8 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 | Running move | clip 067 (sprint) | User (2026-12-14); its look is checked, not a number |
 | How fast the legs go | follows his speed, up to 2 times the clip's own speed | User (2026-12-14) |
 | Time to pass between standing and running | 0.15 s | Tuning |
+| Time to pass into the pose in the air, and out of it on landing | 0.2 s and 0.15 s | Tuning |
+| The change from the rising to the falling pose | from 8 m/s up to 8 m/s down | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting
 value: check the behaviour a player would notice (for example "clearly faster than
@@ -54,7 +58,13 @@ running"), never a band around the number.
 1. **There is no walk in this game.** One key press takes him to his full speed, 15.1 m/s, in a moment. The file's walk (089) fits about 1.6 m/s and its sprint (067) about 5.6 m/s. So he sprints, and the walk clip is not used.
 2. **His feet may slide a little.** To match 15.1 m/s exactly, the sprint would have to play 2.7 times as fast, about 10 steps a second. The limit of 2 times keeps the legs readable. Sliding feet at full speed are not a fail.
 3. **Running backwards or sideways:** right after a blow he faces the aim for a moment while he moves another way (007a). His legs then run forwards. That is not a fail in this part.
-4. **In the air** (jump, fall, dash in the air) his arms and legs hold the pose they had when he left the ground, and go on when he lands. He never runs in the air. While the feet beam flies him he holds the standing pose, lying along the flight as today. Parts 5 and 7 add the real poses. The stickman keeps swinging its legs in the air, as before.
+4. **In the air** he has two still poses, one for rising and one for falling, and his speed up or down decides how much of each he shows. He never runs in the air. This holds for everything that takes him off the ground:
+   - a jump, and the second jump in the air: he passes back to the rising pose, then falls again;
+   - stepping off an edge: the falling pose;
+   - a dash in the air: the pose that fits his speed up or down, with no pose of its own;
+   - thrown or knocked up by an **Enemy**: the same two poses, until part 7;
+   - the feet beam: while it flies him he holds the standing pose without breathing, lying along the flight as today, until part 5. When it ends in the air he passes into the falling pose.
+   - A hop so short that he lands before the pose is full shows only a part of it. The poses are made from his own standing move by the packing script and stay in the moves file, so a new body gets them too. A jump with a take-off and a landing of its own stays in part 7. The stickman keeps swinging its legs in the air, as before.
 5. **The other moves still have no limbs of their own.** During a punch, a wave, a wind-up or a flinch he goes on standing or running. Pinned under the **Brute** he is squashed as in 008b. Parts 5-7 add them.
 6. **The game owns his position.** A move's own travel over the ground is taken out; its up-and-down bob stays. Without this he would move twice: once by the game and once by the move.
 7. **"The same skeleton"** means the same bone names and the same resting pose. This one has 59 bones with plain names (`Hips`, `LeftUpperArm`, `RightHand` and so on). The moves are kept in a file of their own, apart from the body, so a new body does not touch them. A model with another skeleton first needs its bones renamed or new moves; that is not part of this spec.
@@ -63,14 +73,14 @@ running"), never a band around the number.
 10. **The fists, the jaw and the eyes** keep the pose the moves give them. Fingers and face get no moves of their own.
 11. **Another start of the random numbers is allowed,** as ruled for 008c: an **Enemy's** arms and legs may be at any point of their walking swing.
 12. **What the figure is told** (the builder's side; a player sees only reading 4):
-   - the figure is also told whether he stands on the ground;
+   - the figure is also told whether he stands on the ground, and how fast he goes up or down;
    - which move he plays is worked out inside the game's simulation, not in the page's start-up code, and a test plays a real fight to check it: five combo blows read right, left, right, left, right, the feet beam reads `superman` from its first step, and a pin reads `pinned`;
    - a figure that forgets a move name does not compile.
-   - Left for the parts that need them: his up-and-down speed (the jump pose, part 7) and one shared clock for all moves with a length of their own (the punch, part 6).
+   - Left for the part that needs it: one shared clock for all moves with a length of their own (the punch, part 6).
 13. **Why the chin flapped, and the fix.** The model file ties the chin about half to the head and half to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin slid up to 5 cm against the face. In the packed model the head alone carries the chin and the jaw, and the throat still bends with the neck. His head still moves with the run. The user watched Before and After and approved it (2026-12-14, through the hub): "Yes, use it".
 
 ## Out of scope
-- Flight, punch, wind-up, flinch, jump and pressed poses (parts 5-7).
+- Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7).
 - Making the model the default (part 7).
 - A walk, turning on the spot, leaning into a turn, feet that fit a slope.
 - The new model of about 20,000 triangles. It comes after the cleanup update.
