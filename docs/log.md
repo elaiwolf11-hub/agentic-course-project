@@ -1576,3 +1576,72 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Not covered:** a real slow connection, the public game's server, frame rate with the model on a real computer, and whether the model looks good enough (the user's eye).
 - **Next:** the user's OK to push, then the PR. Only `docs/` changed after `abf8065`.
 - **The user's verdict on the model's look, after playing it on `16a255c` (through the hub):** "המודל לא מושלם אבל זה דברים קטנים מידי בשביל שיהיה שווה את הזמן לתקן" (not perfect, but the things are too small to be worth the time). No model fixes now.
+
+## Run 191: 008b merged, spec 008c v1 (2026-12-13)
+- **008b:** the user approved the push and the PR in the builder's chat and merged PR 17 with a merge commit (b763491). A review by another model advised a squash merge; not followed, because the commit trail is part of the grade.
+- **Goal:** the spec for part 3, the Toon + Outline look (`docs/specs/008c-toon-outline.md` v1). Waits for the user's OK.
+- **Trial pictures first (throwaway code on a local branch, never merged):** the real model in the real game with the style test's preset (three steps, line 0.004), a softer one and a bolder one, and the preset on the fighters and on the whole **Stage**. They are on the question page.
+- **Measured in the trial (RTX 4070 Ti, 1024 x 768):** one drawn frame took 1 to 3 ms with and without the look. The readings vary too much to name a difference; the build measures it again.
+
+## Run 192: 008c look trial and spec v2 (2026-12-13)
+- **Goal:** the user saw the hard light steps break into patches on the model and asked for a code fix on a copy before picking a look.
+- **Cause:** the model's light directions are split along edges. That opens the black line's shell, and the few large triangles of the face turn hard steps into patches.
+- **Trial (local branch, never merged):** one direction per spot for the line, and a rounded light for the face. The model file stayed byte-identical. In 36 before/after picture pairs no pixel changed outside the face light and the line.
+- **Result:** the line got clean. The hard steps still left patches on ears, neck, arms and hands, and the face went flat.
+- **Found by a second session in the trial:** an **Enemy** or a shuriken that appears later also got a line, and the 0.004 line covered hair, face and boots at play distance.
+- **The user's choice after playing the variants (through the hub):** "For now lets stick with soft and thin line, fixing that issue is a time sink and will probably be doable with newer technology". Accepted: soft light, the clean line at 0.002. Rejected: the three hard steps, the face light, cleaning the model.
+- **Spec 008c v2** written from that. It waits for the user's OK, also on who gets the look. Nothing is built yet. Not measured: the look's frame cost.
+
+## Run 193: spec 008c approved (v3), build started (2026-12-13)
+- **The user's ruling (through the hub):** spec v2 is OK, the look is only for **Spirit Warrior**, with one addition: "Build the look as one shared piece that any character model can turn on, but turn it on only for Spirit Warrior now." Written into reading 1.
+- **Corrected by the builder:** the line is 0.002 of half the picture's height on upper and lower edges, but of half its width on the sides, so about 1 and 2 pixels on a wide screen. This is how the variant the user picked already looked.
+- **Next:** the tester writes its checks while the builder builds, test-first.
+
+## Run 194: 008c built (2026-12-13)
+- **Goal:** spec 008c v3, test-first: 9 new tests (`tests/character-look.test.ts`), written before the code. Their first run failed as a whole, because the look did not exist yet; only the check for the 4 mm was seen failing on its own. No old test changed.
+- **Built:** `src/render/characterLook.ts` is the one shared look; a character model turns it on for itself. Only the `?model=rodin` model does. The trial code was not merged. All its numbers sit in `CHARACTER_LOOK`.
+- **Different from the trial, builder's call:** the trial's line used a list of face triangles that fits only this one model file, so it could not be shared. Instead the line lies 4 mm behind the body, for every model. Seen close up: his eye is as clean as in the variant the user picked, and a short piece of the line under his jaw is thinner or gone. At play distance no difference was seen.
+- **Checked in the running game:** in 22 s with new Enemies, an erased Brute and Ninja and a shuriken, 22 things came into the scene later and none got the look. Without the switch, and with `character=test`, nothing has it. In pictures the line and the light stay on him standing, turned, flying and pinned, near and far.
+- **Frame cost (RTX 4070 Ti, only the drawing of him on the Stage, middle of 21 rounds):** 0.80 ms with the look and 0.84 ms without at 1920 x 1080; 0.92 and 0.89 ms at 2560 x 1440. The rounds vary by more than that, so no cost could be measured. The look adds about 13 ms once, while loading. Not measured on a weaker computer.
+- **Unchanged:** the model file, byte for byte. Only files under `src/render` changed. The known issues in the spec are still there.
+- **Checks:** 692/692 tests, type check, build and `init.ps1` pass. Next: the tester's checks, then a full verify round.
+
+## Run 195: the tester's 13 wording items on 008c (2026-12-13)
+- **Tester (write-checks, spec v3 at 6912e40):** 13 wording items, no verify round yet.
+- **Settled by the builder, all 13:** written into spec 008c v4. No code change. One known issue was added: faint flat patches round his eyes and nose, close up. They are in the variant the user picked; the user is told about it.
+- **Measured first, so the stricter reading could be taken (T7, T12):** the game's own camera, 1920 x 1080, 7 heights from looking steeply up to steeply down, 8 turns each. On about 56,000 pixels of his edge 4 had no line beside them, never more than 2 together. Standing, flying and squashed: no gap. The line is on average 1.6 pixels thick, standing and squashed alike, and 1.4 to 1.6 in flight.
+- **Next:** the full verify round.
+
+## Run 196: the tester's last two wording items, and one small fix (2026-12-13)
+- **Tester:** two items were added after Run 195, T14 and T15. Both settled by the builder with the stricter reading, in spec 008c v5.
+- **Found while checking T15:** the edge of his ground shadow was slightly different from 008b (up to 21 of 255 on a pixel, in 29 of 72 views). The model file asks to be drawn from both sides, and the new material was drawn from the front only. The builder's own check of Run 194 had missed it.
+- **Fixed, test-first:** the look keeps the sides of the model's own material. After it, 0 pixels outside him differ from 008b in 72 views (standing, squashed and flying, three camera heights, eight turns, 1920 x 1080; him, his shadow and the Stage, without other fighters in the picture).
+- **The line measured again, for T14, with the game's smooth edges:** it is missing on none of about 64,000 edge pixels, and fainter than half on 194. In the two worst views no break is seen at real size. Without smoothing, which the game does not use, 12 pixels have no line, up to 9 in one flying view. The fix changed none of these numbers.
+- **Checks:** 693/693 tests, type check, build and `init.ps1` pass. Next: the full verify round.
+
+## Run 197: 008c verify 1 is a FAIL on one line; the cause is found, nothing changed yet (2026-12-14)
+- **Tester:** full round on 8bbd21f. The light and the line pass everything. Criterion 6 (T15) fails: one or two points at the **Brute's** legs differ from 008b in 3 of 130 pictures, because its limbs stand up to about 0.01 mm elsewhere. Criterion 8 is INCOMPLETE for the same reason. Old check 005-D1 (about 8 m throw) failed on one short throw.
+- **Cause of the limb difference, found by playing the same scripted fights in 008b and 008c and comparing every value:** three.js gives every new object a random ID. The look adds objects, so 008c draws 24 more random numbers while loading (892 instead of 868). The first **Brute** then spawns elsewhere, and the rounding of its first steps leaves its walking swing a tiny bit different (at most 0.00005 radians in these runs). That swing is kept when a new **Brute** comes.
+- **Proof:** with the same random numbers at the start of the fight, 008b and 008c are equal to the last digit, limbs included. 008b with 24 extra random numbers equals 008c to the last digit, in four scenes. The random numbers are different in every real game anyway.
+- **005-D1:** `src/sim` has no change since 008b, and the **Test Character's** fight is equal to the last digit in both. Staged on 008b: 7.80 m on open ground, 4.59 and 3.59 m with the box at (0, -12) in the way, 3.55 and 2.09 m against the pillar at (10, 8). 008c gives the same numbers.
+- **Not decided by the builder:** whether the tiny difference is fine, and whether the old script is outdated. Both go to the user. No code or spec changed in this run.
+
+## Run 198: the user's two rulings on 008c verify 1 (2026-12-14)
+- **F1 and I1, the Brute's limbs:** accepted, up to 0.1 mm, with the single picture points it changes. Hits, damage and shown positions stay equal. Written into spec 008c v6.
+- **Old check 005-D1:** the script is outdated. A throw that a box, wall or pillar stops or turns aside on the way may land short. Written into spec 005 v1.12. The tester corrects its script.
+- **No file under `src/` changed** since the full round on 8bbd21f, so the next step is a short re-check.
+
+## Run 199: 008c verify 2 (short re-check) is a FAIL on one line, and two more rulings (2026-12-14)
+- **Tester, on f48f255:** 005-D1 passes with the corrected script (23 throws, 7.79 to 7.81 m). New F2: in a fight with both **Enemies**, the **Ninja's** arms and legs stand up to 163 mm away from 008b for about 1 second of 10. 008b against itself does the same when its random numbers differ. Old check 005-G2 failed in 1 of 3 runs, because the recording stopped in the middle of a leap; a 008b run failed the same way.
+- **The builder's mistake:** the 0.1 mm limit in Run 198 came from runs that compared only the **Brute**. One of the builder's own runs had already shown larger swings with other random numbers, and the builder did not say so.
+- **F2, the user's ruling:** "allow it". The walking swing may be at any point; hits, damage and positions stay equal, and an **Enemy** gets no line and no new light. Spec 008c v7.
+- **005-G2, the user's ruling:** "Yes, fix the test". Spec 005 v1.13.
+- **For a later spec, the user's words:** "put the models in the game in a way that is easily replaceable". It goes into the spec of the next model part (skeleton, idle and walk). After the model parts and the cleanup update, the user plans a new **Spirit Warrior** model of about 20,000 triangles.
+- **No file under `src/` changed** since the full round on 8bbd21f. Next: a short re-check.
+
+## Run 200: 008c verify 3 PASS (2026-12-14)
+- **Tester, short re-check 2 on 7909569: PASS.** Nothing failed and nothing is INCOMPLETE. No full run is owed: the full round ran on 8bbd21f, and `src/` has not changed since.
+- **The swing, checked again by the tester:** with the swing started at the same point in both games, no limb and no point of the picture differs. Old check 005-G2 passes in 4 of 4 runs with the corrected script.
+- **Evidence:** `docs/evidence/008c-toon-outline-1.md` (the full round, FAIL on one line, later ruled on), `docs/evidence/008c-toon-outline-3.md` (PASS) and `docs/evidence/008c-builder-before-after.jpg` (008b left, 008c right, the same moment in the game).
+- **The user played it next to 008b:** "Looks good".
+- **Next:** the user's OK to push and open the PR.

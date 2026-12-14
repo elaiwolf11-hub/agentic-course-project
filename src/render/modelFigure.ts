@@ -11,6 +11,7 @@ import type { Vec3 } from "../sim/attacks";
 import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
+import { OutlineShell, wearCharacterLook } from "./characterLook";
 import type { CharacterFigure } from "./figure";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { squashPressed } from "./stickman";
@@ -47,7 +48,7 @@ export class ModelFigure implements CharacterFigure {
     this.root.add(fit);
     this.root.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it, as the stickman
     this.root.traverse((o) => {
-      o.castShadow = true; // spec 006a item 4: every figure casts a ground shadow
+      o.castShadow = !(o instanceof OutlineShell); // spec 006a item 4: every figure casts a ground shadow (008c reading 8: its line does not)
     });
   }
 
@@ -69,6 +70,11 @@ export function withColours(model: THREE.Object3D): THREE.Object3D {
     if (o instanceof THREE.Mesh && !(o.material as THREE.MeshStandardMaterial).map) throw new Error("the model's colour texture did not load");
   });
   return model;
+}
+
+/** What Spirit Warrior's loaded model needs before it is drawn: his colours, and the drawn look turned on (spec 008c reading 1). */
+export function readySpiritWarrior(model: THREE.Object3D): THREE.Object3D {
+  return wearCharacterLook(withColours(model));
 }
 
 /**
@@ -93,7 +99,7 @@ export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: ()
     URL.revokeObjectURL(binaryUrl);
   });
   const { scene } = await new GLTFLoader().setKTX2Loader(textures).parseAsync(await model.arrayBuffer(), "");
-  return withColours(scene);
+  return readySpiritWarrior(scene);
 }
 
 /** Puts the model in the stickman's place in the scene. Rejects when every try failed: there is no stickman instead. */
