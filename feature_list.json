@@ -282,5 +282,17 @@
       "Look at the Brute, the Ninja, a shuriken and the Stage, also at an Enemy that appears later: no line on them",
       "Open the game without the switch: nothing looks different"
     ]
+  },
+  {
+    "id": "009-play-online",
+    "description": "The game has a public link on GitHub Pages; every merge into main that passes the tests and the build updates it.",
+    "spec": "docs/specs/009-play-online.md",
+    "steps": [
+      "Build the game and serve it from a folder called /agentic-course-project/: it starts and plays, and no file is missing",
+      "At that address add ?model=rodin, ?character=test and ?debug=1: each does what it does locally",
+      "Run npm run dev, npm run preview and init.ps1: they work as before",
+      "Read the publishing file: tests and build come first, and only main is published",
+      "After the merge and the switch in the repo settings: open the public link and play"
+    ]
   }
 ]

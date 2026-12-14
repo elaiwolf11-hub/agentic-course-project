@@ -1645,3 +1645,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Evidence:** `docs/evidence/008c-toon-outline-1.md` (the full round, FAIL on one line, later ruled on), `docs/evidence/008c-toon-outline-3.md` (PASS) and `docs/evidence/008c-builder-before-after.jpg` (008b left, 008c right, the same moment in the game).
 - **The user played it next to 008b:** "Looks good".
 - **Next:** the user's OK to push and open the PR.
+
+## Run 218: a draft spec for a public link (2026-12-15)
+- **Goal:** other people can playtest. The user chose the method, through the hub: "GitHub Pages". This branch starts from `main`; runs 201 to 217 are on the 008d branch.
+- **Read:** GitHub's own help pages and Vite's page about publishing. They are linked in the spec.
+- **Tried, with throwaway copies outside the repo:** the game of today, served from a folder the way GitHub does it, stays dark, because it looks for its code in the wrong place. With one setting changed, both `main` and 008d play at 60 pictures a second and no file is missing.
+- **Made:** spec 009, version 1, with the steps only the user can do. Nothing is built or published.
+- **Next:** the user's OK on the spec.
