@@ -147,12 +147,14 @@ running"), never a band around the number.
    - **Smaller or shorter gaps** are listed in one line, with no question.
    - **Not a gap:** a thinner or fainter line; a place beside black hair or black clothes, where a missing black line does not show (008c T6); the rim of a part in front of the same part in nearly the same colour, such as the edge of the white sole in front of the rest of that sole.
    - 008c stays as it is. A gap that was there before 008d is shown to the user in the same way.
-   - **Measured on 2026-12-14** (builder, on the final code, about 15,000 pictures). The outer line has no gap worth asking about in any move, and the standing pose has none at all. Three inner places wait for the user's ruling:
-     1. **OPEN: the jaw in front of the neck and the collar,** seen from the front: up to 12 points long, for the whole run, and for part of the stance, the jump and the flip.
-     2. **OPEN: the bent arm in front of itself,** seen from above or behind: the elbow in front of the wrist and its wraps, up to 10 points long and up to 0.8 s at a time in the stance; and a spot on the upper arm, up to 6 points and 0.3 s, in the stance and the jump.
+   - **Measured on 2026-12-14** (builder, on the final code, about 15,000 pictures). The outer line has no gap worth asking about in any move, and the standing pose has none at all. The inner places:
+     1. **ALLOWED by the user (2026-12-14, through the hub: "I barely found Allow both"): the jaw in front of the neck and the collar,** seen from the front: up to 12 points long, for the whole run, and for part of the stance, the jump and the flip.
+     2. **ALLOWED by the user (the same answer): the elbow and forearm in front of the wrist and its wraps,** seen from above or behind: up to 10 points long and up to 0.8 s at a time, in the stance, in the passing into it and in the jump.
      3. **OPEN: the white sole against the brown boot it belongs to:** up to 6 points and 0.4 s from 6 m, and up to 16 points and 0.4 s from 3 m, in the flight, the jump, the flip and the stance.
-   - Shorter than 0.1 s, so only listed: the same three places in the run and in other moves, and a boot in front of the shin in the flip.
-   - In the pose of 008c, without bones, the longest gap is 2 points. So these three came with the moves, not with the model.
+     4. **OPEN: a spot on the upper arm, at the sleeve or just below it:** up to 6 points and 0.3 s, in the stance and the jump.
+   - An allowed gap is allowed at about the size written here. One that gets clearly longer, or one in a new place, goes to the user again.
+   - Shorter than 0.1 s, so only listed: the same places in the run and in other moves, and a boot in front of the shin in the flip.
+   - In the pose of 008c, without bones, the longest gap is 2 points. So these came with the moves, not with the model.
 
 ## Out of scope
 - Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7).
