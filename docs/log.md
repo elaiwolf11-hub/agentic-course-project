@@ -1646,7 +1646,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user played it next to 008b:** "Looks good".
 - **Next:** the user's OK to push and open the PR.
 
-## Run 218: a draft spec for a public link (2026-12-15)
+## Run 218: a draft spec for a public link (2026-12-14)
 - **Goal:** other people can playtest. The user chose the method, through the hub: "GitHub Pages". This branch starts from `main`; runs 201 to 217 are on the 008d branch.
 - **Read:** GitHub's own help pages and Vite's page about publishing. They are linked in the spec.
 - **Tried, with throwaway copies outside the repo:** the game of today, served from a folder the way GitHub does it, stays dark, because it looks for its code in the wrong place. With one setting changed, both `main` and 008d play at 60 pictures a second and no file is missing.

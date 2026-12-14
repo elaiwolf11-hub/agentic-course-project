@@ -1,6 +1,6 @@
 # 009: The game has a public link
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
-Version 1 (2026-12-15): first version, a draft for the user's OK. Nothing is built. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
+Version 1 (2026-12-14): first version, a draft for the user's OK. Nothing is built. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
 
 ## Why
 Today the game runs only on the computer it was built on. With a public link, a playtester opens it in a desktop browser and plays, with nothing to install. This is also check 1 of the definition of done in [docs/framing.md](../framing.md).
@@ -52,7 +52,7 @@ The builder cannot do these, and does not try to.
 **To take the game offline:** **Settings**, then **Pages**, then the menu next to "Your site is live at", then **Unpublish site**. The next run that passes puts it online again.
 
 ## Readings (settled now, so the checks and the build agree)
-1. **Why it does not work today.** The built page asks for its code at the root of the site (`/assets/...`). Under `/agentic-course-project/` that file is not there, and the screen stays dark. The builder tried it on 2026-12-15 with throwaway copies: with one setting in `vite.config.ts` that makes the addresses relative, `main` and 008d both play at 60 pictures a second, with no file missing.
+1. **Why it does not work today.** The built page asks for its code at the root of the site (`/assets/...`). Under `/agentic-course-project/` that file is not there, and the screen stays dark. The builder tried it on 2026-12-14 with throwaway copies: with one setting in `vite.config.ts` that makes the addresses relative, `main` and 008d both play at 60 pictures a second, with no file missing.
 2. **What becomes public.** The built game is about 7 MB, with the model file in it. The repo is already public, so nothing new gets out. Anyone who has the link can play, and there is no password.
 3. **GitHub keeps the IP address of every visitor** for security reasons, as its own help page says. The game itself sends nothing anywhere. The best time stays in the player's browser.
 4. **The publishing file** uses only GitHub's own actions, each fixed to an exact version. It gets the rights to read the repo and to publish the page, and no others.
@@ -62,7 +62,7 @@ The builder cannot do these, and does not try to.
 8. **Limits.** GitHub asks to stay under about 100 GB of traffic a month. At 7 MB for each first visit that is more than 10,000 visits.
 
 ## Sources
-GitHub's own help pages, read on 2026-12-15: [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [unpublishing](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), [what is GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Vite's own page: [deploying a static site](https://vite.dev/guide/static-deploy.html).
+GitHub's own help pages, read on 2026-12-14: [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [unpublishing](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), [what is GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Vite's own page: [deploying a static site](https://vite.dev/guide/static-deploy.html).
 
 ## Out of scope
 - A new name for the browser tab, a start screen, or hiding the test keys and the frame rate.
