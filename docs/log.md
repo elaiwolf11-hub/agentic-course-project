@@ -1733,3 +1733,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Second try, on the trial branch:** a still flight pose made from the even resting pose: legs straight and together, toes back. The beam starts at the end of his toes, as wide as his two feet (0.28 m measured, beam 0.3 m), and its middle is the middle of his feet. Looked at from behind, from the side, at take-off, at the stop, and in the game.
 - **Not touched:** where the beam hits and how much it hurts. The trial changes the simulation only by counting jumps.
 - **Draft spec v6** has it in criterion 15 and readings 4 and 14. The user rules on the jump, the flip, the standing foot and the beam together.
+
+## Run 211: the jump, the flip and the beam are approved; the standing pose is open (2026-12-14)
+- **The user, after playing the trial (through the hub):** "Feet beam is almost complete would prefer if the hand I pointed to paralleled the other hand during the animation", "Flips and jump I like it", "I like the running animations and the jumps as well as the double jumps", "Something feels auraless in his standing pose".
+- **The arm:** in flight his arms came from the standing move, whose right arm stands further out. His right arm is now the mirror image of his left one, measured from the even resting pose. Both hands are 0.23 m from his middle.
+- **A fault of the trial page:** it showed the changed standing pose (left toes turned in) by default, also in the game link, without saying so there. So "auraless" may be about that pose and not about the one in the build. The hub got a link to compare the two.
+- **Not ruled yet:** the standing pose and the stickman's beam. The build goes on without changing either.
