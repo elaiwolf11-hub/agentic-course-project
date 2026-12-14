@@ -1,5 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
-Version 1 (2026-12-14): first version, a draft for the user's OK. Two lines marked **[open]** wait for the text of earlier scan notes.
+Version 2 (2026-12-14): the two open lines are filled in from an earlier code review (readings 3, 4, 6 and 12), and his legs now hold still in a jump. A draft for the user's OK.
 
 ## Why
 With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the **Stage**. With bones he breathes while he stands and moves his legs while he runs. The user also wants to swap his model later without redoing the moves: "put the models in the game in a way that is easily replaceable".
@@ -22,7 +22,7 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 2. With `?model=rodin`, running in any direction, his legs swing in turn, his arms swing against them, and he faces the way he runs.
 3. Starting and stopping show no jump: he passes smoothly between standing and running.
 4. Standing or running for a long time shows no jerk where the move starts over.
-5. His legs move faster at full speed than while he speeds up.
+5. His legs move faster at full speed than while he speeds up. In a jump they hold still, and they move again when he lands.
 6. He moves only where the game moves him: while he stands or runs, his body stays over the same spot as the stickman's would, and does not drift or jump back.
 7. His hands stay closed fists all the time.
 8. In every pose of criteria 1-5, the line surrounds him with no gap a player would notice at the normal camera distance, and the light and the ground shadow show the same pose as his body.
@@ -48,15 +48,20 @@ running"), never a band around the number.
 ## Readings (settled now, so the checks and the build agree)
 1. **There is no walk in this game.** One key press takes him to his full speed, 15.1 m/s, in a moment. The file's walk (089) fits about 1.6 m/s and its sprint (067) about 5.6 m/s. So he sprints, and the walk clip is not used.
 2. **His feet may slide a little.** To match 15.1 m/s exactly, the sprint would have to play 2.7 times as fast, about 10 steps a second. The limit of 2 times keeps the legs readable. Sliding feet at full speed are not a fail.
-3. **Running backwards or sideways:** right after a blow he faces the aim for a moment while he moves another way (007a). His legs then run forwards. That is not a fail in this part. **[open: scan notes R6 and R7, what the figure is told]**
-4. **In the air** (jump, fall, dash in the air) he keeps the standing pose. While the feet beam flies him he also keeps it, lying along the flight as today. Parts 5 and 7 add the real poses.
+3. **Running backwards or sideways:** right after a blow he faces the aim for a moment while he moves another way (007a). His legs then run forwards. That is not a fail in this part.
+4. **In the air** (jump, fall, dash in the air) his arms and legs hold the pose they had when he left the ground, and go on when he lands. He never runs in the air. While the feet beam flies him he holds the standing pose, lying along the flight as today. Parts 5 and 7 add the real poses. The stickman keeps swinging its legs in the air, as before.
 5. **The other moves still have no limbs of their own.** During a punch, a wave, a wind-up or a flinch he goes on standing or running. Pinned under the **Brute** he is squashed as in 008b. Parts 5-7 add them.
-6. **The game owns his position.** A move's own travel over the ground is taken out; its up-and-down bob stays. **[open: scan note 4, root motion]**
+6. **The game owns his position.** A move's own travel over the ground is taken out; its up-and-down bob stays. Without this he would move twice: once by the game and once by the move.
 7. **"The same skeleton"** means the same bone names and the same resting pose. This one has 59 bones with plain names (`Hips`, `LeftUpperArm`, `RightHand` and so on). The moves are kept in a file of their own, apart from the body, so a new body does not touch them. A model with another skeleton first needs its bones renamed or new moves; that is not part of this spec.
 8. **Four bones for each spot.** The game's 3D engine lets at most 4 bones pull on one spot of the body. The model file has up to 12, so the weakest are dropped and the rest are scaled to add up to the whole. This touches about 13% of the body, mostly by a small amount. The three-move test already shows him this way.
 9. **The model files change in this part.** The body is the one from 008b: the same 16,000 triangles, the same size and the same colours, now with bones. The rule of 008c that the file stays the same byte for byte ends here. The files are public, like the one before.
 10. **The fists, the jaw and the eyes** keep the pose the moves give them. Fingers and face get no moves of their own.
 11. **Another start of the random numbers is allowed,** as ruled for 008c: an **Enemy's** arms and legs may be at any point of their walking swing.
+12. **What the figure is told** (the builder's side; a player sees only reading 4):
+   - the figure is also told whether he stands on the ground;
+   - which move he plays is worked out inside the game's simulation, not in the page's start-up code, and a test plays a real fight to check it: five combo blows read right, left, right, left, right, the feet beam reads `superman` from its first step, and a pin reads `pinned`;
+   - a figure that forgets a move name does not compile.
+   - Left for the parts that need them: his up-and-down speed (the jump pose, part 7) and one shared clock for all moves with a length of their own (the punch, part 6).
 
 ## Out of scope
 - Flight, punch, wind-up, flinch, jump and pressed poses (parts 5-7).

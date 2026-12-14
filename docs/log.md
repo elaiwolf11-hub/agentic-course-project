@@ -1658,3 +1658,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** `docs/specs/008d-skeleton-idle-run.md` v1 (draft) and its `feature_list.json` entry. A three-move test comes before any build, and the user rules on it. The spec includes the user's wish for models that are easy to replace.
 - **Still open in the draft:** two lines wait for the text of earlier scan notes.
 - **Next:** a question page with the spec for the user's OK.
+- **Draft v2 (the same day):** the open lines are filled in. They came from a code review of 0522829 (2026-12-13), checked again on `main`:
+  - the move the game reports is still put together in `main.ts`, and no test drives it from a real fight. It goes into the simulation in this part, with such a test;
+  - the figure is not told whether he is on the ground, so he would run in the air. It is told in this part. One clock for all moves waits for the punch (part 6), and the up-and-down speed for the jump (part 7).
+- **The scan notes of 2026-12-11, where they stand:**
+  - browser checks that can pass falsely: still open. The scripts in `scripts/` still use fixed waits and a slow software browser. Proposed for the cleanup update, not started. The stickman that stayed after a failed load is gone since 008b;
+  - model files: partly handled (packed colours, 1 MB, a check for failed loads). Still open: a size limit and marking `*.glb` as binary. The command that packs a model comes into the repo in this part, because swapping a model needs it;
+  - the hips' own travel and one rule for bone names: both are in this spec (readings 6 and 7).
