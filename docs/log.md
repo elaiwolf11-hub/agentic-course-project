@@ -1719,3 +1719,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's ruling on when to fix it (through the hub):** "Now, in 008d".
 - **Tried on the trial branch:** the beam is drawn from the feet the player sees; its hits are not touched (no file of the simulation changed). First try rejected: at full width the beam hid most of him from the game's camera. Second try kept: it starts narrow at his feet and grows to its old width at its end. Looked at in the game from behind with both figures, and from the side on the test page.
 - **Draft spec v6 now has criterion 15 and reading 14.** The fix covers the stickman too, so criterion 12 names that one exception. The user rules on the jump and the beam together; nothing of either is in the 008d code yet.
+
+## Run 209: even legs, the other leg each jump, and a flip (2026-12-14)
+- **The user, after watching the first try of the jump (translated from Hebrew):** the left leg leans too far to the side and looks slightly broken in the jump; each jump should go from the other leg; the double jump should be a flip.
+- **The cause, measured:** in the standing move his left leg leans 19 degrees out and its toes point 52 degrees out (the right leg: 2 and 30). The model's own resting pose is even (7 and 6). The first air poses were built on the standing move and took the lean along.
+- **Second try, on the trial branch:** the legs of the air poses start from the resting pose; every pose also has a mirrored twin, so the knee changes with each jump; the double jump turns the drawn body once around its middle, rolled up. No credits, no new move from outside. Looked at from four sides, close up, and in the game, also with the feet beam started in the middle of a flip.
+- **For the user to choose:** the flip forward (the pick) or backward, and whether the standing pose gets its left toes turned in as well (52 to about 30 degrees; the ankle stays where it is).
+- **Draft spec v6:** criteria 16 and 17 and reading 15 are new. Still nothing of it in the 008d code.
