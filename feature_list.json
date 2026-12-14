@@ -282,5 +282,17 @@
       "Look at the Brute, the Ninja, a shuriken and the Stage, also at an Enemy that appears later: no line on them",
       "Open the game without the switch: nothing looks different"
     ]
+  },
+  {
+    "id": "008d-skeleton-idle-run",
+    "description": "With ?model=rodin, Spirit Warrior's model has bones: he breathes while standing and swings his legs while running, and his model file can be swapped.",
+    "spec": "docs/specs/008d-skeleton-idle-run.md",
+    "steps": [
+      "Open the game with ?model=rodin and stand still: he breathes, fists closed, feet in place",
+      "Run in each direction, then stop: legs and arms swing, with no jump between running and standing",
+      "Look at elbows, knees, shoulders and hips while he runs: the thin line stays closed and the light stays on him",
+      "Replace the model file with the second test body: it stands and runs, 1.8 m tall, feet on the ground",
+      "Open the game without the switch: nothing looks different"
+    ]
   }
 ]

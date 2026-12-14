@@ -1645,3 +1645,16 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Evidence:** `docs/evidence/008c-toon-outline-1.md` (the full round, FAIL on one line, later ruled on), `docs/evidence/008c-toon-outline-3.md` (PASS) and `docs/evidence/008c-builder-before-after.jpg` (008b left, 008c right, the same moment in the game).
 - **The user played it next to 008b:** "Looks good".
 - **Next:** the user's OK to push and open the PR.
+
+## Run 201: 008c merged, draft spec 008d, the skeleton (2026-12-14)
+- **008c:** with the user's OK in the builder's chat, the branch was pushed and PR #18 opened. The user merged it (24a6b4f, a merge commit); `main` has the same files as 4677ca5.
+- **Goal:** a spec for part 4 of the model split: **Spirit Warrior** gets bones. Branch `feat/008d-skeleton` from `main`. Nothing is built yet.
+- **Looked at a copy of the rigged model the user had made** (read only, with three.js in node; the original is untouched):
+  - the body is the one already in the game: 16,000 triangles, the same size, and all 48,000 colour coordinates match, so the packed colours can be used again;
+  - 59 bones and 10 clips. Idle (093), walk (089), sprint (067), boxing (004) and high kick (084) all end where they start;
+  - 6,445 of 48,000 triangle corners have more than 4 bones. three.js keeps the strongest 4 and scales them up to a whole; 1,131 corners lose more than a tenth of their weight;
+  - the fingers stay closed in idle, walk, sprint, boxing and kick.
+- **What the numbers changed in the plan:** the part was called "idle and walk", but the game has no walk. **Spirit Warrior** runs at 15.1 m/s; the walk clip fits about 1.6 m/s and the sprint about 5.6 m/s. The draft uses the sprint. The user decides.
+- **Produced:** `docs/specs/008d-skeleton-idle-run.md` v1 (draft) and its `feature_list.json` entry. A three-move test comes before any build, and the user rules on it. The spec includes the user's wish for models that are easy to replace.
+- **Still open in the draft:** two lines wait for the text of earlier scan notes.
+- **Next:** a question page with the spec for the user's OK.
