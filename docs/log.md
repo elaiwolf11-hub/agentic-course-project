@@ -1699,6 +1699,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - the model is two files now: the body with 59 bones (1.3 MB, was 1.0) and the moves (0.13 MB). `scripts/pack-rigged-model.mjs` makes both from the rigged .fbx;
   - a second body of plain blocks on the same bones (`tests/fixtures/second-body.glb`) for criterion 9, and a README part about swapping the model.
 - **Decided alone:** the two clips do not travel over the ground, so nothing had to be taken out; the packer refuses a clip that does. While the feet beam flies him, his breathing stops too.
-- **The chin:** the body is packed with the proposed fix. The check for it fails on a body without the fix (the gap from chin to nose changes by 1.5 cm) and passes with it. If the user picks another fix, only the body file changes.
+- **The chin:** the body is packed with the proposed fix. The check for it fails on a body without the fix (the gap from chin to nose changes by 1.5 cm) and passes with it. If the user also wants a calmer head, the moves file changes too.
 - **Checked in the real game (headless, at 58-60 FPS, no errors):** standing, running four ways, a jump while running, the feet beam, the block body in his place, the stickman without the switch, and a body without bones ("The game didn't load").
 - **Not checked yet:** the code review, the tester's round, and the user's look at the chin.
+- **Self-check:** the first `init.ps1` run failed at `npm ci`, because a test server of the builder held a file in `node_modules`. After moving that server: install, 730/730 tests, build and smoke test all pass.
