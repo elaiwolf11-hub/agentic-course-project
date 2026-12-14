@@ -1630,3 +1630,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **F1 and I1, the Brute's limbs:** accepted, up to 0.1 mm, with the single picture points it changes. Hits, damage and shown positions stay equal. Written into spec 008c v6.
 - **Old check 005-D1:** the script is outdated. A throw that a box, wall or pillar stops or turns aside on the way may land short. Written into spec 005 v1.12. The tester corrects its script.
 - **No file under `src/` changed** since the full round on 8bbd21f, so the next step is a short re-check.
+
+## Run 199: 008c verify 2 (short re-check) is a FAIL on one line, and two more rulings (2026-12-14)
+- **Tester, on f48f255:** 005-D1 passes with the corrected script (23 throws, 7.79 to 7.81 m). New F2: in a fight with both **Enemies**, the **Ninja's** arms and legs stand up to 163 mm away from 008b for about 1 second of 10. 008b against itself does the same when its random numbers differ. Old check 005-G2 failed in 1 of 3 runs, because the recording stopped in the middle of a leap; a 008b run failed the same way.
+- **The builder's mistake:** the 0.1 mm limit in Run 198 came from runs that compared only the **Brute**. One of the builder's own runs had already shown larger swings with other random numbers, and the builder did not say so.
+- **F2, the user's ruling:** "allow it". The walking swing may be at any point; hits, damage and positions stay equal, and an **Enemy** gets no line and no new light. Spec 008c v7.
+- **005-G2, the user's ruling:** "Yes, fix the test". Spec 005 v1.13.
+- **For a later spec, the user's words:** "put the models in the game in a way that is easily replaceable". It goes into the spec of the next model part (skeleton, idle and walk). After the model parts and the cleanup update, the user plans a new **Spirit Warrior** model of about 20,000 triangles.
+- **No file under `src/` changed** since the full round on 8bbd21f. Next: a short re-check.
