@@ -1,6 +1,6 @@
 /**
  * Spec 008c: the drawn look, as one shared piece: soft light and a thin dark line. A character model turns it on for
- * itself by calling `wearCharacterLook`; nothing in the scene gets it by itself. It does not bend with bones yet (part 4).
+ * itself by calling `wearCharacterLook`; nothing in the scene gets it by itself. On a body with bones it bends with them (008d).
  */
 import * as THREE from "three";
 
@@ -23,15 +23,21 @@ export const CHARACTER_LOOK = {
 
 /**
  * Moves every point outwards on the screen by the line's thickness (the formula of three.js's OutlineEffect), then
- * a little deeper along the same line of sight.
+ * a little deeper along the same line of sight. The `skin` parts are three.js's own and do nothing without bones.
  */
 const LINE_VERTEX = `
 uniform float thickness;
 uniform float behind;
+#include <skinning_pars_vertex>
 void main() {
-  vec4 seen = modelViewMatrix * vec4(position, 1.0);
+  #include <skinbase_vertex>
+  #include <beginnormal_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 seen = modelViewMatrix * vec4(transformed, 1.0);
   vec4 onBody = projectionMatrix * seen;
-  vec4 inside = projectionMatrix * modelViewMatrix * vec4(position - normal, 1.0);
+  vec4 inside = projectionMatrix * modelViewMatrix * vec4(transformed - normalize(objectNormal), 1.0);
   gl_Position = onBody + normalize(onBody - inside) * thickness * onBody.w;
   vec4 deeper = projectionMatrix * (seen + vec4(normalize(seen.xyz) * behind, 0.0));
   gl_Position.z = deeper.z / deeper.w * gl_Position.w;
@@ -45,6 +51,22 @@ void main() {
 
 /** The line round one mesh: a slightly bigger dark copy of it, of which only the inside is drawn. */
 export class OutlineShell extends THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+
+/** The same line round a body with bones: it hangs on the body's own bones, so it bends with them. */
+export class BendingOutlineShell extends THREE.SkinnedMesh<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+
+export function isOutline(part: THREE.Object3D): boolean {
+  return part instanceof OutlineShell || part instanceof BendingOutlineShell;
+}
+
+function lineRound(body: THREE.Mesh, line: THREE.ShaderMaterial): OutlineShell | BendingOutlineShell {
+  const shell = closedShell(body.geometry);
+  if (!(body instanceof THREE.SkinnedMesh)) return new OutlineShell(shell, line);
+  for (const name of ["skinIndex", "skinWeight"]) shell.setAttribute(name, body.geometry.getAttribute(name));
+  const bending = new BendingOutlineShell(shell, line);
+  bending.bind(body.skeleton, body.bindMatrix);
+  return bending;
+}
 
 /** Turns the look on for one character model and returns that model. Its shape and colours stay as they are. */
 export function wearCharacterLook(model: THREE.Object3D): THREE.Object3D {
@@ -64,7 +86,7 @@ export function wearCharacterLook(model: THREE.Object3D): THREE.Object3D {
   for (const mesh of meshes) {
     const { color, map, side } = mesh.material;
     (mesh as THREE.Mesh).material = new THREE.MeshToonMaterial({ color, map, side, gradientMap: fade });
-    mesh.add(new OutlineShell(closedShell(mesh.geometry), line));
+    mesh.add(lineRound(mesh, line));
   }
   return model;
 }

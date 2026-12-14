@@ -11,7 +11,7 @@ import type { Vec3 } from "../sim/attacks";
 import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
-import { OutlineShell, wearCharacterLook } from "./characterLook";
+import { isOutline, wearCharacterLook } from "./characterLook";
 import type { CharacterFigure } from "./figure";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { squashPressed } from "./stickman";
@@ -48,7 +48,8 @@ export class ModelFigure implements CharacterFigure {
     this.root.add(fit);
     this.root.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it, as the stickman
     this.root.traverse((o) => {
-      o.castShadow = !(o instanceof OutlineShell); // spec 006a item 4: every figure casts a ground shadow (008c reading 8: its line does not)
+      if (o instanceof THREE.SkinnedMesh) o.frustumCulled = false; // three.js measures it in one pose and could hide it in another
+      o.castShadow = !isOutline(o); // spec 006a item 4: every figure casts a ground shadow (008c reading 8: its line does not)
     });
   }
 
