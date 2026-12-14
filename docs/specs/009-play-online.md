@@ -1,6 +1,7 @@
 # 009: The game has a public link
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
-Version 1 (2026-12-14): first version, a draft for the user's OK. Nothing is built. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
+Version 2 (2026-12-15): approved by the user, for building only. No behaviour, criterion or number changed. New: when it goes online, and how to start a failed run again (reading 6). The user approved the hub's short summary in chat: "Yes, after 008" and "את מה שקראתי אישרת" (what I read, I approved). At that moment the user had not read this file; the hub sent it to them afterwards.
+Version 1 (2026-12-14): first version, a draft for the user's OK. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
 
 ## Why
 Today the game runs only on the computer it was built on. With a public link, a playtester opens it in a desktop browser and plays, with nothing to install. This is also check 1 of the definition of done in [docs/framing.md](../framing.md).
@@ -37,13 +38,13 @@ running"), never a band around the number.
 | With `?model=rodin` | the model as a still figure that slides over the **Stage** | the same as the plain link |
 | What looks unfinished | no model on the plain link | his arms do not move in a punch, a wave, a wind-up or a flinch. They hit and hurt as always (parts 5 to 7) |
 
-**The builder's recommendation:** build this now, and put it online right after 008d is merged. Then the first thing playtesters see is the model. 008d also changes `vite.config.ts` and the README, so this branch takes the new `main` in before its pull request.
+**When (User, 2026-12-15):** it is built now, and goes online right after 008d is merged. Then the first thing playtesters see is the model. 008d also changes `vite.config.ts` and the README, so this branch takes the new `main` in before its pull request.
 
 In both cases they also see the text with the test keys ("Del erase Brute" and so on), the frame rate, and "Stage movement" as the name of the browser tab. They stay as they are (out of scope).
 
 ## The user's own steps
 The builder cannot do these, and does not try to.
-1. **OK this spec.**
+1. **OK this spec.** Done on 2026-12-15.
 2. **Give a push OK** when the tester has passed it. The builder then opens the pull request.
 3. **Switch Pages on, before the merge:** on GitHub open the repo, then **Settings**, then **Pages** in the side bar. Under "Build and deployment", at "Source", choose **GitHub Actions**. GitHub then offers templates; skip them, the repo brings its own file.
 4. **Merge** the pull request.
@@ -57,7 +58,7 @@ The builder cannot do these, and does not try to.
 3. **GitHub keeps the IP address of every visitor** for security reasons, as its own help page says. The game itself sends nothing anywhere. The best time stays in the player's browser.
 4. **The publishing file** uses only GitHub's own actions, each fixed to an exact version. It gets the rights to read the repo and to publish the page, and no others.
 5. **What can be checked before the merge:** criteria 1 to 7. The tests have never run on GitHub's computers, which use Linux. The builder found no file name that would break there, but the first real run is after the merge. If it fails, nothing goes online and the game on the user's computer is not touched.
-6. **If the user merges before step 3,** that run fails at the publishing step. The user switches Pages on and starts the run again in the tab **Actions**.
+6. **If the user merges before step 3,** that run fails at the publishing step. The user switches Pages on and starts the run again in the tab **Actions**, with "Re-run all jobs".
 7. **Browsers.** Chrome and Edge lock the keyboard in fullscreen, so Ctrl+W does not close the tab (007a-0). Firefox and Safari have no such lock. There Ctrl and W together, which the player presses when he runs and starts a Ctrl move, can close the tab. So the README names Chrome and Edge.
 8. **Limits.** GitHub asks to stay under about 100 GB of traffic a month. At 7 MB for each first visit that is more than 10,000 visits.
 
