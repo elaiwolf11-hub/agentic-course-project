@@ -1679,3 +1679,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked by the builder:** every button, and 216 pictures (3 moves, 3 distances, 4 sides, 6 moments). No errors. 693/693 tests. This is a trial, so the line was changed without a test of its own; the real build writes one first.
 - **Seen by the builder, for the user to judge:** in boxing the right fist touches the cheek or goes into it, and he looks down at the ground. No gap in the line was seen in the pictures looked at.
 - **Next:** the user watches it and rules: go on, fix the skeleton, or get a better model.
+
+## Run 204: the skeleton is good enough, the chin gets fixed (2026-12-14)
+- **The user's ruling on the three-move test (through the hub):** "Only issue I found was the chin flapping too much during the running animation but I don't see a problem with the skeleton". 008d goes on with this skeleton and model. Spec v4 records it, with criterion 13 and reading 13 for the chin.
+- **Cause, measured on the copy of the rigged model:** the jaw bone holds no part of the body and never moves. The chin's points are tied 33-55% to the head and the rest to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin moved 4-5 cm in the head's own frame on every step (standing: 0.1 cm).
+- **Two fixes compared** (how much the distance from chin to nose changes in the sprint; today 1.8 cm):
+  - a calmer head, half the turn: 0.9 cm. Only halves it, must be repeated for every move, and the head swings more in the world;
+  - the head alone carries the chin and jaw, fading out towards the throat: 0.1 cm, and it helps boxing and the kick too. Short edges under the chin stretch up to 2 times, where today the longest stretch is 1.6. **Picked as the proposal.**
+- **Produced on the trial branch (ead8abc, not for merging):** `--steady-chin` in the packer, a second test model, and a Before/After switch with a face camera on the test page. Without the option the packer writes the same test model as before, byte for byte.
+- **Checked by the builder:** pictures of both versions at the same 6 moments, in 3 moves from 2 sides; the four sheets looked at show a pulled, crooked mouth before and a steady face after.
+- **Next:** the user watches Before/After and rules. Meanwhile the tester writes checks for v4 and the build starts.
