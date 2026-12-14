@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
 import type { CharacterMoveName } from "../src/sim/characterMove";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
+import { MOVING_SPEED } from "../src/sim/config";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
 import { barWithBones } from "./bodyWithBones";
 
@@ -61,6 +62,14 @@ describe("spec 008d behaviour 1: he stands and he runs", () => {
     expect(f.turn()).toBeGreaterThan(0);
     f.show(1, 0);
     expect(f.turn()).toBeCloseTo(STAND_TURN, 5);
+  });
+
+  it("runs from the speed at which he turns the way he moves", () => {
+    const f = shown();
+    f.show(0.5, MOVING_SPEED * 0.9);
+    expect(f.turn()).toBeCloseTo(STAND_TURN, 5);
+    f.show(0.5, MOVING_SPEED * 1.1);
+    expect(f.turn()).toBeGreaterThan(STAND_TURN / 2);
   });
 
   it("passes smoothly between the two, both ways", () => {

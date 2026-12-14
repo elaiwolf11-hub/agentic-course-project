@@ -53,7 +53,7 @@ void main() {
 export class OutlineShell extends THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {}
 
 /** The same line round a body with bones: it hangs on the body's own bones, so it bends with them. */
-export class BendingOutlineShell extends THREE.SkinnedMesh<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+class BendingOutlineShell extends THREE.SkinnedMesh<THREE.BufferGeometry, THREE.ShaderMaterial> {}
 
 export function isOutline(part: THREE.Object3D): boolean {
   return part instanceof OutlineShell || part instanceof BendingOutlineShell;

@@ -25,7 +25,7 @@ import { stunDebugLines } from "./sim/stunReadout";
 import { kiDebugLines } from "./sim/spiritKi";
 import { Combat, type Aim } from "./sim/combat";
 import { combatDebugLines, ninjaDebugLines } from "./sim/combatReadout";
-import { FIXED_DT } from "./sim/config";
+import { FIXED_DT, MOVING_SPEED } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
 import { createDebugHooks, debugHookLines, debugHooksEnabled, loadingDebugHooks, type DebugHooks } from "./sim/debugHooks";
@@ -41,7 +41,6 @@ declare global {
 
 const MAX_FRAME_SECONDS = 0.1; // avoids a long catch-up after the tab was in the background
 const FIELD_OF_VIEW = 70;
-const MIN_TURN_SPEED = 0.5; // below this speed the Character keeps its last facing
 
 /** The camera's line of sight through the crosshair (the centre of the screen). */
 function readAim(camera: THREE.Camera): Aim {
@@ -210,7 +209,7 @@ async function main(): Promise<void> {
     const { x: vx, z: vz } = sim.state.velocity;
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
-    else if (speed > MIN_TURN_SPEED) heading = Math.atan2(-vx, -vz);
+    else if (speed > MOVING_SPEED) heading = Math.atan2(-vx, -vz); // slower, he keeps his last facing
     tilt = nextTilt(tilt, flightTarget, frameSeconds);
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 

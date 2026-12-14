@@ -3,21 +3,20 @@
  * another body with the same bones plays them too.
  */
 import * as THREE from "three";
+import { MOVING_SPEED } from "../sim/config";
 
 /** The names of the moves in the file. */
 const STAND = "stand";
 const RUN = "run";
 
 /** Change how the moves play here; nothing else repeats these numbers. */
-export const MODEL_MOVES = {
+const MODEL_MOVES = {
   /** The speed over the ground, in m/s, that fits the run's steps at its own pace. */
   runStepSpeed: 5.6,
   /** The run plays at most this many times its own pace (the user, 2026-12-14). */
   fastestRun: 2,
   /** Seconds to pass between standing and running. */
   passSeconds: 0.15,
-  /** From this speed over the ground, in m/s, he runs; it is also where he starts to turn the way he moves. */
-  runsFrom: 0.5,
 } as const;
 
 /** Turns a file that cannot play the moves into a failed load (criterion 10): a move or a bone is missing. */
@@ -52,7 +51,7 @@ export class ModelMoves {
   onGround(speed: number, dt: number): void {
     this.stand.timeScale = 1;
     this.run.timeScale = Math.min(MODEL_MOVES.fastestRun, speed / MODEL_MOVES.runStepSpeed);
-    this.advance(speed > MODEL_MOVES.runsFrom ? 1 : 0, dt);
+    this.advance(speed > MOVING_SPEED ? 1 : 0, dt);
   }
 
   /** He goes to the standing pose and holds it still. */
