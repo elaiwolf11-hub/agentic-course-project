@@ -1,4 +1,5 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
+Version 3 (2026-12-14): approved by the user, through the hub, with no change of behaviour. "RUN. A: use the sprint, up to 2 times its own speed." "AIR. A: his legs hold still mid-step and go on when he lands." "SWAP. A: a new model comes with the same skeleton and bone names." "SPEC. A: spec 008d v2 OK. Start with the three-move test."
 Version 2 (2026-12-14): the two open lines are filled in from an earlier code review (readings 3, 4, 6 and 12), and his legs now hold still in a jump. A draft for the user's OK.
 
 ## Why
@@ -37,8 +38,8 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 | Height | 1.8 m, as in 008b | User |
 | Hands | closed fists | User (2026-12-13) |
 | Standing move | clip 093, 8.3 s long, at its own speed | Tuning |
-| Running move | clip 067 (sprint) | Tuning |
-| How fast the legs go | follows his speed, up to 2 times the clip's own speed | Tuning |
+| Running move | clip 067 (sprint) | User (2026-12-14); its look is checked, not a number |
+| How fast the legs go | follows his speed, up to 2 times the clip's own speed | User (2026-12-14) |
 | Time to pass between standing and running | 0.15 s | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting

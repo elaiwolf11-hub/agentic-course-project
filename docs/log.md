@@ -1665,3 +1665,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - browser checks that can pass falsely: still open. The scripts in `scripts/` still use fixed waits and a slow software browser. Proposed for the cleanup update, not started. The stickman that stayed after a failed load is gone since 008b;
   - model files: partly handled (packed colours, 1 MB, a check for failed loads). Still open: a size limit and marking `*.glb` as binary. The command that packs a model comes into the repo in this part, because swapping a model needs it;
   - the hips' own travel and one rule for bone names: both are in this spec (readings 6 and 7).
+
+## Run 202: spec 008d approved, the three-move test starts (2026-12-14)
+- **The user's answers (through the hub), all four A:** the sprint, up to 2 times its own speed (RUN); his legs hold still mid-step in the air (AIR); a new model comes with the same skeleton and bone names (SWAP); "spec 008d v2 OK. Start with the three-move test." (SPEC). Spec v3 records them.
+- **Goal now:** only the three-move test, on the local branch `trial/008d-three-moves`. It is not merged. Checks by the tester, the code review and the build start only after the user says to go on.
