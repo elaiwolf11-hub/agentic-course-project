@@ -1794,6 +1794,23 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Also ruled, for part 6:** "for the melee animations I want us to plan before we add". So the melee animations start with a talk with the user, not with a trial.
 - **Next:** the blind tester writes its checks for version 7.
 
+## Run 218: a draft spec for a public link (2026-12-14)
+- **Goal:** other people can playtest. The user chose the method, through the hub: "GitHub Pages". This branch starts from `main`; runs 201 to 217 are on the 008d branch.
+- **Read:** GitHub's own help pages and Vite's page about publishing. They are linked in the spec.
+- **Tried, with throwaway copies outside the repo:** the game of today, served from a folder the way GitHub does it, stays dark, because it looks for its code in the wrong place. With one setting changed, both `main` and 008d play at 60 pictures a second and no file is missing.
+- **Made:** spec 009, version 1, with the steps only the user can do. Nothing is built or published.
+- **Next:** the user's OK on the spec.
+
+## Run 219: 009 built, nothing published (2026-12-15)
+- **The user's OK, for building only:** "Yes, after 008", through the hub. The game goes online right after 008d is merged. Spec 009 v2.
+- **Built, test-first:** one setting in `vite.config.ts` makes the addresses in the build relative. `.github/workflows/publish.yml` runs the tests and the build on every push to `main` and then publishes `dist`. The README names the link. 8 new tests; all 8 failed before the build, the first two because the page and its code asked for files at the root of the site.
+- **Do the tests of the publishing file really fail?** The builder broke the file in eight ways (every branch, a manual start, no tests, ignored tests, publishing alone, the whole repo, a loose version, more rights). Each one was caught.
+- **Played, in a browser without a window, from a folder `/agentic-course-project/`:** the plain link, `?model=rodin`, `?character=test` and `?debug=1` load, walk and run at 60 pictures a second. No file is missing.
+- **Left out on purpose:** GitHub's step `configure-pages`, which Vite's example has. The game does not need to know its address, so publishing needs one part less.
+- **GitHub's computers are slower:** all tests also pass on 4 and on 2 processor threads, far under the time limit. The list of packages has what Linux needs. Not checked: the tests on Linux itself, and the publishing.
+- **Checks:** 701/701 tests, type check, build, `init.ps1` and `init.sh` pass.
+- **Next:** the code review. After 008d is merged: take the new `main` in, then the full verify round.
+
 ## Run 220: write-checks for version 7, and the user's OK on the tester's wording items (2026-12-15)
 - **Tester, write-checks on 66690d8:** 225 checks, status PENDING. A wording file with 11 items, V7-1 to V7-11. Runs 218 and 219 are on the 009 branch.
 - **The builder's readings, with the user's OK through the hub:** "READ11. A: OK all 11 readings, as the game does today." Checked before asking: the hips in the stance go up to 24 cm from his spot (38 cm from side to side), no move turns the jaw, and in the built game he goes into his fighting stance while he charges ki and while he presses against a wall.
@@ -1826,11 +1843,32 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Evidence:** the full round 2 report and the re-check 3 report are copied into `docs/evidence/`, with round 2's five gap pictures.
 - **Next:** the user plays 008d; a push and a pull request only with the user's OK.
 
+## Run 225: 008d taken into 009, spec 009 version 3 (2026-12-15)
+- **008d merged:** the user merged PR #19 (84e8626, a merge commit). `main` was merged into this branch. Two conflicts: `vite.config.ts` keeps both settings (009's `base: "./"` and 008d's `.glb` files for the tests), and in this log runs 218 and 219 now stand between 217 and 220.
+- **Spec 009 version 3, wording only:** the user's OK on the tester's items W1 to W13, through the hub: "כן, לאשר את כולן" (yes, OK all of them). They are written into reading 9 as the builder listed them for that OK.
+- **Checks:** 826/826 tests (008d's 818 and 009's 8), type check, build and `init.ps1` pass. Played headless from the folder `/agentic-course-project/`: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all run at 60 FPS, he moves, and no file is missing; both model files load from the folder.
+- **Next:** the short code review of the merge, then the full verify round of 009.
+
+## Run 226: spec 009 version 4, the Stickman's address (2026-12-15)
+- **Code review round 2** of the merge and version 3 (c50bba6): clean, nothing to fix, nothing new for later.
+- **The user's answer**, through the hub, on adding `?model=stickman` to criterion 2: "Yes, add it". Spec version 4: criterion 2 names it, and the table of what playtesters see has a line for it. It was already played from the folder in Run 225 (60 FPS, no file missing).
+- **Next:** the full verify round on version 4.
+
+## Run 227: 009 verify 1, and the user's ruling on the local jump (2026-12-15)
+- **Verify 1** (a fresh tester, Opus, effort low, on 6e0991a, spec v4): no FAIL, old checks 114/114, six lines of criterion 3 open, criterion 8 owed after the merge. The report is copied into `docs/evidence/`.
+- **The six lines:** the tester's local visits read the jump while a **Brute** was hitting him (0.01 to 0.02 body lengths), and the starting commit read the same. The builder played the same visits headless: the jump left the ground in all 16, up to 2.17 body lengths with the **Enemies** erased.
+- **Ruling:** the user played this commit on the developer's computer instead of a re-check: "it worked". The six lines pass. Spec version 5, reading 10.
+
 ## Run 228: a draft spec for installing the game (2026-12-15)
 - **Goal:** the user asked, through the hub: "can we make it a one click install for the game? like you double press the game icon and it opens a script that installs it?" Of three ways (an installable web app, a program file, an install script) the user chose the first: "1".
 - **Research:** a subagent (Sonnet) read the browsers' own pages on what a site needs to be installable, which browsers install, how an installed app updates, and a site in a folder. Gemini was not reachable. The sources are linked in the spec.
 - **Produced:** spec 010 version 1, a draft with three lines open for the user: the name, online only or also offline, and the icon. An entry in `feature_list.json`. This branch starts from `main`; runs 218, 219, 225 and 226 are on the 009 branch.
 - **Next:** the user's OK on the spec. Building starts only after that OK and after 009 is merged.
+
+## Run 229: 009 short re-check 2 passes (2026-12-15)
+- **Short re-check 2** (a fresh tester, Opus, effort low, on c9d4855, spec v5): PASS. The six ruled lines of reading 10 pass, with the Enemies erased by the game's own keys at this commit and at 84e8626 alike; 826/826 tests, build and `init.ps1` pass; `src/` unchanged since verify 1. Criterion 8, the live link, is checked after the merge.
+- **Evidence:** the report is copied into `docs/evidence/`.
+- **Next:** a push and a pull request only with the user's OK. Before the merge, the user switches Pages on (Settings, Pages, Source: GitHub Actions).
 
 ## Run 230: 009 is online (2026-12-16)
 - **Merged:** the user merged PR #20 (e31926a, a merge commit). The publishing run on `main` passed: `npm ci`, `npm test` and `npm run build`, then the upload and the deploy. Pages publishes from GitHub Actions.
