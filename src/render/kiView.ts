@@ -20,6 +20,8 @@ import {
 } from "../sim/spiritConfig";
 import type { Vec3 } from "../sim/attacks";
 
+/** Spec 008d: how wide the feet beam starts at the feet of a figure that tells where they are, about as wide as both. */
+const FEET_BEAM_START_RADIUS = 0.15;
 const KI_COLOR = 0x7fd8ff;
 const CLASH_COLOR = 0xffffff;
 const BALL_SEGMENTS = 12;
@@ -97,9 +99,13 @@ export class KiView {
   private readonly ballMaterial = new THREE.MeshBasicMaterial({ color: KI_COLOR });
   private readonly fading: Fading[] = [];
   private lastKiText = "";
-  /** Spec 007c v3 reading 8: one rod, one unit long, stretched along the feet beam while it fires. */
-  private readonly feetBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_RADIUS, 1, BEAM_SEGMENTS, 1, false),
+  /** Two rods, one unit long: as wide at both ends, and narrow at the feet, where a wide one would hide him from behind. */
+  private readonly evenRod = new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_RADIUS, 1, BEAM_SEGMENTS, 1, false);
+  private readonly widerRod = new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_START_RADIUS, 1, BEAM_SEGMENTS, 1, false);
+  private feetBeamNow: FeetBeamEvent | null = null;
+  /** Spec 007c v3 reading 8: one rod, stretched along the feet beam while it fires. */
+  private readonly feetBeam = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(
+    this.evenRod,
     new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY }),
   );
 
@@ -127,13 +133,21 @@ export class KiView {
     this.addFading(mesh, WAVE_SHOW_TIME, WAVE_OPACITY);
   }
 
-  /** Spec 007c v3 reading 8: the feet beam's rod this step, or hidden (null) when it does not fire. */
+  /** Spec 007c v3 reading 8: the feet beam of this step, or null when it does not fire. `drawFeetBeam` draws it. */
   showFeetBeam(beam: FeetBeamEvent | null): void {
-    const from = beam ? new THREE.Vector3(beam.from.x, beam.from.y, beam.from.z) : null;
+    this.feetBeamNow = beam;
+  }
+
+  /** Spec 008d reading 14: from the feet the player sees, or (null) from where it hits. It ends where it hits either way. */
+  drawFeetBeam(feet: Vec3 | null): void {
+    const beam = this.feetBeamNow;
+    const start = feet ?? beam?.from;
+    const from = start ? new THREE.Vector3(start.x, start.y, start.z) : null;
     const to = beam ? new THREE.Vector3(beam.to.x, beam.to.y, beam.to.z) : null;
     const length = from && to ? from.distanceTo(to) : 0;
     this.feetBeam.visible = length > 0;
     if (!from || !to || length <= 0) return;
+    this.feetBeam.geometry = feet ? this.widerRod : this.evenRod;
     this.feetBeam.scale.set(1, length, 1);
     this.feetBeam.position.copy(from).add(to).multiplyScalar(0.5);
     this.feetBeam.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());

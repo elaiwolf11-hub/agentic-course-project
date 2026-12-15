@@ -1,6 +1,7 @@
 /**
- * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, shown only with `?model=rodin`. It has no
- * bones yet, so it holds one still pose; turning, the flight's lean and the pinned squash move the whole body.
+ * Spec 008b: Spirit Warrior's Rodin model behind the 008a figure interface, unless `?model=stickman` asks for the
+ * Stickman. Its bones stand, run, jump and fly (008d); turning, the flight's lean, the flip and the pinned squash move
+ * the whole body.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -11,31 +12,49 @@ import type { Vec3 } from "../sim/attacks";
 import type { CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
-import { OutlineShell, wearCharacterLook } from "./characterLook";
-import type { CharacterFigure } from "./figure";
+import { isOutline, wearCharacterLook } from "./characterLook";
+import { ON_GROUND, type CharacterFigure, type BodyState } from "./figure";
+import { Flip } from "./flip";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
+import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
 
 const OPTION = "model";
-const RODIN_VALUE = "rodin";
+const STICKMAN_VALUE = "stickman";
 /** Relative to the page, so the game works under any address. */
 const MODEL_URL = "models/spirit-warrior.glb";
+/** The moves, apart from the body, so a new body does not touch them (spec 008d reading 7). */
+const MOVES_URL = "models/spirit-warrior-moves.glb";
 /** Rodin's front is +z; a figure faces -z. */
 const MODEL_TURN = Math.PI;
+/** The bones at the tips of his feet. */
+const TOE_TIPS = ["LeftToesEnd", "RightToesEnd"];
 
-/** Reading 4: read once at load; the Test Character always stays the stickman. */
+/** Spec 008d criterion 20: read once at load; the Test Character always stays the stickman. */
 export function showsRodinModel(search: string, character: CharacterChoice): boolean {
-  return character.id === "spirit-warrior" && new URLSearchParams(search).get(OPTION) === RODIN_VALUE;
+  return character.id === "spirit-warrior" && new URLSearchParams(search).get(OPTION) !== STICKMAN_VALUE;
 }
 
 export class ModelFigure implements CharacterFigure {
   /** Its origin is the body's centre; the model hangs inside it, scaled, turned and moved to fit (readings 1, 2 and 5). */
   readonly root = new THREE.Group();
+  /** Null for a model without moves: it keeps the pose of its file. */
+  private readonly moves: ModelMoves | null;
+  /** Holds the model and turns it about the body's middle in a flip, so the root stays with the game's body. */
+  private readonly flipping = new THREE.Group();
+  private readonly flip = new Flip();
+  /** Empty when the model lacks one of them. */
+  private readonly toeTips: readonly THREE.Object3D[];
+  /** What the game said for the picture before. */
+  private last = ON_GROUND;
+  /** He jumped in the air during a blow: the flip starts once the blow is over (reading 15). */
+  private flipWaits = false;
 
   constructor(
     model: THREE.Object3D,
     readonly spec: FigureSpec,
   ) {
+    model.updateMatrixWorld(true); // his bones must stand in place before he is measured
     const box = new THREE.Box3().setFromObject(model, true);
     const size = box.getSize(new THREE.Vector3());
     if (!(size.y > 0)) throw new Error("the model has no body to draw");
@@ -45,10 +64,15 @@ export class ModelFigure implements CharacterFigure {
     model.position.sub(centre);
     fit.scale.setScalar(spec.height / size.y);
     fit.rotation.y = MODEL_TURN;
-    this.root.add(fit);
+    this.flipping.add(fit);
+    this.root.add(this.flipping);
+    const tips = TOE_TIPS.map((name) => model.getObjectByName(name));
+    this.toeTips = tips.every((tip) => tip !== undefined) ? tips : [];
+    this.moves = model.animations.length > 0 ? new ModelMoves(model, model.animations) : null;
     this.root.rotation.order = "YXZ"; // turn to the heading first, then lean forward along it, as the stickman
     this.root.traverse((o) => {
-      o.castShadow = !(o instanceof OutlineShell); // spec 006a item 4: every figure casts a ground shadow (008c reading 8: its line does not)
+      if (o instanceof THREE.SkinnedMesh) o.frustumCulled = false; // three.js measures it in one pose and could hide it in another
+      o.castShadow = !isOutline(o); // spec 006a item 4: every figure casts a ground shadow (008c reading 8: its line does not)
     });
   }
 
@@ -58,9 +82,49 @@ export class ModelFigure implements CharacterFigure {
     this.root.rotation.x = -lean;
   }
 
-  show(move: CharacterMove): void {
+  show(move: CharacterMove, groundSpeed = 0, dt = 0, body = ON_GROUND): void {
     this.root.scale.set(1, 1, 1);
-    if (move.name === "pinned") squashPressed(this.root, this.spec.height);
+    const busy = move.name !== "none" || body.hits > this.last.hits;
+    this.followJumps(body, move, dt);
+    switch (move.name) {
+      case "pinned":
+        squashPressed(this.root, this.spec.height);
+        this.moves?.holdStanding(dt);
+        break;
+      case "superman":
+        this.moves?.inFlight(dt);
+        break;
+      case "none":
+      case "push":
+      case "punch-left":
+      case "punch-right":
+        if (body.grounded) this.moves?.onGround(groundSpeed, busy, dt);
+        else this.moves?.inAir(body.climb, this.flip.tuck, dt);
+        break;
+      default:
+        move.name satisfies never;
+    }
+  }
+
+  /** Between the tips of his feet, wherever his pose puts them. */
+  feetBeamStart(): Vec3 | null {
+    if (this.toeTips.length === 0) return null;
+    this.root.updateWorldMatrix(true, true);
+    const middle = new THREE.Vector3();
+    for (const tip of this.toeTips) middle.add(tip.getWorldPosition(new THREE.Vector3()));
+    return middle.divideScalar(this.toeTips.length);
+  }
+
+  /** Every jump raises the other knee, and a jump in the air is a flip (criteria 16 and 17). */
+  private followJumps(body: BodyState, move: CharacterMove, dt: number): void {
+    const mayFlip = !body.grounded && move.name === "none";
+    if (body.jumps > this.last.jumps) this.moves?.jump();
+    if (body.airJumps > this.last.airJumps) this.flipWaits = true;
+    this.last = body;
+    if (this.flipWaits && mayFlip) this.flip.start();
+    if (mayFlip || body.grounded || move.name === "superman" || move.name === "pinned") this.flipWaits = false;
+    this.flip.advance(dt, !mayFlip);
+    this.flipping.rotation.x = -this.flip.angle;
   }
 }
 
@@ -77,13 +141,21 @@ export function readySpiritWarrior(model: THREE.Object3D): THREE.Object3D {
   return wearCharacterLook(withColours(model));
 }
 
+/** Gives a loaded body the moves of the moves file. Throws, as a failed load, when the body lacks a bone they need. */
+export function withMoves(model: THREE.Object3D, moves: THREE.AnimationClip[]): THREE.Object3D {
+  requireMoves(model, moves);
+  model.animations = moves;
+  return model;
+}
+
 /**
- * Loads the packed model. Its colours are a KTX2 texture, whose decoder ships in the game's own build. All three files
+ * Loads the packed model and its moves. Its colours are a KTX2 texture, whose decoder ships in the game's own build. All the files
  * are downloaded here, not by three.js, so every arriving part counts as progress and a stuck download can be cancelled.
  */
 export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: () => void, cancelled: AbortSignal): Promise<THREE.Object3D> {
-  const [model, script, binary] = await Promise.all([
+  const [model, moves, script, binary] = await Promise.all([
     download(MODEL_URL, progress, cancelled),
+    download(MOVES_URL, progress, cancelled),
     download(decoderScriptUrl, progress, cancelled),
     download(decoderBinaryUrl, progress, cancelled),
   ]);
@@ -99,7 +171,8 @@ export async function loadRodinModel(renderer: THREE.WebGLRenderer, progress: ()
     URL.revokeObjectURL(binaryUrl);
   });
   const { scene } = await new GLTFLoader().setKTX2Loader(textures).parseAsync(await model.arrayBuffer(), "");
-  return readySpiritWarrior(scene);
+  const { animations } = await new GLTFLoader().parseAsync(await moves.arrayBuffer(), "");
+  return withMoves(readySpiritWarrior(scene), animations);
 }
 
 /** Puts the model in the stickman's place in the scene. Rejects when every try failed: there is no stickman instead. */

@@ -1646,6 +1646,154 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user played it next to 008b:** "Looks good".
 - **Next:** the user's OK to push and open the PR.
 
+## Run 201: 008c merged, draft spec 008d, the skeleton (2026-12-14)
+- **008c:** with the user's OK in the builder's chat, the branch was pushed and PR #18 opened. The user merged it (24a6b4f, a merge commit); `main` has the same files as 4677ca5.
+- **Goal:** a spec for part 4 of the model split: **Spirit Warrior** gets bones. Branch `feat/008d-skeleton` from `main`. Nothing is built yet.
+- **Looked at a copy of the rigged model the user had made** (read only, with three.js in node; the original is untouched):
+  - the body is the one already in the game: 16,000 triangles, the same size, and all 48,000 colour coordinates match, so the packed colours can be used again;
+  - 59 bones and 10 clips. Idle (093), walk (089), sprint (067), boxing (004) and high kick (084) all end where they start;
+  - 6,445 of 48,000 triangle corners have more than 4 bones. three.js keeps the strongest 4 and scales them up to a whole; 1,131 corners lose more than a tenth of their weight;
+  - the fingers stay closed in idle, walk, sprint, boxing and kick.
+- **What the numbers changed in the plan:** the part was called "idle and walk", but the game has no walk. **Spirit Warrior** runs at 15.1 m/s; the walk clip fits about 1.6 m/s and the sprint about 5.6 m/s. The draft uses the sprint. The user decides.
+- **Produced:** `docs/specs/008d-skeleton-idle-run.md` v1 (draft) and its `feature_list.json` entry. A three-move test comes before any build, and the user rules on it. The spec includes the user's wish for models that are easy to replace.
+- **Still open in the draft:** two lines wait for the text of earlier scan notes.
+- **Next:** a question page with the spec for the user's OK.
+- **Draft v2 (the same day):** the open lines are filled in. They came from a code review of 0522829 (2026-12-13), checked again on `main`:
+  - the move the game reports is still put together in `main.ts`, and no test drives it from a real fight. It goes into the simulation in this part, with such a test;
+  - the figure is not told whether he is on the ground, so he would run in the air. It is told in this part. One clock for all moves waits for the punch (part 6), and the up-and-down speed for the jump (part 7).
+- **The scan notes of 2026-12-11, where they stand:**
+  - browser checks that can pass falsely: still open. The scripts in `scripts/` still use fixed waits and a slow software browser. Proposed for the cleanup update, not started. The stickman that stayed after a failed load is gone since 008b;
+  - model files: partly handled (packed colours, 1 MB, a check for failed loads). Still open: a size limit and marking `*.glb` as binary. The command that packs a model comes into the repo in this part, because swapping a model needs it;
+  - the hips' own travel and one rule for bone names: both are in this spec (readings 6 and 7).
+
+## Run 202: spec 008d approved, the three-move test starts (2026-12-14)
+- **The user's answers (through the hub), all four A:** the sprint, up to 2 times its own speed (RUN); his legs hold still mid-step in the air (AIR); a new model comes with the same skeleton and bone names (SWAP); "spec 008d v2 OK. Start with the three-move test." (SPEC). Spec v3 records them.
+- **Goal now:** only the three-move test, on the local branch `trial/008d-three-moves`. It is not merged. Checks by the tester, the code review and the build start only after the user says to go on.
+
+## Run 203: the three-move test is ready to watch (2026-12-14)
+- **Goal:** step 1 of spec 008d: the user watches sprint, boxing and high kick on the model with bones and rules on the skeleton.
+- **Produced, on the local branch `trial/008d-three-moves` (890f70b, not for merging):**
+  - `scripts/pack-rigged-model.mjs` adds the bones, the weights and three moves to the body the game already has. The body's points and packed colours stay as they were. The test model is 1.4 MB; the game's own model file is unchanged;
+  - the line now bends with the bones (`characterLook.ts`); the soft light and the ground shadow bend by themselves;
+  - a page of its own, `three-move-test.html`, on the game's **Stage** with its sun and camera distance. Buttons: move, distance, side and speed. Close up, the camera goes along with him.
+- **Checked by the builder:** every button, and 216 pictures (3 moves, 3 distances, 4 sides, 6 moments). No errors. 693/693 tests. This is a trial, so the line was changed without a test of its own; the real build writes one first.
+- **Seen by the builder, for the user to judge:** in boxing the right fist touches the cheek or goes into it, and he looks down at the ground. No gap in the line was seen in the pictures looked at.
+- **Next:** the user watches it and rules: go on, fix the skeleton, or get a better model.
+
+## Run 204: the skeleton is good enough, the chin gets fixed (2026-12-14)
+- **The user's ruling on the three-move test (through the hub):** "Only issue I found was the chin flapping too much during the running animation but I don't see a problem with the skeleton". 008d goes on with this skeleton and model. Spec v4 records it, with criterion 13 and reading 13 for the chin.
+- **Cause, measured on the copy of the rigged model:** the jaw bone holds no part of the body and never moves. The chin's points are tied 33-55% to the head and the rest to the neck. In the sprint the head turns up to 42 degrees against the neck, so the chin moved 4-5 cm in the head's own frame on every step (standing: 0.1 cm).
+- **Two fixes compared** (how much the distance from chin to nose changes in the sprint; today 1.8 cm):
+  - a calmer head, half the turn: 0.9 cm. Only halves it, must be repeated for every move, and the head swings more in the world;
+  - the head alone carries the chin and jaw, fading out towards the throat: 0.1 cm, and it helps boxing and the kick too. Short edges under the chin stretch up to 2 times, where today the longest stretch is 1.6. **Picked as the proposal.**
+- **Produced on the trial branch (ead8abc, not for merging):** `--steady-chin` in the packer, a second test model, and a Before/After switch with a face camera on the test page. Without the option the packer writes the same test model as before, byte for byte.
+- **Checked by the builder:** pictures of both versions at the same 6 moments, in 3 moves from 2 sides; the four sheets looked at show a pulled, crooked mouth before and a steady face after.
+- **Next:** the user watches Before/After and rules. Meanwhile the tester writes checks for v4 and the build starts.
+
+## Run 205: 008d built, ready for the code review (2026-12-14)
+- **Goal:** spec 008d v4 on `feat/008d-skeleton`, test first. The tester writes checks at the same time.
+- **Produced:**
+  - the fight itself reports the move (`Combat.move`); `main.ts` no longer puts it together. `tests/move-report.test.ts` plays real fights: five blows read right, left, right, left, right; the feet beam reads `superman` from its first step; a pin reads `pinned`;
+  - every figure is told whether he is on the ground. A figure that forgets a move name does not compile (tried with an extra name: both figures failed to compile);
+  - the line bends with the bones (`characterLook.ts`), and `modelMoves.ts` stands, runs, passes between them in 0.15 s and holds still in the air;
+  - the model is two files now: the body with 59 bones (1.3 MB, was 1.0) and the moves (0.13 MB). `scripts/pack-rigged-model.mjs` makes both from the rigged .fbx;
+  - a second body of plain blocks on the same bones (`tests/fixtures/second-body.glb`) for criterion 9, and a README part about swapping the model.
+- **Decided alone:** the two clips do not travel over the ground, so nothing had to be taken out; the packer refuses a clip that does. While the feet beam flies him, his breathing stops too.
+- **The chin:** the body is packed with the proposed fix. The check for it fails on a body without the fix (the gap from chin to nose changes by 1.5 cm) and passes with it. If the user also wants a calmer head, the moves file changes too.
+- **Checked in the real game (headless, at 58-60 FPS, no errors):** standing, running four ways, a jump while running, the feet beam, the block body in his place, the stickman without the switch, and a body without bones ("The game didn't load").
+- **Not checked yet:** the code review, the tester's round, and the user's look at the chin.
+- **Self-check:** the first `init.ps1` run failed at `npm ci`, because a test server of the builder held a file in `node_modules`. After moving that server: install, 730/730 tests, build and smoke test all pass.
+
+## Run 206: the chin fix is approved (2026-12-14)
+- **The user's ruling, after watching Before/After (through the hub):** "Yes, use it". The head alone carries the chin and jaw. The body file already has this fix, so no code and no model file changes. Spec v5 records it.
+- **Waits on:** the code review, and the user's answers on the 20 lines of the spec that the tester found can be read two ways.
+
+## Run 207: code review round 1, and the user's finding in the air (2026-12-14)
+- **Code review of abbd2b9:** FIX, two small items, both accepted and fixed in 8f3126f. One number (`MOVING_SPEED`) now decides from which speed he turns and from which he runs, with a test that failed first; two exports that nothing used are gone. 731/731 tests pass. The four LATER items stay for later.
+- **The user played the build (through the hub):** "The freezing mid jump doesn't look good we need an inbetween animation". His ten moves hold no jump, and a new one from the model service costs credits. So the proposal is free: two poses, rising and falling, made from his standing move by turning single bones.
+- **A trial, not merged (`trial/008d-air`):** a test page with today's freeze, the two poses, and one single pose, in four kinds of jump; the game plays it too. Looked at as film strips and in the game (60 FPS, no errors). With one pose he still looks frozen for most of the jump, so two poses are the pick.
+- **Spec v6 is a draft.** Nothing of it is in the game code before the user's OK. The checks written for v4 are out of date for the air.
+- **The user also found a gap between his feet and the feet beam in flight.** Confirmed: the beam starts 0.9 m straight below his middle, but in flight he lies along his way, so in level flight his feet are 0.9 m behind his middle and the beam starts about 1.3 m from them. The stickman shows it too, and 008d did not touch that code, so it is older. Whether it is fixed here or in part 5 is the user's choice.
+
+## Run 208: the feet beam's gap joins 008d (2026-12-14)
+- **The user's ruling on when to fix it (through the hub):** "Now, in 008d".
+- **Tried on the trial branch:** the beam is drawn from the feet the player sees; its hits are not touched (no file of the simulation changed). First try rejected: at full width the beam hid most of him from the game's camera. Second try kept: it starts narrow at his feet and grows to its old width at its end. Looked at in the game from behind with both figures, and from the side on the test page.
+- **Draft spec v6 now has criterion 15 and reading 14.** The fix covers the stickman too, so criterion 12 names that one exception. The user rules on the jump and the beam together; nothing of either is in the 008d code yet.
+
+## Run 209: even legs, the other leg each jump, and a flip (2026-12-14)
+- **The user, after watching the first try of the jump (translated from Hebrew):** the left leg leans too far to the side and looks slightly broken in the jump; each jump should go from the other leg; the double jump should be a flip.
+- **The cause, measured:** in the standing move his left leg leans 19 degrees out and its toes point 52 degrees out (the right leg: 2 and 30). The model's own resting pose is even (7 and 6). The first air poses were built on the standing move and took the lean along.
+- **Second try, on the trial branch:** the legs of the air poses start from the resting pose; every pose also has a mirrored twin, so the knee changes with each jump; the double jump turns the drawn body once around its middle, rolled up. No credits, no new move from outside. Looked at from four sides, close up, and in the game, also with the feet beam started in the middle of a flip.
+- **For the user to choose:** the flip forward (the pick) or backward, and whether the standing pose gets its left toes turned in as well (52 to about 30 degrees; the ankle stays where it is).
+- **Draft spec v6:** criteria 16 and 17 and reading 15 are new. Still nothing of it in the 008d code.
+
+## Run 210: the feet beam leaves both feet (2026-12-14)
+- **The user, after watching the beam's first try (through the hub):** "This feet makes the beam looks bad it need to fit better", and "the beam doesn't look like it comes from both of them". Rejected as it was.
+- **The cause:** in flight he held the standing move, the same one whose left leg leans 19 degrees out. One foot was outside the beam.
+- **Second try, on the trial branch:** a still flight pose made from the even resting pose: legs straight and together, toes back. The beam starts at the end of his toes, as wide as his two feet (0.28 m measured, beam 0.3 m), and its middle is the middle of his feet. Looked at from behind, from the side, at take-off, at the stop, and in the game.
+- **Not touched:** where the beam hits and how much it hurts. The trial changes the simulation only by counting jumps.
+- **Draft spec v6** has it in criterion 15 and readings 4 and 14. The user rules on the jump, the flip, the standing foot and the beam together.
+
+## Run 211: the jump, the flip and the beam are approved; the standing pose is open (2026-12-14)
+- **The user, after playing the trial (through the hub):** "Feet beam is almost complete would prefer if the hand I pointed to paralleled the other hand during the animation", "Flips and jump I like it", "I like the running animations and the jumps as well as the double jumps", "Something feels auraless in his standing pose".
+- **The arm:** in flight his arms came from the standing move, whose right arm stands further out. His right arm is now the mirror image of his left one, measured from the even resting pose. Both hands are 0.23 m from his middle.
+- **A fault of the trial page:** it showed the changed standing pose (left toes turned in) by default, also in the game link, without saying so there. So "auraless" may be about that pose and not about the one in the build. The hub got a link to compare the two.
+- **Not ruled yet:** the standing pose and the stickman's beam. The build goes on without changing either.
+
+## Run 212: the jump, the flip and the flight are built into 008d (2026-12-14)
+- **Goal:** spec 008d v6, criteria 14 to 17, from the trial the user approved. Test-first.
+- **Tests first:** 33 failed before the code was written, each because the behaviour was missing. Two checks of spec v5 were replaced, because v6 rules the opposite: the limbs that freeze in the air, and the standing pose during the feet beam.
+- **Made:** the packing script turns single bones into six still poses (rising and falling with either knee, rolled up, flight) and keeps them in the moves file. One table in the code now says how much each of the eight moves has in the pose. The simulation counts jumps. The flip and the beam's start are only drawing.
+- **Checked against the trial:** all 59 bones of all six poses are in the same place as in the approved trial. The standing and running moves and the body file are unchanged, number for number.
+- **A test of mine was wrong, not the code:** it measured a foot that points straight down by its direction seen from above, which means nothing. It now measures how far the leg leans to the side (at most 9 degrees; the old fault was 19).
+- **Result:** 772 of 772 tests, typecheck, build and smoke pass. Played in the real build with no page errors: both knees in turn, the flip, a blow in the middle of a flip, the beam level, and the stickman, who looks as before.
+- **Open:** the user's ruling on the stickman's beam, the standing pose, and the three wording questions. Then code review round 2 and new tester checks for v6.
+
+## Run 213: a stronger standing pose, the fighting stance, and the model on the plain link (2026-12-14)
+- **The user, through the hub:** "When he stands its with the B pose , if 2-3 seconds pass he starts the A fighting stance animation loop". B is a pose the hub tried out on a page of its own; A is clip 040 from the user's file. And: "Don't bother fixing visual bugs for stickman, the stickman version is only for pure game logic, the model versions is the main one, in general I want to change the direct local link sending you to the stickman instead of the model one".
+- **Measured first:** the standing clip has its right foot 18 cm away from where the fighting stance starts, so simply passing from one to the other would slide that foot.
+- **Made, on a trial branch only:** pose B on top of the standing clip, breathing included, with both feet set flat where the fighting stance begins. The stance starts after 2.5 seconds of standing still. Measured on the drawn model: while he passes into it his feet move at most 3 mm, and the soles stay within 4 mm of the ground. The stance closes on its own first moment.
+- **Looked at:** from four sides, through one whole round of the stance, and going from it into a run and a punch.
+- **Draft spec v7:** criteria 18 to 20 and readings 16 to 18 are new; the open question on the Stickman's beam is closed; the Stickman is in the glossary with the rule that his looks are not fixed. Draft because the user has not seen the standing pose on the test page yet.
+- **Said openly in the spec:** with the model on the plain link, a punch, a wave, a wind-up and a flinch show no arm movement until parts 5 to 7.
+- **Not touched:** nothing of this is in the 008d code. The code handed over for review is still the one of Run 212.
+
+## Run 214: measuring the gaps in the black line (2026-12-14)
+- **The user, through the hub, on the tester's wording questions:** everything accepted except one: "only issue I see is the gap in outline only being a problem if I can notice it while playing, I expect geometrical analysis that alerts me to a problem you find if its realistic to notice while directly searching which I then say if I allow or ont".
+- **Made, on the trial branch:** a measurement that draws him 4 times finer than a 1080p screen, marks every point as body, line or nothing, and reports every edge with no line beside it, with its length, place and time. It ran over standing, the stance, running, starting and stopping, both jumps, the flip and the flight, from 24 sides, at 6 m and at 3 m.
+- **Does it really find gaps?** Holes cut into the line on purpose, 9 cm wide at the hands, were found at the right spot, and with the line switched off it reports his whole outline.
+- **Wrong at first, then fixed:** it called the soles a gap. A sole seen nearly edge-on changes its depth so fast that it looked like an edge. Every find is now checked again 6 times finer, and one part in front of itself does not count. The first rule for "another part" was too strict and lost the jaw; colour decides too now. The last version was run again over everything.
+- **Found:** no gap worth asking about in the outer line. Two inner places, the jaw in front of the neck and the forearm in front of the wrist. Both are open until the user rules; pictures are on the question page.
+- **Also noticed while writing down the accepted wording:** in the new standing pose he is about 5 cm lower than in his resting pose, not the 3 cm of the old one that the card named. It is in reading 19 and on the page.
+- **Not done:** no fix was tried, and the measurement is not in the 008d code yet. It goes in with the build, so it can be run again.
+
+## Run 215: the second code review, the plain link, and the new way of standing (2026-12-14)
+- **Goal:** fix the 3 faults of code review round 2 on 3e1f8fb, and build what the user ruled today: the plain link now, the standing pose "Fix 2, bigger", and the fighting stance. Spec 008d v7; the user still has to OK the version as a whole.
+- **The review's faults, each with a failing test first:**
+  1. After a feet beam that went up he took the rising pose. He now keeps the falling pose until he lands or jumps.
+  2. A second jump while falling turned his arm 41 to 51 degrees in one picture. Now 12 at most, like a jump on the way up.
+  3. A second jump during a blow had no flip. The flip now waits for the blow to end.
+- **Not taken from the review:** its three LATER items. One suggested the falling pose whenever he did not jump himself; reading 4 says that someone thrown up by an Enemy rises as in a jump.
+- **The plain link** opens the model; `?model=stickman` opens the Stickman and downloads no model file. The builder's own logic checks in `scripts/` now ask for the Stickman.
+- **Standing:** the pose is made by the packing script and matches the one the user picked to less than a thousandth of a millimetre. The body file, the run and the poses in the air did not change. His fists stay at least 10 cm away from his clothes while he breathes.
+- **Found on the way:** a Ninja's shuriken hurts him without moving him, and the figure could not know. The fight now counts every hit he takes, so that also ends the stance.
+- **Changed tests, and why:** four tests of `tests/model-files.test.ts` and the address tests followed the old spec lines (8 s of standing still with no stance, the switch `model=rodin`). They now follow v7.
+- **Checks:** 814 tests, typecheck, build and smoke test pass. In the built game every address of criterion 20 gives the right figure, at 60 pictures a second.
+- **The black line, measured again on the final code:** the standing pose has no gap left that is worth asking about. The jaw, the bent arm, and the white sole against its boot are open. The last one was first left out as "a part in front of itself", but it is as long and lasts as long as the others, so the user rules on it too. The measurement stays on the local trial branch: it is a tool for the builder, not a part of the game.
+- **Ruling (2026-12-14, through the hub):** the user allows the gaps at the jaw and at the elbow: "I barely found Allow both". The sole against the boot and a spot on the upper arm were not in the pictures they saw, so those two stay open.
+
+## Run 216: the third code review is clean (2026-12-14)
+- **Goal:** a fresh reviewer checks the fixes and the new parts of 008d, on commit a2c81e2.
+- **Result:** CLEAN. The 3 faults of round 2 are fixed, and nothing new has to be fixed. The reviewer ran all 814 tests and broke 15 lines on purpose to see if a test notices.
+- **Accepted now:** the steps of 008a and 008b in `feature_list.json` still looked for the Stickman on the plain link. They now open `?model=stickman`.
+- **Left for the cleanup update:** three rules that no test protects (one of them is a test of Run 215 that cannot fail), and a few lines the two pose scripts share. The reviewed code stays as it is.
+
+## Run 217: the user approves spec 008d version 7 (2026-12-14)
+- **The question, through the hub:** "Do you OK the final plan (v7), including the two new tiny gaps?" **The answer:** "I am fine with your plan".
+- **Written into the spec:** version 7 is approved. The white sole against its boot and the spot on the upper arm are allowed at the size that was measured. No gap is open now.
+- **Also ruled, for part 6:** "for the melee animations I want us to plan before we add". So the melee animations start with a talk with the user, not with a trial.
+- **Next:** the blind tester writes its checks for version 7.
+
 ## Run 218: a draft spec for a public link (2026-12-14)
 - **Goal:** other people can playtest. The user chose the method, through the hub: "GitHub Pages". This branch starts from `main`; runs 201 to 217 are on the 008d branch.
 - **Read:** GitHub's own help pages and Vite's page about publishing. They are linked in the spec.
@@ -1662,3 +1810,35 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **GitHub's computers are slower:** all tests also pass on 4 and on 2 processor threads, far under the time limit. The list of packages has what Linux needs. Not checked: the tests on Linux itself, and the publishing.
 - **Checks:** 701/701 tests, type check, build, `init.ps1` and `init.sh` pass.
 - **Next:** the code review. After 008d is merged: take the new `main` in, then the full verify round.
+
+## Run 220: write-checks for version 7, and the user's OK on the tester's wording items (2026-12-15)
+- **Tester, write-checks on 66690d8:** 225 checks, status PENDING. A wording file with 11 items, V7-1 to V7-11. Runs 218 and 219 are on the 009 branch.
+- **The builder's readings, with the user's OK through the hub:** "READ11. A: OK all 11 readings, as the game does today." Checked before asking: the hips in the stance go up to 24 cm from his spot (38 cm from side to side), no move turns the jaw, and in the built game he goes into his fighting stance while he charges ki and while he presses against a wall.
+- **Also from the user, for later:** "later I plan that C will have an animation". Charging ki gets a move of its own in a later part. It is out of scope here.
+- **Written:** spec version 8, wording only. No file under `src/` changed.
+
+## Run 221: 008d verify 1 is a FAIL in 4 checks; the builder looked for the causes (2026-12-15)
+- **Tester, full round on 66690d8:** 12 FAIL lines in 4 checks, 6 lines open on V7-11 (now settled by version 8), 52 INCOMPLETE, old checks 114 PASS and 0 FAIL.
+- **The flight pose (reading 4):** it moved 5 to 10 cm in the tester's run. Played again in the built game with a measuring line in a throwaway copy: after the first 0.15 s the pose itself moves 0.00 cm, in level, steep and falling flights. What moves is his forward lean, which eases in over the flight, as in 007d.
+- **One pixel with the Test Character (criterion 12):** 008d draws 4 more random numbers at the start than 008c (756 against 752, one new object), so an **Enemy's** walking swing starts elsewhere. Reading 11 allows this, as 008c did.
+- **The second body sinks 8 cm (criterion 9):** its bones go exactly where Spirit Warrior's do (ankles at 11 cm, toe tips at -0.5 cm, scaled to size). Its feet are blocks that hang only on the foot bone and do not bend at the toes, so their front goes through the floor when the foot rolls. The fault is in the builder's test body, not in the game.
+- **The chin (criterion 13):** points of the face that hang on the head do not move against the skull. The points that move 2 to 3 cm at the height of the chin hang on the neck and the shoulders: the collar right under his chin, which bends with the neck while his head turns.
+- **Not changed yet:** all four go to the user first. No file under `src/` changed.
+
+## Run 222: the user's rulings on verify 1, and why the second body's feet sank (2026-12-15)
+- **The rulings, through the hub** (the hub showed the user the second body running and the feet-beam flight in the game): the chin stays as approved; the flight and the one pixel are fine ("the flight looks fine"); fix the test body, and find out why its feet sank; the 52 open lines are not passed on the builder's reading, so the tester judges them itself. Spec version 9.
+- **Why the feet sank:** the moves stand him on his toes and bend them up. The test body's feet were single blocks on the foot bone, so they stayed stiff, and they also reached 3 cm further forward than his. To check that this is the cause, the builder made Spirit Warrior's own toes stiff in a test copy: his feet then sink 4.5 cm in the run too. So a real new model with stiff feet would sink the same way. Reading 7 now asks that the front of each foot hangs mostly on the toe bone.
+- **Test-first:** two new tests for every body: no point of the body goes under the floor in any picture of the run (the old test looked at every fifth point in every sixth picture, and missed the 8 cm), and the front of each foot hangs mostly on the toe bone. Both failed for the old test body (-8.0 cm, and 0 of its weight on the toes) and passed for Spirit Warrior. The test body now has two blocks for each foot, and both pass.
+- **Seen on the way, not a check that failed:** in the first few pictures after he starts to run from standing, the tip of a foot dips up to about 5 cm, while the two moves blend. It lasts under 0.1 s.
+- **Checks:** 818/818 tests, type check, build and `init.ps1` pass. No file under `src/` changed.
+
+## Run 223: the user's rulings on verify 2 (2026-12-15)
+- **Verify 2** (a fresh tester, Opus, effort low, on 2b5233e): no FAIL; 3 lines open for the user: two new gap places and G2. Old checks 114/0. Report copied later with the final PASS.
+- **Shown in the game:** the builder wrote a replay (a button for each gap, the allowed wrist gap to compare, slow motion and pause through the page's frame clock, no game code change) and tried every button twice in a headless browser. The hub showed it to the user in their browser.
+- **Ruling:** "I literally couldn't find it in slow Allow both". Gap A (the inner elbow) and gap B (the wrist in the flight) are allowed. Spec version 10: reading 20 gets place 5 and the flight for place 2; new reading 23 explains G2 (two 008b tests renamed for the address change of reading 17), for the tester to judge.
+- **Next:** a short re-check of the gap lines and G2. No file under `src/` changed since round 1.
+
+## Run 224: the short re-check passes (2026-12-15)
+- **Short re-check 3** (a fresh tester, Opus, effort low, on 2fb6402, spec v10): PASS, 0 FAIL, 0 INCOMPLETE. G2 passes: the tester read both renamed tests against 008c and found only the address change of reading 17. Gaps A and B are seen again at their allowed sizes. `src/` and the built game are byte for byte those of the full round 2.
+- **Evidence:** the full round 2 report and the re-check 3 report are copied into `docs/evidence/`, with round 2's five gap pictures.
+- **Next:** the user plays 008d; a push and a pull request only with the user's OK.

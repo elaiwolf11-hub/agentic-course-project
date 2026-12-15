@@ -32,6 +32,10 @@ _Avoid_: XP, experience, gold
 A **Technique** used enough times. A **Mastered** **Technique** moves into the **Mastery Tree** and stays after the **Run** ends.
 _Avoid_: Unlocked, learned
 
+**Stickman**:
+The plain figure of sticks that **Spirit Warrior** had before his model. It stays only to try out the game's logic, so it must keep working, but faults in how it looks are not fixed (the user, 2026-12-14). The model is the real look.
+_Avoid_: Old model, placeholder
+
 **Enemy**:
 A hostile figure the **Character** fights.
 _Avoid_: Monster, mob, creep

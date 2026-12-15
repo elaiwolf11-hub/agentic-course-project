@@ -45,6 +45,9 @@ export interface CharacterState {
   readonly dashing: boolean;
   /** Spec 005 item 9: held under a Brute that leapt onto it; it cannot move or act. */
   readonly pinned: boolean;
+  /** Spec 008d reading 12: how many jumps it made so far, and how many of them in the air. */
+  readonly jumps: number;
+  readonly airJumps: number;
 }
 
 export interface SimulationOptions {
@@ -91,6 +94,8 @@ export class Simulation {
   private horizontal: Vec2 = { x: 0, z: 0 };
   private verticalSpeed = 0;
   private airJumpsLeft = AIR_JUMPS;
+  private jumps = 0;
+  private airJumps = 0;
   /** Seconds since the Character last stood on something, and whether it jumped since then. */
   private airTime = 0;
   private jumpedSinceGrounded = false;
@@ -134,6 +139,8 @@ export class Simulation {
       dashCharges: this.dash.charges,
       dashing: false,
       pinned: false,
+      jumps: 0,
+      airJumps: 0,
     };
   }
 
@@ -358,9 +365,12 @@ export class Simulation {
     if (wasGrounded || inGraceWindow) {
       this.verticalSpeed = this.jumpSpeed;
       this.jumpedSinceGrounded = true;
+      this.jumps += 1;
     } else if (this.airJumpsLeft > 0) {
       this.verticalSpeed = this.jumpSpeed;
       this.airJumpsLeft -= 1;
+      this.jumps += 1;
+      this.airJumps += 1;
     }
   }
 
@@ -488,6 +498,8 @@ export class Simulation {
       dashCharges: this.dash.charges,
       dashing: isDashing(this.dash),
       pinned: this.pinnedNow,
+      jumps: this.jumps,
+      airJumps: this.airJumps,
     };
   }
 }
