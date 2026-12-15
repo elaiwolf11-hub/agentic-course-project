@@ -1,4 +1,5 @@
 # 010: Install the game as an app
+Version 3 (2026-12-16): the user's ruling on the build: "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". The icon is approved as drawn, and both the name and the icon are placeholders (reading 8). Also approved: 009's folder test accepts files copied from `public/`.
 Version 2 (2026-12-16): approved by the user, through the hub: "OK all three, A for offline". U1 the name **Spirit Warrior**, U2 A online only, U3 his head on a dark background, shown to the user on a picture before the pull request. New: reading 7, how soon a new version shows.
 Version 1 (2026-12-15): first version, a draft for the user's OK.
 
@@ -42,6 +43,7 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 5. **The README** gets a short "Install it" part next to "Play online": which browser, where to click, and how to remove it again (from the app's own window menu, or the operating system's app list).
 6. **Taking it off** is the browser's and the operating system's own way; the game adds nothing for it.
 7. **How soon a new version shows (U2 A).** The installed game loads the page from the link at every start, as a tab does. GitHub's own servers may keep giving the page they gave before for up to about 10 minutes after a publish; after that, every start shows the new version. "At its next start" in criterion 3 means a start after that time.
+8. **The name and the icon are placeholders (the user, 2026-12-16).** To swap the name, change `name` and `short_name` in `public/manifest.webmanifest`, the `<title>` in `index.html`, `NAME` in `tests/install.test.ts` and the README. To swap the icon, replace `public/icon-192.png` and `public/icon-512.png` with square PNGs of those sizes, or redraw them from the model with `scripts/icon/`. The checks hold the name and the icon sizes, never the picture itself.
 
 ## Out of scope
 - A program file (.exe) or an install script (options 2 and 3 the user did not pick).

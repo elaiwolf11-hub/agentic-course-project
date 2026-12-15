@@ -1884,3 +1884,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The icon** is drawn from the model by a developer page, `scripts/icon/` (the game's own loader and look, the page's dark colour, a light from behind for his hair).
 - **Found by Chromium:** a relative `id` in the manifest resolves to the site's root, not the game's folder, so the app has no `id` and is named by its start address. A test now holds this.
 - **Self-check:** type check passes; 831 of 832 tests pass. The one failing test is 009's "the page asks for its code inside the folder, and the code is there": it looks for every linked file in the bundle's output, which does not list files copied from `public/`. The builder asked the user before changing it.
+
+## Run 233: 010 self-check green after the user's rulings (2026-12-16)
+- **The user's ruling:** "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". 009's folder test now also finds files copied from `public/` (a link to a missing file still fails it). The icon is approved. Spec version 3, reading 8, says where to swap the name and the icon.
+- **Self-check:** 832/832 tests (87 files), type check, build and `init.ps1` pass. The build goes to the code reviewer.
