@@ -1,5 +1,6 @@
 # 010: Install the game as an app
-Version 1 (2026-12-15): first version, a draft for the user's OK. Three lines are open for the user (U1 to U3).
+Version 2 (2026-12-16): approved by the user, through the hub: "OK all three, A for offline". U1 the name **Spirit Warrior**, U2 A online only, U3 his head on a dark background, shown to the user on a picture before the pull request. New: reading 7, how soon a new version shows.
+Version 1 (2026-12-15): first version, a draft for the user's OK.
 
 ## Why
 A playtester clicks Install once on the game's link. After that, an icon on the desktop or in the Start menu opens the game in a window of its own, like any other game, with no browser tabs and no address to type. The user chose this way (an installable web app) over a program file or an install script: "1".
@@ -19,14 +20,14 @@ A playtester clicks Install once on the game's link. After that, an icon on the 
 ## Numbers
 | What | Value | Whose |
 |---|---|---|
-| The app's name, under the icon, on its window and on the browser tab | **Spirit Warrior** | User (U1, open) |
-| Online only, or also offline | online only | User (U2, open) |
-| The icon's picture | Spirit Warrior's head from the model, on a dark background | User (U3, open) |
+| The app's name, under the icon, on its window and on the browser tab | **Spirit Warrior** | User (U1, 2026-12-16) |
+| Online only, or also offline | online only | User (U2 A, 2026-12-16) |
+| The icon's picture | Spirit Warrior's head from the model, on a dark background | User (U3, 2026-12-16; the picture is shown to the user before the pull request) |
 | The icon's sizes | 192 x 192 and 512 x 512 points, as Chrome and Edge ask | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting value: check the behaviour a player would notice, never a band around the number.
 
-## Open for the user (before building)
+## The user's answers (2026-12-16: "OK all three, A for offline")
 - **U1, the name.** Under the icon, on the window and on the tab: **Spirit Warrior** (the builder's pick), or another name.
 - **U2, offline.**
   - **A (the builder's pick): online only.** Every start loads the newest version from the link, as a tab does. Nothing old is kept on the computer, and there is no "a new version is ready" step. Without internet, it does not start.
@@ -40,12 +41,13 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 4. **The link stays as it is.** 009's address, its publishing file and its tests do not change. The install needs only a few small files next to the game (a description of the app and the icon), published the same way. If Chrome or Edge show the Install icon in the address bar only for a site with a service worker, the game gets a small one that only passes every request on to the network, so that U2 A still loads the newest version every time. That is checked while building, not guessed: in 2023 Chrome still asked for it for its automatic install offer.
 5. **The README** gets a short "Install it" part next to "Play online": which browser, where to click, and how to remove it again (from the app's own window menu, or the operating system's app list).
 6. **Taking it off** is the browser's and the operating system's own way; the game adds nothing for it.
+7. **How soon a new version shows (U2 A).** The installed game loads the page from the link at every start, as a tab does. GitHub's own servers may keep giving the page they gave before for up to about 10 minutes after a publish; after that, every start shows the new version. "At its next start" in criterion 3 means a start after that time.
 
 ## Out of scope
 - A program file (.exe) or an install script (options 2 and 3 the user did not pick).
 - Phones and tablets.
 - An Install button inside the game.
-- Starting without internet, unless the user picks U2 B.
+- Starting without internet (the user picked U2 A).
 - Any change to how the game plays.
 
 ## Sources
