@@ -1,5 +1,6 @@
 # 008d: Spirit Warrior's model gets bones: he stands and runs
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+Version 8 (2026-12-15, wording only): the tester's items V7-1 to V7-11 are settled (reading 21). The user, through the hub: "READ11. A: OK all 11 readings, as the game does today." No behaviour and no code changes. Changed: criteria 6, 8, 9 and 13, readings 16, 17 and 20, out of scope. New: reading 21.
 Version 7 (2026-12-14, built, approved by the user through the hub): "I am fine with your plan", in answer to "Do you OK the final plan (v7), including the two new tiny gaps?". The user's rulings in it:
 - **How he stands:** "When he stands its with the B pose , if 2-3 seconds pass he starts the A fighting stance animation loop". After seeing it: "The stance looks a bit weird from behind but I can put my finger on why / the standing animation is good I like it", and of two corrected poses they picked "Fix 2, bigger": he no longer leans back, and his fists show from behind. New: criteria 18 and 19, reading 16. Changed: behaviour 1, criteria 1 and 6, the numbers.
 - **The tester's wording questions:** accepted (reading 19), except the one about gaps in the black line, which gets a rule of its own: criterion 8 and reading 20.
@@ -36,14 +37,14 @@ With `?model=rodin`, **Spirit Warrior** is a still figure that slides over the *
 3. Starting and stopping show no jump: he passes smoothly between standing and running. Leaving the ground and landing show no jump either.
 4. Standing or running for a long time shows no jerk where the move starts over.
 5. His legs move faster at full speed than while he speeds up. In the air they do not run; they run again when he lands.
-6. He moves only where the game moves him: while he stands or runs, his body stays over the same spot as the stickman's would, and does not drift or jump back. In the fighting stance his hips sway from foot to foot (up to about 25 cm) and his feet take small steps, but he stays around that spot for as long as he stands.
+6. He moves only where the game moves him: while he stands or runs, his body stays over the same spot as the stickman's would, and does not drift or jump back. In the fighting stance his hips sway from foot to foot (up to about 25 cm away from his spot, to either side) and his feet take small steps, but he stays around that spot for as long as he stands.
 7. His hands stay closed fists all the time.
-8. In every pose of criteria 1-5, 14, 16, 17, 18 and 19, the line surrounds him with no gap that a person who searches for one would see, except the gaps the user has allowed (reading 20), and the light and the ground shadow show the same pose as his body.
-9. Replacing the model file with a second body on the same skeleton (the builder supplies one for the test) shows that body standing and running, 1.8 m tall, with the feet on the ground. Only model files change.
+8. In every pose of criteria 1-5, 14, 15, 16, 17, 18 and 19, the line surrounds him with no gap that a person who searches for one would see, except the gaps the user has allowed (reading 20), and the light and the ground shadow show the same pose as his body.
+9. Replacing the model file with a second body on the same skeleton (the builder supplies one for the test) shows that body standing and running, in its fighting stance, jumping, flipping and flying, 1.8 m tall, with the feet on the ground. Only model files change.
 10. Replacing the model file with a body that lacks a bone the moves need counts as a failed load: the "The game didn't load" screen of 008b, never a broken figure.
 11. With `?model=rodin`, the same inputs give the same hits, damage and positions as in 008c, and the loading rules of 008b hold.
 12. With `?model=stickman`, every old check passes and nothing looks different from 008c.
-13. While he runs, his chin does not flap: a player who looks at his face sees no chin or mouth that slides or stretches with the steps (the user's finding, 2026-12-14).
+13. While he runs, and in every other move, his chin does not flap: a player who looks at his face sees no chin or mouth that slides or stretches with the steps (the user's finding, 2026-12-14).
 14. In a jump he never looks frozen mid-step: on the way up one knee is raised, around the top he passes smoothly into a falling pose with his arms opened to the sides, and he keeps that until he lands. Stepping off an edge shows the falling pose only.
 15. While the feet beam flies him, level, steep or straight up, the beam starts at both of his feet with no gap a player would notice, from the first moment until it stops. With the model, his legs are straight and together, with the feet side by side in the middle of the beam. His arms lie along his body, the right one as the mirror image of the left one. Seen from behind, the beam does not hide his body. This is for the model only: the **Stickman's** beam stays as it was (the user, 2026-12-14).
 16. Every jump raises the other knee than the jump before it. In the air neither leg leans out to the side: seen from the front or from behind, the raised knee, shin and foot point the way he faces.
@@ -116,12 +117,14 @@ running"), never a band around the number.
 16. **Standing and the fighting stance.** The user picked the two poses and their order. The rest of this reading is the builder's and the hub's:
    - The time counts only while he stands still on the ground. Moving, jumping, a punch, a push, a ki blast, a wave, the feet beam, being thrown, being pinned, or any hit that takes **Health**, also a shuriken that does not move him, set it back to zero.
    - Turning the camera does not count as moving. An attack that does not move him, for example a punch that meets nobody, does count.
-   - Charging ki on the spot is standing still: he may go into the stance while he charges.
+   - Charging ki on the spot is standing still: after 2 to 3 s of it he goes into the stance, as with any standing. Charging gets a move of its own later (out of scope).
+   - Holding a move key against a wall that stops him is standing too: the time counts, and he goes into the stance with the key held.
    - From the stance he goes straight into the run, the jump or the flight. After a blow on the spot he goes back to the first pose within 0.2 s; a foot that was in the air may slide a little then. That is not a fail.
    - Both poses are only how he is drawn. His position, his hits and the box the game counts with do not move when he sways or steps.
    - His feet stand in the first pose exactly where the fighting stance begins. Because of that no foot slides when he passes from one to the other.
    - The angles are the hub's tries that the user picked, with one change: his feet were set flat on the ground.
 17. **The address.** The model is what the player gets for any address, also with a `model=` value the game does not know. Only `model=stickman` gives the **Stickman**, and only `character=test` gives the **Test Character**.
+   - Only `stickman` in small letters counts, as the browser reads the address: with the option given twice, the first one counts, and a letter written as a code (`stick%6Dan`) is that letter. Other capitals, an added space, or the option after a `#` give the model.
    - This replaces reading 4 and W15 of 008b, and criterion 4 of 008b now holds for `?model=stickman`.
    - If the model cannot load, the plain link ends on "The game didn't load" with the button, as 008b rules. It does not fall back to the **Stickman**.
    - **What the player will see until parts 5 to 7:** a punch, a wave, a wind-up and a flinch hit and hurt as always, but the model's arms do not move with them yet (reading 5). On the plain link that is now the normal view.
@@ -152,13 +155,16 @@ running"), never a band around the number.
      2. **ALLOWED by the user (the same answer): the elbow and forearm in front of the wrist and its wraps,** seen from above or behind: up to 10 points long and up to 0.8 s at a time, in the stance, in the passing into it and in the jump.
      3. **ALLOWED by the user (2026-12-14, with the OK on version 7): the white sole against the brown boot it belongs to:** up to 6 points and 0.4 s from 6 m, and up to 16 points and 0.4 s from 3 m, in the flight, the jump, the flip and the stance.
      4. **ALLOWED by the user (the same answer): a spot on the upper arm, at the sleeve or just below it:** up to 6 points and 0.3 s, in the stance and the jump.
-   - An allowed gap is allowed at about the size written here. One that gets clearly longer, or one in a new place, goes to the user again.
+   - An allowed gap is allowed at about the size written here: up to a third longer, in points or in time, is still the same gap. One that gets longer than that, or one in a new place, goes to the user again.
+   - This rule also holds for the start of the feet beam at his feet (criterion 15), and for the flight. It is about Spirit Warrior's own body, not the second body.
    - Shorter than 0.1 s, so only listed: the same places in the run and in other moves, and a boot in front of the shin in the flip.
    - In the pose of 008c, without bones, the longest gap is 2 points. So these came with the moves, not with the model.
+21. **The tester's wording items V7-1 to V7-11,** settled with the user's OK (2026-12-15): V7-1 reading 17; V7-2 criterion 6; V7-3 and V7-4 reading 16; V7-5, V7-6 and V7-7 reading 20 and criterion 8; V7-8 criterion 13: the chin is carried by the head alone in every move; V7-9 criterion 9: the second body plays every move; V7-10: a difference in the **Stickman's** looks is listed, not a fail (reading 18), as long as he still moves, hits and is hit as before; V7-11 criterion 14: only his arms are named for the falling pose: the raised knee comes partly down and the other leg moves too, as on the test page the user approved ("Flips and jump I like it").
 
 ## Out of scope
 - Flight, punch, wind-up, flinch and pressed poses, and a jump with its own take-off and landing (parts 5-7). The melee animations (part 6) are first planned together with the user, before any trial or building: "for the melee animations I want us to plan before we add" (2026-12-14).
 - Any fix of how the **Stickman** looks (reading 18).
+- A move of its own for charging ki (C). The user, 2026-12-15: "later I plan that C will have an animation". Until then he goes into his fighting stance while he charges (reading 16).
 - A walk, turning on the spot, leaning into a turn, feet that fit a slope.
 - The new model of about 20,000 triangles. It comes after the cleanup update.
 - Bones for the **Brute**, the **Ninja** or the **Test Character**.

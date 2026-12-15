@@ -1793,3 +1793,17 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Written into the spec:** version 7 is approved. The white sole against its boot and the spot on the upper arm are allowed at the size that was measured. No gap is open now.
 - **Also ruled, for part 6:** "for the melee animations I want us to plan before we add". So the melee animations start with a talk with the user, not with a trial.
 - **Next:** the blind tester writes its checks for version 7.
+
+## Run 220: write-checks for version 7, and the user's OK on the tester's wording items (2026-12-15)
+- **Tester, write-checks on 66690d8:** 225 checks, status PENDING. A wording file with 11 items, V7-1 to V7-11. Runs 218 and 219 are on the 009 branch.
+- **The builder's readings, with the user's OK through the hub:** "READ11. A: OK all 11 readings, as the game does today." Checked before asking: the hips in the stance go up to 24 cm from his spot (38 cm from side to side), no move turns the jaw, and in the built game he goes into his fighting stance while he charges ki and while he presses against a wall.
+- **Also from the user, for later:** "later I plan that C will have an animation". Charging ki gets a move of its own in a later part. It is out of scope here.
+- **Written:** spec version 8, wording only. No file under `src/` changed.
+
+## Run 221: 008d verify 1 is a FAIL in 4 checks; the builder looked for the causes (2026-12-15)
+- **Tester, full round on 66690d8:** 12 FAIL lines in 4 checks, 6 lines open on V7-11 (now settled by version 8), 52 INCOMPLETE, old checks 114 PASS and 0 FAIL.
+- **The flight pose (reading 4):** it moved 5 to 10 cm in the tester's run. Played again in the built game with a measuring line in a throwaway copy: after the first 0.15 s the pose itself moves 0.00 cm, in level, steep and falling flights. What moves is his forward lean, which eases in over the flight, as in 007d.
+- **One pixel with the Test Character (criterion 12):** 008d draws 4 more random numbers at the start than 008c (756 against 752, one new object), so an **Enemy's** walking swing starts elsewhere. Reading 11 allows this, as 008c did.
+- **The second body sinks 8 cm (criterion 9):** its bones go exactly where Spirit Warrior's do (ankles at 11 cm, toe tips at -0.5 cm, scaled to size). Its feet are blocks that hang only on the foot bone and do not bend at the toes, so their front goes through the floor when the foot rolls. The fault is in the builder's test body, not in the game.
+- **The chin (criterion 13):** points of the face that hang on the head do not move against the skull. The points that move 2 to 3 cm at the height of the chin hang on the neck and the shoulders: the collar right under his chin, which bends with the neck while his head turns.
+- **Not changed yet:** all four go to the user first. No file under `src/` changed.
