@@ -1820,3 +1820,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Shown in the game:** the builder wrote a replay (a button for each gap, the allowed wrist gap to compare, slow motion and pause through the page's frame clock, no game code change) and tried every button twice in a headless browser. The hub showed it to the user in their browser.
 - **Ruling:** "I literally couldn't find it in slow Allow both". Gap A (the inner elbow) and gap B (the wrist in the flight) are allowed. Spec version 10: reading 20 gets place 5 and the flight for place 2; new reading 23 explains G2 (two 008b tests renamed for the address change of reading 17), for the tester to judge.
 - **Next:** a short re-check of the gap lines and G2. No file under `src/` changed since round 1.
+
+## Run 224: the short re-check passes (2026-12-15)
+- **Short re-check 3** (a fresh tester, Opus, effort low, on 2fb6402, spec v10): PASS, 0 FAIL, 0 INCOMPLETE. G2 passes: the tester read both renamed tests against 008c and found only the address change of reading 17. Gaps A and B are seen again at their allowed sizes. `src/` and the built game are byte for byte those of the full round 2.
+- **Evidence:** the full round 2 report and the re-check 3 report are copied into `docs/evidence/`, with round 2's five gap pictures.
+- **Next:** the user plays 008d; a push and a pull request only with the user's OK.
