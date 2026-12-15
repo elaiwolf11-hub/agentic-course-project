@@ -1,5 +1,6 @@
 # 009: The game has a public link
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+Version 4 (2026-12-15): criterion 2 also names `?model=stickman`, the address 008d added for the **Stickman**. The user, through the hub, on adding it: "Yes, add it". Changed: criterion 2 and the table of what playtesters see.
 Version 3 (2026-12-15, wording only): the tester's items W1 to W13 are settled (reading 9). The user, through the hub, asked "OK the 13 readings of 009?": "כן, לאשר את כולן" (yes, OK all of them). No behaviour and no code changes.
 Version 2 (2026-12-15): approved by the user, for building only. No behaviour, criterion or number changed. New: when it goes online, and how to start a failed run again (reading 6). The user approved the hub's short summary in chat: "Yes, after 008" and "את מה שקראתי אישרת" (what I read, I approved). At that moment the user had not read this file; the hub sent it to them afterwards.
 Version 1 (2026-12-14): first version, a draft for the user's OK. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
@@ -13,7 +14,7 @@ Today the game runs only on the computer it was built on. With a public link, a 
 
 ## Acceptance criteria
 1. The built game, served from a folder called `/agentic-course-project/` instead of the root of a site, starts and plays. No file it asks for is missing.
-2. At that address `?model=rodin`, `?character=test` and `?debug=1` do what they do on the developer's computer.
+2. At that address `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` do what they do on the developer's computer.
 3. `npm run dev`, `npm run preview`, `init.ps1` and `init.sh` work as before, at the same local addresses.
 4. The publishing file runs the tests and the build first, and publishes only if both passed.
 5. Only `main` is published. A push to another branch, and a pull request that is not merged, publish nothing.
@@ -37,6 +38,7 @@ running"), never a band around the number.
 |---|---|---|
 | The plain link | the red **Stickman**, with all his poses | **Spirit Warrior's** model: he stands, runs, jumps and flips, and flies on the feet beam |
 | With `?model=rodin` | the model as a still figure that slides over the **Stage** | the same as the plain link |
+| With `?model=stickman` | the same as the plain link | the red **Stickman** (spec 008d, reading 17) |
 | What looks unfinished | no model on the plain link | his arms do not move in a punch, a wave, a wind-up or a flinch. They hit and hurt as always (parts 5 to 7) |
 
 **When (User, 2026-12-15):** it is built now, and goes online right after 008d is merged. Then the first thing playtesters see is the model. 008d also changes `vite.config.ts` and the README, so this branch takes the new `main` in before its pull request.

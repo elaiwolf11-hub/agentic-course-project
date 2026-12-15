@@ -1848,3 +1848,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Spec 009 version 3, wording only:** the user's OK on the tester's items W1 to W13, through the hub: "כן, לאשר את כולן" (yes, OK all of them). They are written into reading 9 as the builder listed them for that OK.
 - **Checks:** 826/826 tests (008d's 818 and 009's 8), type check, build and `init.ps1` pass. Played headless from the folder `/agentic-course-project/`: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all run at 60 FPS, he moves, and no file is missing; both model files load from the folder.
 - **Next:** the short code review of the merge, then the full verify round of 009.
+
+## Run 226: spec 009 version 4, the Stickman's address (2026-12-15)
+- **Code review round 2** of the merge and version 3 (c50bba6): clean, nothing to fix, nothing new for later.
+- **The user's answer**, through the hub, on adding `?model=stickman` to criterion 2: "Yes, add it". Spec version 4: criterion 2 names it, and the table of what playtesters see has a line for it. It was already played from the folder in Run 225 (60 FPS, no file missing).
+- **Next:** the full verify round on version 4.
