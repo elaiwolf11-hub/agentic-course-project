@@ -1876,3 +1876,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 
 ## Run 231: 009 criterion 8 passes (2026-12-16)
 - **A one-check tester run** (a fresh tester, Opus, effort low) on the live link, merge commit e31926a, spec v5: PASS, 1/1. Nothing on GitHub was changed. The report is copied into `docs/evidence/009-play-online-3.md`. With it, every criterion of 009 has passed.
+
+## Run 232: 010 built, one old test waits for the user (2026-12-16)
+- **Spec:** 010 version 2, approved by the user ("OK all three, A for offline"). Main with 009 was merged in first; the log and the feature list kept both sides.
+- **Write-checks:** released for a fresh tester (Opus).
+- **Built, test first:** `tests/install.test.ts` (6 tests) failed 5 of 6 before the build; then `public/manifest.webmanifest`, `public/icon-192.png` and `public/icon-512.png`, the tab title **Spirit Warrior**, and a README part "Install it". Removing the large icon makes its test fail again.
+- **The icon** is drawn from the model by a developer page, `scripts/icon/` (the game's own loader and look, the page's dark colour, a light from behind for his hair).
+- **Found by Chromium:** a relative `id` in the manifest resolves to the site's root, not the game's folder, so the app has no `id` and is named by its start address. A test now holds this.
+- **Self-check:** type check passes; 831 of 832 tests pass. The one failing test is 009's "the page asks for its code inside the folder, and the code is there": it looks for every linked file in the bundle's output, which does not list files copied from `public/`. The builder asked the user before changing it.
