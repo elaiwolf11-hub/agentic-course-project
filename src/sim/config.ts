@@ -15,6 +15,8 @@ export const RUN_SPEED = RUN_SPEED_BODY_LENGTHS * BODY_HEIGHT;
 /** Seconds to reach full speed and seconds to come to a stop. */
 export const ACCEL_TIME = 0.15;
 export const ACCELERATION = RUN_SPEED / ACCEL_TIME;
+/** From this speed over the ground (m/s) the drawing counts him as moving: he turns the way he goes, and his model runs. */
+export const MOVING_SPEED = 0.5;
 
 export const GRAVITY = 25;
 /** Peak height of a ground jump in metres (spec 002: about 1.4 body heights). */

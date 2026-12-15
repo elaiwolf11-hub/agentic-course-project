@@ -28,13 +28,17 @@ function stickman(): StickmanFigure {
   return new StickmanFigure(createStickman(STICKMAN_FIGURE.height, 0xffffff), STICKMAN_FIGURE);
 }
 
-describe("spec 008b reading 4: the switch", () => {
-  it("only model=rodin shows the model, and never for the Test Character", () => {
-    expect(showsRodinModel("?model=rodin", SPIRIT_WARRIOR)).toBe(true);
-    expect(showsRodinModel("?debug=1&model=rodin", SPIRIT_WARRIOR)).toBe(true);
-    expect(showsRodinModel("", SPIRIT_WARRIOR)).toBe(false);
-    expect(showsRodinModel("?model=other", SPIRIT_WARRIOR)).toBe(false);
-    expect(showsRodinModel("?character=test&model=rodin", TEST_CHARACTER)).toBe(false);
+describe("spec 008d criterion 20: the plain link opens the model", () => {
+  it.each(["", "?debug=1", "?model=rodin", "?model=other", "?model="])("shows the model for %j", (search) => {
+    expect(showsRodinModel(search, SPIRIT_WARRIOR)).toBe(true);
+  });
+
+  it.each(["?model=stickman", "?debug=1&model=stickman"])("shows the Stickman for %j", (search) => {
+    expect(showsRodinModel(search, SPIRIT_WARRIOR)).toBe(false);
+  });
+
+  it.each(["?character=test", "?character=test&model=rodin"])("never shows the model for the Test Character: %j", (search) => {
+    expect(showsRodinModel(search, TEST_CHARACTER)).toBe(false);
   });
 });
 

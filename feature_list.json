@@ -252,22 +252,22 @@
     "description": "Spirit Warrior is drawn through one figure interface fed by the game's current move and progress; the stickman sits behind it and nothing looks different.",
     "spec": "docs/specs/008a-figure-interface.md",
     "steps": [
-      "Play without ?debug=1: walking, punches on alternating arms, the push, the superman flight and the pinned squash look as in 007d",
-      "Open with ?debug=1 and punch: the F3 move: line reads punch-left or punch-right while the arm is out, its percentage rising, then move: none",
+      "Play with ?model=stickman and without ?debug=1: walking, punches on alternating arms, the push, the superman flight and the pinned squash look as in 007d",
+      "Open with ?model=stickman&debug=1 and punch: the F3 move: line reads punch-left or punch-right while the arm is out, its percentage rising, then move: none",
       "Hold Ctrl + Space with ?debug=1: the move: line reads superman while the beam flies Spirit Warrior",
       "Fire a slash and a ki blast at a Brute: they leave from the same height and hit as in 007d"
     ]
   },
   {
     "id": "008b-rodin-model",
-    "description": "With ?model=rodin, Spirit Warrior is drawn as one static Rodin model of the stickman's size and facing; without it nothing changes.",
+    "description": "With ?model=rodin, Spirit Warrior is drawn as one static Rodin model of the stickman's size and facing; with ?model=stickman (since 008d) he is the stickman as before.",
     "spec": "docs/specs/008b-rodin-model.md",
     "steps": [
       "Open the game with ?model=rodin: Spirit Warrior is the Rodin model, not the stickman, and casts a shadow",
       "Stand still, walk in each direction and turn the camera: the model is as tall as the stickman, feet on the ground, facing the way the stickman faces",
       "Hold Ctrl + Space: the model lies along the flight",
-      "Punch a Brute in reach with the switch on: the hit lands and takes the same HP as without it",
-      "Open the game without the switch: Spirit Warrior is the stickman with all its poses",
+      "Punch a Brute in reach with ?model=rodin: the hit lands and takes the same HP as with ?model=stickman",
+      "Open the game with ?model=stickman: Spirit Warrior is the stickman with all its poses",
       "Open the game with ?model=rodin and the model file missing: a loading sign, 3 retries, then the message and the try-again button, never the stickman"
     ]
   },
@@ -280,7 +280,24 @@
       "Turn, fly with Ctrl + Space and get pinned under the Brute: the line and the light stay on him",
       "Look at him from close and from far: the line is as thick on the screen",
       "Look at the Brute, the Ninja, a shuriken and the Stage, also at an Enemy that appears later: no line on them",
-      "Open the game without the switch: nothing looks different"
+      "Open the game with ?model=stickman: nothing looks different"
+    ]
+  },
+  {
+    "id": "008d-skeleton-idle-run",
+    "description": "The plain link opens Spirit Warrior's model, and the model has bones: he breathes while standing, goes into a fighting stance after 2 to 3 seconds, swings his legs while running, jumps with a pose of its own, flips in the double jump, and his model file can be swapped.",
+    "spec": "docs/specs/008d-skeleton-idle-run.md",
+    "steps": [
+      "Open the game with no switch in the address: the loading sign, then Spirit Warrior's model",
+      "Stand still for 2 seconds: upright, feet apart and flat, fists away from his body and closed, he breathes",
+      "Go on standing: after 2 to 3 seconds he passes into his fighting stance on feet that do not slide, and keeps moving in it; a move, a jump, an attack or a hit ends it",
+      "Run in each direction, then stop: legs and arms swing, with no jump between running and standing",
+      "Look at elbows, knees, shoulders and hips while he runs: the thin line stays closed and the light stays on him",
+      "Jump, land and jump again: one knee goes up, then the other; on the way down his arms open",
+      "Jump twice: the second jump is one whole forward flip, and a blow, a landing or the feet beam ends it upright",
+      "Hold Left Ctrl and Space: he flies with legs together and arms alike, and the beam leaves both feet",
+      "Replace the model file with the second test body: it stands and runs, 1.8 m tall, feet on the ground",
+      "Open the game with ?model=stickman: the Stickman, and nothing looks different from 008c"
     ]
   }
 ]

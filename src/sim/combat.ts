@@ -38,6 +38,7 @@ import type { CameraView } from "./sight";
 import { flatAwayFrom, type Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
+import { characterMove, NO_MOVE_CLOCK, nextMoveClock, type CharacterMove, type MoveClock } from "./characterMove";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
 import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
@@ -149,6 +150,10 @@ export class Combat {
   private readonly figure: FigureSpec;
   /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
   private spirit: SpiritMovesState = initialSpiritMoves();
+  /** Spec 008a behaviour 2: the timed moves Spirit Warrior shows, and whether the feet beam flies him this step. */
+  private moveClock: MoveClock = NO_MOVE_CLOCK;
+  private flying = false;
+  private hits = 0;
   /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
   private lastBlowPushed: readonly number[] = [];
   /** Spec 007b: Spirit Warrior's ki and the ki blasts in flight. */
@@ -221,6 +226,11 @@ export class Combat {
 
   get health(): HealthState {
     return this.healthNow;
+  }
+
+  /** Spec 008d criterion 19: how many hits the Character took so far, also those that do not move it. */
+  get hitsTaken(): number {
+    return this.hits;
   }
 
   /** The lighter "recent damage" strip behind the health bar, in HP. */
@@ -302,7 +312,19 @@ export class Combat {
     return true;
   }
 
+  /** Spec 008a behaviour 2: the move Spirit Warrior is playing now and how far along it is, for his figure to show. */
+  get move(): CharacterMove {
+    return characterMove(this.moveClock, { pinned: this.sim.state.pinned, flying: this.flying });
+  }
+
   step(input: CombatInput, dt: number): CombatEvents {
+    const events = this.fight(input, dt);
+    this.moveClock = nextMoveClock(this.moveClock, events, dt);
+    this.flying = events.feetBeam !== undefined;
+    return events;
+  }
+
+  private fight(input: CombatInput, dt: number): CombatEvents {
     let events: CombatEvents = NO_EVENTS;
     // The test keys work at any time, also while "Run over" shows.
     this.handleTestKeys(input);
@@ -334,6 +356,11 @@ export class Combat {
     return events;
   }
 
+  private hurt(damage: number): void {
+    this.healthNow = takeDamage(this.healthNow, damage);
+    this.hits += 1;
+  }
+
   private handleTestKeys(input: CombatInput): void {
     if (input.erase && this.actor) {
       this.removeBrute();
@@ -347,7 +374,7 @@ export class Combat {
   private stepNinja(input: CombatInput, dt: number): Partial<CombatEvents> {
     if (!this.ninjaFight) return {};
     const out = this.ninjaFight.step(input.view ?? this.viewFromAim(input.aim), dt);
-    if (out.damage > 0) this.healthNow = takeDamage(this.healthNow, out.damage);
+    if (out.damage > 0) this.hurt(out.damage);
     // Pinned under the Brute, the Character takes the damage but is not pushed (the pin's own shockwave throws it).
     if (out.push && !this.sim.state.pinned) this.sim.knockback(out.push);
     const events: Partial<CombatEvents> = {};
@@ -638,7 +665,7 @@ export class Combat {
       struckUp: result.reachedUp,
     };
     if (result.strikeHit || result.reachUpHit) {
-      this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.strikeDamage);
+      this.hurt(BRUTE_TUNING.strikeDamage);
       const push = result.reachUpHit ? reachUpPush : strikePush;
       this.sim.knockback(push(this.actor.position, this.sim.state.position, this.actor.facing));
       events = { ...events, knockedBack: true };
@@ -688,7 +715,7 @@ export class Combat {
     const reaches = shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free);
     const hitCharacter = kind === "pin" || kind === "side" || (kind === "landing" && reaches);
     if (hitCharacter) {
-      this.healthNow = takeDamage(this.healthNow, BRUTE_TUNING.shockwaveDamage);
+      this.hurt(BRUTE_TUNING.shockwaveDamage);
       const push = kind === "pin" && this.actor ? pinPush(this.actor.facing) : shockwavePush(landing, player);
       this.sim.knockback(push);
     }

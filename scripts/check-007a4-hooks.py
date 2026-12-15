@@ -49,14 +49,14 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--mute-audio", "--use-angle=swiftshader"])
 
-        plain = open_game(browser, base)
+        plain = open_game(browser, base + "?model=stickman")
         check("no hooks without ?debug=1", call(plain, "typeof window.debugHooks") == "undefined")
         check("no debug line without ?debug=1", not any(l.startswith("debug hooks") for l in panel(plain)), panel(plain)[-1])
 
         test = open_game(browser, base + "?character=test&debug=1")
         check("hooks with ?character=test&debug=1", call(test, "typeof window.debugHooks") == "object")
 
-        page = open_game(browser, base + "?debug=1")
+        page = open_game(browser, base + "?debug=1&model=stickman")
         check("hooks with ?debug=1", call(page, "typeof window.debugHooks") == "object")
         check("last three F3 lines", panel(page)[-3:] == ["debug hooks: on", "Brute held: no", "Ninja held: no"], str(panel(page)[-3:]))
 
