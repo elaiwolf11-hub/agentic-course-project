@@ -1842,3 +1842,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Short re-check 3** (a fresh tester, Opus, effort low, on 2fb6402, spec v10): PASS, 0 FAIL, 0 INCOMPLETE. G2 passes: the tester read both renamed tests against 008c and found only the address change of reading 17. Gaps A and B are seen again at their allowed sizes. `src/` and the built game are byte for byte those of the full round 2.
 - **Evidence:** the full round 2 report and the re-check 3 report are copied into `docs/evidence/`, with round 2's five gap pictures.
 - **Next:** the user plays 008d; a push and a pull request only with the user's OK.
+
+## Run 225: 008d taken into 009, spec 009 version 3 (2026-12-15)
+- **008d merged:** the user merged PR #19 (84e8626, a merge commit). `main` was merged into this branch. Two conflicts: `vite.config.ts` keeps both settings (009's `base: "./"` and 008d's `.glb` files for the tests), and in this log runs 218 and 219 now stand between 217 and 220.
+- **Spec 009 version 3, wording only:** the user's OK on the tester's items W1 to W13, through the hub: "כן, לאשר את כולן" (yes, OK all of them). They are written into reading 9 as the builder listed them for that OK.
+- **Checks:** 826/826 tests (008d's 818 and 009's 8), type check, build and `init.ps1` pass. Played headless from the folder `/agentic-course-project/`: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all run at 60 FPS, he moves, and no file is missing; both model files load from the folder.
+- **Next:** the short code review of the merge, then the full verify round of 009.

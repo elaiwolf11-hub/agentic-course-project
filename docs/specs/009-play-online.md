@@ -1,5 +1,6 @@
 # 009: The game has a public link
 Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
+Version 3 (2026-12-15, wording only): the tester's items W1 to W13 are settled (reading 9). The user, through the hub, asked "OK the 13 readings of 009?": "כן, לאשר את כולן" (yes, OK all of them). No behaviour and no code changes.
 Version 2 (2026-12-15): approved by the user, for building only. No behaviour, criterion or number changed. New: when it goes online, and how to start a failed run again (reading 6). The user approved the hub's short summary in chat: "Yes, after 008" and "את מה שקראתי אישרת" (what I read, I approved). At that moment the user had not read this file; the hub sent it to them afterwards.
 Version 1 (2026-12-14): first version, a draft for the user's OK. The user's choice of the method, through the hub (2026-12-14): "GitHub Pages". Their reason, from spec 008d: "I want to fix the link earlier so other people can playtest as soon as possible".
 
@@ -61,6 +62,20 @@ The builder cannot do these, and does not try to.
 6. **If the user merges before step 3,** that run fails at the publishing step. The user switches Pages on and starts the run again in the tab **Actions**, with "Re-run all jobs".
 7. **Browsers.** Chrome and Edge lock the keyboard in fullscreen, so Ctrl+W does not close the tab (007a-0). Firefox and Safari have no such lock. There Ctrl and W together, which the player presses when he runs and starts a Ctrl move, can close the tab. So the README names Chrome and Edge.
 8. **Limits.** GitHub asks to stay under about 100 GB of traffic a month. At 7 MB for each first visit that is more than 10,000 visits.
+9. **The tester's wording items W1 to W13** (the user's OK, 2026-12-15):
+   - **W1:** every file the game can ask for, also later or rarely, has to be there, not only what the first moments ask for.
+   - **W2:** "on the developer's computer" means the same build served at the root of a site (`npm run preview`).
+   - **W3:** only the files the game asks for count. The browser's own request for a tab icon does not; the game has none, at the root too.
+   - **W4:** each local script starts, does its job and ends as before, at the same addresses. (On Windows `init.sh` leaves its preview server running after it ends; it has done so since its first commit, and is left for the cleanup update.)
+   - **W5:** no way of starting a run publishes anything but `main`: no manual start, no schedule, no tag.
+   - **W6:** the link also works without its last slash and with `index.html` at its end.
+   - **W7:** "no scripts" means no code that is not the game itself, maps from the built code back to the source included.
+   - **W8:** an exact version is one exact commit of the action.
+   - **W9:** the right to prove who publishes (`id-token: write`) is part of the right to publish the page.
+   - **W10:** "the tests" are every check the repo has, the type check included.
+   - **W11:** "play as on the developer's computer" also means as smooth, on the same computer.
+   - **W12:** the README names the browsers and the computer next to the link.
+   - **W13:** **Spirit Warrior** is the character the player plays, whatever body he is drawn with.
 
 ## Sources
 GitHub's own help pages, read on 2026-12-14: [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [unpublishing](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), [what is GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Vite's own page: [deploying a static site](https://vite.dev/guide/static-deploy.html).
