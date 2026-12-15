@@ -1853,3 +1853,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Code review round 2** of the merge and version 3 (c50bba6): clean, nothing to fix, nothing new for later.
 - **The user's answer**, through the hub, on adding `?model=stickman` to criterion 2: "Yes, add it". Spec version 4: criterion 2 names it, and the table of what playtesters see has a line for it. It was already played from the folder in Run 225 (60 FPS, no file missing).
 - **Next:** the full verify round on version 4.
+
+## Run 227: 009 verify 1, and the user's ruling on the local jump (2026-12-15)
+- **Verify 1** (a fresh tester, Opus, effort low, on 6e0991a, spec v4): no FAIL, old checks 114/114, six lines of criterion 3 open, criterion 8 owed after the merge. The report is copied into `docs/evidence/`.
+- **The six lines:** the tester's local visits read the jump while a **Brute** was hitting him (0.01 to 0.02 body lengths), and the starting commit read the same. The builder played the same visits headless: the jump left the ground in all 16, up to 2.17 body lengths with the **Enemies** erased.
+- **Ruling:** the user played this commit on the developer's computer instead of a re-check: "it worked". The six lines pass. Spec version 5, reading 10.
