@@ -299,5 +299,17 @@
       "Replace the model file with the second test body: it stands and runs, 1.8 m tall, feet on the ground",
       "Open the game with ?model=stickman: the Stickman, and nothing looks different from 008c"
     ]
+  },
+  {
+    "id": "009-play-online",
+    "description": "The game has a public link on GitHub Pages; every merge into main that passes the tests and the build updates it.",
+    "spec": "docs/specs/009-play-online.md",
+    "steps": [
+      "Build the game and serve it from a folder called /agentic-course-project/: it starts and plays, and no file is missing",
+      "At that address add ?model=rodin, ?character=test and ?debug=1: each does what it does locally",
+      "Run npm run dev, npm run preview and init.ps1: they work as before",
+      "Read the publishing file: tests and build come first, and only main is published",
+      "After the merge and the switch in the repo settings: open the public link and play"
+    ]
   }
 ]
