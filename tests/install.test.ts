@@ -1,21 +1,11 @@
-import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
+import PAGE_SOURCE from "../index.html?raw";
+import { BUILD_TIMEOUT_MS, buildGame, ONLINE, PUBLIC_PICTURES, PUBLIC_TEXT, scriptsOf } from "./builtGame";
 
-/** Where the game stands online (spec 009): in a folder of the site. */
-const ONLINE = "https://example.test/agentic-course-project/";
-const BUILD_TIMEOUT_MS = 60_000;
 /** Spec 010, U1 (the user, 2026-12-16). */
 const NAME = "Spirit Warrior";
 /** The icon sizes Chrome and Edge ask for (spec 010, Numbers). */
 const ICON_SIZES = [192, 512];
-/** The files Vite copies from `public/` as they are (the build output does not list those), by their name in the game's folder. */
-const PUBLIC_TEXT = folderNames(import.meta.glob<string>("../public/*.webmanifest", { query: "?raw", import: "default", eager: true }));
-const PUBLIC_PICTURES = folderNames(import.meta.glob<string>("../public/*.png", { query: "?inline", import: "default", eager: true }));
-
-function folderNames(found: Record<string, string>): Map<string, string> {
-  return new Map(Object.entries(found).map(([path, content]) => [path.slice("../public/".length), content]));
-}
-
 /** The bytes of a picture that Vite handed over as a data address. */
 function bytesOf(dataAddress: string): Uint8Array {
   return Uint8Array.from(atob(dataAddress.split(",")[1] ?? ""), (letter) => letter.charCodeAt(0));
@@ -35,14 +25,13 @@ function pngSize(bytes: Uint8Array): { width: number; height: number } {
 }
 
 describe("spec 010: the built game describes itself as an app", () => {
-  let files: Map<string, string>;
+  let files: ReadonlyMap<string, string>;
   let page: string;
   let manifestAddress: string;
   let manifest: Record<string, unknown>;
 
   beforeAll(async () => {
-    const result = (await build({ logLevel: "silent", build: { write: false } })) as Rolldown.RolldownOutput;
-    files = new Map(result.output.map((file) => [file.fileName, String(file.type === "chunk" ? file.code : file.source)]));
+    files = await buildGame();
     page = files.get("index.html") ?? "";
     const link = page.match(/<link\b[^>]*\brel="manifest"[^>]*\bhref="([^"]+)"/)?.[1] ?? "";
     manifestAddress = new URL(link, ONLINE).href;
@@ -86,12 +75,21 @@ describe("spec 010: the built game describes itself as an app", () => {
     }
   });
 
+  it("the app window's colours are the page's own dark colour, from one place: the page's theme colour", () => {
+    const theme = page.match(/<meta\b[^>]*\bname="theme-color"[^>]*\bcontent="([^"]+)"/)?.[1];
+    expect(theme).toMatch(/^#[0-9a-f]{6}$/i);
+    // The build moves the page's own style into a file of its own, so the background is read from the page as written.
+    expect(PAGE_SOURCE.match(/html,\s*body\s*\{[^}]*?background: (#[0-9a-f]{6});/i)?.[1], "the page's background").toBe(theme);
+    expect(manifest.background_color).toBe(theme);
+    expect(manifest.theme_color).toBe(theme);
+  });
+
   it("the browser tab shows the app's name (criterion 5)", () => {
     expect(page.match(/<title>([^<]*)<\/title>/)?.[1]).toBe(NAME);
   });
 
   it("keeps nothing on the computer: no service worker, so every start loads the newest game (U2 A, criterion 3)", () => {
-    const scripts = [...files].filter(([name]) => name.endsWith(".js"));
+    const scripts = scriptsOf(files);
     expect(scripts.length).toBeGreaterThan(0);
     for (const [name, code] of scripts) expect(code, name).not.toMatch(/serviceWorker/);
     expect([...files.keys()].filter((name) => /(^|\/)(sw|service-worker)[^/]*\.js$/.test(name))).toEqual([]);
