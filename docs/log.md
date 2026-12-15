@@ -1858,3 +1858,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Verify 1** (a fresh tester, Opus, effort low, on 6e0991a, spec v4): no FAIL, old checks 114/114, six lines of criterion 3 open, criterion 8 owed after the merge. The report is copied into `docs/evidence/`.
 - **The six lines:** the tester's local visits read the jump while a **Brute** was hitting him (0.01 to 0.02 body lengths), and the starting commit read the same. The builder played the same visits headless: the jump left the ground in all 16, up to 2.17 body lengths with the **Enemies** erased.
 - **Ruling:** the user played this commit on the developer's computer instead of a re-check: "it worked". The six lines pass. Spec version 5, reading 10.
+
+## Run 229: 009 short re-check 2 passes (2026-12-15)
+- **Short re-check 2** (a fresh tester, Opus, effort low, on c9d4855, spec v5): PASS. The six ruled lines of reading 10 pass, with the Enemies erased by the game's own keys at this commit and at 84e8626 alike; 826/826 tests, build and `init.ps1` pass; `src/` unchanged since verify 1. Criterion 8, the live link, is checked after the merge.
+- **Evidence:** the report is copied into `docs/evidence/`.
+- **Next:** a push and a pull request only with the user's OK. Before the merge, the user switches Pages on (Settings, Pages, Source: GitHub Actions).
