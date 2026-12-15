@@ -20,12 +20,15 @@ const LIMBS = [
     [`${side}UpperLeg`, `${side}LowerLeg`, 0.17], [`${side}LowerLeg`, `${side}Foot`, 0.13],
   ]),
 ];
-/** Blocks of their own on one bone: the middle (from the bone) and the size, in metres. A foot reaches down to the sole. */
+/** Blocks of their own on one bone: the middle (from the bone) and the size, in metres. */
 const ENDS = [
   ["Head", [0, 0.11, 0.02], [0.24, 0.24, 0.26]],
   ["LeftHand", [0.05, -0.03, 0.01], [0.13, 0.13, 0.13]], ["RightHand", [-0.05, -0.03, 0.01], [0.13, 0.13, 0.13]],
-  ["LeftFoot", null, [0.13, 0, 0.3]], ["RightFoot", null, [0.13, 0, 0.3]],
 ];
+/** Each foot is two blocks down to the sole, as on a real foot: heel to ball on the foot bone, the toes on the toe bone, so the foot bends
+ * where the moves bend it (spec 008d, the rule for new bodies). Metres: the width, how far the heel reaches back, how far the toes reach
+ * past the toe tip bone (on Spirit Warrior's body about 4 cm). */
+const FOOT = { wide: 0.13, heel: 0.07, pastTip: 0.03 };
 
 const [from, to] = process.argv.slice(2);
 if (!from || !to) throw new Error("usage: <body with bones.glb> <out.glb>");
@@ -40,7 +43,7 @@ const boneAt = (name) => {
   return new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(inverses, bone * 16).invert());
 };
 
-const blocks = [...LIMBS.map(limb), ...ENDS.map(end)];
+const blocks = [...LIMBS.map(limb), ...ENDS.map(end), ...["Left", "Right"].flatMap(feet)];
 write();
 
 function limb([bone, next, thick]) {
@@ -52,10 +55,14 @@ function limb([bone, next, thick]) {
 }
 
 function end([bone, middle, [x, y, z]]) {
-  const at = boneAt(bone);
-  if (middle) return { bone, shape: new THREE.BoxGeometry(x, y, z).translate(...at.add(new THREE.Vector3(...middle)).toArray()) };
-  const height = at.y - SOLE;
-  return { bone, shape: new THREE.BoxGeometry(x, height, z).translate(at.x, SOLE + height / 2, at.z + z / 4) };
+  return { bone, shape: new THREE.BoxGeometry(x, y, z).translate(...boneAt(bone).add(new THREE.Vector3(...middle)).toArray()) };
+}
+
+function feet(side) {
+  const [ankle, ball, tip] = ["Foot", "Toes", "ToesEnd"].map((part) => boneAt(`${side}${part}`));
+  const block = (bone, top, back, front) =>
+    ({ bone, shape: new THREE.BoxGeometry(FOOT.wide, top - SOLE, front - back).translate(ankle.x, (top + SOLE) / 2, (back + front) / 2) });
+  return [block(`${side}Foot`, ankle.y, ankle.z - FOOT.heel, ball.z), block(`${side}Toes`, ball.y, ball.z, tip.z + FOOT.pastTip)];
 }
 
 function write() {

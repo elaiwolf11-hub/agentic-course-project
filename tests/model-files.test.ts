@@ -19,6 +19,8 @@ const FIRST_POSE = 2;
 const IN_STANCE = 4;
 const STANCE_SECONDS = 11;
 const IN_AIR: BodyState = { ...ON_GROUND, grounded: false };
+/** Spirit Warrior's toes hang on the toe bone with 0.75 to 0.94 of their weight on average; a stiff foot has 0. */
+const MOSTLY_ON_TOES = 0.5;
 
 interface Standing {
   readonly figure: ModelFigure;
@@ -101,6 +103,30 @@ describe.each(Object.entries(BODIES))("spec 008d: %s on the shared moves", (_nam
     expect(Math.min(...lead)).toBeLessThan(-0.4);
     expect(Math.abs(Math.min(...lowest))).toBeLessThan(0.03);
     expect(Math.max(...lowest)).toBeLessThan(0.2); // in a sprint both feet leave the ground for a moment
+  });
+
+  it("never puts a foot through the floor while he runs, looked at in every picture (criterion 9)", () => {
+    he.play(0.5, SPIRIT_WARRIOR.kit.runSpeed);
+    const points = everyPoint(he, 1);
+    let lowest = Infinity;
+    for (let i = 0; i < 90; i++) he.play(FRAME, SPIRIT_WARRIOR.kit.runSpeed, () => (lowest = Math.min(lowest, ...he.pointsAt(points).map((p) => p.y))));
+    expect(lowest).toBeGreaterThan(-0.03);
+  });
+
+  it("bends its feet at the toes: the front of each foot hangs mostly on the toe bone (the rule for new bodies)", () => {
+    const rest = he.pointsAt(everyPoint(he, 1));
+    const bones = he.body.skeleton.bones;
+    const pulledBy = he.body.geometry.getAttribute("skinIndex");
+    const weight = he.body.geometry.getAttribute("skinWeight");
+    const onBone = (i: number, name: string): number =>
+      [0, 1, 2, 3].reduce((sum, j) => sum + (bones[pulledBy.getComponent(i, j)]!.name.startsWith(name) ? weight.getComponent(i, j) : 0), 0);
+    for (const side of ["Left", "Right"]) {
+      const joint = he.boneAt(`${side}Toes`);
+      const front = rest.map((_, i) => i).filter((i) => onBone(i, `${side}Foot`) + onBone(i, `${side}Toes`) > 0.5 && rest[i]!.z < joint.z);
+      expect(front.length).toBeGreaterThan(0);
+      const onToes = front.reduce((sum, i) => sum + onBone(i, `${side}Toes`), 0) / front.length;
+      expect(onToes, side).toBeGreaterThan(MOSTLY_ON_TOES);
+    }
   });
 
   it("stands upright, both soles flat, feet apart and turned out alike, fists clear of his body (criterion 18)", () => {
