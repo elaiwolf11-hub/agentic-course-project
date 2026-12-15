@@ -1888,3 +1888,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 233: 010 self-check green after the user's rulings (2026-12-16)
 - **The user's ruling:** "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". 009's folder test now also finds files copied from `public/` (a link to a missing file still fails it). The icon is approved. Spec version 3, reading 8, says where to swap the name and the icon.
 - **Self-check:** 832/832 tests (87 files), type check, build and `init.ps1` pass. The build goes to the code reviewer.
+
+## Run 234: 010 code review round 1, the fixes (2026-12-16)
+- **Review round 1** (a separate reviewer, on c14f171): FIX, with no bug found. All three items are fixed:
+  1. **The copied test setup:** one helper, `tests/builtGame.ts`, builds the game and lists `public/` for both the folder test and the install test. Vitest runs each test file on its own, so the game is still built once per file, about 0.3 s each.
+  2. **The colour copies:** a new test ties the manifest's two colours and the page background to the page's theme colour. It failed when the manifest's colour or the page's colour was changed by one step.
+  3. **The icon page's two data attributes:** its comment now says a headless browser reads them.
+- **LATER, left for the cleanup update:** the root check knows only `/assets` and `/models` (later.md #18; 010 adds files at the top of `public/`); the README's copy of the placeholder name is not checked.
+- **Self-check:** 833/833 tests (87 files), type check, build and `init.ps1` pass.
