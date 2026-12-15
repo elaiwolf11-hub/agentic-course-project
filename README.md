@@ -16,7 +16,7 @@ Every merge into `main` runs the tests and the build on GitHub (`.github/workflo
 
 The game can sit on your computer as an app called **Spirit Warrior**, with its own icon and window. It still needs the internet: every start loads the newest game from the link.
 
-- **Chrome or Edge** (Windows, Mac, Linux): open the link, then click the install button at the right end of the address bar (in Edge: **App available**). Or open the browser's menu and choose **Cast, save and share > Install page as app** (Chrome) or **Apps > Install this site as an app** (Edge).
+- **Chrome or Edge** (Windows, Mac, Linux): open the link, then click the install button at the right end of the address bar. If it is not there, open the browser's menu (the three dots) and look for **Install** under the save or apps entries; the names change between browser versions.
 - **Safari 17 on a Mac:** **File > Add to Dock**.
 - **Firefox 143 or later on Windows:** the web app button in the address bar.
 - Firefox on Mac and Linux has no install: play in the tab.
