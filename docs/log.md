@@ -1814,3 +1814,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Test-first:** two new tests for every body: no point of the body goes under the floor in any picture of the run (the old test looked at every fifth point in every sixth picture, and missed the 8 cm), and the front of each foot hangs mostly on the toe bone. Both failed for the old test body (-8.0 cm, and 0 of its weight on the toes) and passed for Spirit Warrior. The test body now has two blocks for each foot, and both pass.
 - **Seen on the way, not a check that failed:** in the first few pictures after he starts to run from standing, the tip of a foot dips up to about 5 cm, while the two moves blend. It lasts under 0.1 s.
 - **Checks:** 818/818 tests, type check, build and `init.ps1` pass. No file under `src/` changed.
+
+## Run 223: the user's rulings on verify 2 (2026-12-15)
+- **Verify 2** (a fresh tester, Opus, effort low, on 2b5233e): no FAIL; 3 lines open for the user: two new gap places and G2. Old checks 114/0. Report copied later with the final PASS.
+- **Shown in the game:** the builder wrote a replay (a button for each gap, the allowed wrist gap to compare, slow motion and pause through the page's frame clock, no game code change) and tried every button twice in a headless browser. The hub showed it to the user in their browser.
+- **Ruling:** "I literally couldn't find it in slow Allow both". Gap A (the inner elbow) and gap B (the wrist in the flight) are allowed. Spec version 10: reading 20 gets place 5 and the flight for place 2; new reading 23 explains G2 (two 008b tests renamed for the address change of reading 17), for the tester to judge.
+- **Next:** a short re-check of the gap lines and G2. No file under `src/` changed since round 1.
