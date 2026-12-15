@@ -1835,3 +1835,6 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 230: 009 is online (2026-12-16)
 - **Merged:** the user merged PR #20 (e31926a, a merge commit). The publishing run on `main` passed: `npm ci`, `npm test` and `npm run build`, then the upload and the deploy. Pages publishes from GitHub Actions.
 - **Criterion 8, the live link:** https://elaiwolf11-hub.github.io/agentic-course-project/ opens and plays, checked by the builder in a headless browser: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all start at 60 FPS with no missing file, and he moves. In one visit the **Test Character** did not move (he stood against something); in two more visits he moved.
+
+## Run 231: 009 criterion 8 passes (2026-12-16)
+- **A one-check tester run** (a fresh tester, Opus, effort low) on the live link, merge commit e31926a, spec v5: PASS, 1/1. Nothing on GitHub was changed. The report is copied into `docs/evidence/009-play-online-3.md`. With it, every criterion of 009 has passed.
