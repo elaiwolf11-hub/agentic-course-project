@@ -1831,3 +1831,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Research:** a subagent (Sonnet) read the browsers' own pages on what a site needs to be installable, which browsers install, how an installed app updates, and a site in a folder. Gemini was not reachable. The sources are linked in the spec.
 - **Produced:** spec 010 version 1, a draft with three lines open for the user: the name, online only or also offline, and the icon. An entry in `feature_list.json`. This branch starts from `main`; runs 218, 219, 225 and 226 are on the 009 branch.
 - **Next:** the user's OK on the spec. Building starts only after that OK and after 009 is merged.
+
+## Run 230: 009 is online (2026-12-16)
+- **Merged:** the user merged PR #20 (e31926a, a merge commit). The publishing run on `main` passed: `npm ci`, `npm test` and `npm run build`, then the upload and the deploy. Pages publishes from GitHub Actions.
+- **Criterion 8, the live link:** https://elaiwolf11-hub.github.io/agentic-course-project/ opens and plays, checked by the builder in a headless browser: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all start at 60 FPS with no missing file, and he moves. In one visit the **Test Character** did not move (he stood against something); in two more visits he moved.
