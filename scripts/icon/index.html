@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  Draws the app icon (spec 010, U3): Spirit Warrior's head from the model, in the game's own look, on the page's dark colour.
+  Run `npm run dev`, open http://localhost:5173/scripts/icon/ and save the two pictures as public/icon-192.png and public/icon-512.png.
+  A tool for the developer: it is not part of the built game.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="/" />
+    <title>Spirit Warrior icon</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #333; color: #eee; font-family: system-ui, sans-serif; }
+      img { display: block; margin: 8px 0; outline: 1px solid #666; }
+    </style>
+  </head>
+  <body>
+    <p id="state">Drawing…</p>
+    <script type="module">
+      import * as THREE from "three";
+      import { loadRodinModel } from "/src/render/modelFigure.ts";
+
+      const BACKGROUND = 0x10141c; // the game page's own background (index.html)
+      const SIZES = [512, 192];
+      const HEAD_FILL = 0.84; // how much of the picture's height the head and hair take
+      const HEAD_SIZE = 0.44; // metres, from his chin to the top of his hair (about 1.42 to 1.86 m)
+      const TURN = THREE.MathUtils.degToRad(20); // a little from the side, as a portrait
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      const model = await loadRodinModel(renderer, () => {}, new AbortController().signal);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(BACKGROUND);
+      scene.add(model, new THREE.HemisphereLight(0xffffff, 0x445533, 1.2));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+      sun.position.set(2, 4, 5);
+      scene.add(sun);
+      // A light from behind, so his black hair stands out from the dark background at small sizes.
+      const rim = new THREE.DirectionalLight(0x9fc4ff, 5);
+      rim.position.set(-1, 2, -4);
+      scene.add(rim);
+
+      // The idle move's first moment, so he stands as in the game rather than in the bone setup pose.
+      const mixer = new THREE.AnimationMixer(model);
+      const idle = model.animations.find((clip) => /idle/i.test(clip.name)) ?? model.animations[0];
+      mixer.clipAction(idle).play();
+      mixer.update(0);
+      model.updateMatrixWorld(true);
+
+      const head = new THREE.Vector3();
+      model.getObjectByName("Head").getWorldPosition(head);
+      const centre = head.clone().add(new THREE.Vector3(0, HEAD_SIZE * 0.32, 0));
+      const forward = new THREE.Vector3(Math.sin(TURN), 0, Math.cos(TURN));
+      const camera = new THREE.PerspectiveCamera(20, 1, 0.01, 100);
+      const distance = HEAD_SIZE / HEAD_FILL / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.position.copy(centre).addScaledVector(forward, distance);
+      camera.lookAt(centre);
+
+      for (const size of SIZES) {
+        renderer.setSize(size, size, false);
+        renderer.setPixelRatio(1);
+        renderer.render(scene, camera);
+        const img = document.createElement("img");
+        img.src = renderer.domElement.toDataURL("image/png");
+        img.dataset.size = String(size);
+        img.alt = `icon-${size}.png`;
+        const link = Object.assign(document.createElement("a"), { href: img.src, download: `icon-${size}.png`, textContent: `Save icon-${size}.png` });
+        document.body.append(img, link);
+      }
+      document.getElementById("state").textContent = `Head at ${head.toArray().map((v) => v.toFixed(2)).join(", ")}; move: ${idle.name}`;
+      document.body.dataset.done = "yes";
+    </script>
+  </body>
+</html>
