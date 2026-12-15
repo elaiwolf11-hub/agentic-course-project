@@ -1826,7 +1826,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Evidence:** the full round 2 report and the re-check 3 report are copied into `docs/evidence/`, with round 2's five gap pictures.
 - **Next:** the user plays 008d; a push and a pull request only with the user's OK.
 
-## Run 227: a draft spec for installing the game (2026-12-15)
+## Run 228: a draft spec for installing the game (2026-12-15)
 - **Goal:** the user asked, through the hub: "can we make it a one click install for the game? like you double press the game icon and it opens a script that installs it?" Of three ways (an installable web app, a program file, an install script) the user chose the first: "1".
 - **Research:** a subagent (Sonnet) read the browsers' own pages on what a site needs to be installable, which browsers install, how an installed app updates, and a site in a folder. Gemini was not reachable. The sources are linked in the spec.
 - **Produced:** spec 010 version 1, a draft with three lines open for the user: the name, online only or also offline, and the icon. An entry in `feature_list.json`. This branch starts from `main`; runs 218, 219, 225 and 226 are on the 009 branch.
