@@ -1,0 +1,42 @@
+# 011: a small cleanup before flight
+Version 1 (2026-12-17): first version, a draft for the user's OK. The user picked "small cleanup": only the code that flight (part 5) and melee (part 6) will touch. One line is open for the user (U1).
+
+## Why
+Flight and melee both add to **Spirit Warrior**'s moves. Today those moves sit inside the fight's one big file, which is 758 of its 800 allowed lines. This cleanup gives them their own place first, so flight and melee are built on clean ground. The player sees no change.
+
+## Behaviour
+1. **Nothing changes in the game.** A playtester opens the game as on `main` (41354d5) and finds every move, Enemy, number, sound and screen the same: **Spirit Warrior**'s punches and blows, ki blast, wave, feet beam and flight, charging ki, the super menu, the stun; the **Brute** and the **Ninja**; the **Test Character** and the **Stickman**.
+2. **Spirit Warrior's moves have their own home.** The fight (`Combat`) keeps what belongs to the whole fight and to the **Enemies**. **Spirit Warrior**'s moves move to a class of their own, and the feet beam gets a class of its own next to the body hits. Flight and melee will then add to those, not to `Combat`.
+3. **Repeated code is written once** where flight and melee would have to change it twice: the fight setup in the tests, the rule that the outline casts no shadow, and how a beam is laid between two points.
+
+## Acceptance criteria
+1. The game plays exactly as on `main` 41354d5: the old checks pass on the **Test Character**, and **Spirit Warrior**'s moves and the **Enemies** do the same things at both commits.
+2. `src/sim/combat.ts` and every file this cleanup adds are under 400 lines. **Spirit Warrior**'s moves (blows, ki blast, wave, feet beam and flight) are not in `combat.ts`, and the feet beam's state and its reset live in one class.
+3. The fight tests share one setup that steps the game in the same order as the game itself (`Combat.beforeStep`, then the world step, then `Combat.step`). The six test files that copy it today use it, and each test still checks what it checked before.
+4. One shared function turns on a figure's shadow and leaves out its outline, used by the model and the **Stickman**. One shared function lays a beam between two points, used by both beams.
+5. (If U1 is yes) The README's Controls table lists **Spirit Warrior**'s own keys, next to the **Test Character**'s.
+
+## Numbers
+| What | Value | Whose |
+|---|---|---|
+| Largest size of `combat.ts` and of each new file | under 400 lines | Tuning (the builder's pick: the course's usual file size; 800 is the hard limit) |
+
+Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting value: check the behaviour a player would notice (for example "clearly faster than running"), never a band around the number.
+
+## Readings (settled now, so the checks and the build agree)
+1. **No behaviour change, also where the old code looks odd.** Where the move to new classes shows something the old code does oddly, the new code does the same, and the builder lists it for the user instead of changing it. Known now: the run-over reset clears the feet beam's hit timers but not whether the beam key is held (`combat.ts` 751-753).
+2. **The Test Character's punch and slash stay in `Combat`.** They are the old checks' moves, and flight and melee do not touch them.
+3. **A test that fails once it steps in the game's own order** has found a hidden bug: four of the six copies skip `Combat.beforeStep` today. The builder stops and asks the user before any game code changes because of it.
+4. **What comes from the reviewer's list:** items 2 (the shadow rule), 3 (the feet beam inside `Combat`, and its size), 6 (the copied fight setup), 14 (the beam laid twice) and, if U1 is yes, the README part of 8. The other items stay for the full sweep.
+5. **One Brute and one Ninja at a time stays.** As far as the plans for flight and melee go, neither needs more **Enemies** at once. If the melee planning talk needs it, it comes back as its own feature.
+6. **How it is checked:** the blind tester plays both commits and runs the old checks; the code parts (criteria 2 to 4) are read in the code and checked by the code reviewer.
+
+## Open for the user (before building)
+- **U1, the README's Controls table.** It lists only the **Test Character**'s punch and slash. **Spirit Warrior**'s own keys (his blows, the ki blast, C to charge, Ctrl+Space for the feet beam, the super menu, and the Ninja's test keys) are missing. The user's list put "README" in the later full sweep.
+  - A (the builder's pick): fix that table now, about 10 lines. Flight and melee will add their keys to the same table.
+  - B: leave the README for the full sweep.
+
+## Out of scope
+- Any change a player could see or hear.
+- For the later full sweep: the README's other parts, the tab title and the key hint; the 10 small bugs from the scan; tests for `main()` and for drawing; the reviewer's other list items.
+- More than one **Brute** or **Ninja** at a time (reading 5).

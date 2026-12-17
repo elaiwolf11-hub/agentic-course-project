@@ -1916,3 +1916,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Merged:** the user merged PR #21 (41354d5, a merge commit). The publishing run on `main` passed (run 50141220345, 3 min 7 s).
 - **The live link:** the page's title is **Spirit Warrior**, it links the app description and the theme colour, and the app description and both icons answer (192 and 512 pixels, PNG). Headless Chromium reads the live app with no errors: name Spirit Warrior, its own window, start address and app id both the game's folder.
 - **The user's check:** the user installed the game from the live link: "worked". This covers the lines the headless tester could not check (the real install, the app window, the icon).
+
+## Run 239: a draft spec for a small cleanup before flight (2026-12-17)
+- **Goal:** the user picked "small cleanup" before flight: only what flight (part 5) and melee (part 6) will touch, with no change in the game.
+- **Agent run:** a read-only subagent (Sonnet) mapped `src/sim/combat.ts` (758 lines): which parts are Spirit Warrior's moves, the feet beam, the Enemies and the fight as a whole; who imports it; and the six test files that copy the fight setup (four skip `Combat.beforeStep`). Gemini was not reachable, so the subagent did the reading.
+- **Output:** spec `docs/specs/011-small-cleanup.md` version 1 and its `feature_list.json` entry. One line is open for the user: U1, whether the README's Controls table gets Spirit Warrior's keys now.
