@@ -311,5 +311,17 @@
       "Read the publishing file: tests and build come first, and only main is published",
       "After the merge and the switch in the repo settings: open the public link and play"
     ]
+  },
+  {
+    "id": "010-install-app",
+    "description": "The game can be installed from its public link in Chrome or Edge, and an icon opens it in its own window; a new version shows at the next start.",
+    "spec": "docs/specs/010-install-app.md",
+    "steps": [
+      "Open the public link in Chrome or Edge on a computer: the address bar offers to install the game",
+      "Install it: an icon named Spirit Warrior appears on the desktop or in the Start menu",
+      "Double-click the icon: the game opens in its own window, with no tabs and no address bar, and plays as in a tab",
+      "Publish a new build, then open the icon again: the new build shows, with no new install",
+      "Open the public link in a normal tab: it plays exactly as before"
+    ]
   }
 ]

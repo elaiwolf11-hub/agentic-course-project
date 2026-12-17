@@ -1859,7 +1859,55 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The six lines:** the tester's local visits read the jump while a **Brute** was hitting him (0.01 to 0.02 body lengths), and the starting commit read the same. The builder played the same visits headless: the jump left the ground in all 16, up to 2.17 body lengths with the **Enemies** erased.
 - **Ruling:** the user played this commit on the developer's computer instead of a re-check: "it worked". The six lines pass. Spec version 5, reading 10.
 
+## Run 228: a draft spec for installing the game (2026-12-15)
+- **Goal:** the user asked, through the hub: "can we make it a one click install for the game? like you double press the game icon and it opens a script that installs it?" Of three ways (an installable web app, a program file, an install script) the user chose the first: "1".
+- **Research:** a subagent (Sonnet) read the browsers' own pages on what a site needs to be installable, which browsers install, how an installed app updates, and a site in a folder. Gemini was not reachable. The sources are linked in the spec.
+- **Produced:** spec 010 version 1, a draft with three lines open for the user: the name, online only or also offline, and the icon. An entry in `feature_list.json`. This branch starts from `main`; runs 218, 219, 225 and 226 are on the 009 branch.
+- **Next:** the user's OK on the spec. Building starts only after that OK and after 009 is merged.
+
 ## Run 229: 009 short re-check 2 passes (2026-12-15)
 - **Short re-check 2** (a fresh tester, Opus, effort low, on c9d4855, spec v5): PASS. The six ruled lines of reading 10 pass, with the Enemies erased by the game's own keys at this commit and at 84e8626 alike; 826/826 tests, build and `init.ps1` pass; `src/` unchanged since verify 1. Criterion 8, the live link, is checked after the merge.
 - **Evidence:** the report is copied into `docs/evidence/`.
 - **Next:** a push and a pull request only with the user's OK. Before the merge, the user switches Pages on (Settings, Pages, Source: GitHub Actions).
+
+## Run 230: 009 is online (2026-12-16)
+- **Merged:** the user merged PR #20 (e31926a, a merge commit). The publishing run on `main` passed: `npm ci`, `npm test` and `npm run build`, then the upload and the deploy. Pages publishes from GitHub Actions.
+- **Criterion 8, the live link:** https://elaiwolf11-hub.github.io/agentic-course-project/ opens and plays, checked by the builder in a headless browser: the plain link, `?model=stickman`, `?model=rodin`, `?character=test` and `?debug=1` all start at 60 FPS with no missing file, and he moves. In one visit the **Test Character** did not move (he stood against something); in two more visits he moved.
+
+## Run 231: 009 criterion 8 passes (2026-12-16)
+- **A one-check tester run** (a fresh tester, Opus, effort low) on the live link, merge commit e31926a, spec v5: PASS, 1/1. Nothing on GitHub was changed. The report is copied into `docs/evidence/009-play-online-3.md`. With it, every criterion of 009 has passed.
+
+## Run 232: 010 built, one old test waits for the user (2026-12-16)
+- **Spec:** 010 version 2, approved by the user ("OK all three, A for offline"). Main with 009 was merged in first; the log and the feature list kept both sides.
+- **Write-checks:** released for a fresh tester (Opus).
+- **Built, test first:** `tests/install.test.ts` (6 tests) failed 5 of 6 before the build; then `public/manifest.webmanifest`, `public/icon-192.png` and `public/icon-512.png`, the tab title **Spirit Warrior**, and a README part "Install it". Removing the large icon makes its test fail again.
+- **The icon** is drawn from the model by a developer page, `scripts/icon/` (the game's own loader and look, the page's dark colour, a light from behind for his hair).
+- **Found by Chromium:** a relative `id` in the manifest resolves to the site's root, not the game's folder, so the app has no `id` and is named by its start address. A test now holds this.
+- **Self-check:** type check passes; 831 of 832 tests pass. The one failing test is 009's "the page asks for its code inside the folder, and the code is there": it looks for every linked file in the bundle's output, which does not list files copied from `public/`. The builder asked the user before changing it.
+
+## Run 233: 010 self-check green after the user's rulings (2026-12-16)
+- **The user's ruling:** "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". 009's folder test now also finds files copied from `public/` (a link to a missing file still fails it). The icon is approved. Spec version 3, reading 8, says where to swap the name and the icon.
+- **Self-check:** 832/832 tests (87 files), type check, build and `init.ps1` pass. The build goes to the code reviewer.
+
+## Run 234: 010 code review round 1, the fixes (2026-12-16)
+- **Review round 1** (a separate reviewer, on c14f171): FIX, with no bug found. All three items are fixed:
+  1. **The copied test setup:** one helper, `tests/builtGame.ts`, builds the game and lists `public/` for both the folder test and the install test. Vitest runs each test file on its own, so the game is still built once per file, about 0.3 s each.
+  2. **The colour copies:** a new test ties the manifest's two colours and the page background to the page's theme colour. It failed when the manifest's colour or the page's colour was changed by one step.
+  3. **The icon page's two data attributes:** its comment now says a headless browser reads them.
+- **LATER, left for the cleanup update:** the root check knows only `/assets` and `/models` (later.md #18; 010 adds files at the top of `public/`); the README's copy of the placeholder name is not checked.
+- **Self-check:** 833/833 tests (87 files), type check, build and `init.ps1` pass.
+
+## Run 235: 010 write-checks and the wording rulings (2026-12-17)
+- **Write-checks** (a fresh tester, Opus, on spec version 2): 55 checks, and 13 lines that read two ways (W1 to W13).
+- **Rulings:** the builder proposed a reading for each; the user answered "Yes, OK all 13". Spec version 4, reading 9. No criterion changed, and the build is unchanged since review round 2 (CLEAN).
+- **Next:** the full verify round on this commit.
+
+## Run 236: 010 verify 1, and the user's ruling on 009's test setup (2026-12-17)
+- **Verify 1** (a fresh tester, Opus, effort low, on 38f0626, spec v4): no FAIL, old checks 105 PASS and 13 replaced by later features, one line open. The report is copied into `docs/evidence/`. Lines that need a real install in Chrome or Edge (the install itself, the app window, the icon) are for the user after the merge.
+- **The open line, R4-TESTS-SAME:** the builder's wording of W7 named only the one allowed line in 009's test, and left out that the code reviewer's fix had moved that test's setup into `tests/builtGame.ts`. The user ruled: "Yes, that's fine". Spec version 5, reading 10.
+- **Next:** a short re-check of that line, which also asks why the old checks counted 114 in 009's round and 105 now.
+
+## Run 237: 010 short re-check 2 passes (2026-12-17)
+- **Short re-check 2** (a fresh tester, Opus, effort low, on a89f158, spec v5): PASS. R4-TESTS-SAME passes under reading 10; 833/833 tests, the build and a smoke play pass; `src/` and `tests/` unchanged since verify 1. The report is copied into `docs/evidence/`.
+- **The old-check count, corrected:** verify 1 said "105 / 105", and Run 236 repeated it. The tester compared the two runs line by line: the same 129 checks, **114 PASS**, 14 replaced by later features, 1 info, 0 FAIL, as in 009's round. No check was left out; 105 was a counting slip.
+- **Not checked before the merge:** the real install in Chrome or Edge, the app window, the icon on the desktop. The user tries them on the live link after the merge.
