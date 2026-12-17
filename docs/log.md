@@ -1911,3 +1911,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Short re-check 2** (a fresh tester, Opus, effort low, on a89f158, spec v5): PASS. R4-TESTS-SAME passes under reading 10; 833/833 tests, the build and a smoke play pass; `src/` and `tests/` unchanged since verify 1. The report is copied into `docs/evidence/`.
 - **The old-check count, corrected:** verify 1 said "105 / 105", and Run 236 repeated it. The tester compared the two runs line by line: the same 129 checks, **114 PASS**, 14 replaced by later features, 1 info, 0 FAIL, as in 009's round. No check was left out; 105 was a counting slip.
 - **Not checked before the merge:** the real install in Chrome or Edge, the app window, the icon on the desktop. The user tries them on the live link after the merge.
+
+## Run 238: 010 is online, and the user installed it (2026-12-17)
+- **Merged:** the user merged PR #21 (41354d5, a merge commit). The publishing run on `main` passed (run 50141220345, 3 min 7 s).
+- **The live link:** the page's title is **Spirit Warrior**, it links the app description and the theme colour, and the app description and both icons answer (192 and 512 pixels, PNG). Headless Chromium reads the live app with no errors: name Spirit Warrior, its own window, start address and app id both the game's folder.
+- **The user's check:** the user installed the game from the live link: "worked". This covers the lines the headless tester could not check (the real install, the app window, the icon).
