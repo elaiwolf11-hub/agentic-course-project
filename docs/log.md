@@ -1906,3 +1906,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Verify 1** (a fresh tester, Opus, effort low, on 38f0626, spec v4): no FAIL, old checks 105 PASS and 13 replaced by later features, one line open. The report is copied into `docs/evidence/`. Lines that need a real install in Chrome or Edge (the install itself, the app window, the icon) are for the user after the merge.
 - **The open line, R4-TESTS-SAME:** the builder's wording of W7 named only the one allowed line in 009's test, and left out that the code reviewer's fix had moved that test's setup into `tests/builtGame.ts`. The user ruled: "Yes, that's fine". Spec version 5, reading 10.
 - **Next:** a short re-check of that line, which also asks why the old checks counted 114 in 009's round and 105 now.
+
+## Run 237: 010 short re-check 2 passes (2026-12-17)
+- **Short re-check 2** (a fresh tester, Opus, effort low, on a89f158, spec v5): PASS. R4-TESTS-SAME passes under reading 10; 833/833 tests, the build and a smoke play pass; `src/` and `tests/` unchanged since verify 1. The report is copied into `docs/evidence/`.
+- **The old-check count, corrected:** verify 1 said "105 / 105", and Run 236 repeated it. The tester compared the two runs line by line: the same 129 checks, **114 PASS**, 14 replaced by later features, 1 info, 0 FAIL, as in 009's round. No check was left out; 105 was a counting slip.
+- **Not checked before the merge:** the real install in Chrome or Edge, the app window, the icon on the desktop. The user tries them on the live link after the merge.
