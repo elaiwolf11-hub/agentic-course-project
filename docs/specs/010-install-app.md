@@ -1,4 +1,5 @@
 # 010: Install the game as an app
+Version 5 (2026-12-17): the user's ruling on verify round 1, R4-TESTS-SAME: "Yes, that's fine" (reading 10). No criterion changes.
 Version 4 (2026-12-17): the user's answer on the tester's wording questions W1 to W13: "Yes, OK all 13" (reading 9). No criterion changes.
 Version 3 (2026-12-16): the user's ruling on the build: "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". The icon is approved as drawn, and both the name and the icon are placeholders (reading 8). Also approved: 009's folder test accepts files copied from `public/`.
 Version 2 (2026-12-16): approved by the user, through the hub: "OK all three, A for offline". U1 the name **Spirit Warrior**, U2 A online only, U3 his head on a dark background, shown to the user on a picture before the pull request. New: reading 7, how soon a new version shows.
@@ -59,6 +60,7 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
    - W11: the icon files are checked for their kind and sizes, never the picture (reading 8).
    - W12: the README names Safari and Firefox and says how each installs.
    - W13: whatever sound the game makes in a tab, it makes in the app window too; checked through logs, never played aloud.
+10. **009's test setup in a shared file (the user, 2026-12-17: "Yes, that's fine").** On the code reviewer's request, the setup of 009's folder test (the build in memory, the code-file filter, the online address and the build timeout) moved into `tests/builtGame.ts`, which the install test uses too. What 009's tests check is unchanged, apart from the one line of reading 9 (W7). Reading 9's W7 named only that line; this move is allowed as well.
 
 ## Out of scope
 - A program file (.exe) or an install script (options 2 and 3 the user did not pick).

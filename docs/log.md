@@ -1901,3 +1901,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Write-checks** (a fresh tester, Opus, on spec version 2): 55 checks, and 13 lines that read two ways (W1 to W13).
 - **Rulings:** the builder proposed a reading for each; the user answered "Yes, OK all 13". Spec version 4, reading 9. No criterion changed, and the build is unchanged since review round 2 (CLEAN).
 - **Next:** the full verify round on this commit.
+
+## Run 236: 010 verify 1, and the user's ruling on 009's test setup (2026-12-17)
+- **Verify 1** (a fresh tester, Opus, effort low, on 38f0626, spec v4): no FAIL, old checks 105 PASS and 13 replaced by later features, one line open. The report is copied into `docs/evidence/`. Lines that need a real install in Chrome or Edge (the install itself, the app window, the icon) are for the user after the merge.
+- **The open line, R4-TESTS-SAME:** the builder's wording of W7 named only the one allowed line in 009's test, and left out that the code reviewer's fix had moved that test's setup into `tests/builtGame.ts`. The user ruled: "Yes, that's fine". Spec version 5, reading 10.
+- **Next:** a short re-check of that line, which also asks why the old checks counted 114 in 009's round and 105 now.
