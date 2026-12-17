@@ -1896,3 +1896,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   3. **The icon page's two data attributes:** its comment now says a headless browser reads them.
 - **LATER, left for the cleanup update:** the root check knows only `/assets` and `/models` (later.md #18; 010 adds files at the top of `public/`); the README's copy of the placeholder name is not checked.
 - **Self-check:** 833/833 tests (87 files), type check, build and `init.ps1` pass.
+
+## Run 235: 010 write-checks and the wording rulings (2026-12-17)
+- **Write-checks** (a fresh tester, Opus, on spec version 2): 55 checks, and 13 lines that read two ways (W1 to W13).
+- **Rulings:** the builder proposed a reading for each; the user answered "Yes, OK all 13". Spec version 4, reading 9. No criterion changed, and the build is unchanged since review round 2 (CLEAN).
+- **Next:** the full verify round on this commit.

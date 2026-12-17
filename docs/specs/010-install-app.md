@@ -1,4 +1,5 @@
 # 010: Install the game as an app
+Version 4 (2026-12-17): the user's answer on the tester's wording questions W1 to W13: "Yes, OK all 13" (reading 9). No criterion changes.
 Version 3 (2026-12-16): the user's ruling on the build: "Yes to both, just so you know both the icon and name are temporary and I let you chose them to have something exist". The icon is approved as drawn, and both the name and the icon are placeholders (reading 8). Also approved: 009's folder test accepts files copied from `public/`.
 Version 2 (2026-12-16): approved by the user, through the hub: "OK all three, A for offline". U1 the name **Spirit Warrior**, U2 A online only, U3 his head on a dark background, shown to the user on a picture before the pull request. New: reading 7, how soon a new version shows.
 Version 1 (2026-12-15): first version, a draft for the user's OK.
@@ -44,6 +45,20 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 6. **Taking it off** is the browser's and the operating system's own way; the game adds nothing for it.
 7. **How soon a new version shows (U2 A).** The installed game loads the page from the link at every start, as a tab does. GitHub's own servers may keep giving the page they gave before for up to about 10 minutes after a publish; after that, every start shows the new version. "At its next start" in criterion 3 means a start after that time.
 8. **The name and the icon are placeholders (the user, 2026-12-16).** To swap the name, change `name` and `short_name` in `public/manifest.webmanifest`, the `<title>` in `index.html`, `NAME` in `tests/install.test.ts` and the README. To swap the icon, replace `public/icon-192.png` and `public/icon-512.png` with square PNGs of those sizes, or redraw them from the model with `scripts/icon/`. The checks hold the name and the icon sizes, never the picture itself.
+9. **The tester's wording questions (the user, 2026-12-17: "Yes, OK all 13").**
+   - W1: every name the app carries is **Spirit Warrior**, the short one too.
+   - W2: a plain app window with only its own title bar: no full screen at the start, no bar with back and reload buttons.
+   - W3: the app opens at exactly the public link: the folder, ending in its last slash.
+   - W4: the dark background fills the icon picture.
+   - W5: the app window has no address bar. Criterion 2 means that an address with the switches works inside the app window; how the player gets there is not checked.
+   - W6: the tab always says **Spirit Warrior**, also when the **Test Character** plays.
+   - W7: 009's tests stay as they are, except the one line the user allowed on 2026-12-16 (its folder test also finds files copied from `public/`).
+   - W8: "Install it" sits right after "Play online" in the README.
+   - W9: the game asks the player nothing. When the name or the icon itself changes (they are placeholders, reading 8), the browser's own notice about the changed app is allowed.
+   - W10: "Nothing old is kept" and "without internet it does not start" describe choice A. The checks: the game keeps no files of its own (no service worker), and every start shows the newest version. A start without internet is not checked: the browser's own cache can show the page for a few minutes.
+   - W11: the icon files are checked for their kind and sizes, never the picture (reading 8).
+   - W12: the README names Safari and Firefox and says how each installs.
+   - W13: whatever sound the game makes in a tab, it makes in the app window too; checked through logs, never played aloud.
 
 ## Out of scope
 - A program file (.exe) or an install script (options 2 and 3 the user did not pick).
