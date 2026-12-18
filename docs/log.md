@@ -2163,3 +2163,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Changed:** the 8 degree limit counts from 0.3 s after he sets off, and not while he hovers (reading 21); new: no limb turns 30 degrees in one picture at any moment, so a flip is caught there too. The pin is compared with the same moment of his breathing. The knee and elbow checks are as they were. Stopping is not held to the 8 degrees here: that is B3, still open.
 - **Do they still catch the bugs?** With the leg glitch put back, 9 tests fail; with the stuck pose put back, 1 fails.
 - **Result:** all 941 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 284: 014 B3 ruled, spec version 7 (2026-12-19)
+- **The user's answer (through the hub):** B3 "A: keep them quick": the 8 degree limit counts only while he flies steadily one way. Written as reading 22.
+- **No code or test changes:** the tests already measure it this way. Code review round 1 goes on at 83a3170.

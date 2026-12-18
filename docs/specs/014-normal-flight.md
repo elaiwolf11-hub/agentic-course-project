@@ -1,4 +1,5 @@
 # 014: normal flight
+Version 7 (2026-12-19): the user ruled B3, the other quick changes of pose (through the hub): reading 22 is new, and the row of the 8° limit points to it. Nothing else changes.
 Version 6 (2026-12-19): the user ruled B1, where the 8° limit of criterion 13 counts (through the hub): reading 21 is new, and its row in the numbers table points to it. Nothing else changes.
 Version 5 (2026-12-19): the user ruled W1 and W11, the two open wording questions on criterion 10 (through the hub): readings 19 and 20 are new. Nothing else changes; the approval of version 4 stands.
 Version 4 (2026-12-19): the steering and the looks follow the flight draft the user played and called final ("Yes, final"). **Approved by the user for building (2026-12-19, through the hub): "Yes, all OK"**, which also rules readings 11 to 18; on the speeds: "For the speed for now use the ones in the draft it honestly felt good to fly there". The user's words that led to it: "I want the character to fly based on the direction of the camera to where I am looking"; "Theres no animation for flying up and flying lower"; "make it animated and alive flight rather than a stiff one"; for regular **Flight**, choosing between three looks in the game: "2 Easy". Changed: behaviours 1 and 2; criteria 1, 2, 3, 6 and 8; criterion 13 is new; readings 1, 2, 3 and 5 changed, 6 to 18 new; the Tuning numbers. Behaviour 3, criteria 4, 5, 7 and 9 to 12 and every User number stay. The game's name in the user's quotes is left out.
@@ -53,7 +54,7 @@ Version 1 (2026-12-18): first version, a draft for the user's OK. The user's dec
 | Lying over to one side in regular Flight | about 9°, the other side after 5 s of straight flying | Tuning |
 | Most lean into a turn | 48° regular, 78° fast | Tuning |
 | Arms thrown out as fast Flight starts | about 0.8 s | Tuning |
-| Most turn of a limb in one picture once he is flying (criterion 13, reading 21) | 8° at 60 pictures a second | Tuning |
+| Most turn of a limb in one picture in steady flight (criterion 13, readings 21 and 22) | 8° at 60 pictures a second | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting value: check the behaviour a player would notice (for example "clearly faster than running"), never a band around the number.
 
@@ -79,10 +80,11 @@ Readings 11 to 18 answer the tester's wording questions on version 2 (the number
 - **Reading 17 (W6, W14):** "smooth" is what a player sees as smooth, not just a change over more than one picture. Both fists are closed in every look.
 - **Reading 18 (W16):** each **Character** that flies has its own speed numbers in its setup.
 
-The user ruled these three (2026-12-19, through the hub, picking the option in quotes):
+The user ruled these four (2026-12-19, through the hub, picking the option in quotes):
 - **Reading 19 (W1):** "Exactly the same": when nobody flies, the fight replay comes out identical to `main` in every step.
 - **Reading 20 (W11):** "Only when not flying": the **Brute** and the **Ninja** must act as on `main` while he is not flying. What they do while he flies is only reported, never a fail; it is changed in the later **Enemy** update.
 - **Reading 21 (B1):** "A: keep it quick". Setting off from the hover into a way of flying stays as quick as it is (about 0.2 s). The 8° limit of criterion 13 counts only once he is already flying: not while he sets off, and not for his fighting stance while he hovers. No knee forward, no elbow backward and no limb that flips or spins holds at every moment.
+- **Reading 22 (B3):** "A: keep them quick". Stopping back into the hover, and passing from one way of flying to another (such as between only Space and only X, or into and out of only X or a steep dive), stay as quick as they are too. The 8° limit counts only while he flies steadily one way. What reading 21 says holds at every moment holds here too.
 
 ## Out of scope
 - New camera behaviour, air melee (part 6), forms that drain ki.
