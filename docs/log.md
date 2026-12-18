@@ -2180,3 +2180,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The review:** all 8 items of round 1 are confirmed fixed. One new item, from round 1's own suggested fix: with W held and the view barely below normal, F no longer lifted him off the ground (0.03 m instead of about 1 m), against criterion 1. Accepted. The LATER item is left.
 - **Fixed, failing test first (4 views, all red):** the take-off ends first, and only then does W fly him down. Letting go later still lifts him no further.
 - **Result:** all 955 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 287: 014 code review round 3 is CLEAN (2026-12-19)
+- **The review:** CLEAN on 33720ca, nothing to fix and nothing new for later.
+- **Next:** the tester's checks for spec version 7 are being written; after their wording questions, a full verify round.
