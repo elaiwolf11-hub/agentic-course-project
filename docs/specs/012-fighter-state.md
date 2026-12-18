@@ -1,4 +1,5 @@
 # 012: each fighter's state in a record of its own
+Version 3 (2026-12-18): the user's rulings on the tester's wording questions W1-W18, through the hub, after the hub summarized the builder's picks: "Approve." (all 18 as the builder picked). See "Wording rulings".
 Version 2 (2026-12-18): approved by the user for building, through the hub: "OK spec, A and A". U1 A: `getMoveStats(moveId)` stays; a per-fighter wrapper comes with buffs. U2 A: the Run-over countdown is each player's own, in `FighterState`. Criterion 2's wording is fixed to match the table: `Combat` may still change its fight-wide values (the spawners).
 Version 1 (2026-12-18): first version, a draft for the user's OK. The user started it, through the hub: "Yes, start 012". It is Step 1 of the move architecture the user decided on 2026-12-18: "For Step 1 (`012`): design it as per-fighter `FighterState` records, not one global singleton." Co-op will be "1–4 player PvE with host authority" (the user, the same day).
 
@@ -52,6 +53,30 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 ## The user's answers (2026-12-18: "OK spec, A and A")
 - **U1, buffs and `getMoveStats`: A.** Keep `getMoveStats(moveId)` in 012. When buffs are built, moves read through a per-fighter wrapper around it.
 - **U2, Run over: A.** The Run-over countdown is each player's own and lives in `FighterState`. In co-op, one player's death does not stop the others.
+
+## Wording rulings (2026-12-18, the user: "Approve.")
+The tester's wording file `012-fighter-state-wording.md` lists each line and its readings A and B. The user approved the builder's pick for each:
+
+| W | Ruling | Why |
+|---|---|---|
+| W1 | **A for the fight's numbers, B for the screen** | Every number and event is the same to the last digit at every fixed step: the fight replay proves it. Pixels and frame timing differ between any two runs of the same commit, so screens are compared as a player sees them. |
+| W2 | **A** | A shot's own position and direction were always the shot's data (on `main` too). Only the fighter's body, position and velocity stay in the Simulation. |
+| W3 | **B** (holds) | Read-only at every depth: every nested type is read-only, and the tests check, through tsc, that inner fields, the shot lists, a Map and a Set all refuse changes. |
+| W4 | **A** (B holds too) | The file `tests/fight-trace.test.ts` itself is unchanged. The shared setup it imports is unchanged too. |
+| W5 | **A** (holds) | Every line counts. The biggest file is 375 lines. |
+| W6 | **A** (holds) | Every file the feature touches ends under 400. None was over 400 before. |
+| W7 | **A** (holds) | The rule binds the move code under any name, including the new `PunchSlashMoves`; the test walks every class the fight holds. |
+| W8 | **A** | Exactly one field holding one record. The list of records comes with co-op (out of scope). |
+| W9 | **B** (holds) | Every value the fight changes for a Character is in the record. The test shows that only the record's field and the spawner change in Combat. The Enemies' own state, such as the Brute's pin, stays with the Enemy (reading 5). |
+| W10 | **A** | In `Combat` only the record and the spawners change. The Enemies' own objects change inside themselves, which is out of scope. |
+| W11 | **B, except values that vary between two runs of the same commit** | The same verdict and the same value; frame rate and real time get the verdict only. |
+| W12 | **A** (holds) | The whole fight, Run over and respawn included; the test plays through Run overs. Setting up a new fight is not "during a fight". |
+| W13 | **A** (holds) | The move code has no changing fields at all, not even for a moment. |
+| W14 | **A** | A full game step, the fight and its Simulation together, as the game runs. |
+| W15 | **B** (holds) | No physics handle of any kind in the record. Enemy target ids, like the Brute's, are game ids, not physics handles. |
+| W16 | **A** (holds) | A type named exactly `FighterState`. |
+| W17 | **B** (holds) | Every value carries across a Run over exactly as before, named or not. The reviewer traced it against `main`, and a full dump through 15 Run overs was byte-identical. |
+| W18 | **A** | With one player nothing changes: the Run over still ends the fight and the respawn clears the Enemies, as on `main`. Only the countdown's home moved. |
 
 ## Out of scope
 - More than one player in the game, co-op and networking.

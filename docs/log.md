@@ -2004,3 +2004,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** reviewer report `012-fighter-state-1.md`, verdict FIX. One FIX item: five exports that nothing outside their own file uses (`initialBodyHits`, `FeetBeamState`, `BeamPart`, `SpiritPart`, `PunchSlashPart`).
 - **Done:** the word `export` is removed from all five; a search of `src/` and `tests/` showed each name used in its own file only. tsc is clean, 852/852 tests pass. The three LATER items are left for later, as the workflow says: a new fighter value goes in four places; Combat merges a move's result three times; the 20 s time limit covers every test.
 - **Also:** the tester's 18 wording questions (W1-W18) arrived. The builder's reading for each goes to the user through the hub; the rulings go into the spec once the user answers.
+
+## Run 255: spec 012 version 3, the wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1-W18) and the builder's picks. The user, through the hub, after the hub summarized the picks: "Approve." (all 18).
+- **Output:** spec v3 with a "Wording rulings" table. The code review is clean (round 2, at d8dfd0d); no `src/` change since. The full verify round 1 is released.
