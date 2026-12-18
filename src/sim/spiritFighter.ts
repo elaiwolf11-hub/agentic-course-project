@@ -9,7 +9,7 @@ import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
 import { BEAM_VALUES, FeetBeamMove } from "./feetBeamMove";
 import type { FightHost } from "./fightHost";
 import type { FighterState, MoveResult } from "./fighterState";
-import { keptOverRunOver, startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
+import { keptOverRunOver, partOf, startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
 import { NO_INPUT, type SimInput } from "./input";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import { cameraForward } from "./movement";
@@ -82,7 +82,7 @@ export class SpiritFighter {
     const knocked = fighter.lastBlowPushed.filter((id) => this.host.isKnocked(id));
     const { pushed, struck } = this.strikeAll(strikes, input.yaw, knocked);
     const meleeHits = struck.filter((e) => e.punchHit === true).length;
-    const decided = this.beam.decide({ beam: fighter.beam, bodyHits: fighter.bodyHits }, input, canAct && !charging, fighter.ki.ki);
+    const decided = this.beam.decide(partOf(BEAM_VALUES, fighter), input, canAct && !charging, fighter.ki.ki);
     const kiInput = {
       charge: input.charge === true,
       still,
@@ -99,7 +99,8 @@ export class SpiritFighter {
     const beam = this.beam.stopWhenEmpty(fired.state, ki.state.ki);
     const broken = beam.beam.broken ? { beamBrokenAt: this.host.sim.state.position } : {};
     const shots = this.fireKi(fighter, ki.fired, input.aim);
-    const state: SpiritPart = { combo, lastBlowPushed: pushed, ki: ki.state, ...shots.state, ...beam };
+    const own = partOf(SPIRIT_VALUES, fighter);
+    const state: SpiritPart = { ...own, combo, lastBlowPushed: pushed, ki: ki.state, ...shots.state, ...beam };
     return { state, events: { ...blows, ...shots.events, ...fired.events, ...broken } };
   }
 
@@ -125,7 +126,7 @@ export class SpiritFighter {
 
   /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */
   private fireKi(shots: ShotsPart, fired: KiFired, aim: Aim): MoveResult<ShotsPart> {
-    const unchanged: ShotsPart = { kiBlasts: shots.kiBlasts, nextKiBlastId: shots.nextKiBlastId };
+    const unchanged = partOf(KI_SHOT_VALUES, shots);
     if (!fired.blast && !fired.wave) return { state: unchanged, events: {} };
     const from = this.host.launchPoint();
     const direction = this.host.aimDirection(from, aim);
@@ -133,7 +134,7 @@ export class SpiritFighter {
     let events: Partial<CombatEvents> = {};
     if (fired.blast) {
       const id = shots.nextKiBlastId;
-      state = { kiBlasts: [...shots.kiBlasts, launchKiBlast(id, from, direction)], nextKiBlastId: id + 1 };
+      state = { ...unchanged, kiBlasts: [...shots.kiBlasts, launchKiBlast(id, from, direction)], nextKiBlastId: id + 1 };
       events = { kiBlastFired: true };
     }
     if (fired.wave) {

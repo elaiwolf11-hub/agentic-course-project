@@ -31,6 +31,14 @@ function build<S extends FighterValues>(values: S, value: (name: keyof S & strin
   return Object.fromEntries(Object.keys(values).map((name) => [name, value(name)])) as ValuesOf<S>;
 }
 
+/**
+ * The values of one table, read from a record that holds them (for example a fighter's whole record). A move starts
+ * its part from this and changes only what it changes, so a value added to its table needs no edit in the move.
+ */
+export function partOf<S extends FighterValues>(values: S, record: ValuesOf<S>): ValuesOf<S> {
+  return build(values, (name) => record[name]);
+}
+
 /** Every value of the table at its start. */
 export function startValues<S extends FighterValues>(values: S): ValuesOf<S> {
   return build(values, (name) => values[name].start());

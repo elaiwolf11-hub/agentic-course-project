@@ -4,7 +4,7 @@ import { NO_MOVE_CLOCK } from "../src/sim/characterMove";
 import { CHARACTER_MAX_HP } from "../src/sim/combatConfig";
 import { BEAM_VALUES } from "../src/sim/feetBeamMove";
 import { afterRunOver, FIGHTER_OWN_VALUES, FIGHTER_VALUES, initialFighterState, type FighterState } from "../src/sim/fighterState";
-import type { FighterValue, ValuesOf } from "../src/sim/fighterValues";
+import { partOf, type FighterValue, type ValuesOf } from "../src/sim/fighterValues";
 import { initialHealth } from "../src/sim/health";
 import { PUNCH_SLASH_VALUES } from "../src/sim/punchSlashMoves";
 import { KI_SHOT_VALUES, SPIRIT_VALUES } from "../src/sim/spiritFighter";
@@ -19,8 +19,28 @@ import { initialSpiritMoves } from "../src/sim/spiritMoves";
 /** Each table of fighter values, named by the code that owns it. */
 const TABLES = { FIGHTER_OWN_VALUES, PUNCH_SLASH_VALUES, SPIRIT_VALUES, KI_SHOT_VALUES, BEAM_VALUES } as const;
 
+/**
+ * The values the record had on main ebf7c9c. The copies of main's functions below hold exactly these, so a value added
+ * later to a table needs no edit here (behaviour 3: one edit).
+ */
+type MainRecord = Pick<
+  FighterState,
+  | "health" | "trail" | "hitsTaken" | "cooldowns" | "slashes" | "moveClock" | "flying" | "runOverLeft"
+  | "combo" | "lastBlowPushed" | "ki" | "kiBlasts" | "nextKiBlastId" | "beam" | "bodyHits"
+>;
+
+/** main ebf7c9c's values of a record. */
+function mainPart(record: FighterState): MainRecord {
+  return Object.fromEntries(Object.keys(mainStart()).map((key) => [key, record[key as keyof MainRecord]])) as MainRecord;
+}
+
+/** A whole record: the start record with main's values of `values` over it. */
+function whole(values: MainRecord): FighterState {
+  return { ...initialFighterState(), ...values };
+}
+
 /** main ebf7c9c's initialFighterState(), copied by hand: criterion 3 compares with it. */
-function mainStart(): FighterState {
+function mainStart(): MainRecord {
   return {
     health: initialHealth(),
     trail: CHARACTER_MAX_HP,
@@ -41,7 +61,7 @@ function mainStart(): FighterState {
 }
 
 /** main ebf7c9c's afterRunOver(), copied by hand: criterion 3 compares with it. */
-function mainAfterRunOver(state: FighterState): FighterState {
+function mainAfterRunOver(state: MainRecord): MainRecord {
   return {
     ...state,
     health: initialHealth(),
@@ -59,7 +79,7 @@ function mainAfterRunOver(state: FighterState): FighterState {
 const SHOT = { position: { x: 1, y: 2, z: 3 }, direction: { x: 0, y: 0, z: -1 }, traveled: 4 };
 
 /** A record in which every value differs from its start value, as in the middle of a fight. */
-function midFight(): FighterState {
+function midFight(): MainRecord {
   const start = mainStart();
   return {
     health: { ...start.health, hp: 37, sinceCombat: 0.5 },
@@ -101,21 +121,28 @@ describe("spec 013 behaviour 3: each fighter value is written in one place", () 
   });
 
   it("criterion 3: the start record is the same as on main ebf7c9c", () => {
-    expect(initialFighterState()).toEqual(mainStart());
+    expect(mainPart(initialFighterState())).toEqual(mainStart());
   });
 
   it("criterion 3: after Run over, the same values start afresh and the same values are kept as on main ebf7c9c", () => {
     const now = midFight();
     const start = mainStart();
-    for (const key of Object.keys(now) as (keyof FighterState)[]) expect(now[key], key).not.toEqual(start[key]);
-    expect(afterRunOver(now)).toEqual(mainAfterRunOver(now));
+    for (const key of Object.keys(now) as (keyof MainRecord)[]) expect(now[key], key).not.toEqual(start[key]);
+    expect(mainPart(afterRunOver(whole(now)))).toEqual(mainAfterRunOver(now));
   });
 
   it("criterion 3: Run over leaves the record it was given as it was", () => {
-    const now = midFight();
+    const now = whole(midFight());
     const copy = structuredClone(now);
     afterRunOver(now);
     expect(now).toEqual(copy);
+  });
+
+  it("a move's part starts from the fighter's own values of its table, so a value it does not change comes back as it was", () => {
+    const fighter = whole(midFight());
+    const part = partOf(SPIRIT_VALUES, fighter);
+    expect(Object.keys(part).sort()).toEqual(Object.keys(SPIRIT_VALUES).sort());
+    for (const key of Object.keys(SPIRIT_VALUES) as (keyof typeof SPIRIT_VALUES)[]) expect(part[key], key).toBe(fighter[key]);
   });
 
   it("criteria 4 and 5: the type checks above are in place", () => {

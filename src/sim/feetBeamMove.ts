@@ -61,9 +61,9 @@ export class FeetBeamMove {
     const broken = beam.on && thrown; // v8 (N2 C): an Enemy landed first; the flash shows on Spirit Warrior
     const pressed = input.feetBeamPressed === true;
     const on = nextBeamOn(beam.on, { pressed, held: input.feetBeamHeld === true, free, ki, thrown });
-    if (on) return { beam: { ...beam, on, broken, throwsSeen }, bodyHits: part.bodyHits };
+    if (on) return { ...part, beam: { ...beam, on, broken, throwsSeen } };
     // Spec 007c v6 reading 14: one body hit per Enemy per press.
-    return { beam: { ...beam, on, broken, throwsSeen, timers: new Map(), held: 0 }, bodyHits: endPress(part.bodyHits) };
+    return { ...part, beam: { ...beam, on, broken, throwsSeen, timers: new Map(), held: 0 }, bodyHits: endPress(part.bodyHits) };
   }
 
   /** Spec 007d ruling D13: stun the body-hit Enemies that still move, and those that landed from the throw. */
@@ -73,12 +73,12 @@ export class FeetBeamMove {
     for (const id of still.moving) this.host.stunTarget(id, getMoveStats("bodyHit").stun);
     const down = landedBodies(still.state, (id) => this.host.isKnocked(id), targets);
     for (const id of down.landed) this.host.stunTarget(id, getMoveStats("bodyHit").stun);
-    return { beam: part.beam, bodyHits: down.state };
+    return { ...part, bodyHits: down.state };
   }
 
   /** Reading 5: the step that empties the ki still pushes; then the beam stops until a new press. */
   stopWhenEmpty(part: BeamPart, ki: number): BeamPart {
-    return { beam: ki <= 0 ? { ...part.beam, on: false } : part.beam, bodyHits: part.bodyHits };
+    return ki <= 0 ? { ...part, beam: { ...part.beam, on: false } } : part;
   }
 
   /**
@@ -106,7 +106,7 @@ export class FeetBeamMove {
     }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
     const shown = body.blows.length > 0 ? { bodyHitAt: body.blows[0].at } : {};
-    const state: BeamPart = { beam: { ...part.beam, held: part.beam.held + dt, timers }, bodyHits: body.state };
+    const state: BeamPart = { ...part, beam: { ...part.beam, held: part.beam.held + dt, timers }, bodyHits: body.state };
     return { state, events: { feetBeam: { from: feet, to, hits: hits.length, direction }, ...shown } };
   }
 }
