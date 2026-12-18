@@ -2152,3 +2152,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 281: 014 W1 and W11 ruled, spec version 5 (2026-12-19)
 - **The user's answers (through the hub):** W1 "Exactly the same"; W11 "Only when not flying". Written as readings 19 and 20.
 - **Next:** the tester writes fresh checks from version 5. Still open with the user: B1 (does criterion 13's limit count while he sets off from the hover) and B2 (may the builder correct the 12 red tests).
+
+## Run 282: 014 B1 ruled, spec version 6 (2026-12-19)
+- **The user's answer (through the hub):** B1 "A: keep it quick": setting off stays about 0.2 s, and the 8 degree limit counts only once he is already flying. Written as reading 21.
+- **Measured for the line:** every change from one look to another. Setting off goes over 8 degrees per picture, as asked. So do three kinds of change the question did not name: stopping back into the hover (up to 11), between only Space and only X (up to 13), and into or out of only X or a dive (up to 17). All are the draft's quick blend, none is a flip. Sent back to the user as B3, not decided here.
+- **Still open:** B2 (the 12 red tests stay untouched) and B3.

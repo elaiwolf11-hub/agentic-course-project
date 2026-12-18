@@ -1,4 +1,5 @@
 # 014: normal flight
+Version 6 (2026-12-19): the user ruled B1, where the 8° limit of criterion 13 counts (through the hub): reading 21 is new, and its row in the numbers table points to it. Nothing else changes.
 Version 5 (2026-12-19): the user ruled W1 and W11, the two open wording questions on criterion 10 (through the hub): readings 19 and 20 are new. Nothing else changes; the approval of version 4 stands.
 Version 4 (2026-12-19): the steering and the looks follow the flight draft the user played and called final ("Yes, final"). **Approved by the user for building (2026-12-19, through the hub): "Yes, all OK"**, which also rules readings 11 to 18; on the speeds: "For the speed for now use the ones in the draft it honestly felt good to fly there". The user's words that led to it: "I want the character to fly based on the direction of the camera to where I am looking"; "Theres no animation for flying up and flying lower"; "make it animated and alive flight rather than a stiff one"; for regular **Flight**, choosing between three looks in the game: "2 Easy". Changed: behaviours 1 and 2; criteria 1, 2, 3, 6 and 8; criterion 13 is new; readings 1, 2, 3 and 5 changed, 6 to 18 new; the Tuning numbers. Behaviour 3, criteria 4, 5, 7 and 9 to 12 and every User number stay. The game's name in the user's quotes is left out.
 Version 3 (2026-12-18): the looks of Flight change after the user played the build of version 2 (commit 1debded); never OK'd, replaced by version 4. Through the hub, the user's words: "No it has a lot of problems, 1)The character is still and standing like he has no freedom, flying is supposed to be casual and he should have his regular idle animations when fly mode is on 2)When he flies at regular speed he is static and has no indication of moving like in my second picture 3)I hate the superman punch flight I prefer the [a game they like] fly pose its supposed to be casual". Behaviour 2, criterion 8, reading 2 and the pose rows of the numbers table change; nothing else does.
@@ -52,7 +53,7 @@ Version 1 (2026-12-18): first version, a draft for the user's OK. The user's dec
 | Lying over to one side in regular Flight | about 9°, the other side after 5 s of straight flying | Tuning |
 | Most lean into a turn | 48° regular, 78° fast | Tuning |
 | Arms thrown out as fast Flight starts | about 0.8 s | Tuning |
-| Most turn of a limb in one picture (criterion 13) | 8° at 60 pictures a second | Tuning |
+| Most turn of a limb in one picture once he is flying (criterion 13, reading 21) | 8° at 60 pictures a second | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting value: check the behaviour a player would notice (for example "clearly faster than running"), never a band around the number.
 
@@ -78,9 +79,10 @@ Readings 11 to 18 answer the tester's wording questions on version 2 (the number
 - **Reading 17 (W6, W14):** "smooth" is what a player sees as smooth, not just a change over more than one picture. Both fists are closed in every look.
 - **Reading 18 (W16):** each **Character** that flies has its own speed numbers in its setup.
 
-The user ruled these two (2026-12-19, through the hub, picking the option in quotes):
+The user ruled these three (2026-12-19, through the hub, picking the option in quotes):
 - **Reading 19 (W1):** "Exactly the same": when nobody flies, the fight replay comes out identical to `main` in every step.
 - **Reading 20 (W11):** "Only when not flying": the **Brute** and the **Ninja** must act as on `main` while he is not flying. What they do while he flies is only reported, never a fail; it is changed in the later **Enemy** update.
+- **Reading 21 (B1):** "A: keep it quick". Setting off from the hover into a way of flying stays as quick as it is (about 0.2 s). The 8° limit of criterion 13 counts only once he is already flying: not while he sets off, and not for his fighting stance while he hovers. No knee forward, no elbow backward and no limb that flips or spins holds at every moment.
 
 ## Out of scope
 - New camera behaviour, air melee (part 6), forms that drain ki.
