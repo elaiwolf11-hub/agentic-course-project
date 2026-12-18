@@ -38,6 +38,12 @@ export function fadeOpacity(peak: number, t: number, holdShare = 0): number {
   return peak * Math.max(0, (1 - t) / (1 - holdShare));
 }
 const UP = new THREE.Vector3(0, 1, 0);
+
+/** A rod (a cylinder along its own up axis) laid from one point to another: its middle halfway, its length along the line. */
+export function layRod(rod: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3): void {
+  rod.position.copy(from).add(to).multiplyScalar(0.5);
+  rod.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+}
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
 /** Room between the menu's bottom edge and the top of the hint line, in px. */
@@ -123,8 +129,7 @@ export class KiView {
     const geometry = new THREE.CylinderGeometry(WAVE_STATS.radius, WAVE_STATS.radius, length, BEAM_SEGMENTS, 1, false);
     const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.copy(from).add(to).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+    layRod(mesh, from, to);
     this.addFading(mesh, WAVE_STATS.showTime, WAVE_OPACITY);
   }
 
@@ -144,8 +149,7 @@ export class KiView {
     if (!from || !to || length <= 0) return;
     this.feetBeam.geometry = feet ? this.widerRod : this.evenRod;
     this.feetBeam.scale.set(1, length, 1);
-    this.feetBeam.position.copy(from).add(to).multiplyScalar(0.5);
-    this.feetBeam.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+    layRod(this.feetBeam, from, to);
   }
 
   /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
