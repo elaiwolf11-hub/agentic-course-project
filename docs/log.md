@@ -2088,3 +2088,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 271: code map for 014, a read-only subagent (2026-12-18)
 - **Input:** a Sonnet Explore subagent (the Gemini watcher was not open), read-only, asked for file:line answers on the Simulation step, the key input, the `flying` value, the poses, the Character setup, the ki charge rule, Run over, the F3 readout and the test helpers.
 - **Also:** 013's publish run 50387111015 succeeded; the live page answers 200.
+
+## Run 272: 014 Flight in the Simulation, test-first (2026-12-18)
+- **Red:** `tests/flight-sim.test.ts`, 17 tests (criteria 1 to 6, 11, readings 1 to 4, a push and a feet beam that end in Flight). One test of mine started too near the wall for 3 s of flying; it now starts at x = -45 (its own setup, not its check).
+- **Green:** `src/sim/flight.ts` (FlightStats, toggle, one step of Flight), the Simulation reads it only when its options give Flight. `CharacterState` gains `inFlight` and `flightFast`; `SimInput` gains `flight`, `up`, `down`, `fast`. The Stage ceiling (`STAGE_CEILING` 50 m) clamps the top of the body in `keepInsideStage`.
+- **Builder decisions (cheap to undo, logged):** the ceiling stops the top of his head, not his feet; during a hit's push in Flight gravity pulls as today, then he hovers where it ends; Spirit Warrior's Flight numbers sit in their own frozen record in his kit, not in his spec 011 stats, because two spec 011 tests pin that record to its 52 numbers (tests not edited).
+- **Also:** the node_modules junction from main broke: init.ps1's `npm ci` in the 013 copy emptied main's folder. 014 now has its own install, and main's was reinstalled with `npm ci`.
+- **Result:** tsc clean, 93 files / 875 tests pass; the fight trace is unchanged.
