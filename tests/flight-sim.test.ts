@@ -139,6 +139,18 @@ describe("spec 014: hovering, up and down (criteria 2 and 3)", () => {
   });
 });
 
+describe("spec 014: F in a Dash", () => {
+  it("ends the Dash: he flies at once, no faster than his keys ask", async () => {
+    const sim = await spiritSim({ x: 0, z: 40 });
+    run(sim, 0.5);
+    sim.step(input({ forward: true, dash: true }), 1 / 60);
+    expect(sim.state.dashing).toBe(true);
+    sim.step(F, 1 / 60);
+    expect(sim.state.inFlight).toBe(true);
+    expect(sim.state.dashing).toBe(false);
+  });
+});
+
 describe("spec 014 v4: he flies where the camera looks (criterion 3, readings 1 and 7)", () => {
   it.each([0.4, 0.8, 1.05])("looking %s rad up, W climbs at exactly that angle", async (up) => {
     const sim = await highSim();
@@ -219,6 +231,59 @@ describe("spec 014 v4: he flies where the camera looks (criterion 3, readings 1 
     expect(Math.hypot(sim.state.position.x - at.x, sim.state.position.z - at.z)).toBeGreaterThan(1);
     run(sim, 0.1, input({ up: true }));
     expect(sim.state.velocity.y).toBeGreaterThan(0);
+  });
+});
+
+describe("spec 014: skimming low over the ground (behaviour 1)", () => {
+  it.each<[string, Partial<SimInput>]>([["W and X", { forward: true, down: true }], ["W looking steeply down", { forward: true, pitch: 1 }]])("%s: he keeps his level speed in every step", async (_keys, keys) => {
+    const high = await highSim();
+    run(high, 0.6, input(keys));
+    const asked = horizontalSpeed(high);
+    const sim = await flyingSim({ x: 0, z: 40 });
+    run(sim, 1, input(keys));
+    expect(sim.state.grounded).toBe(true);
+    let least = Infinity;
+    for (let i = 0; i < 180; i++) {
+      sim.step(input(keys), 1 / 60);
+      least = Math.min(least, horizontalSpeed(sim));
+    }
+    expect(least).toBeGreaterThan(asked * 0.95);
+  });
+});
+
+describe("spec 014: the take-off rise never comes later by itself (reading 12)", () => {
+  /** On the ground he presses F, `then` happens at once, and 2 s later nothing more has lifted him. */
+  async function heightAfter(then: (sim: Simulation) => void): Promise<{ readonly before: number; readonly after: number }> {
+    const sim = await spiritSim({ x: 0, z: 40 });
+    run(sim, 0.5);
+    sim.step(F, 1 / 60);
+    then(sim);
+    const before = feet(sim);
+    run(sim, 2);
+    return { before, after: feet(sim) };
+  }
+
+  it.each<[string, Partial<SimInput>, number]>([["a tap of Space", { up: true }, 0.05], ["a tap of X", { down: true }, 0.05], ["skimming with W looking down", { forward: true, pitch: 1 }, 2]])("%s ends it", async (_what, keys, seconds) => {
+    const { before, after } = await heightAfter((sim) => run(sim, seconds, input(keys)));
+    expect(after - before).toBeLessThan(0.3);
+  });
+
+  it("the feet beam ends it", async () => {
+    const { before, after } = await heightAfter((sim) => {
+      for (let i = 0; i < 30; i++) {
+        sim.thrust({ x: 10, y: 0, z: 0 });
+        sim.step(input(), 1 / 60);
+      }
+    });
+    expect(after - before).toBeLessThan(0.3);
+  });
+
+  it("a hit ends it: he hovers where the push leaves him (reading 3)", async () => {
+    const { before, after } = await heightAfter((sim) => {
+      sim.knockback({ x: 8, y: 0, z: 0 });
+      run(sim, 0.5);
+    });
+    expect(after - before).toBeLessThan(0.3);
   });
 });
 

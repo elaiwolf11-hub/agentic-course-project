@@ -274,6 +274,22 @@ describe("spec 014 v4: each way of flying has its own look (criterion 8)", () =>
     }
   });
 
+  it("the look of fast Flight does not come back when the next Flight starts", async () => {
+    const REGULAR = { x: 0, y: 0, z: -SPIRIT_WARRIOR.kit.flight!.slowSpeed };
+    const looksAfter = async (first: Keys): Promise<Look[]> => {
+      const flier = await Flier.ready();
+      flier.fly(1.5, first);
+      flier.velocity = REGULAR;
+      for (let i = 0; i < 60; i++) flier.draw(ON_GROUND);
+      return flier.looks(0.5, WAYS.regular);
+    };
+    const [afterFast, afterRegular] = [await looksAfter(WAYS.fast), await looksAfter(WAYS.regular)];
+    afterFast.forEach((look, i) => {
+      expect(Math.abs(look.lean - afterRegular[i]!.lean)).toBeLessThan(1);
+      for (const limb of LIMB_NAMES) expect(look.limbs[limb].angleTo(afterRegular[i]!.limbs[limb]) * DEGREES, limb).toBeLessThan(3);
+    });
+  });
+
   it("F in the air ends the looks of Flight: he takes the poses of the air", async () => {
     const plain = await Flier.ready();
     const falling = { ...ON_GROUND, grounded: false, climb: -10 };
