@@ -18,7 +18,7 @@ import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type Spirit
  * Spec 007a-2 behaviour 2 (reading 5): how far a Spirit Warrior strike pushes each Enemy it hits, or null when it
  * stuns instead. The knock-away and the finisher keep their push; the last blow of a combo pushes a short way.
  */
-export function pushOf(strike: SpiritStrike): number | null {
+function pushOf(strike: SpiritStrike): number | null {
   if (strike.pushDistance !== null) return strike.pushDistance;
   const stats = getMoveStats("blow");
   return strike.kind === "blow" && strike.blow === stats.blows ? stats.lastBlowPush : null;

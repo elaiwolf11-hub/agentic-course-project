@@ -28,7 +28,6 @@ import { SpiritFighter } from "./spiritFighter";
 import { NO_EVENTS, type Aim, type BruteView, type CombatEvents, type CombatInput, type CombatOptions } from "./combatTypes";
 import type { SimInput } from "./input";
 export * from "./combatTypes";
-export { pushOf } from "./spiritFighter";
 
 export class Combat {
   private healthNow: HealthState = initialHealth();
