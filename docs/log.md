@@ -2148,3 +2148,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Still red: 12 of 941 tests, all in the new file, not changed.** The builder thinks these tests are wrong, not the game: (1) the 8 degree limit also counts his fists in the fighting stance, which turn up to 24 degrees in one picture on the ground as well, and the 0.2 s passage from the hover into a look (up to 22 degrees); once he flies, no limb turns more than 5.1 degrees, and no knee or elbow ever bent the wrong way; (2) the pin is compared with another moment of his breathing (1.4 degrees, the same without Flight). Asked the user, because the tester reads the same spec line.
 - **Self-check:** type check and build pass; `init.ps1` in a clean clone stops at those 12 tests, so its smoke check was run by itself and passes; pictures of every look in the running game, no page errors.
 - **Enemies while he hovers about 17 m up (criterion 10):** the Ninja keeps throwing and hits him (HP 100 to 28 in about 12 s); the Brute walks under him and stays there, out of reach.
+
+## Run 281: 014 W1 and W11 ruled, spec version 5 (2026-12-19)
+- **The user's answers (through the hub):** W1 "Exactly the same"; W11 "Only when not flying". Written as readings 19 and 20.
+- **Next:** the tester writes fresh checks from version 5. Still open with the user: B1 (does criterion 13's limit count while he sets off from the hover) and B2 (may the builder correct the 12 red tests).

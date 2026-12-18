@@ -1,4 +1,5 @@
 # 014: normal flight
+Version 5 (2026-12-19): the user ruled W1 and W11, the two open wording questions on criterion 10 (through the hub): readings 19 and 20 are new. Nothing else changes; the approval of version 4 stands.
 Version 4 (2026-12-19): the steering and the looks follow the flight draft the user played and called final ("Yes, final"). **Approved by the user for building (2026-12-19, through the hub): "Yes, all OK"**, which also rules readings 11 to 18; on the speeds: "For the speed for now use the ones in the draft it honestly felt good to fly there". The user's words that led to it: "I want the character to fly based on the direction of the camera to where I am looking"; "Theres no animation for flying up and flying lower"; "make it animated and alive flight rather than a stiff one"; for regular **Flight**, choosing between three looks in the game: "2 Easy". Changed: behaviours 1 and 2; criteria 1, 2, 3, 6 and 8; criterion 13 is new; readings 1, 2, 3 and 5 changed, 6 to 18 new; the Tuning numbers. Behaviour 3, criteria 4, 5, 7 and 9 to 12 and every User number stay. The game's name in the user's quotes is left out.
 Version 3 (2026-12-18): the looks of Flight change after the user played the build of version 2 (commit 1debded); never OK'd, replaced by version 4. Through the hub, the user's words: "No it has a lot of problems, 1)The character is still and standing like he has no freedom, flying is supposed to be casual and he should have his regular idle animations when fly mode is on 2)When he flies at regular speed he is static and has no indication of moving like in my second picture 3)I hate the superman punch flight I prefer the [a game they like] fly pose its supposed to be casual". Behaviour 2, criterion 8, reading 2 and the pose rows of the numbers table change; nothing else does.
 Version 2 (2026-12-18): approved by the user for building, through the hub: "Spec 14 is oked". Built after 013 was merged (PR #24, 0923905); versions 1 and 2 were kept in the builder's notes until then and are committed together.
@@ -67,7 +68,7 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 - **Reading 9:** the look follows how he really moves, not the keys: against a wall that stops him he goes back to hovering. Known limit, as in the draft: above the drawn walls the **Stage**'s edge stops him without his speed dropping, so there he keeps the flying look.
 - **Reading 10:** these looks belong to **Spirit Warrior**'s model. The plain stick figure only leans forward, and the **Test Character** given **Flight** in a test is checked for how he moves, not how he looks.
 
-Readings 11 to 18 answer the tester's wording questions on version 2 (the number in brackets); they are the builder's picks, ruled by the user's OK on this version (2026-12-19). Two of those questions, W1 and W11 (both about criterion 10), are not answered here.
+Readings 11 to 18 answer the tester's wording questions on version 2 (the number in brackets); they are the builder's picks, ruled by the user's OK on this version (2026-12-19). W1 and W11 (both about criterion 10) are answered in readings 19 and 20.
 - **Reading 11 (W2):** "clearly faster" is a difference a player notices at once, not a set margin.
 - **Reading 12 (W3, W4):** the rise on take-off is about the table's 1 m, not a few centimetres. After F he falls with the same pull as from a jump.
 - **Reading 13 (W8, W10):** F works at any moment: in the middle of a move, and in a jump both rising and falling.
@@ -76,6 +77,10 @@ Readings 11 to 18 answer the tester's wording questions on version 2 (the number
 - **Reading 16 (W12, W15):** Shift in a jump without **Flight** stays the air dash. **Flight** neither spends nor gives ki; the slow ki gain he always has goes on.
 - **Reading 17 (W6, W14):** "smooth" is what a player sees as smooth, not just a change over more than one picture. Both fists are closed in every look.
 - **Reading 18 (W16):** each **Character** that flies has its own speed numbers in its setup.
+
+The user ruled these two (2026-12-19, through the hub, picking the option in quotes):
+- **Reading 19 (W1):** "Exactly the same": when nobody flies, the fight replay comes out identical to `main` in every step.
+- **Reading 20 (W11):** "Only when not flying": the **Brute** and the **Ninja** must act as on `main` while he is not flying. What they do while he flies is only reported, never a fail; it is changed in the later **Enemy** update.
 
 ## Out of scope
 - New camera behaviour, air melee (part 6), forms that drain ki.
