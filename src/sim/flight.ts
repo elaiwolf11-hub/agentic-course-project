@@ -70,3 +70,9 @@ export function flightMove(flight: FlightState, stats: FlightStats, keys: Flight
   }
   return { horizontal: nextHorizontal, vertical: steer * climb, flight: { ...flight, riseLeft: 0 } };
 }
+
+/** Spec 014: the F3 line of a Character that can fly. */
+export function flightDebugLine(state: { readonly inFlight: boolean; readonly flightFast: boolean }): string {
+  if (!state.inFlight) return "flight: off";
+  return state.flightFast ? "flight: fast" : "flight: slow";
+}

@@ -118,10 +118,14 @@ export class SpiritFighter {
     return { ...NO_INPUT, yaw: move.yaw };
   }
 
-  /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
+  /**
+   * Spec 007b reading 2: on the ground (or on top of something) and come to a stop. Spec 014 criterion 9: or hovering in
+   * place in Flight, where rising or sinking also counts as moving.
+   */
   private standingStill(): boolean {
-    const { grounded, velocity } = this.host.sim.state;
-    return grounded && Math.hypot(velocity.x, velocity.z) < getSpiritStats().kiStillSpeed;
+    const { grounded, inFlight, velocity } = this.host.sim.state;
+    const speed = inFlight ? Math.hypot(velocity.x, velocity.y, velocity.z) : Math.hypot(velocity.x, velocity.z);
+    return (grounded || inFlight) && speed < getSpiritStats().kiStillSpeed;
   }
 
   /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, CHARACTER_RADIUS, STAGE_CEILING, STAGE_HALF_SIZE } from "../src/sim/config";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { getMoveStats } from "../src/sim/spiritConfig";
+import { flightDebugLine } from "../src/sim/flight";
 import type { Simulation } from "../src/sim/simulation";
 import { horizontalSpeed, input, makeSim, run, YAW_PLUS_X } from "./helpers";
 
@@ -208,5 +209,13 @@ describe("spec 014: a Character with no Flight (criterion 11)", () => {
     }
     expect(pressed.state).toEqual(plain.state);
     expect(pressed.state.inFlight).toBe(false);
+  });
+});
+
+describe("spec 014: the F3 line", () => {
+  it("says off, slow or fast", () => {
+    expect(flightDebugLine({ inFlight: false, flightFast: false })).toBe("flight: off");
+    expect(flightDebugLine({ inFlight: true, flightFast: false })).toBe("flight: slow");
+    expect(flightDebugLine({ inFlight: true, flightFast: true })).toBe("flight: fast");
   });
 });

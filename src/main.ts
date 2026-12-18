@@ -29,6 +29,7 @@ import { FIXED_DT, MOVING_SPEED } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
 import { createDebugHooks, debugHookLines, debugHooksEnabled, loadingDebugHooks, type DebugHooks } from "./sim/debugHooks";
+import { flightDebugLine } from "./sim/flight";
 import { createSimulation } from "./sim/simulation";
 import type { CameraView } from "./sim/sight";
 
@@ -87,7 +88,8 @@ async function main(): Promise<void> {
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
-  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight, runSpeed: characterChoice.kit.runSpeed }); // spec 007a behaviour 3
+  const { jumpHeight, runSpeed, flight } = characterChoice.kit;
+  const sim = await createSimulation({ jumpHeight, runSpeed, flight }); // spec 007a behaviour 3; spec 014: Flight comes with the kit
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
   const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves, figure: figure.spec }); // spec 008a: launches leave from the figure's hand point
@@ -233,6 +235,7 @@ async function main(): Promise<void> {
       ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
       ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3
       ...(combat.ki ? kiDebugLines(combat.ki, kiKeys.superMenuOpen) : []), // spec 007b: before the ?debug=1 lines
+      ...(flight ? [flightDebugLine(sim.state)] : []), // spec 014: only a Character that can fly; before the ?debug=1 lines
       ...(debugOn ? [moveDebugLine(combat.move)] : []), // spec 008a reading 3: just above the three ?debug=1 hook lines
       ...(debugOn ? debugHookLines(combat.bruteHeld, combat.ninjaHeld) : []), // spec 007a-4 reading 6: the last three
     ]);
