@@ -11,7 +11,7 @@ import { loadRodinModel, modelInPlaceOf, showsRodinModel } from "./render/modelF
 import { StickmanFigure } from "./render/stickmanFigure";
 import { moveDebugLine } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
-import { flightPoseTarget, nextTilt } from "./render/flightPose";
+import { flightPoseTarget, lookOfFlight, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
@@ -212,13 +212,13 @@ async function main(): Promise<void> {
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
     else if (speed > MOVING_SPEED) heading = Math.atan2(-vx, -vz); // slower, he keeps his last facing
-    const lean = flightPoseTarget(beamDirection, sim.state.inFlight, sim.state.flightFast); // spec 014: hover or flat in Flight
+    const flightLook = lookOfFlight(sim.state, speed); // spec 014 v3: hover, slow or fast
+    const lean = flightPoseTarget(beamDirection, flightLook);
     tilt = nextTilt(tilt, lean.target, frameSeconds, lean.rate);
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, figure.root.position);
-    const { grounded, velocity, jumps, airJumps, inFlight, flightFast } = sim.state;
-    const flightLook = inFlight ? (flightFast ? "fast" : "slow") : "off";
+    const { grounded, velocity, jumps, airJumps } = sim.state;
     figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight: flightLook }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
     kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);

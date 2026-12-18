@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { MOVING_SPEED } from "../sim/config";
 import { FLIGHT_BLEND_SECONDS } from "./flightPose";
 
-/** The names of the moves in the file. The last seven are still poses; spec 014 added "dive", the flat pose of fast Flight. */
-const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly", "dive"] as const;
+/** The names of the moves in the file. The last eight are still poses; spec 014 added the two poses of moving in Flight. */
+const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly", "fly-slow", "fly-fast"] as const;
 type MoveName = (typeof MOVES)[number];
 
 /** Change how the moves play here; nothing else repeats these numbers. */
@@ -65,12 +65,14 @@ interface Mix {
   /** Rolled up for the flip. */
   readonly tuck: number;
   readonly flying: number;
-  /** Spec 014: how far the flying pose is the flat one of fast Flight (1) rather than the upright one (0). */
-  readonly diving: number;
+  /** Spec 014: how far the flying pose is one of Flight's (1) rather than the feet beam's (0). */
+  readonly cruising: number;
+  /** Spec 014: how far Flight's pose is the fast one (1) rather than the slow one (0). */
+  readonly fast: number;
 }
 
 /** How much each move has in the pose; together they make 1. */
-function shares({ running, stance, airborne, falling, rightKnee, tuck, flying, diving }: Mix): Readonly<Record<MoveName, number>> {
+function shares({ running, stance, airborne, falling, rightKnee, tuck, flying, cruising, fast }: Mix): Readonly<Record<MoveName, number>> {
   const air = THREE.MathUtils.smoothstep(airborne, 0, 1) * (1 - flying);
   const ground = 1 - flying - air;
   const open = air * (1 - tuck);
@@ -83,15 +85,16 @@ function shares({ running, stance, airborne, falling, rightKnee, tuck, flying, d
     "fall-left": open * falling * (1 - rightKnee),
     "fall-right": open * falling * rightKnee,
     tuck: air * tuck,
-    fly: flying * (1 - diving),
-    dive: flying * diving,
+    fly: flying * (1 - cruising),
+    "fly-slow": flying * cruising * (1 - fast),
+    "fly-fast": flying * cruising * fast,
   };
 }
 
 export class ModelMoves {
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions: ReadonlyMap<MoveName, THREE.AnimationAction>;
-  private mix: Mix = { running: 0, stance: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0, diving: 0 };
+  private mix: Mix = { running: 0, stance: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0, cruising: 0, fast: 0 };
   private nextKnee: 0 | 1 = 0;
   /** He comes out of the feet beam: he falls, whatever his speed, until he lands or jumps (spec reading 4). */
   private leavesBeam = false;
@@ -161,22 +164,31 @@ export class ModelMoves {
     this.stillFor = 0;
     const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
-    const diving = towards(this.mix.diving, 0, dt, MODEL_MOVES.intoFlightSeconds);
-    this.show({ ...this.mix, ...next, flying, diving }, dt);
+    const cruising = towards(this.mix.cruising, 0, dt, MODEL_MOVES.intoFlightSeconds);
+    this.show({ ...this.mix, ...next, flying, cruising }, dt);
   }
 
   /**
-   * Spec 014 behaviour 2: Flight (F). Slow, he hovers upright (the flying pose); fast, he lies flat (the dive pose). Each
-   * change is a blend over FLIGHT_BLEND_SECONDS. Coming out of a feet beam here he stays in Flight, so no fall follows.
+   * Spec 014 v3 behaviour 2: Flight (F) is casual. Hovering, he plays his own idle moves (standing, then his stance) in the
+   * air. Moving, he takes Flight's slow pose, or its fast one with Shift. Each change is a blend over FLIGHT_BLEND_SECONDS.
+   * Coming out of a feet beam here he stays in Flight, so no fall follows. `busy`: he strikes or is hit.
    */
-  inNormalFlight(fast: boolean, dt: number): void {
+  inNormalFlight(look: "hover" | "slow" | "fast", busy: boolean, dt: number): void {
     this.leavesBeam = false;
+    if (look === "hover") {
+      this.setPace(1, 0);
+      this.stillFor = busy ? 0 : this.stillFor + dt;
+      const idle = { ...this.backOnGround(0, dt), flying: towards(this.mix.flying, 0, dt, FLIGHT_BLEND_SECONDS) };
+      this.show({ ...idle, stance: this.nextStance(dt) }, dt);
+      return;
+    }
     this.setPace(0, 0);
     this.stillFor = 0;
     const flying = towards(this.mix.flying, 1, dt, FLIGHT_BLEND_SECONDS);
-    const diving = towards(this.mix.diving, fast ? 1 : 0, dt, FLIGHT_BLEND_SECONDS);
+    const cruising = towards(this.mix.cruising, 1, dt, FLIGHT_BLEND_SECONDS);
+    const fast = towards(this.mix.fast, look === "fast" ? 1 : 0, dt, FLIGHT_BLEND_SECONDS);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
-    this.show({ ...this.mix, ...next, flying, diving }, dt);
+    this.show({ ...this.mix, ...next, flying, cruising, fast }, dt);
   }
 
   private backOnGround(running: 0 | 1, dt: number): Mix {

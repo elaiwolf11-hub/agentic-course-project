@@ -6,7 +6,7 @@ export const RUN_CLIP_SECONDS = 100; // long, so its time reads straight from th
 export const STANCE_TURN = -1.5;
 
 /** How far each still stand-in move turns `Chest`, in radians: the turn of `Chest` tells which of them he shows. */
-export const TURN = { stand: -0.5, "rise-left": 0.6, "rise-right": 0.8, "fall-left": 1, "fall-right": 1.2, tuck: 1.5, fly: -1, dive: 2 } as const;
+export const TURN = { stand: -0.5, "rise-left": 0.6, "rise-right": 0.8, "fall-left": 1, "fall-right": 1.2, tuck: 1.5, fly: -1, "fly-slow": 2, "fly-fast": 2.5 } as const;
 
 /** A stand-in clip that turns `Chest` about x from `from` to `to` radians. */
 function turning(name: string, seconds: number, from: number, to: number): THREE.AnimationClip {

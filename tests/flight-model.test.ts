@@ -1,13 +1,23 @@
-/** Spec 014 behaviour 2 and criterion 8: the hover pose and the flat (fast) pose, and a blend between them. */
+/** Spec 014 v3 behaviour 2 and criterion 8: Flight is casual: idle moves while hovering, a slow and a fast pose while moving. */
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { ON_GROUND, type FlightLook } from "../src/render/figure";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
 import type { CharacterMoveName } from "../src/sim/characterMove";
+import { MOVING_SPEED } from "../src/sim/config";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
-import { FLIGHT_BLEND_SECONDS, FLIGHT_TURN_RATE, HOVER_LEAN, flightLean, flightPoseTarget, nextTilt } from "../src/render/flightPose";
+import {
+  FAST_FLIGHT_LEAN,
+  FLIGHT_BLEND_SECONDS,
+  FLIGHT_TURN_RATE,
+  SLOW_FLIGHT_LEAN,
+  flightLean,
+  flightPoseTarget,
+  lookOfFlight,
+  nextTilt,
+} from "../src/render/flightPose";
 import { barWithBones } from "./bodyWithBones";
-import { standInMoves, TURN } from "./standInMoves";
+import { STANCE_TURN, standInMoves, TURN } from "./standInMoves";
 
 const FRAME = 1 / 60;
 
@@ -25,77 +35,84 @@ function figureInFlight() {
   };
 }
 
-describe("spec 014: the poses of Flight", () => {
-  it("slow Flight shows the hover pose", () => {
+describe("spec 014 v3: the looks of Flight", () => {
+  it("hovering, he plays his own idle moves: standing, then his fighting stance", () => {
     const f = figureInFlight();
-    f.show(1, "slow");
-    expect(f.turn()).toBeCloseTo(TURN.fly, 5);
+    f.show(1, "hover");
+    expect(f.turn()).toBeCloseTo(TURN.stand, 5);
+    f.show(3, "hover");
+    expect(f.turn()).toBeLessThan(STANCE_TURN + 0.01);
   });
 
-  it("fast Flight shows the flat pose", () => {
+  it("moving in slow Flight shows the slow flying pose", () => {
+    const f = figureInFlight();
+    f.show(1, "slow");
+    expect(f.turn()).toBeCloseTo(TURN["fly-slow"], 5);
+  });
+
+  it("fast Flight shows the fast flying pose", () => {
     const f = figureInFlight();
     f.show(1, "fast");
-    expect(f.turn()).toBeCloseTo(TURN.dive, 5);
+    expect(f.turn()).toBeCloseTo(TURN["fly-fast"], 5);
   });
 
-  it("from the hover to the flat pose is a blend over about 0.3 s, never a jump cut", () => {
+  it("each change is a blend over about 0.3 s, never a jump cut", () => {
     const f = figureInFlight();
-    f.show(1, "slow");
-    f.show(FLIGHT_BLEND_SECONDS / 2, "fast");
-    expect(f.turn()).toBeGreaterThan(TURN.fly + 0.2);
-    expect(f.turn()).toBeLessThan(TURN.dive - 0.2);
-    f.show(FLIGHT_BLEND_SECONDS, "fast");
-    expect(f.turn()).toBeCloseTo(TURN.dive, 5);
+    f.show(1, "hover");
     f.show(FLIGHT_BLEND_SECONDS / 2, "slow");
-    expect(f.turn()).toBeLessThan(TURN.dive - 0.2);
-    expect(f.turn()).toBeGreaterThan(TURN.fly + 0.2);
+    expect(f.turn()).toBeGreaterThan(TURN.stand + 0.2);
+    expect(f.turn()).toBeLessThan(TURN["fly-slow"] - 0.2);
+    f.show(FLIGHT_BLEND_SECONDS, "slow");
+    f.show(FLIGHT_BLEND_SECONDS / 2, "fast");
+    expect(f.turn()).toBeGreaterThan(TURN["fly-slow"] + 0.05);
+    expect(f.turn()).toBeLessThan(TURN["fly-fast"] - 0.05);
+    f.show(FLIGHT_BLEND_SECONDS, "fast");
+    expect(f.turn()).toBeCloseTo(TURN["fly-fast"], 5);
   });
 
-  it("a feet beam that ends in Flight goes back to the hover, not to the falling pose", () => {
+  it("a feet beam that ends in Flight goes back to Flight's looks, not to the falling pose", () => {
     const f = figureInFlight();
-    f.show(0.5, "slow", "superman");
+    f.show(0.5, "hover", "superman");
     f.show(1, "slow");
-    expect(f.turn()).toBeCloseTo(TURN.fly, 5);
+    expect(f.turn()).toBeCloseTo(TURN["fly-slow"], 5);
   });
 
   it("out of Flight in the air he takes the air poses again", () => {
     const f = figureInFlight();
     f.show(1, "slow");
     f.show(1, "off");
-    expect(f.turn()).not.toBeCloseTo(TURN.fly, 2);
+    expect(f.turn()).not.toBeCloseTo(TURN["fly-slow"], 2);
+    expect(f.turn()).not.toBeCloseTo(TURN.stand, 2);
   });
 });
 
-describe("spec 014: the figure's lean in Flight", () => {
-  it("leans slightly forward in the hover and lies flat in fast Flight", () => {
-    expect(flightLean(false)).toBe(HOVER_LEAN);
-    expect(HOVER_LEAN).toBeGreaterThan(0);
-    expect(HOVER_LEAN).toBeLessThan(0.4);
-    expect(flightLean(true)).toBeCloseTo(Math.PI / 2, 9);
+describe("spec 014 v3: which look, and the figure's lean", () => {
+  it("hover with no level speed, slow while he moves, fast with Shift", () => {
+    expect(lookOfFlight({ inFlight: false, flightFast: false }, 10)).toBe("off");
+    expect(lookOfFlight({ inFlight: true, flightFast: false }, 0)).toBe("hover");
+    expect(lookOfFlight({ inFlight: true, flightFast: false }, MOVING_SPEED + 1)).toBe("slow");
+    expect(lookOfFlight({ inFlight: true, flightFast: true }, MOVING_SPEED + 1)).toBe("fast");
   });
 
-  it("turns from the hover lean to flat over the blend time, not at once", () => {
-    const half = nextTilt(HOVER_LEAN, Math.PI / 2, FLIGHT_BLEND_SECONDS / 2, FLIGHT_TURN_RATE);
-    expect(half).toBeGreaterThan(HOVER_LEAN);
-    expect(half).toBeLessThan(Math.PI / 2);
+  it("upright in the hover, leaning into the flight when slow, nearly flat when fast", () => {
+    expect(flightLean("hover")).toBe(0);
+    expect(flightLean("slow")).toBe(SLOW_FLIGHT_LEAN);
+    expect(flightLean("fast")).toBe(FAST_FLIGHT_LEAN);
+    expect(SLOW_FLIGHT_LEAN).toBeGreaterThan(0.3);
+    expect(FAST_FLIGHT_LEAN).toBeGreaterThan(SLOW_FLIGHT_LEAN);
+    expect(FAST_FLIGHT_LEAN).toBeLessThanOrEqual(Math.PI / 2);
+  });
+
+  it("turns between leans over the blend time, not at once", () => {
+    const half = nextTilt(SLOW_FLIGHT_LEAN, FAST_FLIGHT_LEAN, FLIGHT_BLEND_SECONDS / 4, FLIGHT_TURN_RATE);
+    expect(half).toBeGreaterThan(SLOW_FLIGHT_LEAN);
+    expect(half).toBeLessThan(FAST_FLIGHT_LEAN);
     expect(nextTilt(0, Math.PI / 2, FLIGHT_BLEND_SECONDS, FLIGHT_TURN_RATE)).toBeCloseTo(Math.PI / 2, 9);
   });
-});
 
-describe("spec 014: which lean the figure turns to", () => {
-  const UP = { x: 0, y: 1, z: 0 };
-  it("the feet beam's lean wins while the beam fires, at the beam's own turn rate", () => {
-    const pose = flightPoseTarget(UP, true, true);
-    expect(pose.target).toBe(0);
-    expect(pose.rate).toBeUndefined();
-  });
-
-  it("in Flight: the hover or the flat lean, at the blend's rate", () => {
-    expect(flightPoseTarget(null, true, false)).toEqual({ target: HOVER_LEAN, rate: FLIGHT_TURN_RATE });
-    expect(flightPoseTarget(null, true, true)).toEqual({ target: Math.PI / 2, rate: FLIGHT_TURN_RATE });
-  });
-
-  it("out of Flight: upright, as before spec 014", () => {
-    expect(flightPoseTarget(null, false, false)).toEqual({ target: 0, rate: undefined });
+  it("the feet beam's lean wins while it fires; out of Flight he is upright, as before", () => {
+    expect(flightPoseTarget({ x: 0, y: 1, z: 0 }, "fast")).toEqual({ target: 0, rate: undefined });
+    expect(flightPoseTarget(null, "slow")).toEqual({ target: SLOW_FLIGHT_LEAN, rate: FLIGHT_TURN_RATE });
+    expect(flightPoseTarget(null, "off")).toEqual({ target: 0, rate: undefined });
   });
 });

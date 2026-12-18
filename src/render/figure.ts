@@ -8,8 +8,8 @@ import type { CharacterMove } from "../sim/characterMove";
 import type { FigureSpec } from "../sim/figureSpec";
 
 /** What the game says about his body, besides his move (spec 008d reading 12). */
-/** Spec 014: not in Flight, in slow Flight (the hover pose) or in fast Flight (the flat pose). */
-export type FlightLook = "off" | "slow" | "fast";
+/** Spec 014 v3: not in Flight; hovering (his idle moves); moving in slow Flight; or in fast Flight (Shift). */
+export type FlightLook = "off" | "hover" | "slow" | "fast";
 
 export interface BodyState {
   /** Whether he stands on something. */

@@ -37,15 +37,26 @@ const FLY = [
 ];
 
 /**
- * Spec 014 behaviour 2: the flat pose of fast Flight, like a diving swimmer. The game lays the figure flat; in the pose he
- * is upright: legs together and pointed as in FLY, his right fist raised straight past his head (forward once he lies
- * flat), his left arm along his body, his head back so he looks ahead.
+ * Spec 014 v3 behaviour 2 (the user's reference video, 2026-12-18): Flight's poses are casual, not a superman dive.
+ * The game leans the figure into the flight; in the pose he is upright. FLY_SLOW: moving in slow Flight, knees a little
+ * bent, fists tucked in front of his chest. FLY_FAST: fast Flight, legs together and trailing, one fist low in front of
+ * his chest, the other elbow bent back, head up so he looks ahead once he lies nearly flat.
  */
-const DIVE = [
-  ...FLY,
-  ["RightUpperArm", "x", -165], ["RightUpperArm", "z", 10], ["RightLowerArm", "x", 0],
-  ["LeftUpperArm", "x", 12],
-  ["Neck", "x", -25], ["Head", "x", -20],
+const FLY_SLOW = [
+  ["LeftUpperLeg", "y", -14], ["RightUpperLeg", "y", 14], ["LeftUpperLeg", "z", -4], ["RightUpperLeg", "z", 4],
+  ["LeftUpperLeg", "x", -10], ["LeftLowerLeg", "x", 35], ["LeftFoot", "x", 35],
+  ["RightUpperLeg", "x", 8], ["RightLowerLeg", "x", 45], ["RightFoot", "x", 40],
+  ["LeftUpperArm", "x", -25], ["LeftUpperArm", "z", 10], ["LeftLowerArm", "x", -105],
+  ["RightUpperArm", "x", -25], ["RightUpperArm", "z", -10], ["RightLowerArm", "x", -105],
+  ["Neck", "x", -15],
+];
+const FLY_FAST = [
+  ["LeftUpperLeg", "y", -14], ["RightUpperLeg", "y", 14], ["LeftUpperLeg", "z", -3], ["RightUpperLeg", "z", 3],
+  ["LeftUpperLeg", "x", 6], ["LeftLowerLeg", "x", 22], ["LeftFoot", "x", 45],
+  ["RightUpperLeg", "x", 2], ["RightLowerLeg", "x", 14], ["RightFoot", "x", 45],
+  ["RightUpperArm", "x", -40], ["RightUpperArm", "z", -8], ["RightLowerArm", "x", -95],
+  ["LeftUpperArm", "x", 35], ["LeftUpperArm", "z", 12], ["LeftLowerArm", "x", -100],
+  ["Spine", "x", -6], ["Neck", "x", -30], ["Head", "x", -20],
 ];
 
 /** The standing move leans his left leg 19 degrees out, so his legs start from the resting pose, which is even. */
@@ -61,7 +72,8 @@ const POSES = {
   "fall-right": { turns: mirrored(FALL_LEFT), resting: [LEGS] },
   tuck: { turns: TUCK, resting: [LEGS] },
   fly: { turns: FLY, resting: [LEGS, TRUNK], evenArms: true },
-  dive: { turns: DIVE, resting: [LEGS, TRUNK], evenArms: true },
+  "fly-slow": { turns: FLY_SLOW, resting: [LEGS, TRUNK], evenArms: true },
+  "fly-fast": { turns: FLY_FAST, resting: [LEGS, TRUNK], evenArms: true },
 };
 
 /** The same turns for his other side. */
