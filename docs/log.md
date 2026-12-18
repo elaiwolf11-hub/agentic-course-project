@@ -2044,3 +2044,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Build:** `src/sim/fighterValues.ts` (`FighterValue`, `startsAfresh`, `keptOverRunOver`, `ValuesOf`). Tables: `FIGHTER_OWN_VALUES` (fighterState.ts), `PUNCH_SLASH_VALUES`, `SPIRIT_VALUES`, `KI_SHOT_VALUES`, `BEAM_VALUES`; `BodyHitsState` moved to bodyHit.ts. The tests caught one bug on the way: Run over passed the old health into `initialHealth(maxHp)`; fixed by calling each start with no arguments.
 - **Decided alone:** `flySlashes` and `flyKiBlasts` keep their one-value `Pick` return types (not move part types under reading 4; a new value never edits them). The record's key order changed (no test or trace depends on it).
 - **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK. A throwaway flip of hitsTaken to start afresh failed criterion 3, then undone.
+
+## Run 263: 013 code review round 1, FIX (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-1 (via the hub): one FIX, one LATER.
+- **FIX 1:** `BodyHitsState` in bodyHit.ts was exported but used only there; `export` removed (`initialBodyHits` stays exported for feetBeamMove.ts).
+- **LATER 1 left for later:** three type-only import cycles through fighterState.ts (safe today; fix: move `MoveResult` to fighterValues.ts).
+- **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK.

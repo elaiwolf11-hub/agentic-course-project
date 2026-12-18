@@ -12,7 +12,7 @@ import type { Vec3 } from "./simulation";
 import { getMoveStats } from "./spiritConfig";
 
 /** Spec 007c v6 and 007d: whom this press has body-hit, and who is to be stunned once it lands from the throw. */
-export interface BodyHitsState {
+interface BodyHitsState {
   readonly hitThisPress: ReadonlySet<number>;
   readonly stunOnLanding: ReadonlySet<number>;
   /** Ruling D13: each body-hit-stunned Enemy's position at the last look, to see whether it still moves. */
