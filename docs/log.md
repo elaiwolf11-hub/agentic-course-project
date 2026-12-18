@@ -2167,3 +2167,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 284: 014 B3 ruled, spec version 7 (2026-12-19)
 - **The user's answer (through the hub):** B3 "A: keep them quick": the 8 degree limit counts only while he flies steadily one way. Written as reading 22.
 - **No code or test changes:** the tests already measure it this way. Code review round 1 goes on at 83a3170.
+
+## Run 285: 014 code review round 1, the 8 FIX items fixed (2026-12-19)
+- **The review:** a separate reviewer read 83a3170 and gave FIX with 8 items. All were checked against the code and accepted. The LATER items are left.
+- **Bugs, each with a failing test first:** skimming along the ground no longer stutters to near zero; the rest of the take-off rise no longer comes later by itself (after W looking down, the feet beam or a hit); the look of fast Flight no longer comes back when the next Flight starts. The F3 line now says "flight: off" on the ground (no test covers main.ts, so it was checked in the running game before and after).
+- **One step beyond the review's own fix:** the springs of his limbs also kept the old Flight's shape (up to 10.8 degrees), so they now start every Flight as they start the first one. Measured: the first Flight and the feet beam look exactly as before; a later take-off differs from the last build by up to 6.7 degrees and equals the first one.
+- **Tests:** F ends a Dash, and Space, X, W looking down, a hit and the feet beam end the take-off rise. Each was seen to fail with its rule removed.
+- **Cleaned up:** a dead condition, four copies of the same logic, nine needless exports.
+- **Result:** all 950 tests pass; `init.ps1` passes in a clean clone.
