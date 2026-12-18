@@ -117,3 +117,87 @@ export const BODY_HIT_REACH = 0.3;
 export const KI_BURST_RADIUS = 1;
 /** Spec 007c v3 reading 12: how long the burst shows before it is gone (s). Tuning. */
 export const KI_BURST_SHOW_TIME = 0.3;
+
+/*
+ * Spec 011 (the user, 2026-12-18): each move reads its numbers from one read-only stats record through getMoveStats(moveId),
+ * "so buffs stack cleanly later". The numbers that belong to no move are Spirit Warrior's own (spec 011 reading 8).
+ */
+
+/** The moves the player knows. */
+export const MOVE_IDS = ["blow", "knockAway", "finisher", "kiBlast", "wave", "feetBeam", "bodyHit"] as const;
+export type MoveId = (typeof MOVE_IDS)[number];
+
+/** Deeply read-only: the type system refuses a change, and the frozen object throws at run time. */
+function frozen<T extends object>(record: T): Readonly<T> {
+  return Object.freeze(record);
+}
+
+const MOVE_STATS = frozen({
+  blow: frozen({
+    blows: COMBO_BLOWS,
+    blowTime: COMBO_BLOW_TIME,
+    resetTime: COMBO_RESET_TIME,
+    endWait: COMBO_END_WAIT,
+    damage: COMBO_BLOW_DAMAGE,
+    lastBlowDamage: COMBO_LAST_BLOW_DAMAGE,
+    stunTime: STUN_TIME,
+    lastBlowPush: LAST_BLOW_PUSH_DISTANCE,
+  }),
+  knockAway: frozen({ damage: KNOCK_AWAY_DAMAGE, cooldown: KNOCK_AWAY_COOLDOWN, distance: KNOCK_AWAY_DISTANCE }),
+  finisher: frozen({ damage: FINISHER_DAMAGE, distance: FINISHER_DISTANCE }),
+  kiBlast: frozen({
+    cost: KI_BLAST_COST,
+    damage: KI_BLAST_DAMAGE,
+    speed: KI_BLAST_SPEED,
+    cooldown: KI_BLAST_COOLDOWN,
+    range: KI_BLAST_RANGE,
+    radius: KI_BLAST_RADIUS,
+  }),
+  wave: frozen({ cost: WAVE_COST, damage: WAVE_DAMAGE, range: WAVE_RANGE, cooldown: WAVE_COOLDOWN, radius: WAVE_RADIUS, showTime: WAVE_SHOW_TIME }),
+  feetBeam: frozen({
+    startSpeed: FEET_BEAM_START_SPEED,
+    topSpeed: FEET_BEAM_TOP_SPEED,
+    rampTime: FEET_BEAM_RAMP_TIME,
+    drain: FEET_BEAM_DRAIN,
+    startKi: FEET_BEAM_START_KI,
+    minLiftDegrees: FEET_BEAM_MIN_LIFT_DEGREES,
+    length: FEET_BEAM_LENGTH,
+    radius: FEET_BEAM_RADIUS,
+    damage: FEET_BEAM_DAMAGE,
+    hitInterval: FEET_BEAM_HIT_INTERVAL,
+  }),
+  bodyHit: frozen({
+    damage: BODY_HIT_DAMAGE,
+    distance: BODY_HIT_DISTANCE,
+    referenceSpeed: BODY_HIT_REFERENCE_SPEED,
+    upThrow: BODY_HIT_UP_THROW,
+    stun: BODY_HIT_STUN,
+    reach: BODY_HIT_REACH,
+  }),
+});
+
+export type MoveStats = typeof MOVE_STATS;
+
+/** A move's numbers. The one way to read them, so a later buff can be applied in one place. */
+export function getMoveStats<Id extends MoveId>(moveId: Id): MoveStats[Id] {
+  return MOVE_STATS[moveId];
+}
+
+const SPIRIT_STATS = frozen({
+  runMultiplier: SPIRIT_RUN_MULTIPLIER,
+  jumpHeight: SPIRIT_JUMP_HEIGHT,
+  kiMax: KI_MAX,
+  kiChargeRate: KI_CHARGE_RATE,
+  kiPerMeleeHit: KI_PER_MELEE_HIT,
+  kiPassiveRate: KI_PASSIVE_RATE,
+  kiStillSpeed: KI_STILL_SPEED,
+  clashFlashRadius: CLASH_FLASH_RADIUS,
+  clashFlashShowTime: CLASH_FLASH_SHOW_TIME,
+  kiBurstRadius: KI_BURST_RADIUS,
+  kiBurstShowTime: KI_BURST_SHOW_TIME,
+});
+
+/** Spirit Warrior's own numbers, which belong to no move: his run and jump, his ki bar, and how the flashes show. */
+export function getSpiritStats(): typeof SPIRIT_STATS {
+  return SPIRIT_STATS;
+}
