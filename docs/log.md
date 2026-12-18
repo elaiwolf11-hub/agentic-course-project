@@ -2133,3 +2133,18 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's answers:** on the speeds, "For the speed for now use the ones in the draft it honestly felt good to fly there" (v4 already had them); on the rest, "Yes, all OK". The OK also rules the wording picks in readings 11 to 18.
 - **Still open:** two wording questions on criterion 10 (W1, W11). The tester's fresh checks wait for them; the build does not.
 - **Next:** the rebuild, test-first.
+
+## Run 279: 014 v4 steering and speeds, test-first (2026-12-19)
+- **Input:** spec v4 behaviours 1 and 3, criteria 1 to 7, 9 and 12.
+- **Red first:** the Flight tests rewritten from v4; 15 of 50 failed because he still flew level only.
+- **Built:** W and S along the camera's line of sight, A and D level, speeds that ease in and out (`src/sim/flight.ts`). All 50 pass.
+- **Compared with the approved draft** over 2 minutes of random keys: the same speeds, except the take-off. The draft coasted to 1.8 m; the spec says about 1 m, and the build rises 1.02 m.
+
+## Run 280: 014 v4 the living looks, test-first (2026-12-19)
+- **Input:** spec v4 behaviour 2, criteria 8 and 13.
+- **Red first:** `tests/flight-looks.test.ts` on his real model (all failed: there were no such looks), then the code: shapes, limbs on springs, the lean and roll of his body. Compared with the approved draft: the same numbers.
+- **A bug found by the tests, also in the draft:** after Flight a few degrees of its shape stayed on him in the feet beam's pose, because three.js writes a bone only when its move changes it. Fixed.
+- **Removed:** the two still clips of moving in Flight; the moves file is main's again.
+- **Still red: 12 of 941 tests, all in the new file, not changed.** The builder thinks these tests are wrong, not the game: (1) the 8 degree limit also counts his fists in the fighting stance, which turn up to 24 degrees in one picture on the ground as well, and the 0.2 s passage from the hover into a look (up to 22 degrees); once he flies, no limb turns more than 5.1 degrees, and no knee or elbow ever bent the wrong way; (2) the pin is compared with another moment of his breathing (1.4 degrees, the same without Flight). Asked the user, because the tester reads the same spec line.
+- **Self-check:** type check and build pass; `init.ps1` in a clean clone stops at those 12 tests; pictures of every look in the running game, no page errors.
+- **Enemies while he hovers about 17 m up (criterion 10):** the Ninja keeps throwing and hits him (HP 100 to 28 in about 12 s); the Brute walks under him and stays there, out of reach.
