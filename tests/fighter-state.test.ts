@@ -145,10 +145,12 @@ describe("spec 012 behaviour 3: no record is changed once made, and two fighters
     play(other, SPIRIT_MOVES.slice(0, 8)); // the other fighter is mid-combo, with ki blasts in flight
     const before = other.combat.fighter;
     const copy = structuredClone(before);
+    const oneBefore = one.combat.fighter;
     play(one, SPIRIT_MOVES);
     expect(other.combat.fighter).toBe(before);
     expect(before).toEqual(copy);
-    expect(one.combat.fighter).not.toEqual(before);
+    // Spec 013 behaviour 2: the stepped fighter is compared with its own record from before its steps.
+    expect(one.combat.fighter).not.toEqual(oneBefore);
   });
 
   it("criterion 4: two fights stepped in turn give each fighter exactly the records it gets fighting alone", async () => {
