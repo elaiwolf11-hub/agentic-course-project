@@ -6,15 +6,42 @@
  */
 import { BODY_HEIGHT } from "./config";
 import type { Aim, CombatInput } from "./combatTypes";
-import { endPress, hitBodies, landedBodies, stillMovingBodies } from "./bodyHit";
+import { endPress, hitBodies, initialBodyHits, landedBodies, stillMovingBodies } from "./bodyHit";
 import { beamSpeed, beamTouches, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits } from "./feetBeam";
 import type { FightHost } from "./fightHost";
-import type { FighterState, MoveResult } from "./fighterState";
+import type { MoveResult } from "./fighterState";
+import { startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
 import { cameraForward } from "./movement";
 import { getMoveStats } from "./spiritConfig";
 
+/** Spec 007c v3 and 007d v2: the feet beam. */
+interface FeetBeamState {
+  /** The feet beam fires. */
+  readonly on: boolean;
+  /** Seconds until each touched Enemy's next hit. */
+  readonly timers: ReadonlyMap<number, number>;
+  /** Spec 007d v2: seconds this press of the feet beam has been held, for its speed. */
+  readonly held: number;
+  /** v8 (N2 C): an Enemy landed a hit while the beam fired, which ended it this step. */
+  readonly broken: boolean;
+  /** The Simulation's throw count at the last look. */
+  readonly throwsSeen: number;
+}
+
+/**
+ * Spec 013: the feet beam's values in the fighter's record. Run over stops the beam and forgets its hits; its held
+ * time, break and throws seen are kept (spec 012 reading 1).
+ */
+export const BEAM_VALUES = {
+  beam: {
+    start: (): FeetBeamState => ({ on: false, timers: new Map(), held: 0, broken: false, throwsSeen: 0 }),
+    afterRunOver: (beam: FeetBeamState): FeetBeamState => ({ ...beam, on: false, timers: new Map() }),
+  },
+  bodyHits: startsAfresh(initialBodyHits),
+} satisfies FighterValues;
+
 /** Spec 012: the part of a fighter's record the feet beam changes. */
-type BeamPart = Pick<FighterState, "beam" | "bodyHits">;
+type BeamPart = ValuesOf<typeof BEAM_VALUES>;
 
 export class FeetBeamMove {
   constructor(private readonly host: FightHost) {}
@@ -34,9 +61,9 @@ export class FeetBeamMove {
     const broken = beam.on && thrown; // v8 (N2 C): an Enemy landed first; the flash shows on Spirit Warrior
     const pressed = input.feetBeamPressed === true;
     const on = nextBeamOn(beam.on, { pressed, held: input.feetBeamHeld === true, free, ki, thrown });
-    if (on) return { beam: { ...beam, on, broken, throwsSeen }, bodyHits: part.bodyHits };
+    if (on) return { ...part, beam: { ...beam, on, broken, throwsSeen } };
     // Spec 007c v6 reading 14: one body hit per Enemy per press.
-    return { beam: { ...beam, on, broken, throwsSeen, timers: new Map(), held: 0 }, bodyHits: endPress(part.bodyHits) };
+    return { ...part, beam: { ...beam, on, broken, throwsSeen, timers: new Map(), held: 0 }, bodyHits: endPress(part.bodyHits) };
   }
 
   /** Spec 007d ruling D13: stun the body-hit Enemies that still move, and those that landed from the throw. */
@@ -46,12 +73,12 @@ export class FeetBeamMove {
     for (const id of still.moving) this.host.stunTarget(id, getMoveStats("bodyHit").stun);
     const down = landedBodies(still.state, (id) => this.host.isKnocked(id), targets);
     for (const id of down.landed) this.host.stunTarget(id, getMoveStats("bodyHit").stun);
-    return { beam: part.beam, bodyHits: down.state };
+    return { ...part, bodyHits: down.state };
   }
 
   /** Reading 5: the step that empties the ki still pushes; then the beam stops until a new press. */
   stopWhenEmpty(part: BeamPart, ki: number): BeamPart {
-    return { beam: ki <= 0 ? { ...part.beam, on: false } : part.beam, bodyHits: part.bodyHits };
+    return ki <= 0 ? { ...part, beam: { ...part.beam, on: false } } : part;
   }
 
   /**
@@ -79,7 +106,7 @@ export class FeetBeamMove {
     }
     const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
     const shown = body.blows.length > 0 ? { bodyHitAt: body.blows[0].at } : {};
-    const state: BeamPart = { beam: { ...part.beam, held: part.beam.held + dt, timers }, bodyHits: body.state };
+    const state: BeamPart = { ...part, beam: { ...part.beam, held: part.beam.held + dt, timers }, bodyHits: body.state };
     return { state, events: { feetBeam: { from: feet, to, hits: hits.length, direction }, ...shown } };
   }
 }

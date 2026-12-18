@@ -3,22 +3,29 @@
  * (spec 012, so combat.ts stays small). Like SpiritFighter, they read the fighter's record and give back a new part of
  * it, and they reach the Enemies through the FightHost.
  */
-import { launchSlash, punchTargets, stepSlash, tryAttack, type SlashState, type Vec3 } from "./attacks";
+import { launchSlash, punchTargets, readyCooldowns, stepSlash, tryAttack, type SlashState, type Vec3 } from "./attacks";
 import { PUNCH_DAMAGE, SLASH_DAMAGE } from "./combatConfig";
 import type { CombatEvents, CombatInput } from "./combatTypes";
 import type { FightHost } from "./fightHost";
 import type { FighterState, MoveResult } from "./fighterState";
+import { partOf, startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
 import { cameraForward } from "./movement";
 
+/** Spec 013: the punch and slash's values in the fighter's record; Run over makes the cooldowns ready and drops the slashes. */
+export const PUNCH_SLASH_VALUES = {
+  cooldowns: startsAfresh(readyCooldowns),
+  slashes: startsAfresh((): readonly SlashState[] => []),
+} satisfies FighterValues;
+
 /** Spec 012: the part of a fighter's record the punch and the slash change. */
-type PunchSlashPart = Pick<FighterState, "cooldowns" | "slashes">;
+type PunchSlashPart = ValuesOf<typeof PUNCH_SLASH_VALUES>;
 
 export class PunchSlashMoves {
   constructor(private readonly host: FightHost) {}
 
   /** The punch and the slash, each when its cooldown allows; nothing while pinned. */
   attack(fighter: FighterState, input: CombatInput): MoveResult<PunchSlashPart> {
-    let state: PunchSlashPart = { cooldowns: fighter.cooldowns, slashes: fighter.slashes };
+    let state: PunchSlashPart = partOf(PUNCH_SLASH_VALUES, fighter);
     let events: Partial<CombatEvents> = {};
     if (this.host.sim.state.pinned) return { state, events };
     // Spec 007a-3 reading 14 (criterion 5): Ctrl + left click does not punch for the Test Character either.

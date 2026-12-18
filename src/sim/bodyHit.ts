@@ -10,7 +10,19 @@ import { KNOCK_LIFT } from "./enemies/knock";
 import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
 import { getMoveStats } from "./spiritConfig";
-import type { BodyHitsState } from "./fighterState";
+
+/** Spec 007c v6 and 007d: whom this press has body-hit, and who is to be stunned once it lands from the throw. */
+interface BodyHitsState {
+  readonly hitThisPress: ReadonlySet<number>;
+  readonly stunOnLanding: ReadonlySet<number>;
+  /** Ruling D13: each body-hit-stunned Enemy's position at the last look, to see whether it still moves. */
+  readonly settling: ReadonlyMap<number, Vec3>;
+}
+
+/** Spec 013: no body hits yet; Run over starts them afresh. */
+export function initialBodyHits(): BodyHitsState {
+  return { hitThisPress: new Set(), stunOnLanding: new Set(), settling: new Map() };
+}
 
 /** Below this length a direction counts as having no part on that axis. */
 const FLAT_EPSILON = 1e-6;

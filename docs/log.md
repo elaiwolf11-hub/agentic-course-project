@@ -2018,3 +2018,58 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 257: 012 verified (2026-12-18)
 - **Short re-check 2** at 6c4c79d: **PASS**, with no `src/` change since verify round 1 (ae46d64). Code review: CLEAN (round 2).
 - **Evidence:** `docs/evidence/012-fighter-state-1.md` and `012-fighter-state-2.md`, copied from the blind tester's reports.
+
+
+## Run 258: 012 pushed, PR #23 opened (2026-12-18)
+- **Input:** the user, through the hub: "Push and open PR".
+- **Output:** branch refactor/012-fighter-state pushed (the pre-push hook passed), PR #23 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("merged"), merge commit ebf7c9c. Publishing run 50328135354 passed; the live page answers 200.
+
+## Run 259: owed in the next update, the user's rulings (2026-12-18)
+- **C4 test line** (verify check C4-TEST-READ, spec 012 v4): in `tests/fighter-state.test.ts`, the criterion-4 test's last line must compare the stepped fighter with its own record from before the step.
+- **Reviewer LATER item 1 of review 012-fighter-state-1** ("A new fighter value goes in four places"). Today a new value means four edits: `FighterState`, `initialFighterState`, `afterRunOver`, and the move's `*Part` type. A value left out of `afterRunOver` carries across a Run over with no comment. The user, through the hub: "Fix in next update". The reviewer's direction: each move owns its slice of the record, with its start and Run-over values, so a new value is one edit.
+
+## Run 260: spec 013 v1, a draft for the user's OK (2026-12-18)
+- **Input:** the user, through the hub: "Fix the bugs and in the mean time we plan the new spec". The two items owed from 012 (Run 259).
+- **Output:** `docs/specs/013-fighter-state-fixes.md` v1 (write-spec skill) and its `feature_list.json` entry. One open choice for the user, U1: A, one place per fighter value (the builder's pick, the reviewer's direction); B, one type-checked Run-over list.
+- **Next:** the user's OK on the spec and U1, then write-checks and the build.
+
+## Run 261: spec 013 v2 approved; write-checks requested (2026-12-18)
+- **Input:** the user, through the hub: "A" (spec 013 OK, U1 A: each fighter value written in one place).
+- **Output:** spec 013 v2 with the ruling; U1 B dropped. Write-checks request for the blind tester (the hub starts it, Opus). The build starts in parallel, test-first.
+
+## Run 262: 013 built test-first (2026-12-18)
+- **Input:** spec 013 v2 (U1 A).
+- **Tests first:** 7d37212 fixes the criterion-4 line (a throwaway with no steps made it fail, then undone). d757e71 adds `tests/fighter-values.test.ts`: every value in exactly one table; start and Run-over records deep-equal to hand copies of main ebf7c9c's functions; a `@ts-expect-error` value with no Run-over rule; `FighterState` the same type as the tables' record. Red before the build.
+- **Build:** `src/sim/fighterValues.ts` (`FighterValue`, `startsAfresh`, `keptOverRunOver`, `ValuesOf`). Tables: `FIGHTER_OWN_VALUES` (fighterState.ts), `PUNCH_SLASH_VALUES`, `SPIRIT_VALUES`, `KI_SHOT_VALUES`, `BEAM_VALUES`; `BodyHitsState` moved to bodyHit.ts. The tests caught one bug on the way: Run over passed the old health into `initialHealth(maxHp)`; fixed by calling each start with no arguments.
+- **Decided alone:** `flySlashes` and `flyKiBlasts` keep their one-value `Pick` return types (not move part types under reading 4; a new value never edits them). The record's key order changed (no test or trace depends on it).
+- **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK. A throwaway flip of hitsTaken to start afresh failed criterion 3, then undone.
+
+## Run 263: 013 code review round 1, FIX (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-1 (via the hub): one FIX, one LATER.
+- **FIX 1:** `BodyHitsState` in bodyHit.ts was exported but used only there; `export` removed (`initialBodyHits` stays exported for feetBeamMove.ts).
+- **LATER 1 left for later:** three type-only import cycles through fighterState.ts (safe today; fix: move `MoveResult` to fighterValues.ts).
+- **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK.
+
+## Run 264: 013 code review round 2, CLEAN (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-2 (via the hub) on 96f7062: CLEAN.
+- **Next:** the write-checks tester's wording questions, then the full verify round.
+
+## Run 265: spec 013 v3, the user's wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1-W17) and the user's answers through the hub, after the hub explained the builder's picks in four groups: all 17 as picked ("Ok Group 4" for W13 and W17).
+- **Output:** spec 013 v3 with a "Wording rulings" section. No `src/` change. The full verify round is released next.
+
+## Run 266: 013 verify round 1 FAIL (C4-ONE-EDIT), fixed (2026-12-18)
+- **Input:** the blind tester's report 013-fighter-state-fixes-1 (via the hub): FAIL on C4-ONE-EDIT only; everything else PASS or INFO, 0 INCOMPLETE. A value added to a move's table did not compile: the move code built its part by naming every value (spiritFighter.ts, punchSlashMoves.ts, feetBeamMove.ts). A clear spec line (behaviour 3, "A new value is one edit"), so fixed without a ruling.
+- **Red first:** a throwaway probe added one value to each of the five tables: `tsc` gave 10 errors in `src/` and 2 in `tests/fighter-values.test.ts` (its hand copies of main's records).
+- **Fix:** `partOf(table, record)` in fighterValues.ts; each move starts its part from the fighter's own values of its table and changes only what it changes (`{ ...part, ... }`). The test's copies of main's functions now hold main's 15 values only (`MainRecord`) and compare that part; no check on today's values got weaker. New test: a move's part holds exactly its table's values, as they were.
+- **Green:** the same probe compiles, `src/` and tests; a throwaway fight test saw every probe value come through 2400 steps unchanged, then all probe code removed.
+- **Self-check:** tsc clean, 92 files / 858 tests pass, build OK, init.ps1 OK.
+
+## Run 267: 013 code review round 3, CLEAN; verify round 2 released (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-3 (via the hub) on 9d76321: CLEAN.
+- **Output:** the full verify round 2 request released for the blind tester (the hub starts it).
+
+## Run 268: 013 verified (2026-12-18)
+- **Verify round 2** at 311ecd0: **PASS** (0 FAIL, 0 INCOMPLETE), C4-ONE-EDIT included: the round 1 probe now compiles and passes in the Spirit Warrior, punch/slash and beam tables. Code review: CLEAN (round 3).
+- **Evidence:** `docs/evidence/013-fighter-state-fixes-1.md` (round 1, the FAIL) and `013-fighter-state-fixes-2.md` (round 2, PASS), copied from the blind tester's reports.

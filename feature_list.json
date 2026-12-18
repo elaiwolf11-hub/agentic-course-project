@@ -344,5 +344,15 @@
       "Fight the Brute and the Ninja, die and come back after Run over; all as before",
       "Open ?character=test and run the old checks; all give the same results as on main"
     ]
+  },
+  {
+    "id": "013-fighter-state-fixes",
+    "description": "Two fixes to the fighter records, ruled by the user during 012: the criterion-4 test checks the stepped fighter against itself, and each fighter value is declared once with its Run-over rule. No change in the game.",
+    "spec": "docs/specs/013-fighter-state-fixes.md",
+    "steps": [
+      "Open the game at the plain link and play Spirit Warrior: blows, knock-away, ki blast, wave, feet beam, charging ki; everything works as before",
+      "Fight the Brute and the Ninja, die and come back after Run over; health, ki and cooldowns start afresh as before",
+      "Open ?character=test and run the old checks; all give the same results as on main"
+    ]
   }
 ]
