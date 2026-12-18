@@ -2100,3 +2100,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Red first:** `tests/flight-keys.test.ts` (F is one press; Space, X and Shift held; Ctrl + Space is not up; Ctrl + F starts nothing); `tests/flight-combat.test.ts` (ki charge while hovering failed; the moves in the air, ki unchanged by Flight and a feet beam ending in Flight already passed with Run 272); the F3 line test.
 - **Green:** KeyboardInput reads F, X, held Space and Shift; Spirit Warrior counts as standing still for the charge while hovering in place (no level, rise or sink speed); main.ts gives the Simulation the kit's Flight; F3 shows `flight: off|slow|fast` after the ki lines, only for a Character that can fly, so the Test Character's panel is unchanged and the ?debug=1 lines stay last.
 - **Result:** tsc clean, 95 files / 885 tests pass.
+
+## Run 274: 014 the hover and the flat pose (2026-12-18)
+- **Red first:** `tests/flight-model.test.ts` (hover and flat pose, a 0.3 s blend both ways, a feet beam that ends in Flight goes back to the hover, the lean and its rate). The stand-in moves of the tests gain a `dive` clip.
+- **Green:** `scripts/still-poses.mjs` makes `dive` (legs as in `fly`, right fist raised past the head, left arm along the body, head back); `ModelMoves.inNormalFlight` blends `fly` and `dive`; the figure leans 0.15 rad in the hover and lies flat in fast Flight, turning at a quarter turn per 0.3 s.
+- **Moves file:** repacked with today's packer from the rigged source (read only). Before the change the packer rebuilt today's moves file byte for byte; after it, all 9 old clips compare equal track by track and only `dive` is new. The body file is not touched.
+- **Screenshots** (builder, headless, fake pointer lock, no sound): the hover from four sides and the flat pose from the side, for the user's OK (criterion 8).
+- **Waits on the user:** `tests/model-files.test.ts` "keep the body and the moves apart" pins the moves file's clip names to spec 008d's nine; with `dive` it fails. Not edited: asked on the question page.
+- **Result:** tsc clean; 896 tests, 895 pass, 1 fails (that test).
