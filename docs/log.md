@@ -2079,3 +2079,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, through the hub: "Yes, push it".
 - **Output:** branch refactor/013-fighter-state-fixes pushed (the pre-push hook passed), PR #24 opened with the pr-evidence text. The user merges.
 - **Merged** by the user ("Merged it"), merge commit 0923905, 2026-12-18 20:58 UTC.
+
+## Run 270: spec 014 v2, normal flight, approved (2026-12-18)
+- **Input:** the user's decisions through the hub (F, Space, X, Shift; free; every move in the air; a 50 m Stage ceiling; the slow and fast poses from the user's picture and video), the answers U1-U4 (all A) and "Spec 14 is oked". Versions 1 and 2 were kept in the builder's notes until 013 merged.
+- **Output:** `docs/specs/014-normal-flight.md` v2, its `feature_list.json` entry, and the glossary term **Flight**.
+- **Next:** write-checks (the hub starts the tester), and the build test-first.
