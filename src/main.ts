@@ -11,6 +11,7 @@ import { loadRodinModel, modelInPlaceOf, showsRodinModel } from "./render/modelF
 import { StickmanFigure } from "./render/stickmanFigure";
 import { moveDebugLine } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
+import { turnTowards } from "./render/flightMotion";
 import { flightPoseTarget, lookOfFlight, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
@@ -211,15 +212,19 @@ async function main(): Promise<void> {
     const { x: vx, z: vz } = sim.state.velocity;
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
-    else if (speed > MOVING_SPEED) heading = Math.atan2(-vx, -vz); // slower, he keeps his last facing
-    const flightLook = lookOfFlight(sim.state, speed); // spec 014 v3: hover, slow or fast
-    const lean = flightPoseTarget(beamDirection, flightLook);
+    else if (speed > MOVING_SPEED) {
+      // Slower, he keeps his last facing. In Flight he swings round to the way he goes (spec 014).
+      const wayHeGoes = Math.atan2(-vx, -vz);
+      heading = sim.state.inFlight && !beamDirection ? turnTowards(heading, wayHeGoes, frameSeconds) : wayHeGoes;
+    }
+    const lean = flightPoseTarget(beamDirection, figure.leansInFlight ? "off" : lookOfFlight(sim.state, speed));
     tilt = nextTilt(tilt, lean.target, frameSeconds, lean.rate);
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, figure.root.position);
-    const { grounded, velocity, jumps, airJumps } = sim.state;
-    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight: flightLook }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const { grounded, velocity, jumps, airJumps, inFlight, flightFast } = sim.state;
+    const flight = inFlight ? { velocity, fast: flightFast } : null;
+    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
     kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);

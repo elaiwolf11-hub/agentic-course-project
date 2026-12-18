@@ -13,6 +13,7 @@ import { posePressed, posePunch, posePunchLeft, posePush, poseSuperman, poseWalk
 const WALK_PHASE_PER_METRE = 2.2;
 
 export class StickmanFigure implements CharacterFigure {
+  readonly leansInFlight = false;
   private walkPhase = 0;
 
   constructor(

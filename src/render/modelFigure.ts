@@ -14,7 +14,9 @@ import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
 import { castFigureShadow, wearCharacterLook } from "./characterLook";
 import { ON_GROUND, type CharacterFigure, type BodyState } from "./figure";
+import { FlightMotion } from "./flightMotion";
 import { Flip } from "./flip";
+import { LimbPoser } from "./limbPoser";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
@@ -43,6 +45,8 @@ export class ModelFigure implements CharacterFigure {
   /** Holds the model and turns it about the body's middle in a flip, so the root stays with the game's body. */
   private readonly flipping = new THREE.Group();
   private readonly flip = new Flip();
+  /** The looks of Flight (spec 014). Null for a model without the bones they need. */
+  private readonly flightMotion: FlightMotion | null;
   /** Empty when the model lacks one of them. */
   private readonly toeTips: readonly THREE.Object3D[];
   /** What the game said for the picture before. */
@@ -55,6 +59,8 @@ export class ModelFigure implements CharacterFigure {
     readonly spec: FigureSpec,
   ) {
     model.updateMatrixWorld(true); // his bones must stand in place before he is measured
+    const limbs = LimbPoser.for(model);
+    this.flightMotion = limbs && new FlightMotion(limbs);
     const box = new THREE.Box3().setFromObject(model, true);
     const size = box.getSize(new THREE.Vector3());
     if (!(size.y > 0)) throw new Error("the model has no body to draw");
@@ -76,6 +82,10 @@ export class ModelFigure implements CharacterFigure {
     castFigureShadow(this.root);
   }
 
+  get leansInFlight(): boolean {
+    return this.flightMotion !== null;
+  }
+
   place(centre: Vec3, heading: number, lean: number): void {
     this.root.position.set(centre.x, centre.y, centre.z);
     this.root.rotation.y = heading;
@@ -86,6 +96,7 @@ export class ModelFigure implements CharacterFigure {
     this.root.scale.set(1, 1, 1);
     const busy = move.name !== "none" || body.hits > this.last.hits;
     this.followJumps(body, move, dt);
+    this.flightMotion?.letGo();
     switch (move.name) {
       case "pinned":
         squashPressed(this.root, this.spec.height);
@@ -98,13 +109,26 @@ export class ModelFigure implements CharacterFigure {
       case "push":
       case "punch-left":
       case "punch-right":
-        if (body.flight !== "off") this.moves?.inNormalFlight(body.flight, busy, dt); // spec 014
+        if (body.flight) this.moves?.inNormalFlight(busy, dt); // spec 014
         else if (body.grounded) this.moves?.onGround(groundSpeed, busy, dt);
         else this.moves?.inAir(body.climb, this.flip.tuck, dt);
         break;
       default:
         move.name satisfies never;
     }
+    this.turnWholeBody(move, busy, body, dt);
+  }
+
+  /** The flip of a jump, and in Flight how his body lies along it and his limbs trail, over the moves played above (spec 014). */
+  private turnWholeBody(move: CharacterMove, busy: boolean, { flight, grounded }: BodyState, dt: number): void {
+    this.flipping.rotation.x = -this.flip.angle;
+    if (!this.flightMotion) return;
+    const liesItsOwnWay = move.name === "superman" || move.name === "pinned";
+    const now = flight && !liesItsOwnWay ? { ...flight, grounded, busy, heading: this.root.rotation.y } : null;
+    const { lean, roll, tip, offset } = this.flightMotion.advance(now, dt);
+    this.flightMotion.pose();
+    this.flipping.rotation.set(-this.flip.angle - lean, roll, tip);
+    this.flipping.position.copy(offset);
   }
 
   /** Between the tips of his feet, wherever his pose puts them. */
@@ -125,7 +149,6 @@ export class ModelFigure implements CharacterFigure {
     if (this.flipWaits && mayFlip) this.flip.start();
     if (mayFlip || body.grounded || move.name === "superman" || move.name === "pinned") this.flipWaits = false;
     this.flip.advance(dt, !mayFlip);
-    this.flipping.rotation.x = -this.flip.angle;
   }
 }
 
