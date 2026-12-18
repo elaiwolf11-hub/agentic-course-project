@@ -2115,9 +2115,15 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **W7 check:** a new test shows a combo blow while hovering 1 m up takes the same 8 HP from a Brute in front of him as on the ground. My first try put the Brute behind him (yaw 0 faces -z); a throwaway probe with a ground control showed that, and the probe was deleted.
 
 ## Run 276: 014 Flight looks, turn 2 of the spec (2026-12-18)
-- **Input:** the user played the build (1debded) and turned down both poses (P1), in their words through the hub: the hover is stiff and should use his idle animations; slow Flight shows no sign of moving; no superman punch, the casual Xenoverse 2 flying pose instead. Their two screenshots and their reference video frames were read.
+- **Input:** the user played the build (1debded) and turned down both poses (P1), in their words through the hub: the hover is stiff and should use his idle animations; slow Flight shows no sign of moving; no superman punch, the casual flying pose of a game they like instead. Their two screenshots and their reference video frames were read.
 - **Output:** hovering now plays his own idle moves (standing, then his stance); moving in slow Flight he leans about 37 degrees into a relaxed flying pose; fast Flight is nearly flat with the fists tucked, after the video. The moves file swaps the `dive` clip for `fly-slow` and `fly-fast`; the nine older clips compare equal to main.
 - **Spec:** v3 draft written after the code of this turn (615460d), waiting for the user's OK; criterion 8, behaviour 2 and reading 2 change.
 - **Order, stated plainly:** the code came before the changed tests here. The 014 pose tests were rewritten because the user changed the behaviour, not to make them pass. The spec 008d clip-list test is still untouched and still fails, waiting for the user.
 - **Result:** tsc clean; 898 tests, 897 pass, 1 fails (the 008d clip list).
 - **After a look at the fast pose beside the video:** head and chest raised (neck, head and spine turns, lean 80 to 75 degrees), repacked; the nine older clips still compare equal to main.
+
+## Run 277: 014 Flight draft, a throwaway made in other sessions (2026-12-19)
+- **Input:** the user played the turn 2 build: "Needs changes but improved, 1)I want the character to fly based on the direction of the camera to where I am looking 2)Theres no animation for flying up and flying lower", and the casual flight "currently looks lame"; "make it animated and alive flight rather than a stiff one". They asked for a draft without tests first, "so it doesn't get tests before we have a final version". All work on this branch was held.
+- **Output (not this branch, never merged):** draft sessions made 7 local commits on top of 9f681fb (last e674fb3), with no tests. The user chose the regular look between three in the game ("2 Easy") and called it final: "Yes, final".
+- **Accepted:** the draft's look, feel and steering, as played. **Rejected by the user on the way:** regular Flight flat on his front with arms spread wide, a full roll as he sets off, rolls on a timer, always lying on his side.
+- **Next:** the spec's version 4 is written from the draft's hand-over, then the build is redone here test-first.
