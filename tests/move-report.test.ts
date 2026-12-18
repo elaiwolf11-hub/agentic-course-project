@@ -6,8 +6,10 @@ import { FIXED_DT } from "../src/sim/config";
 import { NO_INPUT } from "../src/sim/input";
 import type { Vec2 } from "../src/sim/movement";
 import type { Simulation } from "../src/sim/simulation";
-import { COMBO_BLOW_TIME } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { makeSim } from "./helpers";
+
+const BLOW_STATS = getMoveStats("blow");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 const LONGEST_WAIT_SECONDS = 10;
@@ -48,7 +50,7 @@ describe("spec 008d reading 12: the move comes from the fight itself", () => {
     const blows = Array.from({ length: 5 }, () => {
       const name = act(f, { punch: true });
       expect(f.combat.move.progress).toBe(0);
-      wait(f, COMBO_BLOW_TIME);
+      wait(f, BLOW_STATS.blowTime);
       return name;
     });
     expect(blows).toEqual(["punch-right", "punch-left", "punch-right", "punch-left", "punch-right"]);

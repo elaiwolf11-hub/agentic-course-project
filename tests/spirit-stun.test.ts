@@ -10,8 +10,10 @@ import type { MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
-import { KNOCK_AWAY_DISTANCE } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { makeSim } from "./helpers";
+
+const KNOCK_AWAY_STATS = getMoveStats("knockAway");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 /** About 3 clicks a second (criterion 3). */
@@ -163,7 +165,7 @@ describe("blow 5 pushes a little (behaviour 2, criterion 5)", () => {
     expect(f.combat.brute?.knocked).toBe(false);
     const pushed = flat(f.combat.brute!.position, at);
     expect(pushed).toBeGreaterThan(1);
-    expect(pushed).toBeLessThan(KNOCK_AWAY_DISTANCE / 2);
+    expect(pushed).toBeLessThan(KNOCK_AWAY_STATS.distance / 2);
     expect(flat(f.combat.brute!.position, f.sim.state.position) - BRUTE.radius).toBeGreaterThan(PUNCH_REACH);
   });
 

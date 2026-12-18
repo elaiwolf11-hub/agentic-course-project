@@ -3,14 +3,17 @@
  * at once), as plain logic. Both stop at the first Enemy or obstacle along their line (reading 4).
  */
 import { flyStraight, rayHitsTarget, type Flight, type ObstacleDistance, type StraightShot, type Target, type Vec3 } from "./attacks";
-import { KI_BLAST_RADIUS, KI_BLAST_RANGE, KI_BLAST_SPEED, WAVE_RADIUS, WAVE_RANGE } from "./spiritConfig";
+import { getMoveStats } from "./spiritConfig";
+
+const KI_BLAST_STATS = getMoveStats("kiBlast");
+const WAVE_STATS = getMoveStats("wave");
 
 /** A ki blast in flight; `id` lets the screen keep one mesh per ball. */
 export interface KiBlastState extends StraightShot {
   readonly id: number;
 }
 
-const KI_BLAST_FLIGHT: Flight = { speed: KI_BLAST_SPEED, range: KI_BLAST_RANGE, radius: KI_BLAST_RADIUS };
+const KI_BLAST_FLIGHT: Flight = { speed: KI_BLAST_STATS.speed, range: KI_BLAST_STATS.range, radius: KI_BLAST_STATS.radius };
 
 export function launchKiBlast(id: number, position: Vec3, direction: Vec3): KiBlastState {
   return { id, position, direction, traveled: 0 };
@@ -37,10 +40,10 @@ export function fireWave(
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
 ): { hitId: number | null; end: Vec3 } {
-  let nearest = obstacleDistance(origin, direction, WAVE_RANGE);
+  let nearest = obstacleDistance(origin, direction, WAVE_STATS.range);
   let hitId: number | null = null;
   for (const target of targets) {
-    const t = rayHitsTarget(origin, direction, WAVE_RANGE, target, WAVE_RADIUS);
+    const t = rayHitsTarget(origin, direction, WAVE_STATS.range, target, WAVE_STATS.radius);
     if (t !== null && t <= nearest) {
       nearest = t;
       hitId = target.id;

@@ -1,20 +1,12 @@
 /** Spec 007a behaviours 1 and 2 as plain logic: the combo chain, the knock-away and its finisher. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
-import {
-  COMBO_BLOW_DAMAGE,
-  COMBO_BLOW_TIME,
-  COMBO_BLOWS,
-  COMBO_END_WAIT,
-  COMBO_LAST_BLOW_DAMAGE,
-  COMBO_RESET_TIME,
-  FINISHER_DAMAGE,
-  FINISHER_DISTANCE,
-  KNOCK_AWAY_COOLDOWN,
-  KNOCK_AWAY_DAMAGE,
-  KNOCK_AWAY_DISTANCE,
-} from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "../src/sim/spiritMoves";
+
+const BLOW_STATS = getMoveStats("blow");
+const KNOCK_AWAY_STATS = getMoveStats("knockAway");
+const FINISHER_STATS = getMoveStats("finisher");
 
 interface Clicks {
   readonly left?: boolean;
@@ -47,7 +39,7 @@ function chain(n: number): { state: SpiritMovesState; strikes: SpiritStrike[] } 
     const out = step(s, { left: true });
     s = out.state;
     strikes.push(...out.strikes);
-    if (i < n - 1) s = idle(s, COMBO_BLOW_TIME + FIXED_DT).state;
+    if (i < n - 1) s = idle(s, BLOW_STATS.blowTime + FIXED_DT).state;
   }
   return { state: s, strikes };
 }
@@ -58,33 +50,33 @@ describe("the combo (criteria 1 and 2)", () => {
   });
 
   it("counts blows 1 to 5 on clicks in a quick series; blow 5 hits harder", () => {
-    const { state, strikes } = chain(COMBO_BLOWS);
+    const { state, strikes } = chain(BLOW_STATS.blows);
     expect(strikes.map((s) => s.blow)).toEqual([1, 2, 3, 4, 5]);
-    expect(strikes.map((s) => s.damage)).toEqual([...Array(COMBO_BLOWS - 1).fill(COMBO_BLOW_DAMAGE), COMBO_LAST_BLOW_DAMAGE]);
-    expect(COMBO_LAST_BLOW_DAMAGE).toBeGreaterThan(COMBO_BLOW_DAMAGE);
+    expect(strikes.map((s) => s.damage)).toEqual([...Array(BLOW_STATS.blows - 1).fill(BLOW_STATS.damage), BLOW_STATS.lastBlowDamage]);
+    expect(BLOW_STATS.lastBlowDamage).toBeGreaterThan(BLOW_STATS.damage);
     expect(strikes.every((s) => s.kind === "blow" && s.pushDistance === null)).toBe(true);
     expect(state.combo.count).toBe(5);
   });
 
   it("resets to 0 after a pause in clicking; the next click is blow 1", () => {
     const after2 = chain(2).state;
-    const paused = idle(after2, COMBO_RESET_TIME + FIXED_DT).state;
+    const paused = idle(after2, BLOW_STATS.resetTime + FIXED_DT).state;
     expect(paused.combo.count).toBe(0);
     expect(step(paused, { left: true }).strikes[0].blow).toBe(1);
   });
 
   it("keeps the chain while the clicks come faster than the reset pause", () => {
     const after1 = chain(1).state;
-    const waited = idle(after1, COMBO_RESET_TIME - 0.1).state;
+    const waited = idle(after1, BLOW_STATS.resetTime - 0.1).state;
     expect(waited.combo.count).toBe(1);
     expect(step(waited, { left: true }).strikes[0].blow).toBe(2);
   });
 
   it("starts over at blow 1 after blow 5, once the end wait is over", () => {
-    const after5 = chain(COMBO_BLOWS).state;
+    const after5 = chain(BLOW_STATS.blows).state;
     const tooSoon = step(after5, { left: true });
     expect(tooSoon.strikes).toEqual([]); // remembered, not thrown yet
-    const { strikes, state } = idle(tooSoon.state, COMBO_END_WAIT);
+    const { strikes, state } = idle(tooSoon.state, BLOW_STATS.endWait);
     expect(strikes.map((s) => s.blow)).toEqual([1]);
     expect(state.combo.count).toBe(1);
   });
@@ -99,10 +91,10 @@ describe("the combo (criteria 1 and 2)", () => {
     let s = first.state;
     s = step(s, { left: true }).state; // too soon: remembered
     s = step(s, { left: true }).state; // also too soon: ignored
-    const { strikes, state } = idle(s, COMBO_BLOW_TIME + FIXED_DT);
+    const { strikes, state } = idle(s, BLOW_STATS.blowTime + FIXED_DT);
     expect(strikes.map((x) => x.blow)).toEqual([2]);
     expect(state.combo.count).toBe(2);
-    expect(idle(state, COMBO_BLOW_TIME + FIXED_DT).strikes).toEqual([]);
+    expect(idle(state, BLOW_STATS.blowTime + FIXED_DT).strikes).toEqual([]);
   });
 
   it("throws nothing while the Character cannot act (pinned), and remembers nothing", () => {
@@ -116,35 +108,35 @@ describe("the knock-away (criteria 3 and 5)", () => {
   it("alone: 12 damage and a 6 m push", () => {
     const { strikes } = step(initialSpiritMoves(), { right: true });
     expect(strikes).toHaveLength(1);
-    expect(strikes[0]).toMatchObject({ kind: "knock", damage: KNOCK_AWAY_DAMAGE, pushDistance: KNOCK_AWAY_DISTANCE, finisher: false });
+    expect(strikes[0]).toMatchObject({ kind: "knock", damage: KNOCK_AWAY_STATS.damage, pushDistance: KNOCK_AWAY_STATS.distance, finisher: false });
   });
 
   it("straight after blows it is the finisher: twice as far, 20 damage, and it ends the chain", () => {
     const after3 = chain(3).state;
     const { state, strikes } = step(after3, { right: true });
-    expect(strikes[0]).toMatchObject({ kind: "knock", damage: FINISHER_DAMAGE, pushDistance: FINISHER_DISTANCE, finisher: true });
-    expect(FINISHER_DISTANCE).toBeCloseTo(2 * KNOCK_AWAY_DISTANCE, 5);
+    expect(strikes[0]).toMatchObject({ kind: "knock", damage: FINISHER_STATS.damage, pushDistance: FINISHER_STATS.distance, finisher: true });
+    expect(FINISHER_STATS.distance).toBeCloseTo(2 * KNOCK_AWAY_STATS.distance, 5);
     expect(state.combo.count).toBe(0);
-    const next = idle(state, COMBO_BLOW_TIME).state;
+    const next = idle(state, BLOW_STATS.blowTime).state;
     expect(step(next, { left: true }).strikes[0].blow).toBe(1);
   });
 
   it("after the chain has reset it is a knock-away alone again", () => {
-    const paused = idle(chain(2).state, COMBO_RESET_TIME + FIXED_DT).state;
+    const paused = idle(chain(2).state, BLOW_STATS.resetTime + FIXED_DT).state;
     expect(step(paused, { right: true }).strikes[0].finisher).toBe(false);
   });
 
   it("has a 1 s cooldown; a right click during it does nothing and does not end the chain (reading 9)", () => {
     const knocked = step(initialSpiritMoves(), { right: true }).state;
     const afterBlows = (() => {
-      let s = idle(knocked, COMBO_BLOW_TIME).state;
+      let s = idle(knocked, BLOW_STATS.blowTime).state;
       s = step(s, { left: true }).state;
       return s;
     })();
     const during = step(afterBlows, { right: true });
     expect(during.strikes).toEqual([]);
     expect(during.state.combo.count).toBe(1);
-    const ready = idle(knocked, KNOCK_AWAY_COOLDOWN).state;
+    const ready = idle(knocked, KNOCK_AWAY_STATS.cooldown).state;
     expect(step(ready, { right: true }).strikes).toHaveLength(1);
   });
 

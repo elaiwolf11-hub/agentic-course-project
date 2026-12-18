@@ -42,17 +42,7 @@ import { characterMove, NO_MOVE_CLOCK, nextMoveClock, type CharacterMove, type M
 import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
 import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
-import {
-  COMBO_BLOWS,
-  BODY_HIT_STUN,
-  FEET_BEAM_DAMAGE,
-  FEET_BEAM_LENGTH,
-  KI_BLAST_DAMAGE,
-  KI_STILL_SPEED,
-  LAST_BLOW_PUSH_DISTANCE,
-  STUN_TIME,
-  WAVE_DAMAGE,
-} from "./spiritConfig";
+import { getMoveStats, getSpiritStats } from "./spiritConfig";
 import { beamSpeed, beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits, towardAimPoint } from "./feetBeam";
 import { BodyHits } from "./bodyHit";
 import { BODY_HEIGHT } from "./config";
@@ -60,6 +50,13 @@ import { BODY_HEIGHT } from "./config";
 import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
 import { NO_INPUT, type SimInput } from "./input";
 export * from "./combatTypes";
+
+const BLOW_STATS = getMoveStats("blow");
+const BODY_HIT_STATS = getMoveStats("bodyHit");
+const SPIRIT_STATS = getSpiritStats();
+const WAVE_STATS = getMoveStats("wave");
+const FEET_BEAM_STATS = getMoveStats("feetBeam");
+const KI_BLAST_STATS = getMoveStats("kiBlast");
 
 const NO_EVENTS: CombatEvents = {
   punched: false,
@@ -99,7 +96,7 @@ export interface BruteView {
  */
 export function pushOf(strike: SpiritStrike): number | null {
   if (strike.pushDistance !== null) return strike.pushDistance;
-  return strike.kind === "blow" && strike.blow === COMBO_BLOWS ? LAST_BLOW_PUSH_DISTANCE : null;
+  return strike.kind === "blow" && strike.blow === BLOW_STATS.blows ? BLOW_STATS.lastBlowPush : null;
 }
 
 export interface CombatOptions {
@@ -461,8 +458,8 @@ export class Combat {
     this.kiNow = ki.state;
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
     const targets = this.targets();
-    for (const id of this.bodyHits.stillMoving(targets, (id) => this.isStunned(id))) this.stunTarget(id, BODY_HIT_STUN);
-    for (const id of this.bodyHits.landed((id) => this.isKnocked(id), targets)) this.stunTarget(id, BODY_HIT_STUN);
+    for (const id of this.bodyHits.stillMoving(targets, (id) => this.isStunned(id))) this.stunTarget(id, BODY_HIT_STATS.stun);
+    for (const id of this.bodyHits.landed((id) => this.isKnocked(id), targets)) this.stunTarget(id, BODY_HIT_STATS.stun);
     const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
     // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
     if (this.kiNow.ki <= 0) this.beamOn = false;
@@ -504,7 +501,7 @@ export class Combat {
   /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
   private standingStill(): boolean {
     const { grounded, velocity } = this.sim.state;
-    return grounded && Math.hypot(velocity.x, velocity.z) < KI_STILL_SPEED;
+    return grounded && Math.hypot(velocity.x, velocity.z) < SPIRIT_STATS.kiStillSpeed;
   }
 
   /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */
@@ -519,7 +516,7 @@ export class Combat {
     }
     if (fired.wave) {
       const beam = fireWave(from, direction, this.targets(), this.obstacleDistance());
-      if (beam.hitId !== null) this.hitTarget(beam.hitId, WAVE_DAMAGE);
+      if (beam.hitId !== null) this.hitTarget(beam.hitId, WAVE_STATS.damage);
       events = { ...events, wave: { from, to: beam.end, hit: beam.hitId !== null } };
     }
     return events;
@@ -539,10 +536,10 @@ export class Combat {
     this.sim.thrust({ x: direction.x * speed, y: direction.y * speed, z: direction.z * speed });
     const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
     const back = { x: -direction.x, y: -direction.y, z: -direction.z };
-    const length = this.sim.freeDistance(feet, back, FEET_BEAM_LENGTH);
+    const length = this.sim.freeDistance(feet, back, FEET_BEAM_STATS.length);
     const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
     this.beamTimers = timers;
-    for (const id of hits) this.hitTarget(id, FEET_BEAM_DAMAGE);
+    for (const id of hits) this.hitTarget(id, FEET_BEAM_STATS.damage);
     const blows = this.bodyHits.hit(position, direction, speed, this.targets());
     for (const blow of blows) {
       this.hitTarget(blow.id, blow.damage);
@@ -567,7 +564,7 @@ export class Combat {
     for (const blast of this.kiBlastList) {
       const result = stepKiBlast(blast, dt, targets, obstacle);
       if (result.hitId !== null) {
-        this.hitTarget(result.hitId, KI_BLAST_DAMAGE);
+        this.hitTarget(result.hitId, KI_BLAST_STATS.damage);
         hitAt = result.hitAt;
       }
       if (result.burstAt) burstAt = result.burstAt;
@@ -615,7 +612,7 @@ export class Combat {
   }
 
   /** Spec 007a-2 criterion 1: a landed blow stuns the Enemy. */
-  private stunTarget(id: number, seconds = STUN_TIME): void {
+  private stunTarget(id: number, seconds = BLOW_STATS.stunTime): void {
     if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.stun(seconds);
     if (id === NINJA_TARGET_ID) this.ninjaFight?.stun(seconds);
   }

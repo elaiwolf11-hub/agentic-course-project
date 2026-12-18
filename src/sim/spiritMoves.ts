@@ -2,19 +2,11 @@
  * Spec 007a behaviours 1 and 2: Spirit Warrior's combo (left click) and knock-away (right click), as plain
  * logic with no physics. It decides what is thrown and when; Combat finds the Enemies in reach and hits them.
  */
-import {
-  COMBO_BLOW_DAMAGE,
-  COMBO_BLOW_TIME,
-  COMBO_BLOWS,
-  COMBO_END_WAIT,
-  COMBO_LAST_BLOW_DAMAGE,
-  COMBO_RESET_TIME,
-  FINISHER_DAMAGE,
-  FINISHER_DISTANCE,
-  KNOCK_AWAY_COOLDOWN,
-  KNOCK_AWAY_DAMAGE,
-  KNOCK_AWAY_DISTANCE,
-} from "./spiritConfig";
+import { getMoveStats } from "./spiritConfig";
+
+const BLOW_STATS = getMoveStats("blow");
+const FINISHER_STATS = getMoveStats("finisher");
+const KNOCK_AWAY_STATS = getMoveStats("knockAway");
 
 export interface ComboState {
   /** The last blow thrown in the current chain (1 to COMBO_BLOWS); 0 means no chain is going. */
@@ -56,19 +48,19 @@ export function initialSpiritMoves(): SpiritMovesState {
 }
 
 function blowReady(combo: ComboState): boolean {
-  const wait = combo.count === COMBO_BLOWS ? COMBO_END_WAIT : COMBO_BLOW_TIME;
+  const wait = combo.count === BLOW_STATS.blows ? BLOW_STATS.endWait : BLOW_STATS.blowTime;
   return combo.sinceBlow >= wait - TIME_EPSILON;
 }
 
 /** Time passes; a chain left alone for the reset pause ends. */
 function tickCombo(combo: ComboState, dt: number): ComboState {
   const sinceBlow = combo.sinceBlow + dt;
-  const reset = combo.count > 0 && !combo.buffered && sinceBlow >= COMBO_RESET_TIME - TIME_EPSILON;
+  const reset = combo.count > 0 && !combo.buffered && sinceBlow >= BLOW_STATS.resetTime - TIME_EPSILON;
   return { ...combo, sinceBlow, count: reset ? 0 : combo.count };
 }
 
 function blowStrike(blow: number): SpiritStrike {
-  const damage = blow === COMBO_BLOWS ? COMBO_LAST_BLOW_DAMAGE : COMBO_BLOW_DAMAGE;
+  const damage = blow === BLOW_STATS.blows ? BLOW_STATS.lastBlowDamage : BLOW_STATS.damage;
   return { kind: "blow", damage, pushDistance: null, blow, finisher: false };
 }
 
@@ -76,7 +68,7 @@ function blowStrike(blow: number): SpiritStrike {
 function useLeft(combo: ComboState, clicked: boolean): { combo: ComboState; strike: SpiritStrike | null } {
   if (!clicked && !combo.buffered) return { combo, strike: null };
   if (!blowReady(combo)) return { combo: { ...combo, buffered: true }, strike: null };
-  const blow = combo.count === COMBO_BLOWS ? 1 : combo.count + 1;
+  const blow = combo.count === BLOW_STATS.blows ? 1 : combo.count + 1;
   return { combo: { count: blow, sinceBlow: 0, buffered: false }, strike: blowStrike(blow) };
 }
 
@@ -85,10 +77,10 @@ function useRight(state: SpiritMovesState): { state: SpiritMovesState; strike: S
   if (state.knockCooldown > TIME_EPSILON) return { state, strike: null };
   const finisher = state.combo.count > 0;
   const strike: SpiritStrike = finisher
-    ? { kind: "knock", damage: FINISHER_DAMAGE, pushDistance: FINISHER_DISTANCE, blow: null, finisher: true }
-    : { kind: "knock", damage: KNOCK_AWAY_DAMAGE, pushDistance: KNOCK_AWAY_DISTANCE, blow: null, finisher: false };
+    ? { kind: "knock", damage: FINISHER_STATS.damage, pushDistance: FINISHER_STATS.distance, blow: null, finisher: true }
+    : { kind: "knock", damage: KNOCK_AWAY_STATS.damage, pushDistance: KNOCK_AWAY_STATS.distance, blow: null, finisher: false };
   const combo = { ...state.combo, count: 0, buffered: false };
-  return { state: { combo, knockCooldown: KNOCK_AWAY_COOLDOWN }, strike };
+  return { state: { combo, knockCooldown: KNOCK_AWAY_STATS.cooldown }, strike };
 }
 
 /** One fixed step: time passes, then the left click (blow) and the right click (knock-away), in that order. */

@@ -9,8 +9,10 @@ import { aimToRig, characterSpot, enemySpot, FINISH_PLATFORM_SPOT, type Placemen
 import { BRUTE } from "./enemies/bruteTuning";
 import { NINJA } from "./enemies/ninjaTuning";
 import { cameraForward } from "./movement";
-import { KI_MAX } from "./spiritConfig";
+import { getSpiritStats } from "./spiritConfig";
 import type { Simulation } from "./simulation";
+
+const SPIRIT_STATS = getSpiritStats();
 
 export type HookResult = { readonly ok: true } | { readonly ok: false; readonly reason: string };
 export type EnemyKind = "brute" | "ninja";
@@ -132,7 +134,7 @@ export function createDebugHooks(host: DebugHookHost): DebugHooks {
       }),
     setKi: (value) =>
       guard(() => {
-        if (!isNumber(value) || value < 0 || value > KI_MAX) return fail(`ki must be a number from 0 to ${KI_MAX}`);
+        if (!isNumber(value) || value < 0 || value > SPIRIT_STATS.kiMax) return fail(`ki must be a number from 0 to ${SPIRIT_STATS.kiMax}`);
         return combat.setKi(value) ? ok() : fail("the Test Character has no ki");
       }),
   };

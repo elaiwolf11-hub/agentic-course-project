@@ -1,16 +1,13 @@
 /** Spec 007c v3 behaviour 2 as plain logic: when the feet beam fires, where it pushes, whom it hurts and its ki. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
-import {
-  FEET_BEAM_DRAIN,
-  FEET_BEAM_HIT_INTERVAL,
-  FEET_BEAM_LENGTH,
-  FEET_BEAM_MIN_LIFT_DEGREES,
-  KI_MAX,
-} from "../src/sim/spiritConfig";
+import { getMoveStats, getSpiritStats } from "../src/sim/spiritConfig";
 import { initialKi, stepKi, type KiInput, type KiState } from "../src/sim/spiritKi";
 import { beamTouches, feetBeamDirection, nextBeamOn, stepBeamHits, type BeamControl } from "../src/sim/feetBeam";
 import type { Target } from "../src/sim/attacks";
+
+const FEET_BEAM_STATS = getMoveStats("feetBeam");
+const SPIRIT_STATS = getSpiritStats();
 
 const DEG = Math.PI / 180;
 const upAngle = (v: { x: number; y: number; z: number }): number => Math.asin(v.y / Math.hypot(v.x, v.y, v.z)) / DEG;
@@ -24,7 +21,7 @@ describe("feet beam direction (reading 2)", () => {
 
   it("on the ground lifts a flat or downward aim to the least upward angle, keeping its heading", () => {
     const flat = feetBeamDirection({ x: 0, y: 0, z: 1 }, true, { x: 1, z: 0 });
-    expect(upAngle(flat)).toBeCloseTo(FEET_BEAM_MIN_LIFT_DEGREES, 6);
+    expect(upAngle(flat)).toBeCloseTo(FEET_BEAM_STATS.minLiftDegrees, 6);
     expect(flat.z).toBeGreaterThan(0);
     expect(flat.x).toBeCloseTo(0, 9);
   });
@@ -37,12 +34,12 @@ describe("feet beam direction (reading 2)", () => {
   it("aimed straight down on the ground keeps the camera's facing", () => {
     const d = feetBeamDirection({ x: 0, y: -1, z: 0 }, true, { x: 1, z: 0 });
     expect(d.x).toBeGreaterThan(0);
-    expect(upAngle(d)).toBeCloseTo(FEET_BEAM_MIN_LIFT_DEGREES, 6);
+    expect(upAngle(d)).toBeCloseTo(FEET_BEAM_STATS.minLiftDegrees, 6);
   });
 });
 
 describe("feet beam start and stop (readings 5 and 6)", () => {
-  const ready: BeamControl = { pressed: false, held: false, free: true, ki: KI_MAX, thrown: false };
+  const ready: BeamControl = { pressed: false, held: false, free: true, ki: SPIRIT_STATS.kiMax, thrown: false };
 
   it("starts only on a press with ki, and goes on while held", () => {
     expect(nextBeamOn(false, { ...ready, held: true })).toBe(false);
@@ -79,7 +76,7 @@ describe("feet beam ki (behaviour 2, criterion 3)", () => {
   it("drains its rate every second while it fires, with no passive fill", () => {
     let s = initialKi();
     for (let i = 0; i < 60; i++) s = beam(s);
-    expect(s.ki).toBeCloseTo(KI_MAX - FEET_BEAM_DRAIN, 6);
+    expect(s.ki).toBeCloseTo(SPIRIT_STATS.kiMax - FEET_BEAM_STATS.drain, 6);
   });
 
   it("never goes below 0", () => {
@@ -90,7 +87,7 @@ describe("feet beam ki (behaviour 2, criterion 3)", () => {
 
   it("drains clearly faster than ki fills, so a held beam runs out", () => {
     let s = initialKi();
-    for (let i = 0; i < Math.ceil(KI_MAX / FEET_BEAM_DRAIN / FIXED_DT) + 1; i++) s = beam(s);
+    for (let i = 0; i < Math.ceil(SPIRIT_STATS.kiMax / FEET_BEAM_STATS.drain / FIXED_DT) + 1; i++) s = beam(s);
     expect(s.ki).toBe(0);
   });
 });
@@ -101,12 +98,12 @@ describe("whom the beam touches (reading 7)", () => {
   const back = { x: 0, y: 0, z: -1 };
 
   it("passes through and touches every Enemy along it, up to its length", () => {
-    const ids = beamTouches(feet, back, FEET_BEAM_LENGTH, [enemy(1, -2), enemy(2, -5), enemy(3, -(FEET_BEAM_LENGTH + 3))]);
+    const ids = beamTouches(feet, back, FEET_BEAM_STATS.length, [enemy(1, -2), enemy(2, -5), enemy(3, -(FEET_BEAM_STATS.length + 3))]);
     expect(ids).toEqual([1, 2]);
   });
 
   it("does not touch an Enemy beside it or in front", () => {
-    expect(beamTouches(feet, back, FEET_BEAM_LENGTH, [enemy(1, -3, 3), enemy(2, 3)])).toEqual([]);
+    expect(beamTouches(feet, back, FEET_BEAM_STATS.length, [enemy(1, -3, 3), enemy(2, 3)])).toEqual([]);
   });
 
   it("stops at a shorter length (a wall or the ground)", () => {
@@ -124,7 +121,7 @@ describe("beam hits over time (reading 7)", () => {
       timers = out.timers;
       hits += out.hits.filter((id) => id === 7).length;
     }
-    expect(hits).toBe(Math.round(1 / FEET_BEAM_HIT_INTERVAL));
+    expect(hits).toBe(Math.round(1 / FEET_BEAM_STATS.hitInterval));
   });
 
   it("forgets an Enemy that leaves the beam, so a new touch hurts at once", () => {

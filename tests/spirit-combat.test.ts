@@ -8,8 +8,12 @@ import type { MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
-import { COMBO_BLOW_DAMAGE, COMBO_BLOW_TIME, FINISHER_DAMAGE, KNOCK_AWAY_DAMAGE } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { makeSim } from "./helpers";
+
+const BLOW_STATS = getMoveStats("blow");
+const KNOCK_AWAY_STATS = getMoveStats("knockAway");
+const FINISHER_STATS = getMoveStats("finisher");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 
@@ -54,12 +58,12 @@ describe("Spirit Warrior's blows (criteria 1 and 2)", () => {
     const events = act(f, { punch: true });
     expect(events.blow).toBe(1);
     expect(events.punchHit).toBe(true);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - COMBO_BLOW_DAMAGE);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - BLOW_STATS.damage);
     expect(f.combat.comboCount).toBe(1);
-    wait(f, COMBO_BLOW_TIME);
+    wait(f, BLOW_STATS.blowTime);
     act(f, { punch: true });
     expect(f.combat.comboCount).toBe(2);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - 2 * COMBO_BLOW_DAMAGE);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - 2 * BLOW_STATS.damage);
   });
 
   it("a blow with nobody in reach still counts", async () => {
@@ -87,7 +91,7 @@ describe("Spirit Warrior's knock-away (criteria 3, 5 and 6)", () => {
     expect(events.knockAway).toBe(true);
     expect(events.slashLaunched).toBe(false);
     expect(f.combat.slashes).toHaveLength(0);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - KNOCK_AWAY_DAMAGE);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - KNOCK_AWAY_STATS.damage);
     expect(f.combat.brute?.knocked).toBe(true);
     if (!before) throw new Error("no Brute");
     let farthest = 0; // the Brute chases back once the push is over, so take the farthest point
@@ -104,7 +108,7 @@ describe("Spirit Warrior's knock-away (criteria 3, 5 and 6)", () => {
     act(f, { punch: true });
     const events = act(f, { slash: true });
     expect(events.finisher).toBe(true);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - COMBO_BLOW_DAMAGE - FINISHER_DAMAGE);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - BLOW_STATS.damage - FINISHER_STATS.damage);
     expect(f.combat.comboCount).toBe(0);
   });
 });

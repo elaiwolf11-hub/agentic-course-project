@@ -2,8 +2,11 @@
 import { describe, expect, it } from "vitest";
 import type { ObstacleDistance, Target, Vec3 } from "../src/sim/attacks";
 import { FIXED_DT } from "../src/sim/config";
-import { KI_BLAST_RANGE, KI_BLAST_SPEED, WAVE_RANGE } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "../src/sim/kiShots";
+
+const KI_BLAST_STATS = getMoveStats("kiBlast");
+const WAVE_STATS = getMoveStats("wave");
 
 const NO_OBSTACLE: ObstacleDistance = (_from, _dir, max) => max;
 /** A wall across the way at z = -wallZ (flying along -z from z = 0). */
@@ -33,7 +36,7 @@ describe("ki blast flight (spec 007b behaviour 2)", () => {
   it("flies straight along the aim at its speed", () => {
     const out = stepKiBlast(launchKiBlast(7, FROM, AHEAD), 0.1, [], NO_OBSTACLE);
     expect(out.blast?.id).toBe(7);
-    expect(out.blast?.position.z).toBeCloseTo(-KI_BLAST_SPEED * 0.1, 6);
+    expect(out.blast?.position.z).toBeCloseTo(-KI_BLAST_STATS.speed * 0.1, 6);
   });
 
   it("hits the first Enemy in its path, not the one behind", () => {
@@ -48,7 +51,7 @@ describe("ki blast flight (spec 007b behaviour 2)", () => {
   });
 
   it("fades after its range", () => {
-    const out = fly([enemy(-(KI_BLAST_RANGE + 5), 2)], NO_OBSTACLE, 5);
+    const out = fly([enemy(-(KI_BLAST_STATS.range + 5), 2)], NO_OBSTACLE, 5);
     expect(out.hitId).toBeNull();
     expect(out.gone).toBe(true);
   });
@@ -69,8 +72,8 @@ describe("energy wave beam (spec 007b behaviour 3)", () => {
   });
 
   it("reaches its full range when nothing is in the way", () => {
-    const out = fireWave(FROM, AHEAD, [enemy(-(WAVE_RANGE + 10), 2)], NO_OBSTACLE);
+    const out = fireWave(FROM, AHEAD, [enemy(-(WAVE_STATS.range + 10), 2)], NO_OBSTACLE);
     expect(out.hitId).toBeNull();
-    expect(out.end.z).toBeCloseTo(-WAVE_RANGE, 6);
+    expect(out.end.z).toBeCloseTo(-WAVE_STATS.range, 6);
   });
 });

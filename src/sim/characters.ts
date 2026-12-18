@@ -4,7 +4,9 @@
  * Spec 007a: each Character has its own kit: how high it jumps and which moves its mouse buttons throw.
  */
 import { JUMP_HEIGHT, RUN_SPEED } from "./config";
-import { SPIRIT_JUMP_HEIGHT, SPIRIT_RUN_MULTIPLIER } from "./spiritConfig";
+import { getSpiritStats } from "./spiritConfig";
+
+const SPIRIT_STATS = getSpiritStats();
 
 /** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo and knock-away. */
 export type MoveSet = "punch-slash" | "combo-knock";
@@ -30,7 +32,7 @@ export const TEST_KIT: CharacterKit = { jumpHeight: JUMP_HEIGHT, runSpeed: RUN_S
 export const SPIRIT_WARRIOR: CharacterChoice = {
   id: "spirit-warrior",
   name: "Spirit Warrior",
-  kit: { jumpHeight: SPIRIT_JUMP_HEIGHT, runSpeed: RUN_SPEED * SPIRIT_RUN_MULTIPLIER, moves: "combo-knock" },
+  kit: { jumpHeight: SPIRIT_STATS.jumpHeight, runSpeed: RUN_SPEED * SPIRIT_STATS.runMultiplier, moves: "combo-knock" },
 };
 export const TEST_CHARACTER: CharacterChoice = { id: "test", name: "Test Character", kit: TEST_KIT };
 
