@@ -3,14 +3,17 @@
  * at once), as plain logic. Both stop at the first Enemy or obstacle along their line (reading 4).
  */
 import { flyStraight, rayHitsTarget, type Flight, type ObstacleDistance, type StraightShot, type Target, type Vec3 } from "./attacks";
-import { KI_BLAST_RADIUS, KI_BLAST_RANGE, KI_BLAST_SPEED, WAVE_RADIUS, WAVE_RANGE } from "./spiritConfig";
+import { getMoveStats } from "./spiritConfig";
 
 /** A ki blast in flight; `id` lets the screen keep one mesh per ball. */
 export interface KiBlastState extends StraightShot {
   readonly id: number;
 }
 
-const KI_BLAST_FLIGHT: Flight = { speed: KI_BLAST_SPEED, range: KI_BLAST_RANGE, radius: KI_BLAST_RADIUS };
+function kiBlastFlight(): Flight {
+  const stats = getMoveStats("kiBlast");
+  return { speed: stats.speed, range: stats.range, radius: stats.radius };
+}
 
 export function launchKiBlast(id: number, position: Vec3, direction: Vec3): KiBlastState {
   return { id, position, direction, traveled: 0 };
@@ -26,7 +29,7 @@ export function stepKiBlast(
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
 ): { blast: KiBlastState | null; hitId: number | null; hitAt: Vec3 | null; burstAt: Vec3 | null } {
-  const { shot, hitId, hitAt, wallAt } = flyStraight(blast, KI_BLAST_FLIGHT, dt, targets, obstacleDistance);
+  const { shot, hitId, hitAt, wallAt } = flyStraight(blast, kiBlastFlight(), dt, targets, obstacleDistance);
   return { blast: shot, hitId, hitAt, burstAt: wallAt ?? null };
 }
 
@@ -37,10 +40,11 @@ export function fireWave(
   targets: readonly Target[],
   obstacleDistance: ObstacleDistance,
 ): { hitId: number | null; end: Vec3 } {
-  let nearest = obstacleDistance(origin, direction, WAVE_RANGE);
+  const stats = getMoveStats("wave");
+  let nearest = obstacleDistance(origin, direction, stats.range);
   let hitId: number | null = null;
   for (const target of targets) {
-    const t = rayHitsTarget(origin, direction, WAVE_RANGE, target, WAVE_RADIUS);
+    const t = rayHitsTarget(origin, direction, stats.range, target, stats.radius);
     if (t !== null && t <= nearest) {
       nearest = t;
       hitId = target.id;

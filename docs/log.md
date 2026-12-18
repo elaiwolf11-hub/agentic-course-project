@@ -1911,3 +1911,57 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Short re-check 2** (a fresh tester, Opus, effort low, on a89f158, spec v5): PASS. R4-TESTS-SAME passes under reading 10; 833/833 tests, the build and a smoke play pass; `src/` and `tests/` unchanged since verify 1. The report is copied into `docs/evidence/`.
 - **The old-check count, corrected:** verify 1 said "105 / 105", and Run 236 repeated it. The tester compared the two runs line by line: the same 129 checks, **114 PASS**, 14 replaced by later features, 1 info, 0 FAIL, as in 009's round. No check was left out; 105 was a counting slip.
 - **Not checked before the merge:** the real install in Chrome or Edge, the app window, the icon on the desktop. The user tries them on the live link after the merge.
+
+## Run 238: 010 is online, and the user installed it (2026-12-17)
+- **Merged:** the user merged PR #21 (41354d5, a merge commit). The publishing run on `main` passed (run 50141220345, 3 min 7 s).
+- **The live link:** the page's title is **Spirit Warrior**, it links the app description and the theme colour, and the app description and both icons answer (192 and 512 pixels, PNG). Headless Chromium reads the live app with no errors: name Spirit Warrior, its own window, start address and app id both the game's folder.
+- **The user's check:** the user installed the game from the live link: "worked". This covers the lines the headless tester could not check (the real install, the app window, the icon).
+
+## Run 239: a draft spec for a small cleanup before flight (2026-12-17)
+- **Goal:** the user picked "small cleanup" before flight: only what flight (part 5) and melee (part 6) will touch, with no change in the game.
+- **Agent run:** a read-only subagent (Sonnet) mapped `src/sim/combat.ts` (758 lines): which parts are Spirit Warrior's moves, the feet beam, the Enemies and the fight as a whole; who imports it; and the six test files that copy the fight setup (four skip `Combat.beforeStep`). Gemini was not reachable, so the subagent did the reading.
+- **Output:** spec `docs/specs/011-small-cleanup.md` version 1 and its `feature_list.json` entry. One line is open for the user: U1, whether the README's Controls table gets Spirit Warrior's keys now.
+
+## Run 240: spec 011 version 2, per-move stats (2026-12-18)
+- **Input:** a research report on move architecture (five agents, gathered by the hub) proposed two cheap steps with no behaviour change. The user decided, through the hub: "Add only Step 2 to `011`, and move Step 1 to `012` to keep the `011` diff small", with three rules: co-op is 1–4 player PvE with host authority; per-move stats are strictly read-only and read through `getMoveStats(moveId)`; 012's fight state is per-fighter `FighterState` records.
+- **Output:** spec 011 version 2. Behaviour 4 and criterion 6 move the 52 numbers of `src/sim/spiritConfig.ts` (read by nine files) into read-only stats records with the same values. Readings 6 to 8 hold the user's rules and where the numbers that belong to no move go. 012 is named as the next feature. Still a draft: U1 is open.
+
+## Run 241: 011 build, part 1 (2026-12-18)
+- **Goal:** spec 011 v4, criteria 4 and 6 and the reviewer's items 2 and 14. Test first for each part.
+- **Agent run (Sonnet subagent):** moved the 23 files that read the loose constants onto `getMoveStats` / `getSpiritStats`, from a fixed name mapping. **Accepted** after a line-by-line check: every changed line differs from the old one only by that mapping. One test title kept its old wording ("costs WAVE_COST ki") on purpose. 839/839 tests, tsc clean.
+- **Built by the builder:** the read-only stats records (`tests/move-stats.test.ts`: the 52 values and a run-time throw on a change, red then green), the shared `castFigureShadow` and the shared `layRod` (each red then green).
+- **Commits:** 71dc8c8, 05c2581, 04a16f9, 0dccc91, 4b2748b.
+
+## Run 242: 011, the shared fight setup in feet-beam-combat; the user's ruling on D13 (2026-12-18)
+- **Finding:** in the game's own step order, the D13 test ("held through the hit … stays stunned until it really stops") never built its scene. `beforeStep` stops the sideways speed on the press step, the run drifts 0.01 m, and Spirit Warrior pressed on the stunned Brute without shoving it. Spec 011 reading 3: stopped and asked.
+- **The user's ruling, through the hub:** "A": change only that test's run-up, so the shove happens in the game's order; the stun check stays as it is.
+- **Done:** a search over run-ups 12 to 24 m and releases 2 to 6 m, picking only on "does the scene happen". 29 of 35 build it, and 28 of those hold the stun. Picked 14 m (12 and 16 m work too), same 4 m release. 32/32 in the file, no assertion changed.
+- **For the user, later (no change in 011):** with a 24 m run-up and a 2 m release, the stun ends at the same step as one last 0.14 m nudge, 4 steps after the beam was let go. The test reads that nudge as a shove after the stun. This is old behaviour, the same as on main.
+
+## Run 243: 011 build, the split of combat.ts (2026-12-18)
+- **Agent run (Opus subagent):** split `src/sim/combat.ts` (755 lines) into `SpiritFighter`, `FeetBeamMove`, `BruteFight`, `aimLine` and `fightHost`; `combat.ts` is now 390 lines and keeps its exports. It also moved the stats reads into the functions that use them. **Accepted** after the builder's own run: tsc clean, 843/843 tests, the fight trace recorded on 41354d5 unchanged, build and init.ps1's smoke test OK, no test file touched.
+- **Beyond the brief (accepted, told to the user):** the Brute's step, pin and shockwave moved into `BruteFight`, built like the existing `NinjaFight`. Without that, `combat.ts` stayed near 494 lines. `Combat` still owns the Brute's spawns, erase, pause and defeat.
+- **Odd old code kept on purpose (spec reading 1), for the user:**
+  - Run-over clears the beam but not `beamHeld`, `beamBroken` or `throwsSeen`. It also leaves the hit count, so the "hits taken" count runs on across Run overs.
+  - The Test Character also runs the ki keys. His unused ki starts full, so Ctrl+Space drops his move keys and stops his run for one step.
+- **Commit:** f1384e7.
+
+## Run 244: 011, code review round 1 fixes (2026-12-18)
+- **Input:** reviewer report `011-small-cleanup-1.md` at 5b56d3f, verdict FIX, 2 items. Neither is a bug, so neither needs a failing test first.
+- **FIX 1:** `pushOf` is no longer exported (it had no outside user).
+- **FIX 2:** the fight trace steps through `gameStep`, no longer a copy of the game's step order. The trace hashes are unchanged.
+- **LATER, left as the reviewer asked:** the super menu's wave cost has no test; the `FightHost` id switches; `cameraAim` in feet-beam-combat.
+- **Check:** 843/843 tests, tsc, build, init.ps1 smoke OK.
+
+## Run 245: spec 011 version 5, the wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1 to W19) and the builder's picks. The user, through the hub: "OK all 19".
+- **Output:** spec 011 v5 with the 19 rulings. No code change; the verify round is released at this commit.
+
+## Run 246: 011, the ruling on verify check C3-USED (2026-12-18)
+- **Input:** verify round 1 (`011-small-cleanup-1.md`): 0 FAIL, 1 INCOMPLETE (C3-USED: a 12-step loop in feet-beam-combat stepped the fight itself). The user, through the hub: "A: fix the loop".
+- **Done:** the loop calls the file's own `act()`, which goes through `gameStep`; no assertion changed, 32/32 in the file. Spec v6 holds the ruling, limited to the six files of W9. Other test files that step the fight are outside criterion 3; listed here for the later full sweep: brute-head, brute-leap-world, combat, debug-hooks, figure-hand-point, ninja-world, ninja-cooldown, brute-knockback.
+
+## Run 247: 011 verified (2026-12-18)
+- **Verify round 1** at b3c58a9: 0 FAIL, 1 INCOMPLETE (C3-USED, ruled "A: fix the loop"). Old checks: 114 PASS, 0 FAIL (14 REPLACED, 1 INFO).
+- **Short re-check 2** at 305f27f: **PASS**, with no `src/` change since round 1. Code review: CLEAN (round 3).
+- **Evidence:** `docs/evidence/011-small-cleanup-1.md` and `011-small-cleanup-2.md`, copied from the blind tester's reports.

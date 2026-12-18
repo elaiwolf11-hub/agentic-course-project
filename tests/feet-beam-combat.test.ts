@@ -1,26 +1,21 @@
 /** Spec 007c v3 in the fight: holding Ctrl + Space pushes Spirit Warrior, drains ki and hurts the Enemies the beam touches. */
 import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, FIXED_DT } from "../src/sim/config";
-import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
-import { randomSpawnPoint } from "../src/sim/enemies/spawn";
 import { SPIRIT_WARRIOR, type MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
-import type { Simulation } from "../src/sim/simulation";
-import {
-  BODY_HIT_DAMAGE,
-  BODY_HIT_DISTANCE,
-  BODY_HIT_REFERENCE_SPEED,
-  FEET_BEAM_DAMAGE,
-  FEET_BEAM_DRAIN,
-  FEET_BEAM_START_SPEED,
-  KI_MAX,
-} from "../src/sim/spiritConfig";
+import { getMoveStats, getSpiritStats } from "../src/sim/spiritConfig";
 import { bodyHitDamage } from "../src/sim/bodyHit";
 import { CAMERA_MIN_PITCH, placeCamera } from "../src/sim/camera";
 import { STAGE_HALF_SIZE } from "../src/sim/config";
-import { input, makeSim } from "./helpers";
+import { input } from "./helpers";
+import { gameStep, startFight, type Fight } from "./fightSetup";
+
+const SPIRIT_STATS = getSpiritStats();
+const FEET_BEAM_STATS = getMoveStats("feetBeam");
+const BODY_HIT_STATS = getMoveStats("bodyHit");
 
 /** The camera looks along +z, level. */
 const AIM_PLUS_Z = { origin: { x: 0, y: 2.5, z: -4 }, direction: { x: 0, y: 0, z: 1 } };
@@ -29,33 +24,17 @@ const AIM_UP = { ...AIM_PLUS_Z, direction: { x: 0, y: Math.SQRT1_2, z: Math.SQRT
 const PRESS: Partial<CombatInput> = { feetBeamPressed: true, feetBeamHeld: true };
 const HOLD: Partial<CombatInput> = { feetBeamHeld: true };
 
-interface Fight {
-  readonly sim: Simulation;
-  readonly combat: Combat;
-}
-
 async function fight(spot: Vec2, moves?: MoveSet, withNinja = false): Promise<Fight> {
-  const sim = await makeSim(moves ? { jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed } : undefined);
-  let first = true;
-  const combat = new Combat(sim, {
-    random: () => 0.5,
-    moves,
-    withNinja,
-    pickSpawn: (r, player) => {
-      if (!first) return randomSpawnPoint(r, player);
-      first = false;
-      return spot;
-    },
-  });
-  act({ sim, combat });
-  combat.holdEnemy("brute", true);
-  for (let i = 0; i < 12; i++) act({ sim, combat });
-  return { sim, combat };
+  const body = moves ? { jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed } : undefined;
+  const f = await startFight({ random: () => 0.5, brute: spot, moves, ninja: withNinja ? "random" : undefined, body });
+  act(f);
+  f.combat.holdEnemy("brute", true);
+  for (let i = 0; i < 12; i++) act(f);
+  return f;
 }
 
 function act(f: Fight, action: Partial<CombatInput> = {}, move: SimInput = NO_INPUT): CombatEvents {
-  f.sim.step(move, FIXED_DT);
-  return f.combat.step({ ...NO_ACTION, aim: AIM_PLUS_Z, ...action }, FIXED_DT);
+  return gameStep(f, { ...NO_ACTION, aim: AIM_PLUS_Z, ...action }, move);
 }
 
 function actFor(f: Fight, seconds: number, action: Partial<CombatInput> = {}, move: SimInput = NO_INPUT): CombatEvents[] {
@@ -78,12 +57,8 @@ describe("the feet beam push (criteria 2 and 3)", () => {
     const startX = f.sim.state.position.x;
     const { x, y, z } = f.sim.state.position;
     const aim = { origin: { x, y: y + 1.5, z: z - 4 }, direction: AIM_PLUS_Z.direction };
-    // main.ts: the move keys for the step pass through Combat.beforeStep before the Simulation steps.
-    for (let i = 0; i < 12; i++) {
-      const action = { ...NO_ACTION, aim, ...(i === 0 ? PRESS : HOLD) };
-      f.sim.step(f.combat.beforeStep(strafe, action), FIXED_DT);
-      f.combat.step(action, FIXED_DT);
-    }
+    // The game's own step order (gameStep): the move keys pass through Combat.beforeStep before the Simulation steps.
+    for (let i = 0; i < 12; i++) act(f, { aim, ...(i === 0 ? PRESS : HOLD) }, strafe);
     expect(Math.abs(f.sim.state.position.x - startX)).toBeLessThan(0.05);
   });
 
@@ -105,7 +80,7 @@ describe("the feet beam push (criteria 2 and 3)", () => {
     expect(feetHeight(f)).toBeGreaterThan(3);
     expect(f.sim.state.position.z - start.z).toBeGreaterThan(3);
     expect(Math.abs(f.sim.state.position.x - start.x)).toBeLessThan(0.05);
-    expect(ki(f)).toBeCloseTo(KI_MAX - FEET_BEAM_DRAIN * 0.5, 0);
+    expect(ki(f)).toBeCloseTo(SPIRIT_STATS.kiMax - FEET_BEAM_STATS.drain * 0.5, 0);
   });
 
   it("level aim from the ground still leaves the ground, then flies on with no gravity while it fires", async () => {
@@ -153,7 +128,7 @@ describe("the feet beam push (criteria 2 and 3)", () => {
   it("held on from full ki runs out and stops by itself; holding on does not restart it", async () => {
     const f = await fight(FAR, "combo-knock");
     act(f, PRESS);
-    actFor(f, KI_MAX / FEET_BEAM_DRAIN + 0.1, HOLD);
+    actFor(f, SPIRIT_STATS.kiMax / FEET_BEAM_STATS.drain + 0.1, HOLD);
     expect(ki(f)).toBeLessThan(1);
     const after = actFor(f, 1, HOLD);
     expect(after.some((e) => e.feetBeam !== undefined)).toBe(false);
@@ -207,7 +182,7 @@ describe("the beam hurts the Enemies it touches (criterion 8)", () => {
     const hitSteps = events.filter((e) => (e.feetBeam?.hits ?? 0) > 0).length;
     const lost = BRUTE.maxHp - (f.combat.brute?.hp ?? BRUTE.maxHp);
     expect(hitSteps).toBeGreaterThanOrEqual(2);
-    expect(lost).toBe(hitSteps * FEET_BEAM_DAMAGE);
+    expect(lost).toBe(hitSteps * FEET_BEAM_STATS.damage);
     expect(lost).toBeLessThan(BRUTE.maxHp / 4);
   });
 
@@ -381,8 +356,8 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     const hp = f.combat.brute!.hp;
     const start = { ...f.combat.brute!.position };
     const events = beamFor(f, 0.6);
-    expect(hp - f.combat.brute!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_START_SPEED));
-    expect(hp - f.combat.brute!.hp).toBeLessThan(BODY_HIT_DAMAGE);
+    expect(hp - f.combat.brute!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_STATS.startSpeed));
+    expect(hp - f.combat.brute!.hp).toBeLessThan(BODY_HIT_STATS.damage);
     expect(events[events.length - 1].feetBeam).toBeDefined(); // Spirit Warrior keeps flying (R2 A)
     let landedStunned = false;
     for (let i = 0; i < 240; i++) {
@@ -396,11 +371,11 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
 
   it("a long run-up into a Brute, aimed at its middle: it loses more than 25 HP and stops more than 12 m away (007d criteria 1 and 6)", async () => {
     const f = await longRunUp(false);
-    expect(f.lost).toBeGreaterThan(BODY_HIT_DAMAGE);
+    expect(f.lost).toBeGreaterThan(BODY_HIT_STATS.damage);
     expect(f.lost).toBe(bodyHitDamage(f.speedAtHit));
-    expect(f.speedAtHit).toBeGreaterThan(BODY_HIT_REFERENCE_SPEED);
+    expect(f.speedAtHit).toBeGreaterThan(BODY_HIT_STATS.referenceSpeed);
     expect(f.thrown).toBeGreaterThan(12);
-    expect(f.thrown).toBeLessThan(BODY_HIT_DISTANCE * (f.speedAtHit / BODY_HIT_REFERENCE_SPEED) + 0.5);
+    expect(f.thrown).toBeLessThan(BODY_HIT_STATS.distance * (f.speedAtHit / BODY_HIT_STATS.referenceSpeed) + 0.5);
     expect(f.stunnedWhereItStops).toBe(true);
   });
 
@@ -417,7 +392,7 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     expect(bodyHits([...beamFor(f, 0.4), ...actFor(f, 1.5)])).toBe(1);
     const moved = { x: f.combat.brute!.position.x - start.x, z: f.combat.brute!.position.z - start.z };
     expect(moved.x).toBeGreaterThan(1);
-    expect(Math.hypot(moved.x, moved.z)).toBeLessThan(BODY_HIT_DISTANCE * (FEET_BEAM_START_SPEED / BODY_HIT_REFERENCE_SPEED));
+    expect(Math.hypot(moved.x, moved.z)).toBeLessThan(BODY_HIT_STATS.distance * (FEET_BEAM_STATS.startSpeed / BODY_HIT_STATS.referenceSpeed));
   });
 
   it("a Brute the flight passes by, its body beyond reach, takes no body hit (007d criterion 7)", async () => {
@@ -439,8 +414,8 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     const held = speed();
     act(f);
     act(f, { ...PRESS, aim: cameraAim(f) });
-    expect(held).toBeGreaterThan(FEET_BEAM_START_SPEED + 10);
-    expect(speed()).toBeCloseTo(FEET_BEAM_START_SPEED, 0);
+    expect(held).toBeGreaterThan(FEET_BEAM_STATS.startSpeed + 10);
+    expect(speed()).toBeCloseTo(FEET_BEAM_STATS.startSpeed, 0);
   });
 
   it("flying into a Ninja in front hits it the same way", async () => {
@@ -451,7 +426,7 @@ describe("the body hit during the feet beam (spec 007c v6 behaviour 5, reading 1
     act(f);
     const hp = f.combat.ninja!.hp;
     beamFor(f, 0.6);
-    expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_START_SPEED)); // 007d: by the speed
+    expect(hp - f.combat.ninja!.hp).toBeGreaterThanOrEqual(bodyHitDamage(FEET_BEAM_STATS.startSpeed)); // 007d: by the speed
     expect(f.combat.ninja!.knocked).toBe(true);
   });
 });
@@ -495,11 +470,12 @@ describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands firs
 
   it("held through the hit: a Brute Spirit Warrior still shoves after it lands stays stunned until it really stops (007d ruling D13, verify 1 C7-STUN)", async () => {
     const f = await fight(FAR, "combo-knock");
-    f.sim.place(45, 21, 0);
+    // Spec 011 (the user's ruling A, 2026-12-18): a 14 m run-up, so the shove scene also happens in the game's own step order.
+    f.sim.place(45, 17, 0);
     expect(f.combat.placeEnemy("brute", { x: 45, z: 3 }, 0)).toBe(true);
     f.combat.holdEnemy("brute", true);
     act(f);
-    f.sim.place(45, 21, 0.1);
+    f.sim.place(45, 17, 0.1);
     const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
     const aim = (): CombatInput["aim"] => ({ origin: { ...f.sim.state.position, y: 1.45, z: f.sim.state.position.z + 4 }, direction: { x: 0, y: 0, z: -1 } });
     const steps: { z: number; x: number; knocked: boolean; stunned: boolean; hit: boolean }[] = [];

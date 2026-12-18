@@ -11,9 +11,11 @@ import { isStunned, restartStun, tickStun } from "../src/sim/enemies/stun";
 import { NinjaFight } from "../src/sim/ninjaFight";
 import type { CameraView } from "../src/sim/sight";
 import type { Simulation } from "../src/sim/simulation";
-import { STUN_TIME } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { stunDebugLines } from "../src/sim/stunReadout";
 import { makeSim } from "./helpers";
+
+const BLOW_STATS = getMoveStats("blow");
 
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 const steps = (seconds: number): number => Math.round(seconds / FIXED_DT);
@@ -27,9 +29,9 @@ function viewAt(origin: Vec3, target: Vec3): CameraView {
 
 describe("the stun timer as plain logic (stun.ts)", () => {
   it("a stun lasts its length, then is over", () => {
-    let left = restartStun(0, STUN_TIME);
+    let left = restartStun(0, BLOW_STATS.stunTime);
     expect(isStunned(left)).toBe(true);
-    for (let i = 0; i < steps(STUN_TIME) - 1; i++) left = tickStun(left, FIXED_DT);
+    for (let i = 0; i < steps(BLOW_STATS.stunTime) - 1; i++) left = tickStun(left, FIXED_DT);
     expect(isStunned(left)).toBe(true);
     left = tickStun(left, FIXED_DT);
     expect(isStunned(left)).toBe(false);
@@ -37,9 +39,9 @@ describe("the stun timer as plain logic (stun.ts)", () => {
   });
 
   it("a new blow restarts the stun at full length; stuns do not add up (reading 2)", () => {
-    const halfway = tickStun(restartStun(0, STUN_TIME), STUN_TIME / 2);
-    expect(restartStun(halfway, STUN_TIME)).toBe(STUN_TIME);
-    expect(restartStun(STUN_TIME, STUN_TIME)).toBe(STUN_TIME);
+    const halfway = tickStun(restartStun(0, BLOW_STATS.stunTime), BLOW_STATS.stunTime / 2);
+    expect(restartStun(halfway, BLOW_STATS.stunTime)).toBe(BLOW_STATS.stunTime);
+    expect(restartStun(BLOW_STATS.stunTime, BLOW_STATS.stunTime)).toBe(BLOW_STATS.stunTime);
   });
 
   it("starts with no stun", () => {
@@ -68,10 +70,10 @@ describe("a stunned Brute (behaviour 1, criteria 1, 2 and 4)", () => {
     const sim = await makeSim();
     const brute = new BruteActor(sim, { x: 8, z: 0 });
     stepBrute(brute, sim, 0.3); // settled and walking at the Character
-    brute.stun(STUN_TIME);
+    brute.stun(BLOW_STATS.stunTime);
     expect(brute.stunned).toBe(true);
     const at = brute.position;
-    const held = stepBrute(brute, sim, STUN_TIME - 2 * FIXED_DT);
+    const held = stepBrute(brute, sim, BLOW_STATS.stunTime - 2 * FIXED_DT);
     expect(brute.stunned).toBe(true);
     expect(flat(brute.position, at)).toBeLessThan(0.01);
     expect(held.some((r) => r.struck || r.reachedUp || r.landedAt !== null || r.sideHit)).toBe(false);
@@ -89,10 +91,10 @@ describe("a stunned Brute (behaviour 1, criteria 1, 2 and 4)", () => {
     const brute = new BruteActor(sim, { x: close, z: 0 });
     for (let i = 0; i < 60 && brute.state !== "winding up"; i++) brute.step(sim.state, FIXED_DT);
     expect(brute.state).toBe("winding up");
-    brute.stun(STUN_TIME);
+    brute.stun(BLOW_STATS.stunTime);
     expect(brute.state).not.toBe("winding up");
     expect(brute.windUp).toBe(0);
-    const results = stepBrute(brute, sim, STUN_TIME);
+    const results = stepBrute(brute, sim, BLOW_STATS.stunTime);
     expect(results.some((r) => r.struck)).toBe(false);
     brute.dispose();
   });
@@ -103,8 +105,8 @@ describe("a stunned Brute (behaviour 1, criteria 1, 2 and 4)", () => {
     for (let i = 0; i < 120 && brute.feetHeight < 0.5; i++) brute.step(sim.state, FIXED_DT);
     expect(brute.state).toBe("leaping");
     const xAtStun = brute.position.x;
-    brute.stun(STUN_TIME);
-    const results = stepBrute(brute, sim, STUN_TIME - FIXED_DT);
+    brute.stun(BLOW_STATS.stunTime);
+    const results = stepBrute(brute, sim, BLOW_STATS.stunTime - FIXED_DT);
     expect(results.some((r) => r.struck || r.sideHit || r.landedOnCharacter || r.landedAt !== null)).toBe(false);
     expect(brute.feetHeight).toBeCloseTo(0, 1);
     expect(Math.abs(brute.position.x - xAtStun)).toBeLessThan(0.3);
@@ -115,7 +117,7 @@ describe("a stunned Brute (behaviour 1, criteria 1, 2 and 4)", () => {
     const sim = await makeSim();
     const brute = new BruteActor(sim, { x: 8, z: 0 });
     stepBrute(brute, sim, 0.3);
-    brute.stun(STUN_TIME);
+    brute.stun(BLOW_STATS.stunTime);
     const at = brute.position;
     brute.knock({ x: 1, z: 0 }, 6);
     expect(brute.stunned).toBe(false);
@@ -134,11 +136,11 @@ describe("a stunned Ninja (behaviour 1, reading 1)", () => {
     const player = sim.state.position;
     for (let i = 0; i < steps(0.3); i++) body.step(null, player, FIXED_DT);
     const goal = { x: 30, z: 0 };
-    body.stun(STUN_TIME);
+    body.stun(BLOW_STATS.stunTime);
     expect(body.stunned).toBe(true);
     expect(body.canAct).toBe(false);
     const at = body.position;
-    for (let i = 0; i < steps(STUN_TIME) - 1; i++) body.step(goal, player, FIXED_DT);
+    for (let i = 0; i < steps(BLOW_STATS.stunTime) - 1; i++) body.step(goal, player, FIXED_DT);
     expect(body.stunned).toBe(true);
     expect(flat(body.position, at)).toBeLessThan(0.01);
     for (let i = 0; i < steps(0.5); i++) body.step(goal, player, FIXED_DT);
@@ -155,11 +157,11 @@ describe("a stunned Ninja (behaviour 1, reading 1)", () => {
     for (let i = 0; i < 180 && !(body.motion === "wall-running" && body.feetHeight > 1); i++) body.step(goal, player, FIXED_DT);
     expect(body.motion).toBe("wall-running");
     const height = body.feetHeight;
-    body.stun(STUN_TIME);
+    body.stun(BLOW_STATS.stunTime);
     expect(body.motion).toBe("running");
     body.step(goal, player, FIXED_DT);
     expect(body.feetHeight).toBeLessThan(height);
-    for (let i = 0; i < steps(STUN_TIME) - 2; i++) body.step(goal, player, FIXED_DT);
+    for (let i = 0; i < steps(BLOW_STATS.stunTime) - 2; i++) body.step(goal, player, FIXED_DT);
     expect(body.stunned).toBe(true);
     expect(body.feetHeight).toBeLessThan(0.1);
     body.dispose();
@@ -173,7 +175,7 @@ describe("a stunned Ninja (behaviour 1, reading 1)", () => {
     for (let i = 0; i < 120 && !(body.motion === "grappling" && body.feetHeight > 1); i++) body.step(goal, player, FIXED_DT);
     expect(body.motion).toBe("grappling");
     const height = body.feetHeight;
-    body.stun(STUN_TIME);
+    body.stun(BLOW_STATS.stunTime);
     expect(body.hookLine).toBeNull();
     for (let i = 0; i < 10; i++) body.step(goal, player, FIXED_DT);
     expect(body.feetHeight).toBeLessThan(height);
@@ -189,9 +191,9 @@ describe("a stunned Ninja (behaviour 1, reading 1)", () => {
     const step = (): boolean => ninja.step(player, view(), FIXED_DT).thrown !== null;
     for (let i = 0; i < steps(0.35); i++) expect(step()).toBe(false);
     expect(ninja.state).toBe("throwing");
-    ninja.stun(STUN_TIME);
+    ninja.stun(BLOW_STATS.stunTime);
     expect(ninja.stunned).toBe(true);
-    for (let i = 0; i < steps(STUN_TIME) - 1; i++) expect(step()).toBe(false);
+    for (let i = 0; i < steps(BLOW_STATS.stunTime) - 1; i++) expect(step()).toBe(false);
     ninja.knock({ x: 0, z: -1 }, 6);
     expect(ninja.stunned).toBe(false);
     expect(ninja.knocked).toBe(true);
@@ -201,11 +203,11 @@ describe("a stunned Ninja (behaviour 1, reading 1)", () => {
   it("NinjaFight.stun does nothing without a Ninja and shows stunned on the view", async () => {
     const sim = await makeSim({ start: { x: -30, z: 0 } });
     const fight = new NinjaFight(sim, () => 0.5, () => ({ x: 20, z: 0 }));
-    expect(() => fight.stun(STUN_TIME)).not.toThrow();
+    expect(() => fight.stun(BLOW_STATS.stunTime)).not.toThrow();
     const view = viewAt({ x: -30, y: 2, z: 6 }, { x: -30, y: 1, z: -10 });
     fight.step(view, FIXED_DT);
     expect(fight.view!.stunned).toBe(false);
-    fight.stun(STUN_TIME);
+    fight.stun(BLOW_STATS.stunTime);
     expect(fight.view!.stunned).toBe(true);
     for (let i = 0; i < steps(1) && fight.view!.stunned; i++) fight.step(view, FIXED_DT);
     expect(fight.view!.stunned).toBe(false);

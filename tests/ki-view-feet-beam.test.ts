@@ -2,7 +2,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { KiView } from "../src/render/kiView";
-import { FEET_BEAM_RADIUS } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
+
+const FEET_BEAM_STATS = getMoveStats("feetBeam");
 
 const BEAM = { from: { x: 0, y: 1, z: 0 }, to: { x: 0, y: 1, z: 10 } } as Parameters<KiView["showFeetBeam"]>[0];
 
@@ -33,7 +35,7 @@ describe("spec 008d: the drawing of the feet beam", () => {
     expect(start.radius).toBeCloseTo(0.15, 2);
     const end = endAt(rod, 10);
     expect(end.middle.distanceTo(new THREE.Vector3(0, 1, 10))).toBeLessThan(0.05);
-    expect(end.radius).toBeCloseTo(FEET_BEAM_RADIUS, 2);
+    expect(end.radius).toBeCloseTo(FEET_BEAM_STATS.radius, 2);
   });
 
   it("without told feet it is drawn as before 008d: along its hits, with one width", () => {
@@ -43,7 +45,7 @@ describe("spec 008d: the drawing of the feet beam", () => {
     for (const z of [0, 10]) {
       const end = endAt(rod, z);
       expect(end.middle.distanceTo(new THREE.Vector3(0, 1, z))).toBeLessThan(0.01);
-      expect(end.radius).toBeCloseTo(FEET_BEAM_RADIUS, 2);
+      expect(end.radius).toBeCloseTo(FEET_BEAM_STATS.radius, 2);
     }
   });
 

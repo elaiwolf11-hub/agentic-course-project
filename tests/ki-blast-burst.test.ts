@@ -2,8 +2,10 @@
 import { describe, expect, it } from "vitest";
 import type { ObstacleDistance, Target, Vec3 } from "../src/sim/attacks";
 import { FIXED_DT } from "../src/sim/config";
-import { KI_BLAST_RANGE } from "../src/sim/spiritConfig";
+import { getMoveStats } from "../src/sim/spiritConfig";
 import { launchKiBlast, stepKiBlast, type KiBlastState } from "../src/sim/kiShots";
+
+const KI_BLAST_STATS = getMoveStats("kiBlast");
 
 const NO_OBSTACLE: ObstacleDistance = (_from, _dir, max) => max;
 /** A wall across the way at z = -wallZ (flying along -z from z = 0). */
@@ -48,7 +50,7 @@ describe("ki blast burst", () => {
   });
 
   it("does not burst when it fades at the end of its range", () => {
-    const out = flyToEnd(AHEAD, [], NO_OBSTACLE, KI_BLAST_RANGE);
+    const out = flyToEnd(AHEAD, [], NO_OBSTACLE, KI_BLAST_STATS.range);
     expect(out.burstAt).toBeNull();
   });
 

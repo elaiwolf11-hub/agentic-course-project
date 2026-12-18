@@ -7,17 +7,7 @@ import * as THREE from "three";
 import type { FeetBeamEvent, WaveEvent } from "../sim/combat";
 import type { KiBlastState } from "../sim/kiShots";
 import type { KiState } from "../sim/spiritKi";
-import {
-  CLASH_FLASH_RADIUS,
-  CLASH_FLASH_SHOW_TIME,
-  FEET_BEAM_RADIUS,
-  KI_BLAST_RADIUS,
-  KI_BURST_RADIUS,
-  KI_BURST_SHOW_TIME,
-  KI_MAX,
-  WAVE_RADIUS,
-  WAVE_SHOW_TIME,
-} from "../sim/spiritConfig";
+import { getMoveStats, getSpiritStats } from "../sim/spiritConfig";
 import type { Vec3 } from "../sim/attacks";
 
 /** Spec 008d: how wide the feet beam starts at the feet of a figure that tells where they are, about as wide as both. */
@@ -43,6 +33,12 @@ export function fadeOpacity(peak: number, t: number, holdShare = 0): number {
   return peak * Math.max(0, (1 - t) / (1 - holdShare));
 }
 const UP = new THREE.Vector3(0, 1, 0);
+
+/** A rod (a cylinder along its own up axis) laid from one point to another: its middle halfway, its length along the line. */
+export function layRod(rod: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3): void {
+  rod.position.copy(from).add(to).multiplyScalar(0.5);
+  rod.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+}
 /** The menu's usual distance from the window's bottom edge (as in index.html), in px. */
 export const SUPER_MENU_MIN_BOTTOM = 48;
 /** Room between the menu's bottom edge and the top of the hint line, in px. */
@@ -95,13 +91,13 @@ interface Fading {
 
 export class KiView {
   private readonly balls = new Map<number, THREE.Mesh>();
-  private readonly ballGeometry = new THREE.SphereGeometry(KI_BLAST_RADIUS, BALL_SEGMENTS, BALL_SEGMENTS);
+  private readonly ballGeometry = new THREE.SphereGeometry(getMoveStats("kiBlast").radius, BALL_SEGMENTS, BALL_SEGMENTS);
   private readonly ballMaterial = new THREE.MeshBasicMaterial({ color: KI_COLOR });
   private readonly fading: Fading[] = [];
   private lastKiText = "";
   /** Two rods, one unit long: as wide at both ends, and narrow at the feet, where a wide one would hide him from behind. */
-  private readonly evenRod = new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_RADIUS, 1, BEAM_SEGMENTS, 1, false);
-  private readonly widerRod = new THREE.CylinderGeometry(FEET_BEAM_RADIUS, FEET_BEAM_START_RADIUS, 1, BEAM_SEGMENTS, 1, false);
+  private readonly evenRod = new THREE.CylinderGeometry(getMoveStats("feetBeam").radius, getMoveStats("feetBeam").radius, 1, BEAM_SEGMENTS, 1, false);
+  private readonly widerRod = new THREE.CylinderGeometry(getMoveStats("feetBeam").radius, FEET_BEAM_START_RADIUS, 1, BEAM_SEGMENTS, 1, false);
   private feetBeamNow: FeetBeamEvent | null = null;
   /** Spec 007c v3 reading 8: one rod, stretched along the feet beam while it fires. */
   private readonly feetBeam = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(
@@ -125,12 +121,12 @@ export class KiView {
     const to = new THREE.Vector3(wave.to.x, wave.to.y, wave.to.z);
     const length = from.distanceTo(to);
     if (length <= 0) return;
-    const geometry = new THREE.CylinderGeometry(WAVE_RADIUS, WAVE_RADIUS, length, BEAM_SEGMENTS, 1, false);
+    const stats = getMoveStats("wave");
+    const geometry = new THREE.CylinderGeometry(stats.radius, stats.radius, length, BEAM_SEGMENTS, 1, false);
     const material = new THREE.MeshBasicMaterial({ color: KI_COLOR, transparent: true, opacity: WAVE_OPACITY });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.copy(from).add(to).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
-    this.addFading(mesh, WAVE_SHOW_TIME, WAVE_OPACITY);
+    layRod(mesh, from, to);
+    this.addFading(mesh, stats.showTime, WAVE_OPACITY);
   }
 
   /** Spec 007c v3 reading 8: the feet beam of this step, or null when it does not fire. `drawFeetBeam` draws it. */
@@ -149,18 +145,19 @@ export class KiView {
     if (!from || !to || length <= 0) return;
     this.feetBeam.geometry = feet ? this.widerRod : this.evenRod;
     this.feetBeam.scale.set(1, length, 1);
-    this.feetBeam.position.copy(from).add(to).multiplyScalar(0.5);
-    this.feetBeam.quaternion.setFromUnitVectors(UP, to.clone().sub(from).normalize());
+    layRod(this.feetBeam, from, to);
   }
 
   /** Spec 007c v3 reading 12: a ki-blue ball at the hit point that grows to the burst size and fades. */
   showBurst(at: Vec3): void {
-    this.showFlash(at, KI_BURST_RADIUS, KI_COLOR, KI_BURST_SHOW_TIME);
+    const stats = getSpiritStats();
+    this.showFlash(at, stats.kiBurstRadius, KI_COLOR, stats.kiBurstShowTime);
   }
 
   /** Spec 007c v8 (N2 C): a clash shows as a white flash on whoever was hit. */
   showClash(at: Vec3): void {
-    this.showFlash(at, CLASH_FLASH_RADIUS, CLASH_COLOR, CLASH_FLASH_SHOW_TIME, { opacity: CLASH_OPACITY, holdShare: CLASH_HOLD_SHARE });
+    const stats = getSpiritStats();
+    this.showFlash(at, stats.clashFlashRadius, CLASH_COLOR, stats.clashFlashShowTime, { opacity: CLASH_OPACITY, holdShare: CLASH_HOLD_SHARE });
   }
 
   private showFlash(at: Vec3, radius: number, color: number, showTime: number, look: FlashLook = BURST_LOOK): void {
@@ -187,10 +184,11 @@ export class KiView {
       this.hud.superMenu.style.bottom = `${bottom}px`;
       this.hud.superMenu.style.transform = `scale(${superMenuScale(window.innerHeight)})`;
     }
-    const text = `${Math.floor(ki.ki)} / ${KI_MAX}`;
+    const { kiMax } = getSpiritStats();
+    const text = `${Math.floor(ki.ki)} / ${kiMax}`;
     if (text === this.lastKiText) return;
     this.lastKiText = text;
-    this.hud.fill.style.width = `${(100 * ki.ki) / KI_MAX}%`;
+    this.hud.fill.style.width = `${(100 * ki.ki) / kiMax}%`;
     this.hud.text.textContent = text;
   }
 

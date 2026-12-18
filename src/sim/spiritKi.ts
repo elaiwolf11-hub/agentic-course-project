@@ -2,17 +2,7 @@
  * Spec 007b (DRAFT) behaviours 1-3: Spirit Warrior's ki bar as plain logic, with no physics. It decides how ki
  * fills (charge, melee hits, passive) and whether the ki blast and the energy wave may fire; Combat flies them.
  */
-import {
-  KI_BLAST_COOLDOWN,
-  KI_BLAST_COST,
-  KI_CHARGE_RATE,
-  KI_MAX,
-  KI_PASSIVE_RATE,
-  KI_PER_MELEE_HIT,
-  WAVE_COOLDOWN,
-  WAVE_COST,
-  FEET_BEAM_DRAIN,
-} from "./spiritConfig";
+import { getMoveStats, getSpiritStats } from "./spiritConfig";
 
 export interface KiState {
   readonly ki: number;
@@ -49,7 +39,7 @@ export interface KiFired {
 const TIME_EPSILON = 1e-9;
 
 export function initialKi(): KiState {
-  return { ki: KI_MAX, charging: false, blastCooldown: 0, waveCooldown: 0 };
+  return { ki: getSpiritStats().kiMax, charging: false, blastCooldown: 0, waveCooldown: 0 };
 }
 
 /** Spec 007b reading 2: C held, standing still and free to act. While charging, no attack comes out (v7). */
@@ -60,10 +50,11 @@ export function isCharging(input: Pick<KiInput, "charge" | "still" | "canAct">):
 function refill(state: KiState, input: KiInput, dt: number): KiState {
   const charging = isCharging(input);
   // Spec 007c v3: while the feet beam fires, ki does not fill passively, so it drains at exactly its rate.
-  const passive = input.feetBeam === true ? 0 : KI_PASSIVE_RATE;
-  const gained = (passive + (charging ? KI_CHARGE_RATE : 0)) * dt + input.meleeHits * KI_PER_MELEE_HIT;
+  const stats = getSpiritStats();
+  const passive = input.feetBeam === true ? 0 : stats.kiPassiveRate;
+  const gained = (passive + (charging ? stats.kiChargeRate : 0)) * dt + input.meleeHits * stats.kiPerMeleeHit;
   return {
-    ki: Math.min(KI_MAX, state.ki + gained),
+    ki: Math.min(stats.kiMax, state.ki + gained),
     charging,
     blastCooldown: Math.max(0, state.blastCooldown - dt),
     waveCooldown: Math.max(0, state.waveCooldown - dt),
@@ -78,18 +69,20 @@ function ready(cooldown: number): boolean {
 export function stepKi(state: KiState, input: KiInput, dt: number): { state: KiState; fired: KiFired } {
   const filled = refill(state, input, dt);
   const free = input.canAct && !filled.charging;
-  const blast = input.blast && free && ready(filled.blastCooldown) && filled.ki >= KI_BLAST_COST;
-  const afterBlast: KiState = blast ? { ...filled, ki: filled.ki - KI_BLAST_COST, blastCooldown: KI_BLAST_COOLDOWN } : filled;
-  const wave = input.wave && free && ready(afterBlast.waveCooldown) && afterBlast.ki >= WAVE_COST;
-  const afterWave: KiState = wave ? { ...afterBlast, ki: afterBlast.ki - WAVE_COST, waveCooldown: WAVE_COOLDOWN } : afterBlast;
-  const afterBeam: KiState = input.feetBeam === true ? { ...afterWave, ki: Math.max(0, afterWave.ki - FEET_BEAM_DRAIN * dt) } : afterWave;
+  const kiBlast = getMoveStats("kiBlast");
+  const blast = input.blast && free && ready(filled.blastCooldown) && filled.ki >= kiBlast.cost;
+  const afterBlast: KiState = blast ? { ...filled, ki: filled.ki - kiBlast.cost, blastCooldown: kiBlast.cooldown } : filled;
+  const waveStats = getMoveStats("wave");
+  const wave = input.wave && free && ready(afterBlast.waveCooldown) && afterBlast.ki >= waveStats.cost;
+  const afterWave: KiState = wave ? { ...afterBlast, ki: afterBlast.ki - waveStats.cost, waveCooldown: waveStats.cooldown } : afterBlast;
+  const afterBeam: KiState = input.feetBeam === true ? { ...afterWave, ki: Math.max(0, afterWave.ki - getMoveStats("feetBeam").drain * dt) } : afterWave;
   return { state: afterBeam, fired: { blast, wave } };
 }
 
 /** The F3 lines for Spirit Warrior's ki, at the very end of the panel (reading 1). */
 export function kiDebugLines(state: KiState, superMenuOpen: boolean): string[] {
   return [
-    `ki: ${Math.floor(state.ki)} / ${KI_MAX}`,
+    `ki: ${Math.floor(state.ki)} / ${getSpiritStats().kiMax}`,
     `ki charging: ${state.charging ? "yes" : "no"}`,
     `super menu: ${superMenuOpen ? "open" : "closed"}`,
   ];

@@ -3,6 +3,7 @@
  * real 3D model can replace it later. The group's origin is the body's centre; it faces -z.
  */
 import * as THREE from "three";
+import { castFigureShadow } from "./characterLook";
 
 export interface Stickman {
   readonly group: THREE.Group;
@@ -76,10 +77,7 @@ export function createStickman(height: number, color: number): Stickman {
   rightArm.position.set(SHOULDER_HALF_WIDTH * height, shoulderY, 0);
 
   group.add(torso, head, visor, leftLeg, rightLeg, leftArm, rightArm);
-  // Every figure (Character, Brute, Ninja) casts a ground shadow (spec 006a item 4).
-  group.traverse((o) => {
-    o.castShadow = true;
-  });
+  castFigureShadow(group); // Character, Brute and Ninja alike
   return { group, materials: [material], leftArm, rightArm, leftLeg, rightLeg };
 }
 

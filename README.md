@@ -45,13 +45,22 @@ For developers: add `?character=test` to the address (for example http://localho
 |---|---|
 | Mouse (after a click) | Turn the camera |
 | W A S D | Move forward / left / back / right, relative to the camera |
-| Space | Jump (about 2.5 m); press again in the air for one double jump |
+| Space | Jump; press again in the air for one double jump. **Spirit Warrior** jumps about 4 m, the **Test Character** about 2.5 m |
 | Shift | Dash (2 charges, each refills after about 2 seconds) |
-| Left click | Punch in the direction the camera faces (10 damage, reach about 1.5 m, every 0.35 s at most) |
-| Right click | Slash: a crescent flies to the crosshair (15 damage, range 20 m, every 1.5 s at most; stops at obstacles) |
+| Left click | **Spirit Warrior:** a blow. Click again and again for a chain of up to 5 blows; the last one hits harder and pushes the Enemy back. Each blow stuns the Enemy for a moment |
+| Right click | **Spirit Warrior:** knock-away: hits and throws the Enemy away. After a full chain of blows it is the finisher, which hits harder and throws about twice as far |
+| Q | **Spirit Warrior:** ki blast: a small ball of ki that flies to the crosshair and bursts at a wall or the ground |
+| C (hold) | **Spirit Warrior:** charge ki while standing still on the ground (the blue bar under the health bar) |
+| Ctrl (hold) | **Spirit Warrior:** show the super menu: each super's keys and ki cost |
+| Ctrl + left click | **Spirit Warrior:** energy wave: a beam to the crosshair that hurts the first Enemy in its path (costs a third of the ki bar) |
+| Ctrl + Space (hold) | **Spirit Warrior:** feet beam: a beam from his feet pushes him the way the camera faces, faster the longer it is held, while ki drains. It hurts Enemies the beam touches; flying into one throws it |
+| Left click (**Test Character**) | Punch in the direction the camera faces (10 damage, reach about 1.5 m, every 0.35 s at most) |
+| Right click (**Test Character**) | Slash: a crescent flies to the crosshair (15 damage, range 20 m, every 1.5 s at most; stops at obstacles) |
 | Delete | Test key: erase the Brute (a new one comes about 5 s later) |
 | End | Test key: pause or resume Brute spawns ("Brute spawns: paused" shows while paused) |
-| F3 | Show or hide the debug panel (speed, feet height, on ground, dash charges, position, camera direction, HP, Out of Combat, and the Brute's HP, position and state) |
+| Insert | Test key: erase the **Ninja** |
+| Home | Test key: pause or resume **Ninja** spawns |
+| F3 | Show or hide the debug panel (speed, feet height, on ground, dash charges, position, camera direction, HP, ki, Out of Combat, and the Enemies' HP, position and state) |
 | Esc | Release the mouse and leave fullscreen |
 
 The frame-rate readout (frames per second, refreshed about every half second) is always visible in the top-left corner.

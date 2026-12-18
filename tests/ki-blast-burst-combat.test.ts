@@ -1,33 +1,18 @@
 /** Spec 007c v3 criterion 9 in the fight: a ki blast aimed at the ground reports a burst where it lands. */
 import { describe, expect, it } from "vitest";
-import { FIXED_DT } from "../src/sim/config";
-import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
-import { randomSpawnPoint } from "../src/sim/enemies/spawn";
+import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
-import { NO_INPUT } from "../src/sim/input";
-import { makeSim } from "./helpers";
+import { gameStep, startFight } from "./fightSetup";
 
 /** The camera looks along +z and down, at the ground a few metres ahead of Spirit Warrior. */
 const AIM_AT_GROUND = { origin: { x: 0, y: 2.5, z: -4 }, direction: { x: 0, y: -1 / Math.hypot(1, 3), z: 3 / Math.hypot(1, 3) } };
 
 async function spiritFight() {
-  const sim = await makeSim({ jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed });
-  let first = true;
-  const combat = new Combat(sim, {
-    random: () => 0.5,
-    moves: "combo-knock",
-    pickSpawn: (r, player) => {
-      if (!first) return randomSpawnPoint(r, player);
-      first = false;
-      return { x: 30, z: -30 };
-    },
-  });
-  const act = (action: Partial<CombatInput> = {}): CombatEvents => {
-    sim.step(NO_INPUT, FIXED_DT);
-    return combat.step({ ...NO_ACTION, aim: AIM_AT_GROUND, ...action }, FIXED_DT);
-  };
+  const body = { jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed };
+  const f = await startFight({ random: () => 0.5, brute: { x: 30, z: -30 }, moves: "combo-knock", body });
+  const act = (action: Partial<CombatInput> = {}): CombatEvents => gameStep(f, { ...NO_ACTION, aim: AIM_AT_GROUND, ...action });
   act();
-  combat.holdEnemy("brute", true);
+  f.combat.holdEnemy("brute", true);
   return { act };
 }
 
