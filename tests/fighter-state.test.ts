@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Combat, NO_ACTION, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatInput } from "../src/sim/combat";
 import { BruteFight } from "../src/sim/bruteFight";
 import { NinjaFight } from "../src/sim/ninjaFight";
 import { Simulation } from "../src/sim/simulation";
@@ -47,7 +47,7 @@ const TEST_MOVES: readonly Part[] = [
   { steps: 1800 },
 ];
 
-async function fight(moves: "punch-slash" | "spirit"): Promise<Fight> {
+async function fight(moves: "punch-slash" | "combo-knock"): Promise<Fight> {
   return startFight({ random: seeded(7), brute: { x: 0, z: -2 }, ninja: { x: 4, z: -6 }, moves });
 }
 
@@ -86,7 +86,7 @@ describe("spec 012 criterion 3: the record is plain data", () => {
     expect(structuredClone(state)).toEqual(state);
   });
 
-  for (const [who, moves, script] of [["Spirit Warrior", "spirit", SPIRIT_MOVES], ["the Test Character", "punch-slash", TEST_MOVES]] as const) {
+  for (const [who, moves, script] of [["Spirit Warrior", "combo-knock", SPIRIT_MOVES], ["the Test Character", "punch-slash", TEST_MOVES]] as const) {
     it(`${who}'s record stays plain through every move and a Run over`, async () => {
       const f = await fight(moves);
       const problems = new Set<string>();
@@ -107,7 +107,7 @@ describe("spec 012 criterion 3: the record is plain data", () => {
 
 describe("spec 012 behaviour 2: the fight reads the Character's values from the record", () => {
   it("health, hits taken, ki, ki blasts, slashes and Run over all come from the record", async () => {
-    for (const [moves, script] of [["spirit", SPIRIT_MOVES], ["punch-slash", TEST_MOVES]] as const) {
+    for (const [moves, script] of [["combo-knock", SPIRIT_MOVES], ["punch-slash", TEST_MOVES]] as const) {
       const f = await fight(moves);
       play(f, script, (state) => {
         const { combat } = f;
@@ -116,7 +116,7 @@ describe("spec 012 behaviour 2: the fight reads the Character's values from the 
         expect(combat.slashes).toEqual(state.slashes);
         expect(combat.kiBlasts).toEqual(state.kiBlasts);
         expect(combat.runOver).toBe(state.runOverLeft > 0);
-        if (moves === "spirit") expect(combat.ki).toEqual(state.ki);
+        if (moves === "combo-knock") expect(combat.ki).toEqual(state.ki);
       });
     }
   });
@@ -124,7 +124,7 @@ describe("spec 012 behaviour 2: the fight reads the Character's values from the 
 
 describe("spec 012 behaviour 3: no record is changed once made, and two fighters never share state", () => {
   it("every record the fight gives back stays as it was when it was made", async () => {
-    const f = await fight("spirit");
+    const f = await fight("combo-knock");
     const kept: { state: FighterState; copy: FighterState }[] = [];
     let step = 0;
     play(f, SPIRIT_MOVES, (state) => {
@@ -135,8 +135,8 @@ describe("spec 012 behaviour 3: no record is changed once made, and two fighters
   });
 
   it("criterion 4: a fight steps one fighter, and the other fighter's record stays exactly as it was", async () => {
-    const one = await fight("spirit");
-    const other = await fight("spirit");
+    const one = await fight("combo-knock");
+    const other = await fight("combo-knock");
     play(other, SPIRIT_MOVES.slice(0, 8)); // the other fighter is mid-combo, with ki blasts in flight
     const before = other.combat.fighter;
     const copy = structuredClone(before);
@@ -167,7 +167,7 @@ describe("spec 012 criterion 2: the move code keeps no changing values of its ow
   }
 
   it("during a fight only Combat's record and its spawner change", async () => {
-    const f = await fight("spirit");
+    const f = await fight("combo-knock");
     const objects = moveObjects(f.combat);
     expect(objects.length).toBeGreaterThan(1);
     const fieldsBefore = objects.map((o) => new Map(Object.entries(o)));
