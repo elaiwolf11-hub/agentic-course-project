@@ -1925,3 +1925,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 240: spec 011 version 2, per-move stats (2026-12-18)
 - **Input:** a research report on move architecture (five agents, gathered by the hub) proposed two cheap steps with no behaviour change. The user decided, through the hub: "Add only Step 2 to `011`, and move Step 1 to `012` to keep the `011` diff small", with three rules: co-op is 1–4 player PvE with host authority; per-move stats are strictly read-only and read through `getMoveStats(moveId)`; 012's fight state is per-fighter `FighterState` records.
 - **Output:** spec 011 version 2. Behaviour 4 and criterion 6 move the 52 numbers of `src/sim/spiritConfig.ts` (read by nine files) into read-only stats records with the same values. Readings 6 to 8 hold the user's rules and where the numbers that belong to no move go. 012 is named as the next feature. Still a draft: U1 is open.
+
+## Run 241: 011 build, part 1 (2026-12-18)
+- **Goal:** spec 011 v4, criteria 4 and 6 and the reviewer's items 2 and 14. Test first for each part.
+- **Agent run (Sonnet subagent):** moved the 23 files that read the loose constants onto `getMoveStats` / `getSpiritStats`, from a fixed name mapping. **Accepted** after a line-by-line check: every changed line differs from the old one only by that mapping. One test title kept its old wording ("costs WAVE_COST ki") on purpose. 839/839 tests, tsc clean.
+- **Built by the builder:** the read-only stats records (`tests/move-stats.test.ts`: the 52 values and a run-time throw on a change, red then green), the shared `castFigureShadow` and the shared `layRod` (each red then green).
+- **Commits:** 71dc8c8, 05c2581, 04a16f9, 0dccc91, 4b2748b.
