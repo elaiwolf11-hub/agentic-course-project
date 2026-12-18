@@ -17,6 +17,8 @@ export interface SimInput {
   readonly fast: boolean;
   /** Camera yaw in radians. 0 looks along -z; positive turns left (counter-clockwise from above). */
   readonly yaw: number;
+  /** Camera pitch in radians: positive looks down, negative up. Only Flight reads it (spec 014). */
+  readonly pitch: number;
 }
 
 export const NO_INPUT: SimInput = {
@@ -31,4 +33,5 @@ export const NO_INPUT: SimInput = {
   down: false,
   fast: false,
   yaw: 0,
+  pitch: 0,
 };

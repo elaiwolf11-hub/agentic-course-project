@@ -41,7 +41,7 @@ export class KeyboardInput {
   }
 
   /** Input for one simulation step. Presses are consumed: they count for exactly one step. */
-  read(yaw: number): SimInput {
+  read(yaw: number, pitch = 0): SimInput {
     const input: SimInput = {
       ...NO_INPUT,
       forward: this.held.has("KeyW"),
@@ -55,6 +55,7 @@ export class KeyboardInput {
       down: this.held.has("KeyX") && !this.ctrlHeld,
       fast: this.held.has("ShiftLeft") || this.held.has("ShiftRight"),
       yaw,
+      pitch,
     };
     this.jumpPressed = false;
     this.dashPressed = false;

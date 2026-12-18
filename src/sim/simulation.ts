@@ -17,7 +17,7 @@ import {
 } from "./config";
 import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
-import { flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
+import { flightDirection, flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
 import type { SimInput } from "./input";
 import {
   approachVelocity,
@@ -379,15 +379,15 @@ export class Simulation {
   }
 
   /**
-   * Spec 014: one step of Flight. After a push (a hit or the feet beam) he hovers where it ends (reading 3, behaviour 3):
-   * Flight takes over from the push's speed, so he neither coasts on nor falls.
+   * Spec 014: one step of Flight. Flight takes over from a push's speed (a hit, the feet beam, a jump), so he glides to a
+   * stop and hovers (readings 3 and 6); he neither coasts on nor falls.
    */
   private fly(input: SimInput, stats: FlightStats, dt: number): void {
-    const keys = { wanted: inputDirection(input), up: input.up, down: input.down, fast: input.fast };
-    const move = flightMove(this.flight, stats, keys, this.horizontal, dt);
-    this.horizontal = move.horizontal;
-    this.verticalSpeed = move.vertical;
-    this.flight = move.flight;
+    const keys = { wanted: flightDirection(input), up: input.up, down: input.down, fast: input.fast };
+    const { velocity, flight } = flightMove(this.flight, stats, keys, { ...this.horizontal, y: this.verticalSpeed }, dt);
+    this.horizontal = { x: velocity.x, z: velocity.z };
+    this.verticalSpeed = velocity.y;
+    this.flight = flight;
     this.flightFastNow = isFastFlight(keys);
     this.coasting = false;
   }
