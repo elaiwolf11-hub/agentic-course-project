@@ -2008,3 +2008,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 255: spec 012 version 3, the wording rulings (2026-12-18)
 - **Input:** the tester's wording file (W1-W18) and the builder's picks. The user, through the hub, after the hub summarized the picks: "Approve." (all 18).
 - **Output:** spec v3 with a "Wording rulings" table. The code review is clean (round 2, at d8dfd0d); no `src/` change since. The full verify round 1 is released.
+
+## Run 256: 012 verify round 1, and the user's ruling on C4-TEST-READ (2026-12-18)
+- **Verify round 1 at ae46d64:** PASS-PENDING-RULINGS, with 0 FAIL. All 63 game scenes match main on play, sound and picture. The old checks give the same results on both commits when run alone. One check was INCOMPLETE: C4-TEST-READ.
+- **The ruling:** the user, through the hub: "So from what I understood the issue isn't in this version but the test is broken, so for this version pass, but in the next update fix the test". Spec v4 holds it.
+- **Owed in the next update:** in `tests/fighter-state.test.ts`, the criterion-4 test's last line (`expect(one.combat.fighter).not.toEqual(before)`) must compare the stepped fighter with its own record from before the step, not with the other fighter's record.
+- **Next:** a short re-check of C4-TEST-READ sets the final status. No `src/` change since round 1.

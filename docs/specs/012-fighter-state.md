@@ -1,4 +1,5 @@
 # 012: each fighter's state in a record of its own
+Version 4 (2026-12-18): the user's ruling on verify check C4-TEST-READ, through the hub: "So from what I understood the issue isn't in this version but the test is broken, so for this version pass, but in the next update fix the test". See "Verify rulings".
 Version 3 (2026-12-18): the user's rulings on the tester's wording questions W1-W18, through the hub, after the hub summarized the builder's picks: "Approve." (all 18 as the builder picked). See "Wording rulings".
 Version 2 (2026-12-18): approved by the user for building, through the hub: "OK spec, A and A". U1 A: `getMoveStats(moveId)` stays; a per-fighter wrapper comes with buffs. U2 A: the Run-over countdown is each player's own, in `FighterState`. Criterion 2's wording is fixed to match the table: `Combat` may still change its fight-wide values (the spawners).
 Version 1 (2026-12-18): first version, a draft for the user's OK. The user started it, through the hub: "Yes, start 012". It is Step 1 of the move architecture the user decided on 2026-12-18: "For Step 1 (`012`): design it as per-fighter `FighterState` records, not one global singleton." Co-op will be "1–4 player PvE with host authority" (the user, the same day).
@@ -77,6 +78,9 @@ The tester's wording file `012-fighter-state-wording.md` lists each line and its
 | W16 | **A** (holds) | A type named exactly `FighterState`. |
 | W17 | **B** (holds) | Every value carries across a Run over exactly as before, named or not. The reviewer traced it against `main`, and a full dump through 15 Run overs was byte-identical. |
 | W18 | **A** | With one player nothing changes: the Run over still ends the fight and the respawn clears the Enemies, as on `main`. Only the countdown's home moved. |
+
+## Verify rulings (2026-12-18)
+- **C4-TEST-READ: PASS for 012** (reading B). The user: "So from what I understood the issue isn't in this version but the test is broken, so for this version pass, but in the next update fix the test". The criterion-4 test's last line compares the stepped fighter with the other fighter's record; it would also pass if the stepped fighter never changed. The fighter does change during the test, so criterion 4 is met. The line is fixed in the next update: it will compare the stepped fighter with its own record from before the step.
 
 ## Out of scope
 - More than one player in the game, co-op and networking.
