@@ -2069,3 +2069,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 267: 013 code review round 3, CLEAN; verify round 2 released (2026-12-18)
 - **Input:** the reviewer's report 013-fighter-state-fixes-3 (via the hub) on 9d76321: CLEAN.
 - **Output:** the full verify round 2 request released for the blind tester (the hub starts it).
+
+## Run 268: 013 verified (2026-12-18)
+- **Verify round 2** at 311ecd0: **PASS** (0 FAIL, 0 INCOMPLETE), C4-ONE-EDIT included: the round 1 probe now compiles and passes in the Spirit Warrior, punch/slash and beam tables. Code review: CLEAN (round 3).
+- **Evidence:** `docs/evidence/013-fighter-state-fixes-1.md` (round 1, the FAIL) and `013-fighter-state-fixes-2.md` (round 2, PASS), copied from the blind tester's reports.
