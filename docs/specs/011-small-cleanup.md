@@ -1,4 +1,5 @@
 # 011: a small cleanup before flight, and per-move stats
+Version 3 (2026-12-18): approved by the user for building, through the hub: "OK the spec". U1 is still open; it changes only criterion 5.
 Version 2 (2026-12-18): adds the per-move stats (behaviour 4, criterion 6) and the user's three rules on move architecture, word for word through the hub: "Add only Step 2 to `011`, and move Step 1 to `012` to keep the `011` diff small." (readings 6 to 8). Still a draft; U1 is still open.
 Version 1 (2026-12-17): first version, a draft for the user's OK. The user picked "small cleanup": only the code that flight (part 5) and melee (part 6) will touch. One line is open for the user (U1).
 
