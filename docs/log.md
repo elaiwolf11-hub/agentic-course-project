@@ -2014,3 +2014,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The ruling:** the user, through the hub: "So from what I understood the issue isn't in this version but the test is broken, so for this version pass, but in the next update fix the test". Spec v4 holds it.
 - **Owed in the next update:** in `tests/fighter-state.test.ts`, the criterion-4 test's last line (`expect(one.combat.fighter).not.toEqual(before)`) must compare the stepped fighter with its own record from before the step, not with the other fighter's record.
 - **Next:** a short re-check of C4-TEST-READ sets the final status. No `src/` change since round 1.
+
+## Run 257: 012 verified (2026-12-18)
+- **Short re-check 2** at 6c4c79d: **PASS**, with no `src/` change since verify round 1 (ae46d64). Code review: CLEAN (round 2).
+- **Evidence:** `docs/evidence/012-fighter-state-1.md` and `012-fighter-state-2.md`, copied from the blind tester's reports.
