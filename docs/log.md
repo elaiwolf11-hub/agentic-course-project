@@ -2065,3 +2065,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Fix:** `partOf(table, record)` in fighterValues.ts; each move starts its part from the fighter's own values of its table and changes only what it changes (`{ ...part, ... }`). The test's copies of main's functions now hold main's 15 values only (`MainRecord`) and compare that part; no check on today's values got weaker. New test: a move's part holds exactly its table's values, as they were.
 - **Green:** the same probe compiles, `src/` and tests; a throwaway fight test saw every probe value come through 2400 steps unchanged, then all probe code removed.
 - **Self-check:** tsc clean, 92 files / 858 tests pass, build OK, init.ps1 OK.
+
+## Run 267: 013 code review round 3, CLEAN; verify round 2 released (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-3 (via the hub) on 9d76321: CLEAN.
+- **Output:** the full verify round 2 request released for the blind tester (the hub starts it).
