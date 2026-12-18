@@ -2037,3 +2037,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 261: spec 013 v2 approved; write-checks requested (2026-12-18)
 - **Input:** the user, through the hub: "A" (spec 013 OK, U1 A: each fighter value written in one place).
 - **Output:** spec 013 v2 with the ruling; U1 B dropped. Write-checks request for the blind tester (the hub starts it, Opus). The build starts in parallel, test-first.
+
+## Run 262: 013 built test-first (2026-12-18)
+- **Input:** spec 013 v2 (U1 A).
+- **Tests first:** 7d37212 fixes the criterion-4 line (a throwaway with no steps made it fail, then undone). d757e71 adds `tests/fighter-values.test.ts`: every value in exactly one table; start and Run-over records deep-equal to hand copies of main ebf7c9c's functions; a `@ts-expect-error` value with no Run-over rule; `FighterState` the same type as the tables' record. Red before the build.
+- **Build:** `src/sim/fighterValues.ts` (`FighterValue`, `startsAfresh`, `keptOverRunOver`, `ValuesOf`). Tables: `FIGHTER_OWN_VALUES` (fighterState.ts), `PUNCH_SLASH_VALUES`, `SPIRIT_VALUES`, `KI_SHOT_VALUES`, `BEAM_VALUES`; `BodyHitsState` moved to bodyHit.ts. The tests caught one bug on the way: Run over passed the old health into `initialHealth(maxHp)`; fixed by calling each start with no arguments.
+- **Decided alone:** `flySlashes` and `flyKiBlasts` keep their one-value `Pick` return types (not move part types under reading 4; a new value never edits them). The record's key order changed (no test or trace depends on it).
+- **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK. A throwaway flip of hitsTaken to start afresh failed criterion 3, then undone.
