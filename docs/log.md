@@ -1974,3 +1974,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 249: spec 012 version 1, per-fighter FighterState (2026-12-18)
 - **Input:** the user, through the hub: "Yes, start 012"; the user's rule of 2026-12-18 for Step 1: "per-fighter `FighterState` records, not one global singleton". The hub noted that buffs are per fighter. The builder mapped every value the fight changes on main b5e23ba (Combat, SpiritFighter, FeetBeamMove, BodyHits, BruteFight, NinjaFight, the actors).
 - **Output:** spec 012 v1, a draft. It has 3 behaviours, 5 criteria and a table of where each value goes. The **Enemies**' state is out of scope. Two questions are open for the user: U1 (`getMoveStats` with the fighter, now or when buffs come) and U2 (Run over per player or per fight).
+
+## Run 250: spec 012 version 2, approved (2026-12-18)
+- **Input:** the user, through the hub: "OK spec, A and A" (U1 A: `getMoveStats(moveId)` stays, with a per-fighter wrapper when buffs come; U2 A: the Run-over countdown is each player's own).
+- **Output:** spec 012 v2 with the answers. The builder also fixed a slip in criterion 2's wording: `Combat` keeps changing its fight-wide spawners, as the table already said.
