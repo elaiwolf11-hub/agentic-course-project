@@ -2033,3 +2033,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, through the hub: "Fix the bugs and in the mean time we plan the new spec". The two items owed from 012 (Run 259).
 - **Output:** `docs/specs/013-fighter-state-fixes.md` v1 (write-spec skill) and its `feature_list.json` entry. One open choice for the user, U1: A, one place per fighter value (the builder's pick, the reviewer's direction); B, one type-checked Run-over list.
 - **Next:** the user's OK on the spec and U1, then write-checks and the build.
+
+## Run 261: spec 013 v2 approved; write-checks requested (2026-12-18)
+- **Input:** the user, through the hub: "A" (spec 013 OK, U1 A: each fighter value written in one place).
+- **Output:** spec 013 v2 with the ruling; U1 B dropped. Write-checks request for the blind tester (the hub starts it, Opus). The build starts in parallel, test-first.
