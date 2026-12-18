@@ -2127,3 +2127,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Output (not this branch, never merged):** draft sessions made 7 local commits on top of 9f681fb (last e674fb3), with no tests. The user chose the regular look between three in the game ("2 Easy") and called it final: "Yes, final".
 - **Accepted:** the draft's look, feel and steering, as played. **Rejected by the user on the way:** regular Flight flat on his front with arms spread wide, a full roll as he sets off, rolls on a timer, always lying on his side.
 - **Next:** the spec's version 4 is written from the draft's hand-over, then the build is redone here test-first.
+
+## Run 278: 014 spec version 4 approved (2026-12-19)
+- **Input:** spec v4 (621c2c0), explained to the user by the hub.
+- **The user's answers:** on the speeds, "For the speed for now use the ones in the draft it honestly felt good to fly there" (v4 already had them); on the rest, "Yes, all OK". The OK also rules the wording picks in readings 11 to 18.
+- **Still open:** two wording questions on criterion 10 (W1, W11). The tester's fresh checks wait for them; the build does not.
+- **Next:** the rebuild, test-first.
