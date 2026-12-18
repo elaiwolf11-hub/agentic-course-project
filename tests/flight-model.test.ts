@@ -75,6 +75,9 @@ describe("spec 014 v3: the looks of Flight", () => {
     f.show(0.5, "hover", "superman");
     f.show(1, "slow");
     expect(f.turn()).toBeCloseTo(TURN["fly-slow"], 5);
+    f.show(0.5, "hover", "superman");
+    f.show(1, "hover");
+    expect(f.turn()).toBeCloseTo(TURN.stand, 5); // hovering again: his idle move, not the fall
   });
 
   it("out of Flight in the air he takes the air poses again", () => {
