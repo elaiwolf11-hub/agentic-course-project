@@ -1937,3 +1937,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's ruling, through the hub:** "A": change only that test's run-up, so the shove happens in the game's order; the stun check stays as it is.
 - **Done:** a search over run-ups 12 to 24 m and releases 2 to 6 m, picking only on "does the scene happen". 29 of 35 build it, and 28 of those hold the stun. Picked 14 m (12 and 16 m work too), same 4 m release. 32/32 in the file, no assertion changed.
 - **For the user, later (no change in 011):** with a 24 m run-up and a 2 m release, the stun ends at the same step as one last 0.14 m nudge, 4 steps after the beam was let go. The test reads that nudge as a shove after the stun. This is old behaviour, the same as on main.
+
+## Run 243: 011 build, the split of combat.ts (2026-12-18)
+- **Agent run (Opus subagent):** split `src/sim/combat.ts` (755 lines) into `SpiritFighter`, `FeetBeamMove`, `BruteFight`, `aimLine` and `fightHost`; `combat.ts` is now 390 lines and keeps its exports. It also moved the stats reads into the functions that use them. **Accepted** after the builder's own run: tsc clean, 843/843 tests, the fight trace recorded on 41354d5 unchanged, build and init.ps1's smoke test OK, no test file touched.
+- **Beyond the brief (accepted, told to the user):** the Brute's step, pin and shockwave moved into `BruteFight`, built like the existing `NinjaFight`. Without that, `combat.ts` stayed near 494 lines. `Combat` still owns the Brute's spawns, erase, pause and defeat.
+- **Odd old code kept on purpose (spec reading 1), for the user:**
+  - Run-over clears the beam but not `beamHeld`, `beamBroken` or `throwsSeen`. It also leaves the hit count, so the "hits taken" count runs on across Run overs.
+  - The Test Character also runs the ki keys. His unused ki starts full, so Ctrl+Space drops his move keys and stops his run for one step.
+- **Commit:** f1384e7.
