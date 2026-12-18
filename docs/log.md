@@ -1965,3 +1965,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Verify round 1** at b3c58a9: 0 FAIL, 1 INCOMPLETE (C3-USED, ruled "A: fix the loop"). Old checks: 114 PASS, 0 FAIL (14 REPLACED, 1 INFO).
 - **Short re-check 2** at 305f27f: **PASS**, with no `src/` change since round 1. Code review: CLEAN (round 3).
 - **Evidence:** `docs/evidence/011-small-cleanup-1.md` and `011-small-cleanup-2.md`, copied from the blind tester's reports.
+
+## Run 248: 011 pushed, PR #22 opened (2026-12-18)
+- **Input:** the user, through the hub: "Push and open PR".
+- **Output:** branch chore/011-small-cleanup pushed (the pre-push hook passed), PR #22 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged"), merge commit b5e23ba. Publishing run 50301119073 passed; the live page answers 200.
