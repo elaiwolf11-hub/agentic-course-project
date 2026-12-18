@@ -2050,3 +2050,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **FIX 1:** `BodyHitsState` in bodyHit.ts was exported but used only there; `export` removed (`initialBodyHits` stays exported for feetBeamMove.ts).
 - **LATER 1 left for later:** three type-only import cycles through fighterState.ts (safe today; fix: move `MoveResult` to fighterValues.ts).
 - **Self-check:** tsc clean, 92 files / 857 tests pass, build OK, init.ps1 OK.
+
+## Run 264: 013 code review round 2, CLEAN (2026-12-18)
+- **Input:** the reviewer's report 013-fighter-state-fixes-2 (via the hub) on 96f7062: CLEAN.
+- **Next:** the write-checks tester's wording questions, then the full verify round.
