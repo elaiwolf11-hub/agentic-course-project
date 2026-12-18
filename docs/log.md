@@ -2095,3 +2095,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Builder decisions (cheap to undo, logged):** the ceiling stops the top of his head, not his feet; during a hit's push in Flight gravity pulls as today, then he hovers where it ends; Spirit Warrior's Flight numbers sit in their own frozen record in his kit, not in his spec 011 stats, because two spec 011 tests pin that record to its 52 numbers (tests not edited).
 - **Also:** the node_modules junction from main broke: init.ps1's `npm ci` in the 013 copy emptied main's folder. 014 now has its own install, and main's was reinstalled with `npm ci`.
 - **Result:** tsc clean, 93 files / 875 tests pass; the fight trace is unchanged.
+
+## Run 273: 014 Flight keys, ki charge in the air, F3 line (2026-12-18)
+- **Red first:** `tests/flight-keys.test.ts` (F is one press; Space, X and Shift held; Ctrl + Space is not up; Ctrl + F starts nothing); `tests/flight-combat.test.ts` (ki charge while hovering failed; the moves in the air, ki unchanged by Flight and a feet beam ending in Flight already passed with Run 272); the F3 line test.
+- **Green:** KeyboardInput reads F, X, held Space and Shift; Spirit Warrior counts as standing still for the charge while hovering in place (no level, rise or sink speed); main.ts gives the Simulation the kit's Flight; F3 shows `flight: off|slow|fast` after the ki lines, only for a Character that can fly, so the Test Character's panel is unchanged and the ?debug=1 lines stay last.
+- **Result:** tsc clean, 95 files / 885 tests pass.
