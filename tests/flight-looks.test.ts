@@ -265,6 +265,7 @@ describe("spec 014 v4: each way of flying has its own look (criterion 8)", () =>
       const flying = await Flier.ready();
       const plain = await Flier.ready();
       flying.fly(1.5, WAYS.fast);
+      for (let i = 0; i < 90; i++) plain.draw(ON_GROUND); // the same moment of his breathing
       flying.fly(1, WAYS.hovering, undefined, name);
       for (let i = 0; i < 60; i++) plain.draw({ ...ON_GROUND, grounded: false }, name);
       expect(flying.lying.rotation.x).toBeCloseTo(0, 6);
@@ -287,7 +288,16 @@ describe("spec 014 v4: each way of flying has its own look (criterion 8)", () =>
 });
 
 describe("spec 014 v4: his limbs never jump or bend the wrong way (criterion 13)", () => {
-  const MOST_TURN = 8; // degrees in one picture
+  /** Degrees in one picture: in steady flight (reading 21), and at every moment, where more would be a flip or a spin. */
+  const MOST_TURN = 8;
+  const FLIP = 30;
+  /** Seconds after he sets off from the hover, before he is flying (reading 21). */
+  const SETTING_OFF = 0.3;
+  /** The 8 degrees do not count while he hovers: there he plays the idle moves of the ground. */
+  const isFlying = (way: string, t: number): boolean => {
+    if (way === "hovering") return false;
+    return way === "setting off and stopping" ? t % 2 > SETTING_OFF && t % 2 < 1 : t > SETTING_OFF;
+  };
   const EVERY_WAY: Readonly<Record<string, Keys>> = {
     ...WAYS,
     "regular, weaving": (t) => input({ forward: true, yaw: Math.sin(t * 1.5) * 2 }),
@@ -296,18 +306,21 @@ describe("spec 014 v4: his limbs never jump or bend the wrong way (criterion 13)
     "up and down": (t) => input({ forward: true, pitch: Math.sin(t) * 1.05 }),
   };
 
-  it.each(Object.entries(EVERY_WAY))("%s, for 30 seconds", async (_way, keys) => {
+  it.each(Object.entries(EVERY_WAY))("%s, for 30 seconds", async (way, keys) => {
     const flier = await Flier.ready();
     flier.fly(1, WAYS.hovering);
     let before = flier.limbTurns();
-    let worst = { turn: 0, bone: "" };
+    let pictures = 0;
+    const worst = { flying: { turn: 0, bone: "" }, ever: { turn: 0, bone: "" } };
     const joints = { knee: Infinity, elbow: Infinity };
     flier.fly(30, keys, () => {
       const now = flier.limbTurns();
       now.forEach((turn, i) => {
         const by = turn.angleTo(before[i]!) * DEGREES;
-        if (by > worst.turn) worst = { turn: by, bone: LIMB_BONES[i]! };
+        if (by > worst.ever.turn) worst.ever = { turn: by, bone: LIMB_BONES[i]! };
+        if (by > worst.flying.turn && isFlying(way, pictures * FRAME)) worst.flying = { turn: by, bone: LIMB_BONES[i]! };
       });
+      pictures += 1;
       before = now;
       const { limbs } = flier.look();
       /** How far the lower part bends towards `way` (1 his front, -1 his back), seen across the upper part. */
@@ -316,7 +329,8 @@ describe("spec 014 v4: his limbs never jump or bend the wrong way (criterion 13)
       joints.knee = Math.min(joints.knee, bend(limbs.leftThigh, limbs.leftShin, -1), bend(limbs.rightThigh, limbs.rightShin, -1));
       joints.elbow = Math.min(joints.elbow, bend(limbs.leftUpperArm, limbs.leftForearm, 1), bend(limbs.rightUpperArm, limbs.rightForearm, 1));
     });
-    expect(worst.turn, worst.bone).toBeLessThan(MOST_TURN);
+    expect(worst.flying.turn, worst.flying.bone).toBeLessThan(MOST_TURN);
+    expect(worst.ever.turn, `${worst.ever.bone} flips`).toBeLessThan(FLIP);
     expect(joints.knee, "a knee bends forward").toBeGreaterThan(-0.02);
     expect(joints.elbow, "an elbow bends backward").toBeGreaterThan(-0.02);
   });
