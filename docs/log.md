@@ -2175,3 +2175,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Tests:** F ends a Dash, and Space, X, W looking down, a hit and the feet beam end the take-off rise. Each was seen to fail with its rule removed.
 - **Cleaned up:** a dead condition, four copies of the same logic, nine needless exports.
 - **Result:** all 950 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 286: 014 code review round 2, 1 FIX item fixed (2026-12-19)
+- **The review:** all 8 items of round 1 are confirmed fixed. One new item, from round 1's own suggested fix: with W held and the view barely below normal, F no longer lifted him off the ground (0.03 m instead of about 1 m), against criterion 1. Accepted. The LATER item is left.
+- **Fixed, failing test first (4 views, all red):** the take-off ends first, and only then does W fly him down. Letting go later still lifts him no further.
+- **Result:** all 955 tests pass; `init.ps1` passes in a clean clone.
