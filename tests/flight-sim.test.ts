@@ -59,6 +59,21 @@ describe("spec 014: F starts and stops Flight (criterion 1)", () => {
     expect(sim.state.grounded).toBe(false);
   });
 
+  it.each([0.37, 0.4, 0.6, 1])("F while he runs with W, looking %s rad down: he still rises a little first", async (pitch) => {
+    const sim = await spiritSim({ x: 0, z: 40 });
+    const keys = input({ forward: true, pitch });
+    run(sim, 0.5, keys);
+    expect(sim.state.grounded).toBe(true);
+    sim.step({ ...keys, flight: true }, 1 / 60);
+    let highest = 0;
+    for (let i = 0; i < 90; i++) {
+      sim.step(keys, 1 / 60);
+      highest = Math.max(highest, feet(sim));
+    }
+    expect(highest).toBeGreaterThan(0.7);
+    expect(highest).toBeLessThan(1.4);
+  });
+
   it.each([["rising", 0.2], ["falling", 0.9]])("F in a jump, %s: he eases to a stop in the air and hangs there (reading 6)", async (_way, seconds) => {
     const sim = await spiritSim();
     run(sim, 0.5);
@@ -263,7 +278,7 @@ describe("spec 014: the take-off rise never comes later by itself (reading 12)",
     return { before, after: feet(sim) };
   }
 
-  it.each<[string, Partial<SimInput>, number]>([["a tap of Space", { up: true }, 0.05], ["a tap of X", { down: true }, 0.05], ["skimming with W looking down", { forward: true, pitch: 1 }, 2]])("%s ends it", async (_what, keys, seconds) => {
+  it.each<[string, Partial<SimInput>, number]>([["a tap of Space", { up: true }, 0.05], ["a tap of X", { down: true }, 0.05], ["skimming with W looking down", { forward: true, pitch: 1 }, 2], ["W looking a little down", { forward: true, pitch: 0.6 }, 1]])("%s ends it", async (_what, keys, seconds) => {
     const { before, after } = await heightAfter((sim) => run(sim, seconds, input(keys)));
     expect(after - before).toBeLessThan(0.3);
   });
