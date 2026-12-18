@@ -2018,3 +2018,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 257: 012 verified (2026-12-18)
 - **Short re-check 2** at 6c4c79d: **PASS**, with no `src/` change since verify round 1 (ae46d64). Code review: CLEAN (round 2).
 - **Evidence:** `docs/evidence/012-fighter-state-1.md` and `012-fighter-state-2.md`, copied from the blind tester's reports.
+
+
+## Run 258: 012 pushed, PR #23 opened (2026-12-18)
+- **Input:** the user, through the hub: "Push and open PR".
+- **Output:** branch refactor/012-fighter-state pushed (the pre-push hook passed), PR #23 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("merged"), merge commit ebf7c9c. Publishing run 50328135354 passed; the live page answers 200.
+
+## Run 259: owed in the next update, the user's rulings (2026-12-18)
+- **C4 test line** (verify check C4-TEST-READ, spec 012 v4): in `tests/fighter-state.test.ts`, the criterion-4 test's last line must compare the stepped fighter with its own record from before the step.
+- **Reviewer LATER item 1 of review 012-fighter-state-1** ("A new fighter value goes in four places"). Today a new value means four edits: `FighterState`, `initialFighterState`, `afterRunOver`, and the move's `*Part` type. A value left out of `afterRunOver` carries across a Run over with no comment. The user, through the hub: "Fix in next update". The reviewer's direction: each move owns its slice of the record, with its start and Run-over values, so a new value is one edit.
