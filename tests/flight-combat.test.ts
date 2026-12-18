@@ -100,6 +100,33 @@ describe("spec 014: every move works in Flight (criterion 9)", () => {
   });
 });
 
+describe("spec 014 v4: F works in the middle of any move (reading 13)", () => {
+  it.each<[string, Partial<CombatInput>]>([
+    ["the combo", { punch: true }],
+    ["charging ki", { charge: true }],
+    ["the feet beam", { feetBeamPressed: true, feetBeamHeld: true }],
+  ])("during %s F starts Flight, and F again ends it", async (_move, action) => {
+    const f = await spiritFight();
+    f.combat.setKi(60);
+    actFor(f, 0.1, action);
+    act(f, action, F);
+    expect(f.sim.state.inFlight).toBe(true);
+    actFor(f, 0.1, action);
+    act(f, action, F);
+    expect(f.sim.state.inFlight).toBe(false);
+  });
+
+  it("moving ends the charge in the air, as on the ground (reading 15)", async () => {
+    const f = await spiritFight();
+    takeOff(f);
+    f.combat.setKi(20);
+    actFor(f, 0.5, { charge: true });
+    expect(f.combat.ki?.charging).toBe(true);
+    actFor(f, 0.3, { charge: true }, input({ forward: true, pitch: -1 }));
+    expect(f.combat.ki?.charging).toBe(false);
+  });
+});
+
 describe("spec 014: blows land in the air (criterion 9, W7)", () => {
   it("the combo hits a Brute in front of him while he hovers (yaw 0 faces -z)", async () => {
     const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;

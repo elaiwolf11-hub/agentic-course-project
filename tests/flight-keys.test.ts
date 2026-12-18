@@ -39,6 +39,12 @@ describe("spec 014: the Flight keys", () => {
     expect([released.up, released.down, released.fast]).toEqual([false, false, false]);
   });
 
+  it("the step's input carries where the camera looks, up and down too", () => {
+    const { window } = fakeWindow();
+    const read = new KeyboardInput(window).read(0.5, -0.3);
+    expect([read.yaw, read.pitch]).toEqual([0.5, -0.3]);
+  });
+
   it("Ctrl + Space is the feet beam, not up (reading 4)", () => {
     const { window, fire } = fakeWindow();
     const keys = new KeyboardInput(window);

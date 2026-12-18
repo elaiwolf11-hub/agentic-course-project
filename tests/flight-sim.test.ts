@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, CHARACTER_RADIUS, STAGE_CEILING, STAGE_HALF_SIZE } from "../src/sim/config";
-import { SPIRIT_WARRIOR } from "../src/sim/characters";
+import { SPIRIT_WARRIOR, TEST_KIT } from "../src/sim/characters";
 import { getMoveStats } from "../src/sim/spiritConfig";
-import { flightDebugLine } from "../src/sim/flight";
+import { flightDebugLine, flightPitch } from "../src/sim/flight";
+import type { SimInput } from "../src/sim/input";
 import type { Simulation } from "../src/sim/simulation";
 import { horizontalSpeed, input, makeSim, run, YAW_PLUS_X } from "./helpers";
 
@@ -14,6 +15,27 @@ function spiritSim(start?: { x: number; z: number }): Promise<Simulation> {
 
 const F = input({ flight: true });
 const feet = (sim: Simulation): number => sim.state.position.y - BODY_HEIGHT / 2;
+const { slowSpeed, slowClimb } = SPIRIT_WARRIOR.kit.flight!;
+/** The camera's pitch when the game starts (radians, positive looks down). */
+const NORMAL_VIEW = 0.35;
+
+function speedOf(sim: Simulation): number {
+  const { x, y, z } = sim.state.velocity;
+  return Math.hypot(x, y, z);
+}
+
+/** The angle he flies at, in radians above level. */
+function climbAngle(sim: Simulation): number {
+  return Math.atan2(sim.state.velocity.y, horizontalSpeed(sim));
+}
+
+/** High over the middle of the Stage, hovering. */
+async function highSim(start?: { x: number; z: number }): Promise<Simulation> {
+  const sim = await flyingSim(start);
+  run(sim, 2, input({ up: true }));
+  run(sim, 1);
+  return sim;
+}
 
 /** Lets him settle on the ground, then presses F once and lets the take-off end. */
 async function flyingSim(start?: { x: number; z: number }): Promise<Simulation> {
@@ -32,20 +54,28 @@ describe("spec 014: F starts and stops Flight (criterion 1)", () => {
     sim.step(F, 1 / 60);
     expect(sim.state.inFlight).toBe(true);
     run(sim, 1);
-    expect(feet(sim)).toBeGreaterThan(0.5);
+    expect(feet(sim)).toBeGreaterThan(0.7); // about the table's 1 m (reading 12)
+    expect(feet(sim)).toBeLessThan(1.4);
     expect(sim.state.grounded).toBe(false);
   });
 
-  it("F in a jump starts Flight where he is", async () => {
+  it.each([["rising", 0.2], ["falling", 0.9]])("F in a jump, %s: he eases to a stop in the air and hangs there (reading 6)", async (_way, seconds) => {
     const sim = await spiritSim();
     run(sim, 0.5);
     sim.step(input({ jump: true }), 1 / 60);
-    run(sim, 0.2);
+    run(sim, seconds);
+    const before = sim.state.velocity.y;
     sim.step(F, 1 / 60);
+    expect(Math.sign(sim.state.velocity.y)).toBe(Math.sign(before)); // not stopped dead
     const height = feet(sim);
+    run(sim, 1);
+    const hangs = feet(sim);
+    expect(Math.sign(hangs - height)).toBe(Math.sign(before));
+    expect(Math.abs(hangs - height)).toBeLessThan(4);
     run(sim, 2);
     expect(sim.state.inFlight).toBe(true);
-    expect(Math.abs(feet(sim) - height)).toBeLessThan(0.05);
+    expect(sim.state.grounded).toBe(false);
+    expect(feet(sim)).toBeCloseTo(hangs, 6);
   });
 
   it("F again ends Flight: he falls and lands", async () => {
@@ -67,12 +97,14 @@ describe("spec 014: F starts and stops Flight (criterion 1)", () => {
   });
 });
 
-describe("spec 014: hovering, up, down and level (criteria 2 and 3)", () => {
-  it("with no key held his height stays the same for 10 seconds", async () => {
+describe("spec 014: hovering, up and down (criteria 2 and 3)", () => {
+  it("with no key held his place and height stay the same for 10 seconds", async () => {
     const sim = await flyingSim();
-    const height = feet(sim);
+    const { x, y, z } = sim.state.position;
     run(sim, 10);
-    expect(feet(sim)).toBeCloseTo(height, 6);
+    expect(sim.state.position.x).toBeCloseTo(x, 6);
+    expect(sim.state.position.y).toBeCloseTo(y, 6);
+    expect(sim.state.position.z).toBeCloseTo(z, 6);
     expect(sim.state.inFlight).toBe(true);
   });
 
@@ -82,7 +114,7 @@ describe("spec 014: hovering, up, down and level (criteria 2 and 3)", () => {
     run(sim, 1, input({ up: true }));
     const raised = feet(sim);
     expect(raised).toBeGreaterThan(start + 3);
-    run(sim, 0.5, input({ down: true }));
+    run(sim, 1, input({ down: true }));
     expect(feet(sim)).toBeLessThan(raised - 2);
   });
 
@@ -95,15 +127,6 @@ describe("spec 014: hovering, up, down and level (criteria 2 and 3)", () => {
     expect(sim.state.inFlight).toBe(true);
   });
 
-  it("W/A/S/D move him level: his height does not change", async () => {
-    const sim = await flyingSim();
-    const height = feet(sim);
-    const x = sim.state.position.x;
-    run(sim, 1, input({ forward: true, yaw: YAW_PLUS_X }));
-    expect(sim.state.position.x).toBeGreaterThan(x + 5);
-    expect(feet(sim)).toBeCloseTo(height, 6);
-  });
-
   it("a jump press in Flight is no jump, and Shift in Flight is no Dash", async () => {
     const sim = await flyingSim();
     const { jumps, dashCharges } = sim.state;
@@ -113,6 +136,118 @@ describe("spec 014: hovering, up, down and level (criteria 2 and 3)", () => {
     expect(sim.state.jumps).toBe(jumps);
     expect(sim.state.dashCharges).toBe(dashCharges);
     expect(sim.state.dashing).toBe(false);
+  });
+});
+
+describe("spec 014 v4: he flies where the camera looks (criterion 3, readings 1 and 7)", () => {
+  it.each([0.4, 0.8, 1.05])("looking %s rad up, W climbs at exactly that angle", async (up) => {
+    const sim = await highSim();
+    run(sim, 0.8, input({ forward: true, pitch: -up }));
+    expect(climbAngle(sim)).toBeCloseTo(up, 6);
+    expect(speedOf(sim)).toBeCloseTo(slowSpeed, 6);
+  });
+
+  it("with the camera's normal view W and S fly level", async () => {
+    for (const keys of [{ forward: true }, { back: true }]) {
+      const sim = await highSim();
+      const height = feet(sim);
+      run(sim, 1, input({ ...keys, pitch: NORMAL_VIEW }));
+      expect(horizontalSpeed(sim)).toBeCloseTo(slowSpeed, 6);
+      expect(feet(sim)).toBeCloseTo(height, 6);
+    }
+  });
+
+  it("W goes the way the camera faces, S the opposite way", async () => {
+    const ahead = await highSim();
+    const back = await highSim();
+    run(ahead, 0.8, input({ forward: true, yaw: YAW_PLUS_X, pitch: -0.6 }));
+    run(back, 0.8, input({ back: true, yaw: YAW_PLUS_X, pitch: -0.6 }));
+    expect(ahead.state.velocity.x).toBeGreaterThan(5);
+    expect(ahead.state.velocity.y).toBeGreaterThan(5);
+    expect(back.state.velocity.x).toBeCloseTo(-ahead.state.velocity.x, 6);
+    expect(back.state.velocity.y).toBeCloseTo(-ahead.state.velocity.y, 6);
+  });
+
+  it("looking down past the normal view he dives, at first less than the camera, then exactly along it", () => {
+    expect(flightPitch(NORMAL_VIEW)).toBe(0);
+    expect(flightPitch(0.5)).toBeGreaterThan(0);
+    expect(flightPitch(0.5)).toBeLessThan(0.5);
+    for (const look of [0.8, 1, 1.3, 0, -0.5, -1.05]) expect(flightPitch(look)).toBe(look);
+    const steps = Array.from({ length: 236 }, (_, i) => flightPitch(-1.05 + i * 0.01));
+    steps.slice(1).forEach((pitch, i) => {
+      expect(pitch).toBeGreaterThanOrEqual(steps[i]!); // the more he looks down, the more he dives
+      expect(pitch - steps[i]!).toBeLessThan(0.03); // no jump at either end of the ramp
+    });
+  });
+
+  it("W looking steeply down dives", async () => {
+    const sim = await highSim();
+    run(sim, 0.8, input({ forward: true, pitch: 1 }));
+    expect(climbAngle(sim)).toBeCloseTo(-1, 6);
+  });
+
+  it("A and D alone stay level wherever the camera looks", async () => {
+    for (const keys of [{ left: true }, { right: true }]) {
+      const sim = await highSim();
+      const height = feet(sim);
+      run(sim, 1, input({ ...keys, pitch: -0.9 }));
+      expect(horizontalSpeed(sim)).toBeCloseTo(slowSpeed, 6);
+      expect(feet(sim)).toBeCloseTo(height, 6);
+    }
+  });
+
+  it("Space adds to W, but he never flies faster than his speed", async () => {
+    const sim = await highSim();
+    const keys = input({ forward: true, up: true });
+    let most = 0;
+    for (let i = 0; i < 60; i++) {
+      sim.step(keys, 1 / 60);
+      most = Math.max(most, speedOf(sim));
+    }
+    expect(sim.state.velocity.y).toBeGreaterThan(slowClimb / 2);
+    expect(horizontalSpeed(sim)).toBeGreaterThan(slowSpeed / 2);
+    expect(most).toBeLessThanOrEqual(slowSpeed + 1e-9);
+  });
+
+  it("W into the ground skims along it, still in Flight; then Space lifts him at once", async () => {
+    const sim = await flyingSim();
+    run(sim, 1, input({ forward: true, pitch: 1 }));
+    expect(sim.state.grounded).toBe(true);
+    expect(sim.state.inFlight).toBe(true);
+    const at = sim.state.position;
+    run(sim, 0.3, input({ forward: true, pitch: 1 }));
+    expect(Math.hypot(sim.state.position.x - at.x, sim.state.position.z - at.z)).toBeGreaterThan(1);
+    run(sim, 0.1, input({ up: true }));
+    expect(sim.state.velocity.y).toBeGreaterThan(0);
+  });
+});
+
+describe("spec 014 v4: he gathers speed and glides to a stop (behaviour 1)", () => {
+  it.each<[string, Partial<SimInput>]>([["regular", {}], ["fast", { fast: true }]])("%s: not at full speed at once, and a glide after the keys are let go", async (_pace, shift) => {
+    const sim = await highSim({ x: -30, z: 0 });
+    const keys = input({ forward: true, yaw: YAW_PLUS_X, ...shift });
+    sim.step(keys, 1 / 60);
+    const first = speedOf(sim);
+    run(sim, 0.6, keys);
+    const full = speedOf(sim);
+    expect(first).toBeLessThan(full / 4);
+    const from = sim.state.position.x;
+    sim.step(input(), 1 / 60);
+    expect(speedOf(sim)).toBeGreaterThan(full * 0.8);
+    run(sim, 1);
+    expect(speedOf(sim)).toBe(0);
+    expect(sim.state.position.x - from).toBeGreaterThan(1.5);
+  });
+
+  it("he swings round into a turn: his speed never drops to nothing when he turns a quarter round", async () => {
+    const sim = await highSim();
+    run(sim, 0.8, input({ forward: true }));
+    let least = Infinity;
+    for (let i = 0; i < 30; i++) {
+      sim.step(input({ right: true }), 1 / 60);
+      least = Math.min(least, speedOf(sim));
+    }
+    expect(least).toBeGreaterThan(slowSpeed / 2);
   });
 });
 
@@ -163,7 +298,23 @@ describe("spec 014: fast Flight (criterion 6)", () => {
     expect(sim.state.flightFast).toBe(false);
   });
 
-  it("Shift held with no W/A/S/D is the hover, not fast Flight (reading 2)", async () => {
+  it.each<[string, Partial<SimInput>]>([["Space", { up: true }], ["X", { down: true }]])("Shift with only %s is fast too (reading 2)", async (_key, key) => {
+    const plain = await highSim();
+    const shifted = await highSim();
+    run(plain, 0.5, input(key));
+    run(shifted, 0.5, input({ ...key, fast: true }));
+    expect(shifted.state.flightFast).toBe(true);
+    expect(Math.abs(shifted.state.velocity.y)).toBeGreaterThan(Math.abs(plain.state.velocity.y) * 1.5);
+  });
+
+  it("Shift with Space and X together moves him nowhere: the hover", async () => {
+    const sim = await highSim();
+    run(sim, 0.5, input({ up: true, down: true, fast: true }));
+    expect(sim.state.flightFast).toBe(false);
+    expect(speedOf(sim)).toBe(0);
+  });
+
+  it("Shift alone is the hover, not fast Flight (reading 2)", async () => {
     const sim = await flyingSim();
     run(sim, 0.5, input({ fast: true }));
     expect(sim.state.flightFast).toBe(false);
@@ -209,6 +360,29 @@ describe("spec 014: a Character with no Flight (criterion 11)", () => {
     }
     expect(pressed.state).toEqual(plain.state);
     expect(pressed.state.inFlight).toBe(false);
+  });
+});
+
+describe("spec 014: Flight given to another Character (criterion 12)", () => {
+  it("the Test Character flies by the same rules, with his own speeds", async () => {
+    const flight = { slowSpeed: 6, fastSpeed: 18, slowClimb: 4, fastClimb: 9, takeOffRise: 2 };
+    const sim = await makeSim({ jumpHeight: TEST_KIT.jumpHeight, runSpeed: TEST_KIT.runSpeed, flight });
+    run(sim, 0.5);
+    sim.step(F, 1 / 60);
+    run(sim, 2);
+    expect(feet(sim)).toBeGreaterThan(1.6);
+    expect(feet(sim)).toBeLessThan(2.6);
+    run(sim, 1, input({ forward: true, pitch: -0.5 }));
+    expect(speedOf(sim)).toBeCloseTo(6, 6);
+    expect(climbAngle(sim)).toBeCloseTo(0.5, 6);
+    run(sim, 1, input({ up: true, fast: true }));
+    expect(sim.state.velocity.y).toBeCloseTo(9, 6);
+    run(sim, 1);
+    expect(speedOf(sim)).toBe(0);
+    sim.step(F, 1 / 60);
+    run(sim, 3);
+    expect(sim.state.inFlight).toBe(false);
+    expect(sim.state.grounded).toBe(true);
   });
 });
 
