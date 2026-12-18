@@ -1931,3 +1931,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Agent run (Sonnet subagent):** moved the 23 files that read the loose constants onto `getMoveStats` / `getSpiritStats`, from a fixed name mapping. **Accepted** after a line-by-line check: every changed line differs from the old one only by that mapping. One test title kept its old wording ("costs WAVE_COST ki") on purpose. 839/839 tests, tsc clean.
 - **Built by the builder:** the read-only stats records (`tests/move-stats.test.ts`: the 52 values and a run-time throw on a change, red then green), the shared `castFigureShadow` and the shared `layRod` (each red then green).
 - **Commits:** 71dc8c8, 05c2581, 04a16f9, 0dccc91, 4b2748b.
+
+## Run 242: 011, the shared fight setup in feet-beam-combat; the user's ruling on D13 (2026-12-18)
+- **Finding:** in the game's own step order, the D13 test ("held through the hit … stays stunned until it really stops") never built its scene. `beforeStep` stops the sideways speed on the press step, the run drifts 0.01 m, and Spirit Warrior pressed on the stunned Brute without shoving it. Spec 011 reading 3: stopped and asked.
+- **The user's ruling, through the hub:** "A": change only that test's run-up, so the shove happens in the game's order; the stun check stays as it is.
+- **Done:** a search over run-ups 12 to 24 m and releases 2 to 6 m, picking only on "does the scene happen". 29 of 35 build it, and 28 of those hold the stun. Picked 14 m (12 and 16 m work too), same 4 m release. 32/32 in the file, no assertion changed.
+- **For the user, later (no change in 011):** with a 24 m run-up and a 2 m release, the stun ends at the same step as one last 0.14 m nudge, 4 steps after the beam was let go. The test reads that nudge as a shove after the stun. This is old behaviour, the same as on main.

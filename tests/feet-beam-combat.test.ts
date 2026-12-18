@@ -1,18 +1,17 @@
 /** Spec 007c v3 in the fight: holding Ctrl + Space pushes Spirit Warrior, drains ki and hurts the Enemies the beam touches. */
 import { describe, expect, it } from "vitest";
 import { BODY_HEIGHT, FIXED_DT } from "../src/sim/config";
-import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
-import { randomSpawnPoint } from "../src/sim/enemies/spawn";
 import { SPIRIT_WARRIOR, type MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
-import type { Simulation } from "../src/sim/simulation";
 import { getMoveStats, getSpiritStats } from "../src/sim/spiritConfig";
 import { bodyHitDamage } from "../src/sim/bodyHit";
 import { CAMERA_MIN_PITCH, placeCamera } from "../src/sim/camera";
 import { STAGE_HALF_SIZE } from "../src/sim/config";
-import { input, makeSim } from "./helpers";
+import { input } from "./helpers";
+import { gameStep, startFight, type Fight } from "./fightSetup";
 
 const SPIRIT_STATS = getSpiritStats();
 const FEET_BEAM_STATS = getMoveStats("feetBeam");
@@ -25,33 +24,17 @@ const AIM_UP = { ...AIM_PLUS_Z, direction: { x: 0, y: Math.SQRT1_2, z: Math.SQRT
 const PRESS: Partial<CombatInput> = { feetBeamPressed: true, feetBeamHeld: true };
 const HOLD: Partial<CombatInput> = { feetBeamHeld: true };
 
-interface Fight {
-  readonly sim: Simulation;
-  readonly combat: Combat;
-}
-
 async function fight(spot: Vec2, moves?: MoveSet, withNinja = false): Promise<Fight> {
-  const sim = await makeSim(moves ? { jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed } : undefined);
-  let first = true;
-  const combat = new Combat(sim, {
-    random: () => 0.5,
-    moves,
-    withNinja,
-    pickSpawn: (r, player) => {
-      if (!first) return randomSpawnPoint(r, player);
-      first = false;
-      return spot;
-    },
-  });
-  act({ sim, combat });
-  combat.holdEnemy("brute", true);
-  for (let i = 0; i < 12; i++) act({ sim, combat });
-  return { sim, combat };
+  const body = moves ? { jumpHeight: SPIRIT_WARRIOR.kit.jumpHeight, runSpeed: SPIRIT_WARRIOR.kit.runSpeed } : undefined;
+  const f = await startFight({ random: () => 0.5, brute: spot, moves, ninja: withNinja ? "random" : undefined, body });
+  act(f);
+  f.combat.holdEnemy("brute", true);
+  for (let i = 0; i < 12; i++) act(f);
+  return f;
 }
 
 function act(f: Fight, action: Partial<CombatInput> = {}, move: SimInput = NO_INPUT): CombatEvents {
-  f.sim.step(move, FIXED_DT);
-  return f.combat.step({ ...NO_ACTION, aim: AIM_PLUS_Z, ...action }, FIXED_DT);
+  return gameStep(f, { ...NO_ACTION, aim: AIM_PLUS_Z, ...action }, move);
 }
 
 function actFor(f: Fight, seconds: number, action: Partial<CombatInput> = {}, move: SimInput = NO_INPUT): CombatEvents[] {
@@ -491,11 +474,12 @@ describe("the clash during the feet beam (spec 007c v8, N2 C: whoever lands firs
 
   it("held through the hit: a Brute Spirit Warrior still shoves after it lands stays stunned until it really stops (007d ruling D13, verify 1 C7-STUN)", async () => {
     const f = await fight(FAR, "combo-knock");
-    f.sim.place(45, 21, 0);
+    // Spec 011 (the user's ruling A, 2026-12-18): a 14 m run-up, so the shove scene also happens in the game's own step order.
+    f.sim.place(45, 17, 0);
     expect(f.combat.placeEnemy("brute", { x: 45, z: 3 }, 0)).toBe(true);
     f.combat.holdEnemy("brute", true);
     act(f);
-    f.sim.place(45, 21, 0.1);
+    f.sim.place(45, 17, 0.1);
     const brute = (): NonNullable<Fight["combat"]["brute"]> => f.combat.brute!;
     const aim = (): CombatInput["aim"] => ({ origin: { ...f.sim.state.position, y: 1.45, z: f.sim.state.position.z + 4 }, direction: { x: 0, y: 0, z: -1 } });
     const steps: { z: number; x: number; knocked: boolean; stunned: boolean; hit: boolean }[] = [];
