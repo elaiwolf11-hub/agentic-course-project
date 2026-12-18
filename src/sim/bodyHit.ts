@@ -10,6 +10,7 @@ import { KNOCK_LIFT } from "./enemies/knock";
 import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
 import { getMoveStats } from "./spiritConfig";
+import type { BodyHitsState } from "./fighterState";
 
 /** Below this length a direction counts as having no part on that axis. */
 const FLAT_EPSILON = 1e-6;
@@ -102,51 +103,58 @@ export interface BodyHitBlow {
   readonly at: Vec3;
 }
 
-/** Whom this press has body-hit, and who is to be stunned once it lands from the throw. */
-export class BodyHits {
-  private hitThisPress: ReadonlySet<number> = new Set();
-  private stunOnLanding: ReadonlySet<number> = new Set();
-  /** Ruling D13: each body-hit-stunned Enemy's position at the last look, to see whether it still moves. */
-  private settling: ReadonlyMap<number, Vec3> = new Map();
+/**
+ * Spec 012: whom this press has body-hit, and who is to be stunned once it lands from the throw, live in the fighter's
+ * record (BodyHitsState). Each step below gives back a new state and leaves the old one as it was.
+ */
 
-  /** The blows for every Enemy met head-on this step that this press has not hit yet, at the flight's `speed`. */
-  hit(position: Vec3, direction: Vec3, speed: number, targets: readonly Target[]): BodyHitBlow[] {
-    const ids = bodyHitIds(position, direction, targets, this.hitThisPress);
-    this.hitThisPress = new Set([...this.hitThisPress, ...ids]);
-    this.stunOnLanding = new Set([...this.stunOnLanding, ...ids]);
-    return targets
-      .filter((t) => ids.includes(t.id))
-      .map((t) => ({ id: t.id, damage: bodyHitDamage(speed), ...bodyHitThrow(position, direction, t, speed), at: midpoint(position, t.position) }));
-  }
+/** The blows for every Enemy met head-on this step that this press has not hit yet, at the flight's `speed`. */
+export function hitBodies(
+  state: BodyHitsState,
+  position: Vec3,
+  direction: Vec3,
+  speed: number,
+  targets: readonly Target[],
+): { state: BodyHitsState; blows: BodyHitBlow[] } {
+  const ids = bodyHitIds(position, direction, targets, state.hitThisPress);
+  const next: BodyHitsState = {
+    ...state,
+    hitThisPress: new Set([...state.hitThisPress, ...ids]),
+    stunOnLanding: new Set([...state.stunOnLanding, ...ids]),
+  };
+  const blows = targets
+    .filter((t) => ids.includes(t.id))
+    .map((t) => ({ id: t.id, damage: bodyHitDamage(speed), ...bodyHitThrow(position, direction, t, speed), at: midpoint(position, t.position) }));
+  return { state: next, blows };
+}
 
-  /** The Enemies that have landed from a body-hit throw since the last call: stun them now. */
-  landed(isKnocked: (id: number) => boolean, targets: readonly Target[]): number[] {
-    const landed = [...this.stunOnLanding].filter((id) => !isKnocked(id));
-    this.stunOnLanding = new Set([...this.stunOnLanding].filter((id) => !landed.includes(id)));
-    const settling = targets.filter((t) => landed.includes(t.id)).map((t): [number, Vec3] => [t.id, t.position]);
-    this.settling = new Map([...this.settling, ...settling]);
-    return landed;
-  }
+/** The Enemies that have landed from a body-hit throw since the last call: stun them now. */
+export function landedBodies(
+  state: BodyHitsState,
+  isKnocked: (id: number) => boolean,
+  targets: readonly Target[],
+): { state: BodyHitsState; landed: number[] } {
+  const landed = [...state.stunOnLanding].filter((id) => !isKnocked(id));
+  const stunOnLanding = new Set([...state.stunOnLanding].filter((id) => !landed.includes(id)));
+  const settling = targets.filter((t) => landed.includes(t.id)).map((t): [number, Vec3] => [t.id, t.position]);
+  return { state: { ...state, stunOnLanding, settling: new Map([...state.settling, ...settling]) }, landed };
+}
 
-  /**
-   * Spec 007d ruling D13 (verify 1, C7-STUN): the stun counts from where the Enemy really stops. The Enemies stunned
-   * by a body hit that moved since the last call (Spirit Warrior, still flying, shoves one): restart their stun.
-   */
-  stillMoving(targets: readonly Target[], isStunned: (id: number) => boolean): number[] {
-    const stunned = targets.filter((t) => this.settling.has(t.id) && isStunned(t.id));
-    const moving = stunned.filter((t) => distance(t.position, this.settling.get(t.id)!) > STOPPED_EPSILON).map((t) => t.id);
-    this.settling = new Map(stunned.map((t): [number, Vec3] => [t.id, t.position]));
-    return moving;
-  }
+/**
+ * Spec 007d ruling D13 (verify 1, C7-STUN): the stun counts from where the Enemy really stops. The Enemies stunned
+ * by a body hit that moved since the last call (Spirit Warrior, still flying, shoves one): restart their stun.
+ */
+export function stillMovingBodies(
+  state: BodyHitsState,
+  targets: readonly Target[],
+  isStunned: (id: number) => boolean,
+): { state: BodyHitsState; moving: number[] } {
+  const stunned = targets.filter((t) => state.settling.has(t.id) && isStunned(t.id));
+  const moving = stunned.filter((t) => distance(t.position, state.settling.get(t.id)!) > STOPPED_EPSILON).map((t) => t.id);
+  return { state: { ...state, settling: new Map(stunned.map((t): [number, Vec3] => [t.id, t.position])) }, moving };
+}
 
-  /** The beam stopped: a new press can hit every Enemy again. */
-  endPress(): void {
-    this.hitThisPress = new Set();
-  }
-
-  reset(): void {
-    this.hitThisPress = new Set();
-    this.stunOnLanding = new Set();
-    this.settling = new Map();
-  }
+/** The beam stopped: a new press can hit every Enemy again. */
+export function endPress(state: BodyHitsState): BodyHitsState {
+  return { ...state, hitThisPress: new Set() };
 }

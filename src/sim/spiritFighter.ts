@@ -2,17 +2,33 @@
  * Spec 011 behaviour 2: Spirit Warrior's moves, out of the fight as a whole. Spec 007a: his combo and knock-away;
  * spec 007b: his ki, the ki blast and the wave; spec 007c: the feet beam (FeetBeamMove). Combat owns the Enemies and
  * calls in here at the same points of its step as before; the moves reach the Enemies through the FightHost.
+ * Spec 012: his combo, ki, blasts and beam live in the fighter's record; each move reads it and gives back a new part.
  */
 import { flatAwayFrom, punchTargets, type Vec3 } from "./attacks";
 import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
 import { FeetBeamMove } from "./feetBeamMove";
 import type { FightHost } from "./fightHost";
+import type { FighterState, MoveResult } from "./fighterState";
 import { NO_INPUT, type SimInput } from "./input";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import { cameraForward } from "./movement";
 import { getMoveStats, getSpiritStats } from "./spiritConfig";
-import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
-import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
+import { isCharging, stepKi, type KiFired } from "./spiritKi";
+import { stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
+
+/**
+ * Spec 012: the part of a fighter's record Spirit Warrior's moves change. Combat merges it into its record as it is
+ * after the move, because the hits a move deals change the fighter's health (in combat again) through the FightHost.
+ */
+export type SpiritPart = Pick<FighterState, "combo" | "lastBlowPushed" | "ki" | "kiBlasts" | "nextKiBlastId" | "beam" | "bodyHits">;
+
+type ShotsPart = Pick<FighterState, "kiBlasts" | "nextKiBlastId">;
+
+/** The strikes of one step: blow 5's pushed list after them, and what each one did. */
+interface Struck {
+  readonly pushed: readonly number[];
+  readonly struck: readonly Partial<CombatEvents>[];
+}
 
 /**
  * Spec 007a-2 behaviour 2 (reading 5): how far a Spirit Warrior strike pushes each Enemy it hits, or null when it
@@ -25,36 +41,10 @@ function pushOf(strike: SpiritStrike): number | null {
 }
 
 export class SpiritFighter {
-  /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
-  private spirit: SpiritMovesState = initialSpiritMoves();
-  /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
-  private lastBlowPushed: readonly number[] = [];
-  /** Spec 007b: Spirit Warrior's ki and the ki blasts in flight. */
-  private kiNow: KiState = initialKi();
-  private kiBlastList: readonly KiBlastState[] = [];
-  private nextKiBlastId = 1;
   private readonly beam: FeetBeamMove;
 
   constructor(private readonly host: FightHost) {
     this.beam = new FeetBeamMove(host);
-  }
-
-  /** Spec 007a: blows in the current combo (F3 `combo: N`). */
-  get comboCount(): number {
-    return this.spirit.combo.count;
-  }
-
-  get ki(): KiState {
-    return this.kiNow;
-  }
-
-  get kiBlasts(): readonly KiBlastState[] {
-    return this.kiBlastList;
-  }
-
-  /** Spec 007b reading 14 (debug hook): set Spirit Warrior's ki. */
-  setKi(value: number): void {
-    this.kiNow = { ...this.kiNow, ki: value };
   }
 
   /**
@@ -62,34 +52,35 @@ export class SpiritFighter {
    * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
    * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal knock-away.
    */
-  attack(input: CombatInput, dt: number): Partial<CombatEvents> {
+  attack(fighter: FighterState, input: CombatInput, dt: number): MoveResult<SpiritPart> {
     const canAct = !this.host.sim.state.pinned;
     const still = this.standingStill();
     // Spec 007b v7 reading 2: while charging, no blow and no knock-away come out (the ki moves are held back in stepKi).
     const charging = isCharging({ charge: input.charge === true, still, canAct });
     const melee = { left: input.punch && !charging, right: input.slash && !charging, canAct };
-    const { state, strikes } = stepSpiritMoves(this.spirit, melee, dt);
-    this.spirit = state;
-    this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.host.isKnocked(id));
-    const struck = strikes.map((strike) => this.strike(strike, input.yaw));
+    const { state: combo, strikes } = stepSpiritMoves(fighter.combo, melee, dt);
+    const knocked = fighter.lastBlowPushed.filter((id) => this.host.isKnocked(id));
+    const { pushed, struck } = this.strikeAll(strikes, input.yaw, knocked);
     const meleeHits = struck.filter((e) => e.punchHit === true).length;
+    const decided = this.beam.decide({ beam: fighter.beam, bodyHits: fighter.bodyHits }, input, canAct && !charging, fighter.ki.ki);
     const kiInput = {
       charge: input.charge === true,
       still,
       canAct,
       blast: input.kiBlast === true,
       wave: input.ctrlLeft === true,
-      feetBeam: this.beam.decide(input, canAct && !charging, this.kiNow.ki),
+      feetBeam: decided.beam.on,
       meleeHits,
     };
-    const ki = stepKi(this.kiNow, kiInput, dt);
-    this.kiNow = ki.state;
+    const ki = stepKi(fighter.ki, kiInput, dt);
     const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    this.beam.stunBodyHit();
-    const beam = this.beam.on ? this.beam.fire(input.aim, input.yaw, dt) : {};
-    this.beam.stopWhenEmpty(this.kiNow.ki);
-    const broken = this.beam.broken ? { beamBrokenAt: this.host.sim.state.position } : {};
-    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam, ...broken };
+    const stunned = this.beam.stunBodyHit(decided);
+    const fired = stunned.beam.on ? this.beam.fire(stunned, input.aim, input.yaw, dt) : { state: stunned, events: {} };
+    const beam = this.beam.stopWhenEmpty(fired.state, ki.state.ki);
+    const broken = beam.beam.broken ? { beamBrokenAt: this.host.sim.state.position } : {};
+    const shots = this.fireKi(fighter, ki.fired, input.aim);
+    const state: SpiritPart = { combo, lastBlowPushed: pushed, ki: ki.state, ...shots.state, ...beam };
+    return { state, events: { ...blows, ...shots.events, ...fired.events, ...broken } };
   }
 
   /**
@@ -97,11 +88,11 @@ export class SpiritFighter {
    * step a feet beam press starts the beam, the push takes over the speed at once (the keys are dropped and the run's
    * speed is stopped), so the run does not carry into the push for that one step.
    */
-  beforeStep(move: SimInput, input: CombatInput): SimInput {
+  beforeStep(fighter: FighterState, move: SimInput, input: CombatInput): SimInput {
     const { sim } = this.host;
     const canAct = !sim.state.pinned;
     const free = canAct && !isCharging({ charge: input.charge === true, still: this.standingStill(), canAct });
-    if (!this.beam.starts(input, free, this.kiNow.ki)) return move;
+    if (!this.beam.starts(fighter, input, free, fighter.ki.ki)) return move;
     sim.thrust({ x: 0, y: sim.state.velocity.y, z: 0 });
     return { ...NO_INPUT, yaw: move.yaw };
   }
@@ -113,13 +104,16 @@ export class SpiritFighter {
   }
 
   /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */
-  private fireKi(fired: KiFired, aim: Aim): Partial<CombatEvents> {
-    if (!fired.blast && !fired.wave) return {};
+  private fireKi(shots: ShotsPart, fired: KiFired, aim: Aim): MoveResult<ShotsPart> {
+    const unchanged: ShotsPart = { kiBlasts: shots.kiBlasts, nextKiBlastId: shots.nextKiBlastId };
+    if (!fired.blast && !fired.wave) return { state: unchanged, events: {} };
     const from = this.host.launchPoint();
     const direction = this.host.aimDirection(from, aim);
+    let state = unchanged;
     let events: Partial<CombatEvents> = {};
     if (fired.blast) {
-      this.kiBlastList = [...this.kiBlastList, launchKiBlast(this.nextKiBlastId++, from, direction)];
+      const id = shots.nextKiBlastId;
+      state = { kiBlasts: [...shots.kiBlasts, launchKiBlast(id, from, direction)], nextKiBlastId: id + 1 };
       events = { kiBlastFired: true };
     }
     if (fired.wave) {
@@ -127,7 +121,7 @@ export class SpiritFighter {
       if (beam.hitId !== null) this.host.hitTarget(beam.hitId, getMoveStats("wave").damage);
       events = { ...events, wave: { from, to: beam.end, hit: beam.hitId !== null } };
     }
-    return events;
+    return { state, events };
   }
 
   private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
@@ -135,14 +129,14 @@ export class SpiritFighter {
   }
 
   /** The ki blasts in flight, one step on; Combat calls this for either Character, after the slashes fly. */
-  flyKiBlasts(dt: number): Partial<CombatEvents> {
-    if (this.kiBlastList.length === 0) return {};
+  flyKiBlasts(fighter: FighterState, dt: number): MoveResult<Pick<FighterState, "kiBlasts">> {
+    if (fighter.kiBlasts.length === 0) return { state: { kiBlasts: fighter.kiBlasts }, events: {} };
     const targets = this.host.targets();
     const obstacle = this.obstacleDistance();
     let hitAt: Vec3 | null = null;
     let burstAt: Vec3 | null = null;
     const flying: KiBlastState[] = [];
-    for (const blast of this.kiBlastList) {
+    for (const blast of fighter.kiBlasts) {
       const result = stepKiBlast(blast, dt, targets, obstacle);
       if (result.hitId !== null) {
         this.host.hitTarget(result.hitId, getMoveStats("kiBlast").damage);
@@ -151,37 +145,38 @@ export class SpiritFighter {
       if (result.burstAt) burstAt = result.burstAt;
       if (result.blast) flying.push(result.blast);
     }
-    this.kiBlastList = flying;
-    return { ...(hitAt ? { kiBlastHitAt: hitAt } : {}), ...(burstAt ? { kiBlastBurstAt: burstAt } : {}) };
+    const events = { ...(hitAt ? { kiBlastHitAt: hitAt } : {}), ...(burstAt ? { kiBlastBurstAt: burstAt } : {}) };
+    return { state: { kiBlasts: flying }, events };
+  }
+
+  /** The strikes of this step one after another; each sees the Enemies blow 5 pushed before it (reading 6). */
+  private strikeAll(strikes: readonly SpiritStrike[], yaw: number, pushed: readonly number[]): Struck {
+    return strikes.reduce<Struck>((acc, strike) => {
+      const result = this.strike(strike, yaw, acc.pushed);
+      return { pushed: result.state, struck: [...acc.struck, result.events] };
+    }, { pushed, struck: [] });
   }
 
   /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */
-  private strike(strike: SpiritStrike, yaw: number): Partial<CombatEvents> {
+  private strike(strike: SpiritStrike, yaw: number, lastBlowPushed: readonly number[]): MoveResult<readonly number[]> {
     const host = this.host;
     const from = host.sim.state.position;
     const facing = cameraForward(yaw);
     // Spec 007a-2 reading 6: an Enemy still flying from blow 5's push is out of reach until it stands again.
-    const ids = punchTargets(from, facing, host.targets()).filter((id) => !this.lastBlowPushed.includes(id));
+    const ids = punchTargets(from, facing, host.targets()).filter((id) => !lastBlowPushed.includes(id));
     const pushed = ids.map((id) => ({ id, away: flatAwayFrom(from, host.targets().find((t) => t.id === id)?.position, facing) }));
     for (const id of ids) host.hitTarget(id, strike.damage);
     const push = pushOf(strike);
+    let state = lastBlowPushed;
     if (push !== null) {
       for (const { id, away } of pushed) host.knockTarget(id, away, push);
-      if (strike.kind === "blow") this.lastBlowPushed = [...this.lastBlowPushed, ...ids.filter((id) => host.isKnocked(id))];
+      if (strike.kind === "blow") state = [...lastBlowPushed, ...ids.filter((id) => host.isKnocked(id))];
     } else {
       // Spec 007a-2 criterion 1: a landed blow stuns the Enemy.
       for (const id of ids) host.stunTarget(id, getMoveStats("blow").stunTime);
     }
     const punchHit = ids.length > 0;
-    if (strike.kind === "blow") return { punched: true, punchHit, blow: strike.blow ?? 0 };
-    return strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true };
-  }
-
-  /** After Run over, as before 011: the combo, the ki, the blasts in flight and the feet beam start afresh (blow 5's pushed list and the blast ids stay). */
-  runOverReset(): void {
-    this.spirit = initialSpiritMoves();
-    this.kiNow = initialKi();
-    this.kiBlastList = [];
-    this.beam.runOverReset();
+    if (strike.kind === "blow") return { state, events: { punched: true, punchHit, blow: strike.blow ?? 0 } };
+    return { state, events: strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true } };
   }
 }

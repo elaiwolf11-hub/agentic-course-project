@@ -3,26 +3,30 @@
  * combat: the Character's attacks and health, the Brute, its spawns, Del and End, and Run over.
  * Spec 011: Spirit Warrior's own moves live in SpiritFighter, and the Brute's body, pin and shockwaves in BruteFight;
  * Combat calls in at the same points of its step as before.
+ * Spec 012: every value the fight changes for the Character lives in one FighterState record, which Combat holds and
+ * replaces with a new one; its only other changing value is the fight's own spawner.
  */
 import { KNOCK_LIFT } from "./enemies/knock";
-import { launchSlash, punchTargets, readyCooldowns, stepSlash, tickCooldowns, tryAttack, type Cooldowns, type SlashState, type Target, type Vec3 } from "./attacks";
-import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE } from "./combatConfig";
+import { tickCooldowns, type SlashState, type Target, type Vec3 } from "./attacks";
+import { RUN_OVER_SECONDS } from "./combatConfig";
 import { STICKMAN_FIGURE, type FigureSpec } from "./figureSpec";
 import { BRUTE_TARGET_ID } from "./enemies/bruteActor";
 import { BruteFight } from "./bruteFight";
 import { bruteGone, initialSpawner, randomSpawnPoint, spawnClearOf, runOverRespawn, tickSpawner, togglePause, type SpawnerState } from "./enemies/spawn";
-import { dealtDamage, initialHealth, isDead, takeDamage, tickHealth, tickRecentDamage, type HealthState } from "./health";
-import { cameraForward, type Vec2 } from "./movement";
+import { dealtDamage, isDead, takeDamage, tickHealth, tickRecentDamage, type HealthState } from "./health";
+import type { Vec2 } from "./movement";
 import { NinjaFight, type NinjaView } from "./ninjaFight";
 import { NINJA_TARGET_ID } from "./enemies/ninjaActor";
 import type { ShurikenState } from "./enemies/shuriken";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
-import { characterMove, NO_MOVE_CLOCK, nextMoveClock, type CharacterMove, type MoveClock } from "./characterMove";
+import { characterMove, nextMoveClock, type CharacterMove } from "./characterMove";
 import type { KiState } from "./spiritKi";
 import type { KiBlastState } from "./kiShots";
 import { aimDirection, launchPoint, viewFromAim } from "./aimLine";
 import type { FightHost } from "./fightHost";
+import { afterRunOver, initialFighterState, type FighterState } from "./fighterState";
+import { PunchSlashMoves } from "./punchSlashMoves";
 import { SpiritFighter } from "./spiritFighter";
 
 import { NO_EVENTS, type Aim, type BruteView, type CombatEvents, type CombatInput, type CombatOptions } from "./combatTypes";
@@ -30,14 +34,11 @@ import type { SimInput } from "./input";
 export * from "./combatTypes";
 
 export class Combat {
-  private healthNow: HealthState = initialHealth();
-  private trail: number = CHARACTER_MAX_HP;
-  private cooldowns: Cooldowns = readyCooldowns();
-  private slashList: readonly SlashState[] = [];
+  /** Spec 012: the Character's fight values, replaced by a new record whenever one changes (never changed in place). */
+  private fighterNow: FighterState = initialFighterState();
   /** Spec 005: the Brute, its pin and its shockwaves (BruteFight); Combat keeps its spawns. */
   private readonly bruteFight: BruteFight;
   private spawner: SpawnerState = initialSpawner();
-  private runOverLeft = 0;
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
   private readonly ninjaFight: NinjaFight | null;
@@ -46,10 +47,8 @@ export class Combat {
   private readonly figure: FigureSpec;
   /** Spec 011: Spirit Warrior's moves (combo, ki, ki blasts, feet beam); unused by the Test Character. */
   private readonly spirit: SpiritFighter;
-  /** Spec 008a behaviour 2: the timed moves Spirit Warrior shows, and whether the feet beam flies him this step. */
-  private moveClock: MoveClock = NO_MOVE_CLOCK;
-  private flying = false;
-  private hits = 0;
+  /** Spec 004: the Test Character's punch and slash (the slashes fly for either Character). */
+  private readonly punchSlash: PunchSlashMoves;
 
   constructor(
     private readonly sim: Simulation,
@@ -61,7 +60,9 @@ export class Combat {
     this.figure = options.figure ?? STICKMAN_FIGURE;
     this.bruteFight = new BruteFight(sim, (damage) => this.hurt(damage));
     this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.bruteFight.position) : null;
-    this.spirit = new SpiritFighter(this.host());
+    const host = this.host();
+    this.spirit = new SpiritFighter(host);
+    this.punchSlash = new PunchSlashMoves(host);
   }
 
   /** What Spirit Warrior's moves reach through: the Enemies as they are at each call. */
@@ -106,41 +107,51 @@ export class Combat {
     if (id === BRUTE_TARGET_ID) this.hitBrute(damage);
     if (id === NINJA_TARGET_ID) {
       this.ninjaFight?.hit(damage);
-      this.healthNow = dealtDamage(this.healthNow);
+      this.update({ health: dealtDamage(this.fighterNow.health) });
     }
+  }
+
+  /** Spec 012: the Character's record as it is now. */
+  get fighter(): FighterState {
+    return this.fighterNow;
+  }
+
+  /** Spec 012: a new record with `change` in it, in place of the old one. */
+  private update(change: Partial<FighterState>): void {
+    this.fighterNow = { ...this.fighterNow, ...change };
   }
 
   /** Spec 007a: blows in the current combo (F3 `combo: N`); always 0 for the Test Character. */
   get comboCount(): number {
-    return this.spirit.comboCount;
+    return this.fighterNow.combo.combo.count;
   }
 
   /** Spec 007b: Spirit Warrior's ki bar; null for the Test Character, which has none. */
   get ki(): KiState | null {
-    return this.moves === "combo-knock" ? this.spirit.ki : null;
+    return this.moves === "combo-knock" ? this.fighterNow.ki : null;
   }
 
   get kiBlasts(): readonly KiBlastState[] {
-    return this.spirit.kiBlasts;
+    return this.fighterNow.kiBlasts;
   }
 
   get health(): HealthState {
-    return this.healthNow;
+    return this.fighterNow.health;
   }
 
   /** Spec 008d criterion 19: how many hits the Character took so far, also those that do not move it. */
   get hitsTaken(): number {
-    return this.hits;
+    return this.fighterNow.hitsTaken;
   }
 
   /** The lighter "recent damage" strip behind the health bar, in HP. */
   get recentDamage(): number {
-    return this.trail;
+    return this.fighterNow.trail;
   }
 
   /** The "Run over" message is showing; the Character takes no input. */
   get runOver(): boolean {
-    return this.runOverLeft > 0;
+    return this.fighterNow.runOverLeft > 0;
   }
 
   get spawnPaused(): boolean {
@@ -148,7 +159,7 @@ export class Combat {
   }
 
   get slashes(): readonly SlashState[] {
-    return this.slashList;
+    return this.fighterNow.slashes;
   }
 
   get brute(): BruteView | null {
@@ -187,7 +198,7 @@ export class Combat {
   /** Spec 007b reading 14 (debug hook): set Spirit Warrior's ki; false for the Test Character, which has none. */
   setKi(value: number): boolean {
     if (this.moves !== "combo-knock") return false;
-    this.spirit.setKi(value);
+    this.update({ ki: { ...this.fighterNow.ki, ki: value } });
     return true;
   }
 
@@ -199,7 +210,7 @@ export class Combat {
 
   /** Spec 008a behaviour 2: the move Spirit Warrior is playing now and how far along it is, for his figure to show. */
   get move(): CharacterMove {
-    return characterMove(this.moveClock, { pinned: this.sim.state.pinned, flying: this.flying });
+    return characterMove(this.fighterNow.moveClock, { pinned: this.sim.state.pinned, flying: this.fighterNow.flying });
   }
 
   /**
@@ -207,13 +218,12 @@ export class Combat {
    * (SpiritFighter.beforeStep: a feet beam press drops them on the step it starts the beam).
    */
   beforeStep(move: SimInput, input: CombatInput): SimInput {
-    return this.spirit.beforeStep(move, input);
+    return this.spirit.beforeStep(this.fighterNow, move, input);
   }
 
   step(input: CombatInput, dt: number): CombatEvents {
     const events = this.fight(input, dt);
-    this.moveClock = nextMoveClock(this.moveClock, events, dt);
-    this.flying = events.feetBeam !== undefined;
+    this.update({ moveClock: nextMoveClock(this.fighterNow.moveClock, events, dt), flying: events.feetBeam !== undefined });
     return events;
   }
 
@@ -222,36 +232,43 @@ export class Combat {
     // The test keys work at any time, also while "Run over" shows.
     this.handleTestKeys(input);
     if (this.runOver) {
-      this.runOverLeft = Math.max(0, this.runOverLeft - dt);
+      this.update({ runOverLeft: Math.max(0, this.fighterNow.runOverLeft - dt) });
       if (this.runOver) return events;
       this.finishRunOver();
       events = { ...events, respawned: true };
     }
-    this.healthNow = tickHealth(this.healthNow, dt);
-    this.trail = tickRecentDamage(this.trail, this.healthNow.hp, dt);
-    this.cooldowns = tickCooldowns(this.cooldowns, dt);
+    const { health, trail, cooldowns } = this.fighterNow;
+    const ticked = tickHealth(health, dt);
+    this.update({ health: ticked, trail: tickRecentDamage(trail, ticked.hp, dt), cooldowns: tickCooldowns(cooldowns, dt) });
     events = { ...events, ...this.tickSpawns(dt) };
     events = { ...events, ...this.attack(input, dt) };
     events = { ...events, ...this.flySlashes(dt) };
-    events = { ...events, ...this.spirit.flyKiBlasts(dt) };
+    events = { ...events, ...this.flyKiBlasts(dt) };
     events = { ...events, ...this.bruteFight.step(dt) };
     // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
-    if (!isDead(this.healthNow)) events = { ...events, ...this.stepNinja(input, dt) };
+    if (!isDead(this.fighterNow.health)) events = { ...events, ...this.stepNinja(input, dt) };
     if (this.bruteFight.defeated) {
       this.bruteFight.remove();
       this.spawner = bruteGone(this.spawner);
       events = { ...events, bruteDefeated: true };
     }
-    if (isDead(this.healthNow)) {
-      this.runOverLeft = RUN_OVER_SECONDS;
+    if (isDead(this.fighterNow.health)) {
+      this.update({ runOverLeft: RUN_OVER_SECONDS });
       events = { ...events, runOverStarted: true };
     }
     return events;
   }
 
+  /** BruteFight and the Ninja hurt the Character through this; it counts every hit taken. */
   private hurt(damage: number): void {
-    this.healthNow = takeDamage(this.healthNow, damage);
-    this.hits += 1;
+    this.update({ health: takeDamage(this.fighterNow.health, damage), hitsTaken: this.fighterNow.hitsTaken + 1 });
+  }
+
+  /** Spec 007b: the ki blasts in flight, one step on (SpiritFighter.flyKiBlasts), for either Character. */
+  private flyKiBlasts(dt: number): Partial<CombatEvents> {
+    const { state, events } = this.spirit.flyKiBlasts(this.fighterNow, dt);
+    this.update(state);
+    return events;
   }
 
   private handleTestKeys(input: CombatInput): void {
@@ -293,31 +310,12 @@ export class Combat {
   }
 
   private attack(input: CombatInput, dt: number): Partial<CombatEvents> {
-    if (this.moves === "combo-knock") return this.spirit.attack(input, dt);
-    let events: Partial<CombatEvents> = {};
-    if (this.sim.state.pinned) return events;
-    // Spec 007a-3 reading 14 (criterion 5): Ctrl + left click does not punch for the Test Character either.
-    if (input.punch) {
-      const punch = tryAttack(this.cooldowns, "punch");
-      this.cooldowns = punch.cooldowns;
-      if (punch.fired) {
-        // Spec 006 item 21: the punch hits every Enemy in its reach.
-        const ids = punchTargets(this.sim.state.position, cameraForward(input.yaw), this.targets());
-        for (const id of ids) this.hitTarget(id, PUNCH_DAMAGE);
-        const hit = ids.length > 0;
-        events = { punched: true, punchHit: hit };
-      }
-    }
-    if (input.slash) {
-      const slash = tryAttack(this.cooldowns, "slash");
-      this.cooldowns = slash.cooldowns;
-      if (slash.fired) {
-        const from = this.launchPoint();
-        this.slashList = [...this.slashList, launchSlash(from, this.slashDirection(from, input.aim))];
-        events = { ...events, slashLaunched: true };
-      }
-    }
-    return events;
+    const moved = this.moves === "combo-knock"
+      ? this.spirit.attack(this.fighterNow, input, dt)
+      : this.punchSlash.attack(this.fighterNow, input);
+    // Spec 012: the hits dealt changed the record's health meanwhile, so the moves' part goes into the record as it is now.
+    this.update(moved.state);
+    return moved.events;
   }
 
   private knockTarget(id: number, direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
@@ -353,35 +351,23 @@ export class Combat {
   }
 
   private flySlashes(dt: number): Partial<CombatEvents> {
-    const targets = this.targets();
-    const obstacle = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
-    let hitAt: Vec3 | null = null;
-    const flying: SlashState[] = [];
-    for (const slash of this.slashList) {
-      const result = stepSlash(slash, dt, targets, obstacle);
-      if (result.hitId !== null) {
-        this.hitTarget(result.hitId, SLASH_DAMAGE);
-        hitAt = result.hitAt;
-      }
-      if (result.slash) flying.push(result.slash);
-    }
-    this.slashList = flying;
-    return hitAt ? { slashHitAt: hitAt } : {};
+    const { state, events } = this.punchSlash.flySlashes(this.fighterNow, dt);
+    this.update(state);
+    return events;
   }
 
   private hitBrute(damage: number): void {
     this.bruteFight.takeDamage(damage);
-    this.healthNow = dealtDamage(this.healthNow);
+    this.update({ health: dealtDamage(this.fighterNow.health) });
   }
 
-  /** After Run over: the Character back at the start with full health; the Brute comes back at a new spot unless paused. */
+  /**
+   * After Run over: the Character back at the start with full health (the record's reset: afterRunOver); the Brute
+   * comes back at a new spot unless paused.
+   */
   private finishRunOver(): void {
     this.sim.respawn();
-    this.healthNow = initialHealth();
-    this.trail = CHARACTER_MAX_HP;
-    this.cooldowns = readyCooldowns();
-    this.slashList = [];
-    this.spirit.runOverReset();
+    this.fighterNow = afterRunOver(this.fighterNow);
     this.bruteFight.remove();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();
