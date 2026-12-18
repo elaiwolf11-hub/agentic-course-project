@@ -2073,3 +2073,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 268: 013 verified (2026-12-18)
 - **Verify round 2** at 311ecd0: **PASS** (0 FAIL, 0 INCOMPLETE), C4-ONE-EDIT included: the round 1 probe now compiles and passes in the Spirit Warrior, punch/slash and beam tables. Code review: CLEAN (round 3).
 - **Evidence:** `docs/evidence/013-fighter-state-fixes-1.md` (round 1, the FAIL) and `013-fighter-state-fixes-2.md` (round 2, PASS), copied from the blind tester's reports.
+
+
+## Run 269: 013 pushed, PR #24 opened (2026-12-18)
+- **Input:** the user, through the hub: "Yes, push it".
+- **Output:** branch refactor/013-fighter-state-fixes pushed (the pre-push hook passed), PR #24 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged it"), merge commit 0923905, 2026-12-18 20:58 UTC.
