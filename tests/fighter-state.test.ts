@@ -51,13 +51,18 @@ async function fight(moves: "punch-slash" | "combo-knock"): Promise<Fight> {
   return startFight({ random: seeded(7), brute: { x: 0, z: -2 }, ninja: { x: 4, z: -6 }, moves });
 }
 
+/** The script, one game step at a time: the actions and the move keys of each step. */
+function* steps(script: readonly Part[]): Generator<[CombatInput, SimInput]> {
+  for (const part of script) {
+    for (let i = 0; i < part.steps; i++) yield [{ ...NO_ACTION, aim: AHEAD, ...part.action, ...(i === 0 ? part.once : {}) }, part.move ?? NO_INPUT];
+  }
+}
+
 /** Plays the script; calls `each` with the record after every step. */
 function play(f: Fight, script: readonly Part[], each: (state: FighterState) => void = () => {}): void {
-  for (const part of script) {
-    for (let i = 0; i < part.steps; i++) {
-      gameStep(f, { ...NO_ACTION, aim: AHEAD, ...part.action, ...(i === 0 ? part.once : {}) }, part.move ?? NO_INPUT);
-      each(f.combat.fighter);
-    }
+  for (const [actions, move] of steps(script)) {
+    gameStep(f, actions, move);
+    each(f.combat.fighter);
   }
 }
 
@@ -145,6 +150,21 @@ describe("spec 012 behaviour 3: no record is changed once made, and two fighters
     expect(before).toEqual(copy);
     expect(one.combat.fighter).not.toEqual(before);
   });
+
+  it("criterion 4: two fights stepped in turn give each fighter exactly the records it gets fighting alone", async () => {
+    const alone: FighterState[] = [];
+    play(await fight("combo-knock"), SPIRIT_MOVES, (state) => alone.push(state));
+    const [a, b] = [await fight("combo-knock"), await fight("combo-knock")];
+    const [recordsA, recordsB]: FighterState[][] = [[], []];
+    for (const [actions, move] of steps(SPIRIT_MOVES)) {
+      gameStep(a, actions, move);
+      recordsA.push(a.combat.fighter);
+      gameStep(b, actions, move);
+      recordsB.push(b.combat.fighter);
+    }
+    expect(recordsA).toEqual(alone);
+    expect(recordsB).toEqual(alone);
+  });
 });
 
 describe("spec 012 criterion 2: the move code keeps no changing values of its own", () => {
@@ -166,19 +186,21 @@ describe("spec 012 criterion 2: the move code keeps no changing values of its ow
     return found;
   }
 
-  it("during a fight only Combat's record and its spawner change", async () => {
-    const f = await fight("combo-knock");
-    const objects = moveObjects(f.combat);
-    expect(objects.length).toBeGreaterThan(1);
-    const fieldsBefore = objects.map((o) => new Map(Object.entries(o)));
-    play(f, SPIRIT_MOVES);
-    const changed = objects.flatMap((o, i) =>
-      Object.entries(o).filter(([k, v]) => fieldsBefore[i].get(k) !== v).map(([k]) => `${o.constructor.name}.${k}`),
-    );
-    const recordField = Object.entries(f.combat).find(([, v]) => v === f.combat.fighter)?.[0];
-    expect(recordField).toBeDefined();
-    expect(changed.sort()).toEqual([`Combat.${recordField}`, "Combat.spawner"].sort());
-  });
+  for (const [who, moves, script] of [["Spirit Warrior", "combo-knock", SPIRIT_MOVES], ["the Test Character", "punch-slash", TEST_MOVES]] as const) {
+    it(`${who}'s fight: only Combat's record and its spawner change`, async () => {
+      const f = await fight(moves);
+      const objects = moveObjects(f.combat);
+      expect(objects.length).toBeGreaterThan(1);
+      const fieldsBefore = objects.map((o) => new Map(Object.entries(o)));
+      play(f, script);
+      const changed = objects.flatMap((o, i) =>
+        Object.entries(o).filter(([k, v]) => fieldsBefore[i].get(k) !== v).map(([k]) => `${o.constructor.name}.${k}`),
+      );
+      const recordField = Object.entries(f.combat).find(([, v]) => v === f.combat.fighter)?.[0];
+      expect(recordField).toBeDefined();
+      expect(changed.sort()).toEqual([`Combat.${recordField}`, "Combat.spawner"].sort());
+    });
+  }
 });
 
 /** Spec 012 criterion 3, read-only: tsc refuses each change below (an unused @ts-expect-error fails the type check). */
