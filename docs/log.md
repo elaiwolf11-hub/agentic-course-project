@@ -2184,3 +2184,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 287: 014 code review round 3 is CLEAN (2026-12-19)
 - **The review:** CLEAN on 33720ca, nothing to fix and nothing new for later.
 - **Next:** the tester's checks for spec version 7 are being written; after their wording questions, a full verify round.
+- **The user played 33720ca (2026-12-19, through the hub):** asked whether the final flight feels right: "Feels right". They knew the two differences from the draft: F always lifts him about 1 m first, and every take-off looks like the first one.
