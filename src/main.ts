@@ -223,8 +223,8 @@ async function main(): Promise<void> {
 
     rig.follow(sim, figure.root.position);
     const { grounded, velocity, jumps, airJumps, inFlight, flightFast } = sim.state;
-    const flight = inFlight ? { velocity, fast: flightFast } : null;
-    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const flying = inFlight ? { velocity, fast: flightFast } : null;
+    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight: flying }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
     kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
