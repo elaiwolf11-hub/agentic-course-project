@@ -1,35 +1,27 @@
 /** Spec 008d reading 12: the game's simulation reports which move Spirit Warrior plays, checked in real fights. */
 import { describe, expect, it } from "vitest";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
-import { Combat, NO_ACTION, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatInput } from "../src/sim/combat";
 import { FIXED_DT } from "../src/sim/config";
-import { NO_INPUT } from "../src/sim/input";
 import type { Vec2 } from "../src/sim/movement";
-import type { Simulation } from "../src/sim/simulation";
 import { getMoveStats } from "../src/sim/spiritConfig";
-import { makeSim } from "./helpers";
+import { gameStep, startFight, type Fight } from "./fightSetup";
 
 const BLOW_STATS = getMoveStats("blow");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 const LONGEST_WAIT_SECONDS = 10;
 
-interface Fight {
-  readonly sim: Simulation;
-  readonly combat: Combat;
-}
+const { jumpHeight, runSpeed, moves } = SPIRIT_WARRIOR.kit;
 
-async function fight(brute: Vec2): Promise<Fight> {
-  const { jumpHeight, runSpeed, moves } = SPIRIT_WARRIOR.kit;
-  const sim = await makeSim({ jumpHeight, runSpeed });
-  return { sim, combat: new Combat(sim, { random: () => 0.5, moves, pickSpawn: () => brute }) };
+/** Every Brute spawns at `brute`. */
+function fight(brute: Vec2): Promise<Fight> {
+  return startFight({ random: () => 0.5, brute: () => brute, moves, body: { jumpHeight, runSpeed } });
 }
 
 /** One game step, in the order the game's own loop uses; returns the move reported after it. */
 function act({ sim, combat }: Fight, action: Partial<CombatInput> = {}): string {
-  const input = { ...NO_ACTION, aim: AIM_AHEAD, ...action };
-  sim.step(combat.beforeStep(NO_INPUT, input), FIXED_DT);
-  combat.step(input, FIXED_DT);
+  gameStep({ sim, combat }, { ...NO_ACTION, aim: AIM_AHEAD, ...action });
   return combat.move.name;
 }
 
@@ -77,9 +69,8 @@ describe("spec 008d reading 12: the move comes from the fight itself", () => {
 
 describe("spec 008d criterion 19: the fight reports every hit he takes", () => {
   const hurtBy = async (enemy: "brute" | "ninja"): Promise<void> => {
-    const { jumpHeight, runSpeed, moves } = SPIRIT_WARRIOR.kit;
-    const sim = await makeSim({ jumpHeight, runSpeed });
-    const f = { sim, combat: new Combat(sim, { random: () => 0.5, moves, withNinja: enemy === "ninja", pickSpawn: () => ({ x: 0, z: -3 }) }) };
+    const ninja = enemy === "ninja" ? "random" : undefined;
+    const f = await startFight({ random: () => 0.5, brute: () => ({ x: 0, z: -3 }), moves, ninja, body: { jumpHeight, runSpeed } });
     act(f, enemy === "brute" ? {} : { togglePause: true, erase: true });
     expect(f.combat.hitsTaken).toBe(0);
     for (let i = 0; i < (3 * LONGEST_WAIT_SECONDS) / FIXED_DT; i++) {

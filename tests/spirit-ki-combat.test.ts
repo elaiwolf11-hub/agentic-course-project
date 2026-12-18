@@ -1,15 +1,13 @@
 /** Spec 007b (DRAFT) in the fight: ki, the ki blast and the energy wave on real Enemies; the Test Character is unchanged. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
-import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
-import { randomSpawnPoint } from "../src/sim/enemies/spawn";
 import type { MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
-import type { Simulation } from "../src/sim/simulation";
 import { getMoveStats, getSpiritStats } from "../src/sim/spiritConfig";
-import { makeSim } from "./helpers";
+import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
 
 const WAVE_STATS = getMoveStats("wave");
 const SPIRIT_STATS = getSpiritStats();
@@ -17,34 +15,12 @@ const KI_BLAST_STATS = getMoveStats("kiBlast");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 
-interface Fight {
-  readonly sim: Simulation;
-  readonly combat: Combat;
-}
-
-async function fight(spot: Vec2, moves?: MoveSet): Promise<Fight> {
-  const sim = await makeSim();
-  let s = 7;
-  const random = (): number => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-  let first = true;
-  const combat = new Combat(sim, {
-    random,
-    moves,
-    pickSpawn: (r, player) => {
-      if (!first) return randomSpawnPoint(r, player);
-      first = false;
-      return spot;
-    },
-  });
-  return { sim, combat };
+function fight(spot: Vec2, moves?: MoveSet): Promise<Fight> {
+  return startFight({ random: seeded(7), brute: spot, moves });
 }
 
 function act(f: Fight, action: Partial<CombatInput> = {}, move: SimInput = NO_INPUT): CombatEvents {
-  f.sim.step(move, FIXED_DT);
-  return f.combat.step({ ...NO_ACTION, aim: AIM_AHEAD, ...action }, FIXED_DT);
+  return gameStep(f, { ...NO_ACTION, aim: AIM_AHEAD, ...action }, move);
 }
 
 /** Steps for `seconds` with the same input; returns every step's events. */

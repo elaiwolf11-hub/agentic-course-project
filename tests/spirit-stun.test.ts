@@ -1,17 +1,14 @@
 /** Spec 007a-2 in the fight: Spirit Warrior's blows stun, blow 5 pushes a little, only Spirit Warrior stuns. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
-import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
+import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { PUNCH_REACH } from "../src/sim/combatConfig";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
 import { NINJA } from "../src/sim/enemies/ninjaTuning";
-import { randomSpawnPoint } from "../src/sim/enemies/spawn";
 import type { MoveSet } from "../src/sim/characters";
 import type { Vec2 } from "../src/sim/movement";
-import { NO_INPUT } from "../src/sim/input";
-import type { Simulation } from "../src/sim/simulation";
 import { getMoveStats } from "../src/sim/spiritConfig";
-import { makeSim } from "./helpers";
+import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
 
 const KNOCK_AWAY_STATS = getMoveStats("knockAway");
 
@@ -20,44 +17,15 @@ const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: 
 const STEADY_GAP = 1 / 3;
 const FAR = { x: 45, z: 45 };
 
-interface Fight {
-  readonly sim: Simulation;
-  readonly combat: Combat;
-}
-
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** A spawn picker that puts the first spawn at `spot`, later ones at random. */
-function firstAt(spot: Vec2): (r: () => number, player: Vec2) => Vec2 {
-  let first = true;
-  return (r, player) => {
-    if (!first) return randomSpawnPoint(r, player);
-    first = false;
-    return spot;
-  };
-}
-
 /** The first Brute spawns at `brute`; with `ninja`, a Ninja fights too and first spawns there. */
-async function fight(brute: Vec2, moves?: MoveSet, ninja?: Vec2): Promise<Fight> {
-  const sim = await makeSim();
-  let s = 7;
-  const random = (): number => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-  const combat = new Combat(sim, {
-    random,
-    moves,
-    pickSpawn: firstAt(brute),
-    withNinja: ninja !== undefined,
-    pickNinjaSpawn: ninja ? firstAt(ninja) : undefined,
-  });
-  return { sim, combat };
+function fight(brute: Vec2, moves?: MoveSet, ninja?: Vec2): Promise<Fight> {
+  return startFight({ random: seeded(7), brute, moves, ninja });
 }
 
 function act(f: Fight, action: Partial<CombatInput> = {}): CombatEvents {
-  f.sim.step(NO_INPUT, FIXED_DT);
-  return f.combat.step({ ...NO_ACTION, aim: AIM_AHEAD, ...action }, FIXED_DT);
+  return gameStep(f, { ...NO_ACTION, aim: AIM_AHEAD, ...action });
 }
 
 /** Idle steps for `seconds`; calls `each` after every step. */
