@@ -1952,3 +1952,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **FIX 2:** the fight trace steps through `gameStep`, no longer a copy of the game's step order. The trace hashes are unchanged.
 - **LATER, left as the reviewer asked:** the super menu's wave cost has no test; the `FightHost` id switches; `cameraAim` in feet-beam-combat.
 - **Check:** 843/843 tests, tsc, build, init.ps1 smoke OK.
+
+## Run 245: spec 011 version 5, the wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1 to W19) and the builder's picks. The user, through the hub: "OK all 19".
+- **Output:** spec 011 v5 with the 19 rulings. No code change; the verify round is released at this commit.

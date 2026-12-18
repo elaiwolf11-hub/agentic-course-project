@@ -1,4 +1,5 @@
 # 011: a small cleanup before flight, and per-move stats
+Version 5 (2026-12-18): the user's rulings on the tester's wording questions W1 to W19, through the hub: "OK all 19". See "Wording rulings".
 Version 4 (2026-12-18): the user's answer on U1, through the hub: "Fix it now, and start the tester". Criterion 5 is no longer optional.
 Version 3 (2026-12-18): approved by the user for building, through the hub: "OK the spec". U1 is still open; it changes only criterion 5.
 Version 2 (2026-12-18): adds the per-move stats (behaviour 4, criterion 6) and the user's three rules on move architecture, word for word through the hub: "Add only Step 2 to `011`, and move Step 1 to `012` to keep the `011` diff small." (readings 6 to 8). Still a draft; U1 is still open.
@@ -41,6 +42,27 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 
 ## Next: 012 (not this spec)
 - Step 1 of the move architecture: the values `Combat` changes during a fight go into records. The user's rule (2026-12-18): "design it as per-fighter `FighterState` records, not one global singleton."
+
+## Wording rulings (the user, 2026-12-18: "OK all 19")
+- **W1** "the same at both commits": the same as a player can see, hear and measure it. Frame-exact sameness is checked in the repo by `tests/fight-trace.test.ts`.
+- **W2** "the old checks pass": every old check has the same result as on `main` 41354d5.
+- **W3** "under 400 lines": a hard ceiling for this feature; a file of 400 lines or more fails criterion 2.
+- **W4** Every line counts, blank lines and comments too.
+- **W5** "every file this cleanup adds": every new file, the tests and the shared test setup included.
+- **W6** "the moves are not in `combat.ts`": their rules and numbers live elsewhere; `combat.ts` may still pass each key or button to the matching move.
+- **W7** "flight": not built yet (part 5), so the word adds nothing to check now.
+- **W8** The feet beam's state and reset live in its class; the fight may call the reset from outside it.
+- **W9** "the six test files": the six files at 41354d5 that copied the fight setup.
+- **W10** "each test still checks what it checked before": the same tests, names and expected values. The one exception is the D13 test's run-up (the user's ruling A, 2026-12-18; log Run 242).
+- **W11** "both beams": the feet beam and the wave.
+- **W12** "the 52 numbers": as `spiritConfig.ts` holds them at 41354d5.
+- **W13** "no code reads a move's number any other way": game code and tests alike.
+- **W14** **Spirit Warrior**'s own numbers are read through a second function of their own, `getSpiritStats()`.
+- **W15** The type system refuses any change to any value.
+- **W16** Any change at run time throws: setting, adding or deleting a value.
+- **W17** The README keeps one Controls table, one row per key, with the **Test Character**'s rows kept.
+- **W18** The **Ninja**'s test keys are part of criterion 5.
+- **W19** The same sounds start at the same moments.
 
 ## The user's answer
 - **U1, the README's Controls table (2026-12-18): "Fix it now".** The table gets **Spirit Warrior**'s own keys next to the **Test Character**'s: his blows, the ki blast, C to charge, Ctrl+Space for the feet beam, the super menu, and the **Ninja**'s test keys. Flight and melee will add their keys to the same table.
