@@ -2058,3 +2058,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 265: spec 013 v3, the user's wording rulings (2026-12-18)
 - **Input:** the tester's wording file (W1-W17) and the user's answers through the hub, after the hub explained the builder's picks in four groups: all 17 as picked ("Ok Group 4" for W13 and W17).
 - **Output:** spec 013 v3 with a "Wording rulings" section. No `src/` change. The full verify round is released next.
+
+## Run 266: 013 verify round 1 FAIL (C4-ONE-EDIT), fixed (2026-12-18)
+- **Input:** the blind tester's report 013-fighter-state-fixes-1 (via the hub): FAIL on C4-ONE-EDIT only; everything else PASS or INFO, 0 INCOMPLETE. A value added to a move's table did not compile: the move code built its part by naming every value (spiritFighter.ts, punchSlashMoves.ts, feetBeamMove.ts). A clear spec line (behaviour 3, "A new value is one edit"), so fixed without a ruling.
+- **Red first:** a throwaway probe added one value to each of the five tables: `tsc` gave 10 errors in `src/` and 2 in `tests/fighter-values.test.ts` (its hand copies of main's records).
+- **Fix:** `partOf(table, record)` in fighterValues.ts; each move starts its part from the fighter's own values of its table and changes only what it changes (`{ ...part, ... }`). The test's copies of main's functions now hold main's 15 values only (`MainRecord`) and compare that part; no check on today's values got weaker. New test: a move's part holds exactly its table's values, as they were.
+- **Green:** the same probe compiles, `src/` and tests; a throwaway fight test saw every probe value come through 2400 steps unchanged, then all probe code removed.
+- **Self-check:** tsc clean, 92 files / 858 tests pass, build OK, init.ps1 OK.
