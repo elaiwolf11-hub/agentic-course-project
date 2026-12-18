@@ -1990,3 +1990,12 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - **One full test run timed out the fight replay** at 5.3 s (the limit was 5 s). It was not a changed fight: alone, the replay takes 0.2-0.5 s, the same as main's code, and 3 later full runs passed. The per-test limit is now 20 s (`vite.config.ts`); the replay test is unchanged.
 - **Odd old behaviour kept (reading 1):** Run over resets health, cooldowns, slashes, the combo, ki, ki blasts, the beam's on and timers, and the body hits. It keeps hits taken, the last blow's pushes, the next ki blast's id, the beam's held time, broken flag and throws seen, the move clock and flying. `Combat.ki` stays null for the **Test Character**, though its record carries a starting ki.
 - **Checks:** tsc clean; 91 files, 850/850 tests (843 old plus 7 new); the fight replay passes with its traces untouched; build OK; init.ps1's smoke test passed.
+
+## Run 253: 012 self-check, and proof the new tests can fail (2026-12-18)
+- **Stronger tests (cae0b5b).** These are my own new tests, made stricter; no assertion was weakened. Criterion 4 now steps two fights in turn and checks that each fighter gets exactly the records it gets fighting alone, which catches a counter shared by every fight. Criterion 2 now also walks the **Test Character**'s moves (the new `PunchSlashMoves`).
+- **Three throwaway bugs, each tried alone and then undone.** Each made exactly the expected test fail:
+  - A changing field in `SpiritFighter` failed criterion 2.
+  - Changing the record in place failed "no record changed once made".
+  - One ki-blast counter shared by every fight failed the new criterion 4.
+- **A reading to bring to the user if the tester asks.** Behaviour 2 says the move code gives back "a new one" (record). The built code gives back a new part of the record, and Combat makes the new whole record from it. Combat must do the merge because a hit dealt mid-move already changes the record's health. Every record is still new and never changed in place.
+- **Self-check at cae0b5b:** tsc clean; 91 files, 852/852 tests; init.ps1 OK (install, tests, build, smoke test).
