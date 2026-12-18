@@ -19,7 +19,9 @@ export class Spring {
     }
   }
 
-  rest(): void {
-    this.at = this.speed = 0;
+  /** Still again, at `at`. */
+  rest(at = 0): void {
+    this.at = at;
+    this.speed = 0;
   }
 }

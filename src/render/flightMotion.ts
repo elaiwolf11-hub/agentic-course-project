@@ -85,6 +85,7 @@ export class FlightMotion {
     if (this.on > 0) return;
     this.share = 0;
     this.body.rest();
+    this.shape.forEach((spring, i) => spring.rest(FLAT.rise[i])); // every Flight starts as the first one does
   }
 
   private fly(now: FlightNow, dt: number): void {

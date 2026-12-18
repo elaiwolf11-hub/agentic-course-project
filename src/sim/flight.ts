@@ -36,6 +36,11 @@ export function toggleFlight(flight: FlightState, stats: FlightStats, grounded: 
   return { on: true, riseLeft: grounded ? stats.takeOffRise : 0 };
 }
 
+/** A push (a hit, the feet beam) ends the take-off: what is left of the rise never comes later. */
+export function endTakeOff(flight: FlightState): FlightState {
+  return { ...flight, riseLeft: 0 };
+}
+
 /** Looking down this far (radians) and less, W still flies level: the camera's normal view looks down a little (Tuning). */
 const LEVEL_LOOK_DOWN = 0.36;
 /** Looking down this far (radians) and further, he flies exactly where the camera looks (Tuning). */
@@ -115,7 +120,8 @@ export function flightMove(flight: FlightState, stats: FlightStats, keys: Flight
   const top = pace === "fast" ? stats.fastSpeed : stats.slowSpeed;
   const seconds = lengthOf(target) > 0 ? SPEED_UP_SECONDS : STOP_SECONDS;
   const next = eased(velocity, target, (top / seconds[pace]) * dt);
-  const riseLeft = keys.up || keys.down ? 0 : Math.max(0, flight.riseLeft - Math.max(0, next.y) * dt);
+  const steersHeight = keys.up || keys.down || keys.wanted.y < 0; // then the keys set his height, not the take-off
+  const riseLeft = steersHeight ? 0 : Math.max(0, flight.riseLeft - Math.max(0, next.y) * dt);
   return { velocity: next, flight: { ...flight, riseLeft: riseLeft < RISE_DONE ? 0 : riseLeft } };
 }
 

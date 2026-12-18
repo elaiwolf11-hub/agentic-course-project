@@ -77,7 +77,8 @@ export class FlightSenses {
   /** Out of Flight he feels nothing of it. */
   forget(): void {
     this.last = null;
-    this.slowing = this.brake = this.turning = this.fastFor = 0;
+    this.slowing = this.brake = this.turning = this.fast = this.fastFor = 0;
+    this.gain.set(0, 0, 0);
   }
 
   /** A sharp turn costs speed too, but there he banks: he brakes only when he is pulled straight back along his flight. */

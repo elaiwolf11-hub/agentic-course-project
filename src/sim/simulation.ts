@@ -17,7 +17,7 @@ import {
 } from "./config";
 import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
-import { flightDirection, flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
+import { endTakeOff, flightDirection, flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
 import type { SimInput } from "./input";
 import {
   approachVelocity,
@@ -191,6 +191,7 @@ export class Simulation {
     this.verticalSpeed = push.y;
     this.knockbackLeft = KNOCKBACK_DURATION;
     this.dash = { ...this.dash, remaining: 0 };
+    this.flight = endTakeOff(this.flight);
     this.groundedNow = false;
     this.publishState();
   }
@@ -210,6 +211,7 @@ export class Simulation {
     this.verticalSpeed = velocity.y;
     this.thrustNow = true;
     this.dash = { ...this.dash, remaining: 0 };
+    this.flight = endTakeOff(this.flight);
     this.groundedNow = false;
     this.publishState();
   }
@@ -370,7 +372,7 @@ export class Simulation {
     this.trackAirTime(wasGrounded, dt);
     // Spec 014: in Flight, Space goes up (no jump) and Flight sets the height speed (fly), so gravity does not pull.
     if (this.flight.on && !this.thrown) return;
-    if (input.jump && !this.thrown && !this.flight.on) this.tryJump(wasGrounded); // no jumping out of a knockback or a push
+    if (input.jump && !this.thrown) this.tryJump(wasGrounded); // no jumping out of a knockback or a push
     // Spec 007c v3 reading 3: gravity does not pull while the feet beam pushes.
     if (this.thrustNow) return;
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
@@ -386,7 +388,8 @@ export class Simulation {
     const keys = { wanted: flightDirection(input), up: input.up, down: input.down, fast: input.fast };
     const { velocity, flight } = flightMove(this.flight, stats, keys, { ...this.horizontal, y: this.verticalSpeed }, dt);
     this.horizontal = { x: velocity.x, z: velocity.z };
-    this.verticalSpeed = velocity.y;
+    // On the ground no downward speed, as for the run: it makes Rapier's slide lose horizontal movement.
+    this.verticalSpeed = this.current.grounded ? Math.max(0, velocity.y) : velocity.y;
     this.flight = flight;
     this.flightFastNow = isFastFlight(keys);
     this.coasting = false;
