@@ -108,7 +108,8 @@ function wantedVelocity(flight: FlightState, stats: FlightStats, keys: FlightKey
   const steer = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
   const rise = steer === 0 ? riseSpeed(flight.riseLeft, stats) : steer * climb;
   const flown = scaled(keys.wanted, speed);
-  const sum = { ...flown, y: flown.y + rise };
+  const takesOff = flight.riseLeft > 0 && steer === 0; // the take-off ends first; only then W flies him down
+  const sum = { ...flown, y: (takesOff ? Math.max(0, flown.y) : flown.y) + rise };
   return scaled(sum, speed / Math.max(speed, lengthOf(sum)));
 }
 
@@ -119,8 +120,7 @@ export function flightMove(flight: FlightState, stats: FlightStats, keys: Flight
   const top = pace === "fast" ? stats.fastSpeed : stats.slowSpeed;
   const seconds = lengthOf(target) > 0 ? SPEED_UP_SECONDS : STOP_SECONDS;
   const next = eased(velocity, target, (top / seconds[pace]) * dt);
-  const steersHeight = keys.up || keys.down || keys.wanted.y < 0; // then the keys set his height, not the take-off
-  const riseLeft = steersHeight ? 0 : Math.max(0, flight.riseLeft - Math.max(0, next.y) * dt);
+  const riseLeft = keys.up || keys.down ? 0 : Math.max(0, flight.riseLeft - Math.max(0, next.y) * dt);
   return { velocity: next, flight: { ...flight, riseLeft: riseLeft < RISE_DONE ? 0 : riseLeft } };
 }
 
