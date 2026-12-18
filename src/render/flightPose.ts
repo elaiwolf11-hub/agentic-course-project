@@ -15,8 +15,8 @@ const TURN_RATE = HALF_TURN / POSE_TURN_TIME;
 
 /** Spec 014 v3 (Tuning): his lean into the flight while he moves in slow Flight, in radians (about 37 degrees). */
 export const SLOW_FLIGHT_LEAN = 0.65;
-/** Spec 014 v3 (Tuning): his lean in fast Flight: nearly flat, head a little up (about 80 degrees). */
-export const FAST_FLIGHT_LEAN = 1.4;
+/** Spec 014 v3 (Tuning): his lean in fast Flight: nearly flat, chest and head up (about 75 degrees). */
+export const FAST_FLIGHT_LEAN = 1.3;
 /** Spec 014 (Tuning): seconds the blend between Flight's poses takes. */
 export const FLIGHT_BLEND_SECONDS = 0.3;
 /** Spec 014: the figure turns from upright to flat (a quarter turn) in the blend time. */

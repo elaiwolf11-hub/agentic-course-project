@@ -2120,3 +2120,4 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Spec:** v3 draft written after the code of this turn (615460d), waiting for the user's OK; criterion 8, behaviour 2 and reading 2 change.
 - **Order, stated plainly:** the code came before the changed tests here. The 014 pose tests were rewritten because the user changed the behaviour, not to make them pass. The spec 008d clip-list test is still untouched and still fails, waiting for the user.
 - **Result:** tsc clean; 898 tests, 897 pass, 1 fails (the 008d clip list).
+- **After a look at the fast pose beside the video:** head and chest raised (neck, head and spine turns, lean 80 to 75 degrees), repacked; the nine older clips still compare equal to main.

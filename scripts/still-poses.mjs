@@ -56,7 +56,7 @@ const FLY_FAST = [
   ["RightUpperLeg", "x", 2], ["RightLowerLeg", "x", 14], ["RightFoot", "x", 45],
   ["RightUpperArm", "x", -40], ["RightUpperArm", "z", -8], ["RightLowerArm", "x", -95],
   ["LeftUpperArm", "x", 35], ["LeftUpperArm", "z", 12], ["LeftLowerArm", "x", -100],
-  ["Spine", "x", -6], ["Neck", "x", -30], ["Head", "x", -20],
+  ["Spine", "x", -10], ["Neck", "x", -36], ["Head", "x", -26],
 ];
 
 /** The standing move leans his left leg 19 degrees out, so his legs start from the resting pose, which is even. */

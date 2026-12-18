@@ -39,7 +39,7 @@ Version 1 (2026-12-18): first version, a draft for the user's OK. The user's dec
 | Stage ceiling | 50 m above the ground | Tuning (the user's example) |
 | Blend between two looks of Flight | 0.3 s | Tuning |
 | Lean in slow Flight | about 37° forward | Tuning |
-| Lean in fast Flight | about 80° forward (nearly flat) | Tuning |
+| Lean in fast Flight | about 75° forward (nearly flat) | Tuning |
 
 Reading: **User** numbers are checked exactly. **Tuning** numbers are only a starting value: check the behaviour a player would notice (for example "clearly faster than running"), never a band around the number.
 
