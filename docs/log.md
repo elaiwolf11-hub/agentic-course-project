@@ -2054,3 +2054,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 264: 013 code review round 2, CLEAN (2026-12-18)
 - **Input:** the reviewer's report 013-fighter-state-fixes-2 (via the hub) on 96f7062: CLEAN.
 - **Next:** the write-checks tester's wording questions, then the full verify round.
+
+## Run 265: spec 013 v3, the user's wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1-W17) and the user's answers through the hub, after the hub explained the builder's picks in four groups: all 17 as picked ("Ok Group 4" for W13 and W17).
+- **Output:** spec 013 v3 with a "Wording rulings" section. No `src/` change. The full verify round is released next.
