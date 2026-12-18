@@ -334,5 +334,15 @@
       "Open ?character=test and run the old checks; all pass",
       "Open ?model=stickman; the Stickman plays as before"
     ]
+  },
+  {
+    "id": "012-fighter-state",
+    "description": "Each Character's fight values (health, ki, combo, cooldowns, shots in flight, feet beam) gathered into one plain, read-only FighterState record per fighter, ready for co-op. No change in the game.",
+    "spec": "docs/specs/012-fighter-state.md",
+    "steps": [
+      "Open the game at the plain link and play Spirit Warrior: blows, knock-away, ki blast, wave, feet beam, charging ki; everything works as before",
+      "Fight the Brute and the Ninja, die and come back after Run over; all as before",
+      "Open ?character=test and run the old checks; all give the same results as on main"
+    ]
   }
 ]
