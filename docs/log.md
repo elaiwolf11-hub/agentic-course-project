@@ -1945,3 +1945,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - Run-over clears the beam but not `beamHeld`, `beamBroken` or `throwsSeen`. It also leaves the hit count, so the "hits taken" count runs on across Run overs.
   - The Test Character also runs the ki keys. His unused ki starts full, so Ctrl+Space drops his move keys and stops his run for one step.
 - **Commit:** f1384e7.
+
+## Run 244: 011, code review round 1 fixes (2026-12-18)
+- **Input:** reviewer report `011-small-cleanup-1.md` at 5b56d3f, verdict FIX, 2 items. Neither is a bug, so neither needs a failing test first.
+- **FIX 1:** `pushOf` is no longer exported (it had no outside user).
+- **FIX 2:** the fight trace steps through `gameStep`, no longer a copy of the game's step order. The trace hashes are unchanged.
+- **LATER, left as the reviewer asked:** the super menu's wave cost has no test; the `FightHost` id switches; `cameraAim` in feet-beam-combat.
+- **Check:** 843/843 tests, tsc, build, init.ps1 smoke OK.
