@@ -2084,3 +2084,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user's decisions through the hub (F, Space, X, Shift; free; every move in the air; a 50 m Stage ceiling; the slow and fast poses from the user's picture and video), the answers U1-U4 (all A) and "Spec 14 is oked". Versions 1 and 2 were kept in the builder's notes until 013 merged.
 - **Output:** `docs/specs/014-normal-flight.md` v2, its `feature_list.json` entry, and the glossary term **Flight**.
 - **Next:** write-checks (the hub starts the tester), and the build test-first.
+
+## Run 271: code map for 014, a read-only subagent (2026-12-18)
+- **Input:** a Sonnet Explore subagent (the Gemini watcher was not open), read-only, asked for file:line answers on the Simulation step, the key input, the `flying` value, the poses, the Character setup, the ki charge rule, Run over, the F3 readout and the test helpers.
+- **Also:** 013's publish run 50387111015 succeeded; the live page answers 200.
