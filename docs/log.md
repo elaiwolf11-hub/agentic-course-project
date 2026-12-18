@@ -1960,3 +1960,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 246: 011, the ruling on verify check C3-USED (2026-12-18)
 - **Input:** verify round 1 (`011-small-cleanup-1.md`): 0 FAIL, 1 INCOMPLETE (C3-USED: a 12-step loop in feet-beam-combat stepped the fight itself). The user, through the hub: "A: fix the loop".
 - **Done:** the loop calls the file's own `act()`, which goes through `gameStep`; no assertion changed, 32/32 in the file. Spec v6 holds the ruling, limited to the six files of W9. Other test files that step the fight are outside criterion 3; listed here for the later full sweep: brute-head, brute-leap-world, combat, debug-hooks, figure-hand-point, ninja-world, ninja-cooldown, brute-knockback.
+
+## Run 247: 011 verified (2026-12-18)
+- **Verify round 1** at b3c58a9: 0 FAIL, 1 INCOMPLETE (C3-USED, ruled "A: fix the loop"). Old checks: 114 PASS, 0 FAIL (14 REPLACED, 1 INFO).
+- **Short re-check 2** at 305f27f: **PASS**, with no `src/` change since round 1. Code review: CLEAN (round 3).
+- **Evidence:** `docs/evidence/011-small-cleanup-1.md` and `011-small-cleanup-2.md`, copied from the blind tester's reports.
