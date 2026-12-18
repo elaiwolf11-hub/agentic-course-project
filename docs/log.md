@@ -1965,3 +1965,56 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Verify round 1** at b3c58a9: 0 FAIL, 1 INCOMPLETE (C3-USED, ruled "A: fix the loop"). Old checks: 114 PASS, 0 FAIL (14 REPLACED, 1 INFO).
 - **Short re-check 2** at 305f27f: **PASS**, with no `src/` change since round 1. Code review: CLEAN (round 3).
 - **Evidence:** `docs/evidence/011-small-cleanup-1.md` and `011-small-cleanup-2.md`, copied from the blind tester's reports.
+
+## Run 248: 011 pushed, PR #22 opened (2026-12-18)
+- **Input:** the user, through the hub: "Push and open PR".
+- **Output:** branch chore/011-small-cleanup pushed (the pre-push hook passed), PR #22 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged"), merge commit b5e23ba. Publishing run 50301119073 passed; the live page answers 200.
+
+## Run 249: spec 012 version 1, per-fighter FighterState (2026-12-18)
+- **Input:** the user, through the hub: "Yes, start 012"; the user's rule of 2026-12-18 for Step 1: "per-fighter `FighterState` records, not one global singleton". The hub noted that buffs are per fighter. The builder mapped every value the fight changes on main b5e23ba (Combat, SpiritFighter, FeetBeamMove, BodyHits, BruteFight, NinjaFight, the actors).
+- **Output:** spec 012 v1, a draft. It has 3 behaviours, 5 criteria and a table of where each value goes. The **Enemies**' state is out of scope. Two questions are open for the user: U1 (`getMoveStats` with the fighter, now or when buffs come) and U2 (Run over per player or per fight).
+
+## Run 250: spec 012 version 2, approved (2026-12-18)
+- **Input:** the user, through the hub: "OK spec, A and A" (U1 A: `getMoveStats(moveId)` stays, with a per-fighter wrapper when buffs come; U2 A: the Run-over countdown is each player's own).
+- **Output:** spec 012 v2 with the answers. The builder also fixed a slip in criterion 2's wording: `Combat` keeps changing its fight-wide spawners, as the table already said.
+
+## Run 251: 012 tests first, then the refactor by an Opus subagent (2026-12-18)
+- **Input:** spec 012 v2 (approved). The builder wrote `tests/fighter-state.test.ts` first and watched it fail (`fighterState` does not exist yet). It covers criteria 2 to 4: a plain record that stays plain through every move and a Run over; the fight's numbers read from it; no record changed once made; two fighters never share state; only Combat's record and spawner change; read-only types, checked by tsc.
+- **Agent run:** a subagent (Opus) moves each Character's changing values into `FighterState`. It must keep `tests/fight-trace.test.ts` and every other test unchanged and passing. Its result and the builder's review follow in the next entry.
+
+## Run 252: 012 built, the subagent's result reviewed (2026-12-18)
+- **Subagent output (Opus):** `src/sim/fighterState.ts` (117 lines: `FighterState`, `initialFighterState`, `afterRunOver`) and `src/sim/punchSlashMoves.ts` (64, the **Test Character**'s punch and slash, out of combat.ts). Changed: combat.ts 375, spiritFighter.ts 182, feetBeamMove.ts 85, bodyHit.ts 160 (now plain functions). Combat holds the record in one field and builds a new record on each change; the move code returns new parts of it. The agent also compared a full dump of every Combat getter and event, for both kits through 15 Run overs, before and after: byte-identical.
+- **Accepted, with two fixes by the builder:**
+  - **My own test had two bugs, found by the agent.** It used `"spirit"`, which is not a move set, so its "Spirit Warrior" fights played the **Test Character**; it also had an unused import. Fixed: Spirit Warrior is `"combo-knock"`. The tests now check more, not less; no assertion changed.
+  - **One full test run timed out the fight replay** at 5.3 s (the limit was 5 s). It was not a changed fight: alone, the replay takes 0.2-0.5 s, the same as main's code, and 3 later full runs passed. The per-test limit is now 20 s (`vite.config.ts`); the replay test is unchanged.
+- **Odd old behaviour kept (reading 1):** Run over resets health, cooldowns, slashes, the combo, ki, ki blasts, the beam's on and timers, and the body hits. It keeps hits taken, the last blow's pushes, the next ki blast's id, the beam's held time, broken flag and throws seen, the move clock and flying. `Combat.ki` stays null for the **Test Character**, though its record carries a starting ki.
+- **Checks:** tsc clean; 91 files, 850/850 tests (843 old plus 7 new); the fight replay passes with its traces untouched; build OK; init.ps1's smoke test passed.
+
+## Run 253: 012 self-check, and proof the new tests can fail (2026-12-18)
+- **Stronger tests (cae0b5b).** These are my own new tests, made stricter; no assertion was weakened. Criterion 4 now steps two fights in turn and checks that each fighter gets exactly the records it gets fighting alone, which catches a counter shared by every fight. Criterion 2 now also walks the **Test Character**'s moves (the new `PunchSlashMoves`).
+- **Three throwaway bugs, each tried alone and then undone.** Each made exactly the expected test fail:
+  - A changing field in `SpiritFighter` failed criterion 2.
+  - Changing the record in place failed "no record changed once made".
+  - One ki-blast counter shared by every fight failed the new criterion 4.
+- **A reading to bring to the user if the tester asks.** Behaviour 2 says the move code gives back "a new one" (record). The built code gives back a new part of the record, and Combat makes the new whole record from it. Combat must do the merge because a hit dealt mid-move already changes the record's health. Every record is still new and never changed in place.
+- **Self-check at cae0b5b:** tsc clean; 91 files, 852/852 tests; init.ps1 OK (install, tests, build, smoke test).
+
+## Run 254: 012 code review round 1, the FIX item (2026-12-18)
+- **Input:** reviewer report `012-fighter-state-1.md`, verdict FIX. One FIX item: five exports that nothing outside their own file uses (`initialBodyHits`, `FeetBeamState`, `BeamPart`, `SpiritPart`, `PunchSlashPart`).
+- **Done:** the word `export` is removed from all five; a search of `src/` and `tests/` showed each name used in its own file only. tsc is clean, 852/852 tests pass. The three LATER items are left for later, as the workflow says: a new fighter value goes in four places; Combat merges a move's result three times; the 20 s time limit covers every test.
+- **Also:** the tester's 18 wording questions (W1-W18) arrived. The builder's reading for each goes to the user through the hub; the rulings go into the spec once the user answers.
+
+## Run 255: spec 012 version 3, the wording rulings (2026-12-18)
+- **Input:** the tester's wording file (W1-W18) and the builder's picks. The user, through the hub, after the hub summarized the picks: "Approve." (all 18).
+- **Output:** spec v3 with a "Wording rulings" table. The code review is clean (round 2, at d8dfd0d); no `src/` change since. The full verify round 1 is released.
+
+## Run 256: 012 verify round 1, and the user's ruling on C4-TEST-READ (2026-12-18)
+- **Verify round 1 at ae46d64:** PASS-PENDING-RULINGS, with 0 FAIL. All 63 game scenes match main on play, sound and picture. The old checks give the same results on both commits when run alone. One check was INCOMPLETE: C4-TEST-READ.
+- **The ruling:** the user, through the hub: "So from what I understood the issue isn't in this version but the test is broken, so for this version pass, but in the next update fix the test". Spec v4 holds it.
+- **Owed in the next update:** in `tests/fighter-state.test.ts`, the criterion-4 test's last line (`expect(one.combat.fighter).not.toEqual(before)`) must compare the stepped fighter with its own record from before the step, not with the other fighter's record.
+- **Next:** a short re-check of C4-TEST-READ sets the final status. No `src/` change since round 1.
+
+## Run 257: 012 verified (2026-12-18)
+- **Short re-check 2** at 6c4c79d: **PASS**, with no `src/` change since verify round 1 (ae46d64). Code review: CLEAN (round 2).
+- **Evidence:** `docs/evidence/012-fighter-state-1.md` and `012-fighter-state-2.md`, copied from the blind tester's reports.
