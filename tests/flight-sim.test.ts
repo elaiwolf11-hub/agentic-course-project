@@ -140,7 +140,7 @@ describe("spec 014: hovering, up and down (criteria 2 and 3)", () => {
 });
 
 describe("spec 014: F in a Dash", () => {
-  it("ends the Dash: he flies at once, no faster than his keys ask", async () => {
+  it("ends the Dash, and he is in Flight", async () => {
     const sim = await spiritSim({ x: 0, z: 40 });
     run(sim, 0.5);
     sim.step(input({ forward: true, dash: true }), 1 / 60);
