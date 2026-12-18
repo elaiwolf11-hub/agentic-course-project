@@ -99,3 +99,20 @@ describe("spec 014: every move works in Flight (criterion 9)", () => {
     expect(f.sim.state.velocity.z).toBe(0);
   });
 });
+
+describe("spec 014: blows land in the air (criterion 9, W7)", () => {
+  it("the combo hits a Brute in front of him while he hovers (yaw 0 faces -z)", async () => {
+    const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;
+    const f = await startFight({ random: () => 0.5, brute: { x: 0, z: -2.2 }, moves: "combo-knock", body: { jumpHeight, runSpeed, flight } });
+    act(f);
+    f.combat.holdEnemy("brute", true);
+    for (let i = 0; i < 30; i++) act(f);
+    takeOff(f);
+    const before = f.combat.brute!.hp;
+    const events = [...actFor(f, 0.05, { punch: true }), ...actFor(f, 0.3), ...actFor(f, 0.05, { punch: true }), ...actFor(f, 0.3)];
+    expect(f.sim.state.inFlight).toBe(true);
+    expect(f.sim.state.grounded).toBe(false);
+    expect(events.some((e) => (e.blow ?? 0) >= 1)).toBe(true);
+    expect(f.combat.brute!.hp).toBeLessThan(before);
+  });
+});
