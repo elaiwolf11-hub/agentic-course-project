@@ -6,23 +6,43 @@
  */
 import { flatAwayFrom, punchTargets, type Vec3 } from "./attacks";
 import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
-import { FeetBeamMove } from "./feetBeamMove";
+import { BEAM_VALUES, FeetBeamMove } from "./feetBeamMove";
 import type { FightHost } from "./fightHost";
 import type { FighterState, MoveResult } from "./fighterState";
+import { keptOverRunOver, startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
 import { NO_INPUT, type SimInput } from "./input";
 import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
 import { cameraForward } from "./movement";
 import { getMoveStats, getSpiritStats } from "./spiritConfig";
-import { isCharging, stepKi, type KiFired } from "./spiritKi";
-import { stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
+import { initialKi, isCharging, stepKi, type KiFired } from "./spiritKi";
+import { initialSpiritMoves, stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
 
 /**
  * Spec 012: the part of a fighter's record Spirit Warrior's moves change. Combat merges it into its record as it is
  * after the move, because the hits a move deals change the fighter's health (in combat again) through the FightHost.
  */
-type SpiritPart = Pick<FighterState, "combo" | "lastBlowPushed" | "ki" | "kiBlasts" | "nextKiBlastId" | "beam" | "bodyHits">;
+type SpiritPart = ValuesOf<typeof SPIRIT_VALUES & typeof KI_SHOT_VALUES & typeof BEAM_VALUES>;
 
-type ShotsPart = Pick<FighterState, "kiBlasts" | "nextKiBlastId">;
+type ShotsPart = ValuesOf<typeof KI_SHOT_VALUES>;
+
+/** The first ki blast's id. */
+const FIRST_KI_BLAST_ID = 1;
+
+/**
+ * Spec 013: Spirit Warrior's values in the fighter's record. Run over starts the combo and the ki afresh; blow 5's
+ * pushed list is kept (spec 012 reading 1).
+ */
+export const SPIRIT_VALUES = {
+  combo: startsAfresh(initialSpiritMoves),
+  lastBlowPushed: keptOverRunOver((): readonly number[] => []),
+  ki: startsAfresh(initialKi),
+} satisfies FighterValues;
+
+/** Spec 013: the ki blasts in flight, dropped at Run over, and the next ki blast's id, kept. */
+export const KI_SHOT_VALUES = {
+  kiBlasts: startsAfresh((): readonly KiBlastState[] => []),
+  nextKiBlastId: keptOverRunOver(() => FIRST_KI_BLAST_ID),
+} satisfies FighterValues;
 
 /** The strikes of one step: blow 5's pushed list after them, and what each one did. */
 interface Struck {

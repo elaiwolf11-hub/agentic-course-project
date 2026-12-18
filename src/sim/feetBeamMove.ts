@@ -6,15 +6,42 @@
  */
 import { BODY_HEIGHT } from "./config";
 import type { Aim, CombatInput } from "./combatTypes";
-import { endPress, hitBodies, landedBodies, stillMovingBodies } from "./bodyHit";
+import { endPress, hitBodies, initialBodyHits, landedBodies, stillMovingBodies } from "./bodyHit";
 import { beamSpeed, beamTouches, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits } from "./feetBeam";
 import type { FightHost } from "./fightHost";
-import type { FighterState, MoveResult } from "./fighterState";
+import type { MoveResult } from "./fighterState";
+import { startsAfresh, type FighterValues, type ValuesOf } from "./fighterValues";
 import { cameraForward } from "./movement";
 import { getMoveStats } from "./spiritConfig";
 
+/** Spec 007c v3 and 007d v2: the feet beam. */
+interface FeetBeamState {
+  /** The feet beam fires. */
+  readonly on: boolean;
+  /** Seconds until each touched Enemy's next hit. */
+  readonly timers: ReadonlyMap<number, number>;
+  /** Spec 007d v2: seconds this press of the feet beam has been held, for its speed. */
+  readonly held: number;
+  /** v8 (N2 C): an Enemy landed a hit while the beam fired, which ended it this step. */
+  readonly broken: boolean;
+  /** The Simulation's throw count at the last look. */
+  readonly throwsSeen: number;
+}
+
+/**
+ * Spec 013: the feet beam's values in the fighter's record. Run over stops the beam and forgets its hits; its held
+ * time, break and throws seen are kept (spec 012 reading 1).
+ */
+export const BEAM_VALUES = {
+  beam: {
+    start: (): FeetBeamState => ({ on: false, timers: new Map(), held: 0, broken: false, throwsSeen: 0 }),
+    afterRunOver: (beam: FeetBeamState): FeetBeamState => ({ ...beam, on: false, timers: new Map() }),
+  },
+  bodyHits: startsAfresh(initialBodyHits),
+} satisfies FighterValues;
+
 /** Spec 012: the part of a fighter's record the feet beam changes. */
-type BeamPart = Pick<FighterState, "beam" | "bodyHits">;
+type BeamPart = ValuesOf<typeof BEAM_VALUES>;
 
 export class FeetBeamMove {
   constructor(private readonly host: FightHost) {}
