@@ -2028,3 +2028,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 259: owed in the next update, the user's rulings (2026-12-18)
 - **C4 test line** (verify check C4-TEST-READ, spec 012 v4): in `tests/fighter-state.test.ts`, the criterion-4 test's last line must compare the stepped fighter with its own record from before the step.
 - **Reviewer LATER item 1 of review 012-fighter-state-1** ("A new fighter value goes in four places"). Today a new value means four edits: `FighterState`, `initialFighterState`, `afterRunOver`, and the move's `*Part` type. A value left out of `afterRunOver` carries across a Run over with no comment. The user, through the hub: "Fix in next update". The reviewer's direction: each move owns its slice of the record, with its start and Run-over values, so a new value is one edit.
+
+## Run 260: spec 013 v1, a draft for the user's OK (2026-12-18)
+- **Input:** the user, through the hub: "Fix the bugs and in the mean time we plan the new spec". The two items owed from 012 (Run 259).
+- **Output:** `docs/specs/013-fighter-state-fixes.md` v1 (write-spec skill) and its `feature_list.json` entry. One open choice for the user, U1: A, one place per fighter value (the builder's pick, the reviewer's direction); B, one type-checked Run-over list.
+- **Next:** the user's OK on the spec and U1, then write-checks and the build.
