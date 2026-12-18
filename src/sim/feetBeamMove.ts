@@ -14,7 +14,7 @@ import { cameraForward } from "./movement";
 import { getMoveStats } from "./spiritConfig";
 
 /** Spec 012: the part of a fighter's record the feet beam changes. */
-export type BeamPart = Pick<FighterState, "beam" | "bodyHits">;
+type BeamPart = Pick<FighterState, "beam" | "bodyHits">;
 
 export class FeetBeamMove {
   constructor(private readonly host: FightHost) {}

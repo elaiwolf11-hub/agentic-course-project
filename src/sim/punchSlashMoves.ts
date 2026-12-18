@@ -11,7 +11,7 @@ import type { FighterState, MoveResult } from "./fighterState";
 import { cameraForward } from "./movement";
 
 /** Spec 012: the part of a fighter's record the punch and the slash change. */
-export type PunchSlashPart = Pick<FighterState, "cooldowns" | "slashes">;
+type PunchSlashPart = Pick<FighterState, "cooldowns" | "slashes">;
 
 export class PunchSlashMoves {
   constructor(private readonly host: FightHost) {}

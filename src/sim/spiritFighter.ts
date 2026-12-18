@@ -20,7 +20,7 @@ import { stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
  * Spec 012: the part of a fighter's record Spirit Warrior's moves change. Combat merges it into its record as it is
  * after the move, because the hits a move deals change the fighter's health (in combat again) through the FightHost.
  */
-export type SpiritPart = Pick<FighterState, "combo" | "lastBlowPushed" | "ki" | "kiBlasts" | "nextKiBlastId" | "beam" | "bodyHits">;
+type SpiritPart = Pick<FighterState, "combo" | "lastBlowPushed" | "ki" | "kiBlasts" | "nextKiBlastId" | "beam" | "bodyHits">;
 
 type ShotsPart = Pick<FighterState, "kiBlasts" | "nextKiBlastId">;
 

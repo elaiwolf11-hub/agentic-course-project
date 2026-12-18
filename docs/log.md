@@ -1999,3 +1999,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - One ki-blast counter shared by every fight failed the new criterion 4.
 - **A reading to bring to the user if the tester asks.** Behaviour 2 says the move code gives back "a new one" (record). The built code gives back a new part of the record, and Combat makes the new whole record from it. Combat must do the merge because a hit dealt mid-move already changes the record's health. Every record is still new and never changed in place.
 - **Self-check at cae0b5b:** tsc clean; 91 files, 852/852 tests; init.ps1 OK (install, tests, build, smoke test).
+
+## Run 254: 012 code review round 1, the FIX item (2026-12-18)
+- **Input:** reviewer report `012-fighter-state-1.md`, verdict FIX. One FIX item: five exports that nothing outside their own file uses (`initialBodyHits`, `FeetBeamState`, `BeamPart`, `SpiritPart`, `PunchSlashPart`).
+- **Done:** the word `export` is removed from all five; a search of `src/` and `tests/` showed each name used in its own file only. tsc is clean, 852/852 tests pass. The three LATER items are left for later, as the workflow says: a new fighter value goes in four places; Combat merges a move's result three times; the 20 s time limit covers every test.
+- **Also:** the tester's 18 wording questions (W1-W18) arrived. The builder's reading for each goes to the user through the hub; the rulings go into the spec once the user answers.

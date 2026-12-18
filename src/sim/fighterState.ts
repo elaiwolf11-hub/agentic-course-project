@@ -14,7 +14,7 @@ import { initialKi, type KiState } from "./spiritKi";
 import { initialSpiritMoves, type SpiritMovesState } from "./spiritMoves";
 
 /** Spec 007c v3 and 007d v2: the feet beam. */
-export interface FeetBeamState {
+interface FeetBeamState {
   /** The feet beam fires. */
   readonly on: boolean;
   /** Seconds until each touched Enemy's next hit. */
@@ -71,7 +71,7 @@ export interface MoveResult<T> {
 /** The first ki blast's id. */
 const FIRST_KI_BLAST_ID = 1;
 
-export function initialBodyHits(): BodyHitsState {
+function initialBodyHits(): BodyHitsState {
   return { hitThisPress: new Set(), stunOnLanding: new Set(), settling: new Map() };
 }
 
