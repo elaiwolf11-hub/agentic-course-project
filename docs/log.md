@@ -2157,3 +2157,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's answer (through the hub):** B1 "A: keep it quick": setting off stays about 0.2 s, and the 8 degree limit counts only once he is already flying. Written as reading 21.
 - **Measured for the line:** every change from one look to another. Setting off goes over 8 degrees per picture, as asked. So do three kinds of change the question did not name: stopping back into the hover (up to 11), between only Space and only X (up to 13), and into or out of only X or a dive (up to 17). All are the draft's quick blend, none is a flip. Sent back to the user as B3, not decided here.
 - **Still open:** B2 (the 12 red tests stay untouched) and B3.
+
+## Run 283: 014 the 12 red tests corrected (2026-12-19)
+- **The user's answer (through the hub):** B2 "Yes, correct them", for these 12 tests only.
+- **Changed:** the 8 degree limit counts from 0.3 s after he sets off, and not while he hovers (reading 21); new: no limb turns 30 degrees in one picture at any moment, so a flip is caught there too. The pin is compared with the same moment of his breathing. The knee and elbow checks are as they were. Stopping is not held to the 8 degrees here: that is B3, still open.
+- **Do they still catch the bugs?** With the leg glitch put back, 9 tests fail; with the stuck pose put back, 1 fails.
+- **Result:** all 941 tests pass; `init.ps1` passes in a clean clone.
