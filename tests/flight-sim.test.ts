@@ -6,17 +6,17 @@ import type { Simulation } from "../src/sim/simulation";
 import { horizontalSpeed, input, makeSim, run, YAW_PLUS_X } from "./helpers";
 
 /** Spec 014: Spirit Warrior's Simulation, with the Flight his kit gives him. */
-function spiritSim(): Promise<Simulation> {
+function spiritSim(start?: { x: number; z: number }): Promise<Simulation> {
   const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;
-  return makeSim({ jumpHeight, runSpeed, flight });
+  return makeSim({ jumpHeight, runSpeed, flight, start });
 }
 
 const F = input({ flight: true });
 const feet = (sim: Simulation): number => sim.state.position.y - BODY_HEIGHT / 2;
 
 /** Lets him settle on the ground, then presses F once and lets the take-off end. */
-async function flyingSim(): Promise<Simulation> {
-  const sim = await spiritSim();
+async function flyingSim(start?: { x: number; z: number }): Promise<Simulation> {
+  const sim = await spiritSim(start);
   run(sim, 0.5);
   sim.step(F, 1 / 60);
   run(sim, 1);
@@ -148,7 +148,7 @@ describe("spec 014: the ceiling and the walls (criteria 4 and 5)", () => {
 
 describe("spec 014: fast Flight (criterion 6)", () => {
   it("Shift held while moving is clearly faster than slow Flight and than the feet beam's top speed", async () => {
-    const sim = await flyingSim();
+    const sim = await flyingSim({ x: -45, z: 0 }); // room to fly 3 s along +x
     run(sim, 1, input({ forward: true, yaw: YAW_PLUS_X }));
     const slow = horizontalSpeed(sim);
     expect(sim.state.flightFast).toBe(false);

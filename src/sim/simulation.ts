@@ -11,11 +11,13 @@ import {
   JUMP_SPEED,
   DASH_MULTIPLIER,
   RUN_SPEED,
+  STAGE_CEILING,
   STAGE_HALF_SIZE,
   START_POSITION,
 } from "./config";
 import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
+import { flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
 import type { SimInput } from "./input";
 import {
   approachVelocity,
@@ -48,6 +50,9 @@ export interface CharacterState {
   /** Spec 008d reading 12: how many jumps it made so far, and how many of them in the air. */
   readonly jumps: number;
   readonly airJumps: number;
+  /** Spec 014: in Flight (F), and flying fast in it (Shift held while moving level, reading 2). */
+  readonly inFlight: boolean;
+  readonly flightFast: boolean;
 }
 
 export interface SimulationOptions {
@@ -57,6 +62,8 @@ export interface SimulationOptions {
   readonly jumpHeight?: number;
   /** Spec 007c: top run speed in m/s (default: RUN_SPEED, the Test Character's run). The dash is a multiple of it. */
   readonly runSpeed?: number;
+  /** Spec 014 criterion 12: the Character can fly, with these numbers. With none, F, X and held Space and Shift do nothing. */
+  readonly flight?: FlightStats;
 }
 
 const GROUND_CENTRE_HEIGHT = BODY_HEIGHT / 2;
@@ -79,6 +86,8 @@ const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MA
 
 /** Farthest the Character's centre gets from the Stage centre on x or z: the walls' inner face less its radius. */
 const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
+/** Spec 014 criterion 4: highest the centre gets, so the top of the body stops at the Stage's ceiling. */
+const CEILING_CENTRE_HEIGHT = STAGE_CEILING - BODY_HEIGHT / 2;
 
 /**
  * Spec 007a reading 12: the walls are solid at any height, also above their drawn top, which a high jump can clear.
@@ -86,7 +95,7 @@ const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
  */
 function keepInsideStage(p: Vec3): Vec3 {
   const clamp = (v: number): number => Math.min(STAGE_EDGE_LIMIT, Math.max(-STAGE_EDGE_LIMIT, v));
-  return { x: clamp(p.x), y: p.y, z: clamp(p.z) };
+  return { x: clamp(p.x), y: Math.min(CEILING_CENTRE_HEIGHT, p.y), z: clamp(p.z) };
 }
 
 export class Simulation {
@@ -106,6 +115,9 @@ export class Simulation {
   private knockbackLeft = 0;
   /** Spec 007c v3: the feet beam pushes during the next step (set by `thrust`, cleared after each step). */
   private thrustNow = false;
+  private flight: FlightState = NOT_FLYING;
+  private flightFastNow = false;
+  private readonly flightStats: FlightStats | undefined;
   /** Spec 007c v4 W1: after the push, its flat speed carries on (a thrown body) until landing or a move key. */
   private coasting = false;
   /** How many times a hit has thrown the Character (spec 007c v3: a hit ends the feet beam). */
@@ -131,6 +143,7 @@ export class Simulation {
     this.jumpSpeed = options.jumpHeight === undefined ? JUMP_SPEED : Math.sqrt(2 * GRAVITY * options.jumpHeight);
     this.runSpeed = options.runSpeed ?? RUN_SPEED;
     this.acceleration = this.runSpeed / ACCEL_TIME;
+    this.flightStats = options.flight;
     this.stage = createStageWorld(position);
     this.current = {
       position,
@@ -141,6 +154,8 @@ export class Simulation {
       pinned: false,
       jumps: 0,
       airJumps: 0,
+      inFlight: false,
+      flightFast: false,
     };
   }
 
@@ -276,6 +291,8 @@ export class Simulation {
     this.coasting = false;
     this.groundedNow = false;
     this.pinnedNow = false;
+    this.flight = NOT_FLYING;
+    this.flightFastNow = false;
     this.publishState();
   }
 
@@ -302,6 +319,7 @@ export class Simulation {
   step(input: SimInput, dt: number): void {
     if (this.pinnedNow) return;
     const wasGrounded = this.current.grounded;
+    this.toggleFlight(input, wasGrounded);
     this.applyDash(input);
     this.updateHorizontalVelocity(input, wasGrounded, dt);
     this.updateVerticalVelocity(input, wasGrounded, dt);
@@ -314,8 +332,16 @@ export class Simulation {
     this.publishState();
   }
 
+  /** Spec 014: F starts or stops Flight, for a Character that can fly. Starting it ends a dash under way. */
+  private toggleFlight(input: SimInput, wasGrounded: boolean): void {
+    if (!input.flight || !this.flightStats) return;
+    this.flight = toggleFlight(this.flight, this.flightStats, wasGrounded);
+    this.flightFastNow = false;
+    if (this.flight.on) this.dash = { ...this.dash, remaining: 0 };
+  }
+
   private applyDash(input: SimInput): void {
-    if (!input.dash || this.thrown) return;
+    if (!input.dash || this.thrown || this.flight.on) return; // reading 4: no Dash in Flight
     const wanted = inputDirection(input);
     const heading = isMoving(this.horizontal) ? normalizeVec2(this.horizontal) : cameraForward(input.yaw);
     const direction = wanted.x !== 0 || wanted.z !== 0 ? wanted : heading;
@@ -324,6 +350,10 @@ export class Simulation {
 
   private updateHorizontalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
     if (this.thrown) return;
+    if (this.flight.on && this.flightStats) {
+      this.fly(input, this.flightStats, dt);
+      return;
+    }
     if (isDashing(this.dash)) {
       this.horizontal = scaleVec2(this.dash.direction, this.runSpeed * DASH_MULTIPLIER);
       this.coasting = false;
@@ -338,12 +368,28 @@ export class Simulation {
 
   private updateVerticalVelocity(input: SimInput, wasGrounded: boolean, dt: number): void {
     this.trackAirTime(wasGrounded, dt);
-    if (input.jump && !this.thrown) this.tryJump(wasGrounded); // no jumping out of a knockback or a push
+    // Spec 014: in Flight, Space goes up (no jump) and Flight sets the height speed (fly), so gravity does not pull.
+    if (this.flight.on && !this.thrown) return;
+    if (input.jump && !this.thrown && !this.flight.on) this.tryJump(wasGrounded); // no jumping out of a knockback or a push
     // Spec 007c v3 reading 3: gravity does not pull while the feet beam pushes.
     if (this.thrustNow) return;
     // Resting on the ground: no downward push (it makes Rapier's slide lose horizontal movement).
     if (wasGrounded && this.verticalSpeed <= 0) this.verticalSpeed = 0;
     else this.verticalSpeed -= GRAVITY * dt;
+  }
+
+  /**
+   * Spec 014: one step of Flight. After a push (a hit or the feet beam) he hovers where it ends (reading 3, behaviour 3):
+   * Flight takes over from the push's speed, so he neither coasts on nor falls.
+   */
+  private fly(input: SimInput, stats: FlightStats, dt: number): void {
+    const keys = { wanted: inputDirection(input), up: input.up, down: input.down, fast: input.fast };
+    const move = flightMove(this.flight, stats, keys, this.horizontal, dt);
+    this.horizontal = move.horizontal;
+    this.verticalSpeed = move.vertical;
+    this.flight = move.flight;
+    this.flightFastNow = isFastFlight(keys);
+    this.coasting = false;
   }
 
   private trackAirTime(wasGrounded: boolean, dt: number): void {
@@ -397,6 +443,7 @@ export class Simulation {
     // push, and the push must lift the Character as any shockwave does (spec 005 item 9).
     const bumped = this.verticalSpeed > 0 && move.y < desired.y * BLOCKED_FRACTION;
     if (bumped) this.verticalSpeed = this.knockbackLeft > 0 ? this.verticalSpeed + GRAVITY * dt : 0;
+    if (next.y >= CEILING_CENTRE_HEIGHT && this.verticalSpeed > 0) this.verticalSpeed = 0; // at the Stage's ceiling
     this.groundedNow = grounded;
   }
 
@@ -500,6 +547,8 @@ export class Simulation {
       pinned: this.pinnedNow,
       jumps: this.jumps,
       airJumps: this.airJumps,
+      inFlight: this.flight.on,
+      flightFast: this.flight.on && this.flightFastNow,
     };
   }
 }
