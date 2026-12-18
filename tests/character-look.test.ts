@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { CHARACTER_LOOK, OutlineShell, wearCharacterLook } from "../src/render/characterLook";
+import { castFigureShadow, CHARACTER_LOOK, OutlineShell, wearCharacterLook } from "../src/render/characterLook";
 import { ModelFigure, readySpiritWarrior } from "../src/render/modelFigure";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
 
@@ -130,5 +130,13 @@ describe("spec 008c reading 8: the line is not part of his size or his shadow", 
     const { root } = new ModelFigure(wearCharacterLook(mesh), STICKMAN_FIGURE);
     expect(mesh.castShadow).toBe(true);
     expect(shellsOf(root).map((s) => s.castShadow)).toEqual([false]);
+  });
+
+  it("one shared rule turns on any figure's shadow and leaves its line out (spec 011, reviewer's list item 2)", () => {
+    const mesh = body();
+    const figure = new THREE.Group().add(wearCharacterLook(mesh));
+    castFigureShadow(figure);
+    expect(mesh.castShadow).toBe(true);
+    expect(shellsOf(figure).map((s) => s.castShadow)).toEqual([false]);
   });
 });

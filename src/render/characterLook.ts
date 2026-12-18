@@ -59,6 +59,13 @@ export function isOutline(part: THREE.Object3D): boolean {
   return part instanceof OutlineShell || part instanceof BendingOutlineShell;
 }
 
+/** Every figure casts a ground shadow (spec 006a item 4); its line does not (spec 008c reading 8). One rule for every figure. */
+export function castFigureShadow(figure: THREE.Object3D): void {
+  figure.traverse((part) => {
+    part.castShadow = !isOutline(part);
+  });
+}
+
 function lineRound(body: THREE.Mesh, line: THREE.ShaderMaterial): OutlineShell | BendingOutlineShell {
   const shell = closedShell(body.geometry);
   if (!(body instanceof THREE.SkinnedMesh)) return new OutlineShell(shell, line);
