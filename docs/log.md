@@ -1978,3 +1978,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 250: spec 012 version 2, approved (2026-12-18)
 - **Input:** the user, through the hub: "OK spec, A and A" (U1 A: `getMoveStats(moveId)` stays, with a per-fighter wrapper when buffs come; U2 A: the Run-over countdown is each player's own).
 - **Output:** spec 012 v2 with the answers. The builder also fixed a slip in criterion 2's wording: `Combat` keeps changing its fight-wide spawners, as the table already said.
+
+## Run 251: 012 tests first, then the refactor by an Opus subagent (2026-12-18)
+- **Input:** spec 012 v2 (approved). The builder wrote `tests/fighter-state.test.ts` first and watched it fail (`fighterState` does not exist yet). It covers criteria 2 to 4: a plain record that stays plain through every move and a Run over; the fight's numbers read from it; no record changed once made; two fighters never share state; only Combat's record and spawner change; read-only types, checked by tsc.
+- **Agent run:** a subagent (Opus) moves each Character's changing values into `FighterState`. It must keep `tests/fight-trace.test.ts` and every other test unchanged and passing. Its result and the builder's review follow in the next entry.
