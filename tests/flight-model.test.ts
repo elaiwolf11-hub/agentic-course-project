@@ -5,7 +5,7 @@ import { ON_GROUND, type FlightLook } from "../src/render/figure";
 import { ModelFigure, withMoves } from "../src/render/modelFigure";
 import type { CharacterMoveName } from "../src/sim/characterMove";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
-import { FLIGHT_BLEND_SECONDS, FLIGHT_TURN_RATE, HOVER_LEAN, flightLean, nextTilt } from "../src/render/flightPose";
+import { FLIGHT_BLEND_SECONDS, FLIGHT_TURN_RATE, HOVER_LEAN, flightLean, flightPoseTarget, nextTilt } from "../src/render/flightPose";
 import { barWithBones } from "./bodyWithBones";
 import { standInMoves, TURN } from "./standInMoves";
 
@@ -79,5 +79,23 @@ describe("spec 014: the figure's lean in Flight", () => {
     expect(half).toBeGreaterThan(HOVER_LEAN);
     expect(half).toBeLessThan(Math.PI / 2);
     expect(nextTilt(0, Math.PI / 2, FLIGHT_BLEND_SECONDS, FLIGHT_TURN_RATE)).toBeCloseTo(Math.PI / 2, 9);
+  });
+});
+
+describe("spec 014: which lean the figure turns to", () => {
+  const UP = { x: 0, y: 1, z: 0 };
+  it("the feet beam's lean wins while the beam fires, at the beam's own turn rate", () => {
+    const pose = flightPoseTarget(UP, true, true);
+    expect(pose.target).toBe(0);
+    expect(pose.rate).toBeUndefined();
+  });
+
+  it("in Flight: the hover or the flat lean, at the blend's rate", () => {
+    expect(flightPoseTarget(null, true, false)).toEqual({ target: HOVER_LEAN, rate: FLIGHT_TURN_RATE });
+    expect(flightPoseTarget(null, true, true)).toEqual({ target: Math.PI / 2, rate: FLIGHT_TURN_RATE });
+  });
+
+  it("out of Flight: upright, as before spec 014", () => {
+    expect(flightPoseTarget(null, false, false)).toEqual({ target: 0, rate: undefined });
   });
 });

@@ -4,9 +4,10 @@
  */
 import * as THREE from "three";
 import { MOVING_SPEED } from "../sim/config";
+import { FLIGHT_BLEND_SECONDS } from "./flightPose";
 
-/** The names of the moves in the file. The last six are still poses. */
-const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"] as const;
+/** The names of the moves in the file. The last seven are still poses; spec 014 added "dive", the flat pose of fast Flight. */
+const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly", "dive"] as const;
 type MoveName = (typeof MOVES)[number];
 
 /** Change how the moves play here; nothing else repeats these numbers. */
@@ -64,10 +65,12 @@ interface Mix {
   /** Rolled up for the flip. */
   readonly tuck: number;
   readonly flying: number;
+  /** Spec 014: how far the flying pose is the flat one of fast Flight (1) rather than the upright one (0). */
+  readonly diving: number;
 }
 
 /** How much each move has in the pose; together they make 1. */
-function shares({ running, stance, airborne, falling, rightKnee, tuck, flying }: Mix): Readonly<Record<MoveName, number>> {
+function shares({ running, stance, airborne, falling, rightKnee, tuck, flying, diving }: Mix): Readonly<Record<MoveName, number>> {
   const air = THREE.MathUtils.smoothstep(airborne, 0, 1) * (1 - flying);
   const ground = 1 - flying - air;
   const open = air * (1 - tuck);
@@ -80,14 +83,15 @@ function shares({ running, stance, airborne, falling, rightKnee, tuck, flying }:
     "fall-left": open * falling * (1 - rightKnee),
     "fall-right": open * falling * rightKnee,
     tuck: air * tuck,
-    fly: flying,
+    fly: flying * (1 - diving),
+    dive: flying * diving,
   };
 }
 
 export class ModelMoves {
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions: ReadonlyMap<MoveName, THREE.AnimationAction>;
-  private mix: Mix = { running: 0, stance: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0 };
+  private mix: Mix = { running: 0, stance: 0, airborne: 0, falling: 0, rightKnee: 0, tuck: 0, flying: 0, diving: 0 };
   private nextKnee: 0 | 1 = 0;
   /** He comes out of the feet beam: he falls, whatever his speed, until he lands or jumps (spec reading 4). */
   private leavesBeam = false;
@@ -157,7 +161,22 @@ export class ModelMoves {
     this.stillFor = 0;
     const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
-    this.show({ ...this.mix, ...next, flying }, dt);
+    const diving = towards(this.mix.diving, 0, dt, MODEL_MOVES.intoFlightSeconds);
+    this.show({ ...this.mix, ...next, flying, diving }, dt);
+  }
+
+  /**
+   * Spec 014 behaviour 2: Flight (F). Slow, he hovers upright (the flying pose); fast, he lies flat (the dive pose). Each
+   * change is a blend over FLIGHT_BLEND_SECONDS. Coming out of a feet beam here he stays in Flight, so no fall follows.
+   */
+  inNormalFlight(fast: boolean, dt: number): void {
+    this.leavesBeam = false;
+    this.setPace(0, 0);
+    this.stillFor = 0;
+    const flying = towards(this.mix.flying, 1, dt, FLIGHT_BLEND_SECONDS);
+    const diving = towards(this.mix.diving, fast ? 1 : 0, dt, FLIGHT_BLEND_SECONDS);
+    const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
+    this.show({ ...this.mix, ...next, flying, diving }, dt);
   }
 
   private backOnGround(running: 0 | 1, dt: number): Mix {

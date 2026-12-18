@@ -36,6 +36,18 @@ const FLY = [
   ["LeftLowerLeg", "x", -4], ["RightLowerLeg", "x", -4], ["LeftFoot", "x", 45], ["RightFoot", "x", 45],
 ];
 
+/**
+ * Spec 014 behaviour 2: the flat pose of fast Flight, like a diving swimmer. The game lays the figure flat; in the pose he
+ * is upright: legs together and pointed as in FLY, his right fist raised straight past his head (forward once he lies
+ * flat), his left arm along his body, his head back so he looks ahead.
+ */
+const DIVE = [
+  ...FLY,
+  ["RightUpperArm", "x", -165], ["RightUpperArm", "z", 10], ["RightLowerArm", "x", 0],
+  ["LeftUpperArm", "x", 12],
+  ["Neck", "x", -25], ["Head", "x", -20],
+];
+
 /** The standing move leans his left leg 19 degrees out, so his legs start from the resting pose, which is even. */
 const LEGS = /^(Left|Right)(UpperLeg|LowerLeg|Foot|Toes)/;
 const TRUNK = /^(Hips|Spine|Chest|UpperChest|Neck|Head)$/;
@@ -49,6 +61,7 @@ const POSES = {
   "fall-right": { turns: mirrored(FALL_LEFT), resting: [LEGS] },
   tuck: { turns: TUCK, resting: [LEGS] },
   fly: { turns: FLY, resting: [LEGS, TRUNK], evenArms: true },
+  dive: { turns: DIVE, resting: [LEGS, TRUNK], evenArms: true },
 };
 
 /** The same turns for his other side. */

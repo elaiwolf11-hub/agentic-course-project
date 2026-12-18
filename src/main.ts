@@ -11,7 +11,7 @@ import { loadRodinModel, modelInPlaceOf, showsRodinModel } from "./render/modelF
 import { StickmanFigure } from "./render/stickmanFigure";
 import { moveDebugLine } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
-import { flightTilt, nextTilt } from "./render/flightPose";
+import { flightPoseTarget, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
@@ -30,7 +30,7 @@ import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
 import { createDebugHooks, debugHookLines, debugHooksEnabled, loadingDebugHooks, type DebugHooks } from "./sim/debugHooks";
 import { flightDebugLine } from "./sim/flight";
-import { createSimulation } from "./sim/simulation";
+import { createSimulation, type Vec3 } from "./sim/simulation";
 import type { CameraView } from "./sim/sight";
 
 declare global {
@@ -149,7 +149,7 @@ async function main(): Promise<void> {
   let previousNinja = combat.ninja?.position ?? null;
   let heading = 0;
   let tilt = 0; // spec 007d: the flying pose, radians forward from upright
-  let flightTarget = 0;
+  let beamDirection: Vec3 | null = null;
 
   if (debugOn) {
     window.debugHooks = createDebugHooks({
@@ -184,7 +184,7 @@ async function main(): Promise<void> {
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);
       kiView.showFeetBeam(events.feetBeam ?? null);
-      flightTarget = events.feetBeam ? flightTilt(events.feetBeam.direction) : 0;
+      beamDirection = events.feetBeam?.direction ?? null;
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
       if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
       if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
@@ -212,12 +212,14 @@ async function main(): Promise<void> {
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
     else if (speed > MOVING_SPEED) heading = Math.atan2(-vx, -vz); // slower, he keeps his last facing
-    tilt = nextTilt(tilt, flightTarget, frameSeconds);
+    const lean = flightPoseTarget(beamDirection, sim.state.inFlight, sim.state.flightFast); // spec 014: hover or flat in Flight
+    tilt = nextTilt(tilt, lean.target, frameSeconds, lean.rate);
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, figure.root.position);
-    const { grounded, velocity, jumps, airJumps } = sim.state;
-    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const { grounded, velocity, jumps, airJumps, inFlight, flightFast } = sim.state;
+    const flightLook = inFlight ? (flightFast ? "fast" : "slow") : "off";
+    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight: flightLook }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
     kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);

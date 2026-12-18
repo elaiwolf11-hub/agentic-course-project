@@ -8,6 +8,9 @@ import type { CharacterMove } from "../sim/characterMove";
 import type { FigureSpec } from "../sim/figureSpec";
 
 /** What the game says about his body, besides his move (spec 008d reading 12). */
+/** Spec 014: not in Flight, in slow Flight (the hover pose) or in fast Flight (the flat pose). */
+export type FlightLook = "off" | "slow" | "fast";
+
 export interface BodyState {
   /** Whether he stands on something. */
   readonly grounded: boolean;
@@ -18,9 +21,10 @@ export interface BodyState {
   readonly airJumps: number;
   /** How many hits he took so far. */
   readonly hits: number;
+  readonly flight: FlightLook;
 }
 
-export const ON_GROUND: BodyState = { grounded: true, climb: 0, jumps: 0, airJumps: 0, hits: 0 };
+export const ON_GROUND: BodyState = { grounded: true, climb: 0, jumps: 0, airJumps: 0, hits: 0, flight: "off" };
 
 export interface CharacterFigure {
   /** The figure's root in the scene. Its position is the body's centre (reading 2); each figure offsets its own origin inside. */
