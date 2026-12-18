@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { FIXED_DT } from "../src/sim/config";
 import { Combat, NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { SPIRIT_WARRIOR, TEST_CHARACTER, type CharacterChoice } from "../src/sim/characters";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 import { makeSim } from "./helpers";
+import { gameStep } from "./fightSetup";
 
 /**
  * Spec 011 criterion 1: the cleanup changes nothing in the fight. Each fighter plays one fixed script through every move, in
  * the order the game's own loop steps (main.ts), and every second of it is hashed. The expected hashes were recorded on
- * main 41354d5, before the cleanup, from this same file. Uses only the public fight API, which 41354d5 has too.
+ * main 41354d5, before the cleanup, from this file's first version (6d73f8d), which stepped the same way without the shared
+ * `gameStep` that 41354d5 does not have.
  */
 
 const AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
@@ -90,9 +91,7 @@ async function play(fighter: CharacterChoice, script: readonly Part[]): Promise<
     for (let i = 0; i < part.steps; i++) {
       const actions = { ...NO_ACTION, aim: AHEAD, ...part.action, ...(i === 0 ? part.once : {}) };
       const move = part.move ?? NO_INPUT;
-      // main.ts: the same order and the same Run-over branch as the game's own loop.
-      sim.step(combat.runOver ? { ...NO_INPUT, yaw: move.yaw } : combat.beforeStep(move, actions), FIXED_DT);
-      const events = combat.step(actions, FIXED_DT);
+      const events = gameStep({ sim, combat }, actions, move); // the game's own step order (main.ts)
       for (const [name, v] of Object.entries(events)) if (v !== false && v !== null && v !== undefined) seen[name] = (seen[name] ?? 0) + 1;
       chunk.push(snapshot(combat, sim, events));
       if (chunk.length === STEPS_PER_HASH) {
