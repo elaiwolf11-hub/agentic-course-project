@@ -357,11 +357,11 @@
   },
   {
     "id": "014-normal-flight",
-    "description": "Spirit Warrior flies at will: F starts and stops Flight, Space up, X down, W/A/S/D level, Shift held for fast Flight; a hover pose and a flat fast pose; every move works in the air; a 50 m Stage ceiling.",
+    "description": "Spirit Warrior flies at will: F starts and stops Flight, W flies where the camera looks, Space up, X down, Shift held for fast Flight; he looks alive in every way of flying; every move works in the air; a 50 m Stage ceiling.",
     "spec": "docs/specs/014-normal-flight.md",
     "steps": [
-      "Play Spirit Warrior, press F: he rises and hovers; Space goes up, X goes down, W/A/S/D move level",
-      "Hold Shift while moving in Flight: he lies flat and flies clearly faster; let go: he slows back to the hover",
+      "Play Spirit Warrior, press F: he rises and hovers; Space goes up, X goes down; look up and hold W: he flies up where the camera looks; with the normal view W flies level",
+      "Hold Shift while moving in Flight: he lies flat and flies clearly faster; let go: he slows back to regular Flight; let go of every key: he sits back, stops and hovers",
       "In Flight use the blows, knock-away, ki blast, wave, charging ki and the feet beam",
       "Fly up until the ceiling stops him; fly at a wall: he cannot leave the Stage",
       "Press F again: he falls and lands; die and come back after Run over: he is on the ground, not flying",
