@@ -57,12 +57,8 @@ describe("the feet beam push (criteria 2 and 3)", () => {
     const startX = f.sim.state.position.x;
     const { x, y, z } = f.sim.state.position;
     const aim = { origin: { x, y: y + 1.5, z: z - 4 }, direction: AIM_PLUS_Z.direction };
-    // main.ts: the move keys for the step pass through Combat.beforeStep before the Simulation steps.
-    for (let i = 0; i < 12; i++) {
-      const action = { ...NO_ACTION, aim, ...(i === 0 ? PRESS : HOLD) };
-      f.sim.step(f.combat.beforeStep(strafe, action), FIXED_DT);
-      f.combat.step(action, FIXED_DT);
-    }
+    // The game's own step order (gameStep): the move keys pass through Combat.beforeStep before the Simulation steps.
+    for (let i = 0; i < 12; i++) act(f, { aim, ...(i === 0 ? PRESS : HOLD) }, strafe);
     expect(Math.abs(f.sim.state.position.x - startX)).toBeLessThan(0.05);
   });
 

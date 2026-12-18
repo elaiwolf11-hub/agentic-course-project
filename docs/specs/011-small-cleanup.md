@@ -1,4 +1,5 @@
 # 011: a small cleanup before flight, and per-move stats
+Version 6 (2026-12-18): the user's ruling on verify check C3-USED, through the hub: "A: fix the loop". In the six files (W9), a test's own loop that steps the fight counts as a copy of the game's order, so it goes through the shared step too.
 Version 5 (2026-12-18): the user's rulings on the tester's wording questions W1 to W19, through the hub: "OK all 19". See "Wording rulings".
 Version 4 (2026-12-18): the user's answer on U1, through the hub: "Fix it now, and start the tester". Criterion 5 is no longer optional.
 Version 3 (2026-12-18): approved by the user for building, through the hub: "OK the spec". U1 is still open; it changes only criterion 5.
@@ -63,6 +64,7 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 - **W17** The README keeps one Controls table, one row per key, with the **Test Character**'s rows kept.
 - **W18** The **Ninja**'s test keys are part of criterion 5.
 - **W19** The same sounds start at the same moments.
+- **C3-USED** (verify round 1, the user: "A: fix the loop"): in the six files (W9), a test's own loop that steps the fight is a copy too; it goes through the shared step. Other test files are outside criterion 3.
 
 ## The user's answer
 - **U1, the README's Controls table (2026-12-18): "Fix it now".** The table gets **Spirit Warrior**'s own keys next to the **Test Character**'s: his blows, the ki blast, C to charge, Ctrl+Space for the feet beam, the super menu, and the **Ninja**'s test keys. Flight and melee will add their keys to the same table.

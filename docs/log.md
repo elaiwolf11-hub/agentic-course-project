@@ -1956,3 +1956,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 245: spec 011 version 5, the wording rulings (2026-12-18)
 - **Input:** the tester's wording file (W1 to W19) and the builder's picks. The user, through the hub: "OK all 19".
 - **Output:** spec 011 v5 with the 19 rulings. No code change; the verify round is released at this commit.
+
+## Run 246: 011, the ruling on verify check C3-USED (2026-12-18)
+- **Input:** verify round 1 (`011-small-cleanup-1.md`): 0 FAIL, 1 INCOMPLETE (C3-USED: a 12-step loop in feet-beam-combat stepped the fight itself). The user, through the hub: "A: fix the loop".
+- **Done:** the loop calls the file's own `act()`, which goes through `gameStep`; no assertion changed, 32/32 in the file. Spec v6 holds the ruling, limited to the six files of W9. Other test files that step the fight are outside criterion 3; listed here for the later full sweep: brute-head, brute-leap-world, combat, debug-hooks, figure-hand-point, ninja-world, ninja-cooldown, brute-knockback.
