@@ -2108,3 +2108,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Screenshots** (builder, headless, fake pointer lock, no sound): the hover from four sides and the flat pose from the side, for the user's OK (criterion 8).
 - **Waits on the user:** `tests/model-files.test.ts` "keep the body and the moves apart" pins the moves file's clip names to spec 008d's nine; with `dive` it fails. Not edited: asked on the question page.
 - **Result:** tsc clean; 896 tests, 895 pass, 1 fails (that test).
+
+## Run 275: 014 wording picks; blows land in the air (2026-12-18)
+- **Input:** the tester's write-checks for 014 (PENDING, 137 checks) and its wording file, 23 two-way lines (via the hub).
+- **Output:** the builder's picks, with plain explanations, sent to the hub for the user (kept in the builder's notes; the rulings go into spec v3).
+- **W7 check:** a new test shows a combo blow while hovering 1 m up takes the same 8 HP from a Brute in front of him as on the ground. My first try put the Brute behind him (yaw 0 faces -z); a throwaway probe with a ground control showed that, and the probe was deleted.
