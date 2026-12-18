@@ -9,15 +9,17 @@ import type { Vec3 } from "./simulation";
 import { getMoveStats } from "./spiritConfig";
 import { CHARACTER_RADIUS } from "./config";
 
-const FEET_BEAM_STATS = getMoveStats("feetBeam");
-
-const MIN_LIFT = (FEET_BEAM_STATS.minLiftDegrees * Math.PI) / 180;
 /** Below this flat length an aim counts as straight up or down. */
 const FLAT_EPSILON = 1e-6;
 /** Float slack when fixed steps add up to the hit interval. */
 const TIME_EPSILON = 1e-9;
 /** How far ahead of the body's side a wall counts as touching it, in metres. */
 const WALL_TOUCH = CHARACTER_RADIUS + 0.1;
+
+/** The least upward angle of the push on the ground, in radians. */
+function minLift(): number {
+  return (getMoveStats("feetBeam").minLiftDegrees * Math.PI) / 180;
+}
 
 function normalize(v: Vec3): Vec3 {
   const length = Math.hypot(v.x, v.y, v.z);
@@ -26,8 +28,9 @@ function normalize(v: Vec3): Vec3 {
 
 /** Spec 007d v2 reading 7: the push speed (m/s) after `heldSeconds` of this press, growing evenly to the top. */
 export function beamSpeed(heldSeconds: number): number {
-  const share = Math.min(1, Math.max(0, heldSeconds) / FEET_BEAM_STATS.rampTime);
-  return FEET_BEAM_STATS.startSpeed + (FEET_BEAM_STATS.topSpeed - FEET_BEAM_STATS.startSpeed) * share;
+  const stats = getMoveStats("feetBeam");
+  const share = Math.min(1, Math.max(0, heldSeconds) / stats.rampTime);
+  return stats.startSpeed + (stats.topSpeed - stats.startSpeed) * share;
 }
 
 /**
@@ -36,11 +39,12 @@ export function beamSpeed(heldSeconds: number): number {
  */
 export function feetBeamDirection(aim: Vec3, grounded: boolean, facing: Vec2): Vec3 {
   const unit = normalize(aim);
-  if (!grounded || unit.y >= Math.sin(MIN_LIFT)) return unit;
+  const lift = minLift();
+  if (!grounded || unit.y >= Math.sin(lift)) return unit;
   const flat = Math.hypot(unit.x, unit.z);
   const heading = flat > FLAT_EPSILON ? { x: unit.x / flat, z: unit.z / flat } : facing;
-  const cos = Math.cos(MIN_LIFT);
-  return { x: heading.x * cos, y: Math.sin(MIN_LIFT), z: heading.z * cos };
+  const cos = Math.cos(lift);
+  return { x: heading.x * cos, y: Math.sin(lift), z: heading.z * cos };
 }
 
 /**
@@ -88,12 +92,12 @@ export interface BeamControl {
 export function nextBeamOn(on: boolean, control: BeamControl): boolean {
   if (control.thrown || !control.free || control.ki <= 0) return false;
   if (on) return control.held;
-  return control.pressed && control.ki >= FEET_BEAM_STATS.startKi;
+  return control.pressed && control.ki >= getMoveStats("feetBeam").startKi;
 }
 
 /** Reading 7: the ids of every Enemy body the beam's thickness touches from `feet` along `direction` up to `length`. */
 export function beamTouches(feet: Vec3, direction: Vec3, length: number, targets: readonly Target[]): number[] {
-  return targets.filter((t) => rayHitsTarget(feet, direction, length, t, FEET_BEAM_STATS.radius) !== null).map((t) => t.id);
+  return targets.filter((t) => rayHitsTarget(feet, direction, length, t, getMoveStats("feetBeam").radius) !== null).map((t) => t.id);
 }
 
 /**
@@ -111,7 +115,7 @@ export function stepBeamHits(
     const left = timers.has(id) ? (timers.get(id) ?? 0) - dt : 0;
     if (left <= TIME_EPSILON) {
       hits.push(id);
-      next.set(id, left + FEET_BEAM_STATS.hitInterval);
+      next.set(id, left + getMoveStats("feetBeam").hitInterval);
     } else next.set(id, left);
   }
   return { timers: next, hits };

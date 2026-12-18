@@ -11,8 +11,6 @@ import type { Vec2 } from "./movement";
 import type { Vec3 } from "./simulation";
 import { getMoveStats } from "./spiritConfig";
 
-const BODY_HIT_STATS = getMoveStats("bodyHit");
-
 /** Below this length a direction counts as having no part on that axis. */
 const FLAT_EPSILON = 1e-6;
 /** Half the straight middle of Spirit Warrior's upright body (its capsule's segment). */
@@ -49,7 +47,7 @@ function squareness(direction: Vec3, line: Vec3): number {
  * bodies touch (their surfaces within the reach) and the flight heads toward it, even only glancingly.
  */
 export function meetsHeadOn(position: Vec3, direction: Vec3, target: Target): boolean {
-  if (surfaceGap(position, target) > BODY_HIT_STATS.reach) return false;
+  if (surfaceGap(position, target) > getMoveStats("bodyHit").reach) return false;
   const line = lineBetween(position, target);
   return line !== null && squareness(direction, line) > 0;
 }
@@ -72,18 +70,20 @@ export interface BodyHitThrow {
  * usual hop, and a downward part takes the hop away (driven into the ground).
  */
 export function bodyHitThrow(position: Vec3, direction: Vec3, target: Target, speed: number): BodyHitThrow {
+  const stats = getMoveStats("bodyHit");
   const line = lineBetween(position, target) ?? direction;
-  const strength = squareness(direction, line) * (speed / BODY_HIT_STATS.referenceSpeed);
+  const strength = squareness(direction, line) * (speed / stats.referenceSpeed);
   const flat = Math.hypot(line.x, line.z);
   const away = flat > FLAT_EPSILON ? { x: line.x / flat, z: line.z / flat } : { x: 0, z: 0 };
-  const distance = flat > FLAT_EPSILON ? BODY_HIT_STATS.distance * strength * flat : 0;
-  const lift = Math.max(0, KNOCK_LIFT + line.y * strength * BODY_HIT_STATS.upThrow);
+  const distance = flat > FLAT_EPSILON ? stats.distance * strength * flat : 0;
+  const lift = Math.max(0, KNOCK_LIFT + line.y * strength * stats.upThrow);
   return { away, distance, lift };
 }
 
 /** 007d reading 8: the damage at this flight `speed`, scaled from the reference, whole HP, at least 1. */
 export function bodyHitDamage(speed: number): number {
-  return Math.max(1, Math.round(BODY_HIT_STATS.damage * (speed / BODY_HIT_STATS.referenceSpeed)));
+  const stats = getMoveStats("bodyHit");
+  return Math.max(1, Math.round(stats.damage * (speed / stats.referenceSpeed)));
 }
 
 function midpoint(a: Vec3, b: Vec3): Vec3 {

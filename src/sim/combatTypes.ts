@@ -3,6 +3,10 @@
  * Moved out of combat.ts so that file stays small; combat.ts re-exports all of it.
  */
 import type { Vec3 } from "./attacks";
+import type { MoveSet } from "./characters";
+import type { BruteStateLabel } from "./enemies/bruteActor";
+import type { FigureSpec } from "./figureSpec";
+import type { Vec2 } from "./movement";
 import type { CameraView } from "./sight";
 
 /** The camera's line of sight through the crosshair. */
@@ -99,6 +103,23 @@ export interface CombatEvents {
   readonly beamBrokenAt?: Vec3;
 }
 
+/** A step in which nothing happened. */
+export const NO_EVENTS: CombatEvents = {
+  punched: false,
+  punchHit: false,
+  slashLaunched: false,
+  slashHitAt: null,
+  struck: false,
+  strikeHit: false,
+  struckUp: false,
+  shockwave: null,
+  knockedBack: false,
+  bruteSpawned: false,
+  bruteDefeated: false,
+  runOverStarted: false,
+  respawned: false,
+};
+
 /** Spec 007c v3: the feet beam, from the feet to where it ends, and how many Enemies it hurt this step. */
 export interface FeetBeamEvent {
   readonly from: Vec3;
@@ -113,4 +134,35 @@ export interface WaveEvent {
   readonly from: Vec3;
   readonly to: Vec3;
   readonly hit: boolean;
+}
+
+/** The Brute as the screen and the F3 panel see it. */
+export interface BruteView {
+  readonly position: Vec3;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly state: BruteStateLabel;
+  /** 0 to 1 while winding up. */
+  readonly windUp: number;
+  /** Feet height above the ground plane, in metres (spec 005 item 16). */
+  readonly feetHeight: number;
+  /** Spec 007a reading 5: pushed by the knock-away (F3 `Brute knocked: yes|no`). */
+  readonly knocked?: boolean;
+  /** Spec 007a-2: stunned by a Spirit Warrior blow (F3 `Brute stunned: yes|no`). */
+  readonly stunned?: boolean;
+}
+
+export interface CombatOptions {
+  /** Numbers in [0, 1); Math.random in the game, a seeded one in tests. */
+  readonly random?: () => number;
+  /** Where the next Brute spawns (default: a random open spot at least 15 m away). */
+  readonly pickSpawn?: (random: () => number, player: Vec2) => Vec2;
+  /** Spec 006: a Ninja fights too (the game: yes; default no, so the Brute's own tests meet the Brute alone). */
+  readonly withNinja?: boolean;
+  /** Where the next Ninja spawns (default: a random open spot at least 15 m away). */
+  readonly pickNinjaSpawn?: (random: () => number, player: Vec2) => Vec2;
+  /** Spec 007a: the Character's moves (default: the Test Character's punch and slash). */
+  readonly moves?: MoveSet;
+  /** Spec 008a: the Character's figure, whose hand point launches leave from (default: the stickman). */
+  readonly figure?: FigureSpec;
 }

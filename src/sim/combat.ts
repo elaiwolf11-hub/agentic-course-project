@@ -1,170 +1,56 @@
 /**
  * Spec 004: the fight, one fixed step at a time. Runs after Simulation.step and holds everything about
  * combat: the Character's attacks and health, the Brute, its spawns, Del and End, and Run over.
+ * Spec 011: Spirit Warrior's own moves live in SpiritFighter, and the Brute's body, pin and shockwaves in BruteFight;
+ * Combat calls in at the same points of its step as before.
  */
 import { KNOCK_LIFT } from "./enemies/knock";
-import {
-  launchSlash,
-  punchTargets,
-  rayHitsTarget,
-  readyCooldowns,
-  stepSlash,
-  tickCooldowns,
-  tryAttack,
-  type Cooldowns,
-  type SlashState,
-  type Vec3,
-} from "./attacks";
+import { launchSlash, punchTargets, readyCooldowns, stepSlash, tickCooldowns, tryAttack, type Cooldowns, type SlashState, type Target, type Vec3 } from "./attacks";
 import { CHARACTER_MAX_HP, PUNCH_DAMAGE, RUN_OVER_SECONDS, SLASH_DAMAGE } from "./combatConfig";
 import { STICKMAN_FIGURE, type FigureSpec } from "./figureSpec";
-import { BRUTE_TARGET_ID, BruteActor, pinPush, reachUpPush, shockwaveBlocked, shockwaveHits, shockwavePush, strikePush, type BruteStateLabel } from "./enemies/bruteActor";
-import { BRUTE, BRUTE_TUNING } from "./enemies/bruteTuning";
-import {
-  bruteGone,
-  initialSpawner,
-  randomSpawnPoint,
-  spawnClearOf,
-  runOverRespawn,
-  tickSpawner,
-  togglePause,
-  type SpawnerState,
-} from "./enemies/spawn";
+import { BRUTE_TARGET_ID } from "./enemies/bruteActor";
+import { BruteFight } from "./bruteFight";
+import { bruteGone, initialSpawner, randomSpawnPoint, spawnClearOf, runOverRespawn, tickSpawner, togglePause, type SpawnerState } from "./enemies/spawn";
 import { dealtDamage, initialHealth, isDead, takeDamage, tickHealth, tickRecentDamage, type HealthState } from "./health";
 import { cameraForward, type Vec2 } from "./movement";
 import { NinjaFight, type NinjaView } from "./ninjaFight";
 import { NINJA_TARGET_ID } from "./enemies/ninjaActor";
 import type { ShurikenState } from "./enemies/shuriken";
-import type { CameraView } from "./sight";
-import { flatAwayFrom, type Target } from "./attacks";
 import type { Simulation } from "./simulation";
 import type { MoveSet } from "./characters";
 import { characterMove, NO_MOVE_CLOCK, nextMoveClock, type CharacterMove, type MoveClock } from "./characterMove";
-import { initialSpiritMoves, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "./spiritMoves";
-import { initialKi, isCharging, stepKi, type KiFired, type KiState } from "./spiritKi";
-import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiShots";
-import { getMoveStats, getSpiritStats } from "./spiritConfig";
-import { beamSpeed, beamTouches, distanceAlongAim, feetBeamDirection, nextBeamOn, pressedAgainstWall, stepBeamHits, towardAimPoint } from "./feetBeam";
-import { BodyHits } from "./bodyHit";
-import { BODY_HEIGHT } from "./config";
+import type { KiState } from "./spiritKi";
+import type { KiBlastState } from "./kiShots";
+import { aimDirection, launchPoint, viewFromAim } from "./aimLine";
+import type { FightHost } from "./fightHost";
+import { SpiritFighter } from "./spiritFighter";
 
-import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
-import { NO_INPUT, type SimInput } from "./input";
+import { NO_EVENTS, type Aim, type BruteView, type CombatEvents, type CombatInput, type CombatOptions } from "./combatTypes";
+import type { SimInput } from "./input";
 export * from "./combatTypes";
-
-const BLOW_STATS = getMoveStats("blow");
-const BODY_HIT_STATS = getMoveStats("bodyHit");
-const SPIRIT_STATS = getSpiritStats();
-const WAVE_STATS = getMoveStats("wave");
-const FEET_BEAM_STATS = getMoveStats("feetBeam");
-const KI_BLAST_STATS = getMoveStats("kiBlast");
-
-const NO_EVENTS: CombatEvents = {
-  punched: false,
-  punchHit: false,
-  slashLaunched: false,
-  slashHitAt: null,
-  struck: false,
-  strikeHit: false,
-  struckUp: false,
-  shockwave: null,
-  knockedBack: false,
-  bruteSpawned: false,
-  bruteDefeated: false,
-  runOverStarted: false,
-  respawned: false,
-};
-
-/** The Brute as the screen and the F3 panel see it. */
-export interface BruteView {
-  readonly position: Vec3;
-  readonly hp: number;
-  readonly maxHp: number;
-  readonly state: BruteStateLabel;
-  /** 0 to 1 while winding up. */
-  readonly windUp: number;
-  /** Feet height above the ground plane, in metres (spec 005 item 16). */
-  readonly feetHeight: number;
-  /** Spec 007a reading 5: pushed by the knock-away (F3 `Brute knocked: yes|no`). */
-  readonly knocked?: boolean;
-  /** Spec 007a-2: stunned by a Spirit Warrior blow (F3 `Brute stunned: yes|no`). */
-  readonly stunned?: boolean;
-}
-
-/**
- * Spec 007a-2 behaviour 2 (reading 5): how far a Spirit Warrior strike pushes each Enemy it hits, or null when it
- * stuns instead. The knock-away and the finisher keep their push; the last blow of a combo pushes a short way.
- */
-export function pushOf(strike: SpiritStrike): number | null {
-  if (strike.pushDistance !== null) return strike.pushDistance;
-  return strike.kind === "blow" && strike.blow === BLOW_STATS.blows ? BLOW_STATS.lastBlowPush : null;
-}
-
-export interface CombatOptions {
-  /** Numbers in [0, 1); Math.random in the game, a seeded one in tests. */
-  readonly random?: () => number;
-  /** Where the next Brute spawns (default: a random open spot at least 15 m away). */
-  readonly pickSpawn?: (random: () => number, player: Vec2) => Vec2;
-  /** Spec 006: a Ninja fights too (the game: yes; default no, so the Brute's own tests meet the Brute alone). */
-  readonly withNinja?: boolean;
-  /** Where the next Ninja spawns (default: a random open spot at least 15 m away). */
-  readonly pickNinjaSpawn?: (random: () => number, player: Vec2) => Vec2;
-  /** Spec 007a: the Character's moves (default: the Test Character's punch and slash). */
-  readonly moves?: MoveSet;
-  /** Spec 008a: the Character's figure, whose hand point launches leave from (default: the stickman). */
-  readonly figure?: FigureSpec;
-}
-
-/** What made a shockwave: a leap or jump landing, the end of a pin, or a leap touching the Character's side. */
-type ShockwaveKind = "landing" | "pin" | "side" | "ringOnly";
-
-/** Float slack when counting the pinned moment down in fixed steps. */
-const PIN_EPSILON = 1e-9;
-/** How far the crosshair looks for something to aim at, in metres. */
-const AIM_MAX_DISTANCE = 100;
-/** Closer than this to the launch point, the aim point gives no useful direction; fly along the sight line. */
-const MIN_AIM_LENGTH = 0.5;
-/** The camera's vertical opening (render/cameraRig: 70 degrees) and the screen shape when none is given. */
-const DEFAULT_HALF_FOV_Y = (35 * Math.PI) / 180;
-const DEFAULT_ASPECT = 16 / 9;
+export { pushOf } from "./spiritFighter";
 
 export class Combat {
   private healthNow: HealthState = initialHealth();
   private trail: number = CHARACTER_MAX_HP;
   private cooldowns: Cooldowns = readyCooldowns();
   private slashList: readonly SlashState[] = [];
-  private actor: BruteActor | null = null;
+  /** Spec 005: the Brute, its pin and its shockwaves (BruteFight); Combat keeps its spawns. */
+  private readonly bruteFight: BruteFight;
   private spawner: SpawnerState = initialSpawner();
   private runOverLeft = 0;
-  /** Seconds left of the pinned moment under a leap (spec 005 item 9). */
-  private pinLeft = 0;
-  /** The current leap already hit the Character from the side, so its landing hits nothing (spec 005 v1.4). */
-  private leapHitDone = false;
   private readonly random: () => number;
   private readonly pickSpawn: (random: () => number, player: Vec2) => Vec2;
   private readonly ninjaFight: NinjaFight | null;
   private readonly moves: MoveSet;
   /** Spec 008a: the figure whose hand point launches leave from. */
   private readonly figure: FigureSpec;
-  /** Spec 007a: Spirit Warrior's combo and knock-away cooldown (unused by the Test Character). */
-  private spirit: SpiritMovesState = initialSpiritMoves();
+  /** Spec 011: Spirit Warrior's moves (combo, ki, ki blasts, feet beam); unused by the Test Character. */
+  private readonly spirit: SpiritFighter;
   /** Spec 008a behaviour 2: the timed moves Spirit Warrior shows, and whether the feet beam flies him this step. */
   private moveClock: MoveClock = NO_MOVE_CLOCK;
   private flying = false;
   private hits = 0;
-  /** Spec 007a-2 reading 6: the Enemies (target ids) still flying from blow 5's short push. */
-  private lastBlowPushed: readonly number[] = [];
-  /** Spec 007b: Spirit Warrior's ki and the ki blasts in flight. */
-  private kiNow: KiState = initialKi();
-  private kiBlastList: readonly KiBlastState[] = [];
-  private nextKiBlastId = 1;
-  /** Spec 007c v3: the feet beam fires, the seconds until each touched Enemy's next hit, and the throws seen so far. */
-  private beamOn = false;
-  private beamTimers: ReadonlyMap<number, number> = new Map();
-  /** Spec 007d v2: seconds this press of the feet beam has been held, for its speed. */
-  private beamHeld = 0;
-  private readonly bodyHits = new BodyHits();
-  private beamBroken = false;
-  private throwsSeen = 0;
 
   constructor(
     private readonly sim: Simulation,
@@ -174,7 +60,24 @@ export class Combat {
     this.pickSpawn = options.pickSpawn ?? randomSpawnPoint;
     this.moves = options.moves ?? "punch-slash";
     this.figure = options.figure ?? STICKMAN_FIGURE;
-    this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.actor?.position ?? null) : null;
+    this.bruteFight = new BruteFight(sim, (damage) => this.hurt(damage));
+    this.ninjaFight = options.withNinja ? new NinjaFight(sim, this.random, options.pickNinjaSpawn ?? randomSpawnPoint, () => this.bruteFight.position) : null;
+    this.spirit = new SpiritFighter(this.host());
+  }
+
+  /** What Spirit Warrior's moves reach through: the Enemies as they are at each call. */
+  private host(): FightHost {
+    return {
+      sim: this.sim,
+      targets: () => this.targets(),
+      hitTarget: (id, damage) => this.hitTarget(id, damage),
+      knockTarget: (id, direction, distance, lift) => this.knockTarget(id, direction, distance, lift),
+      isKnocked: (id) => this.isKnocked(id),
+      isStunned: (id) => this.isStunned(id),
+      stunTarget: (id, seconds) => this.stunTarget(id, seconds),
+      launchPoint: () => this.launchPoint(),
+      aimDirection: (from, aim, beyondFrom) => this.slashDirection(from, aim, beyondFrom),
+    };
   }
 
   /** Spec 006: the Ninja, or null when there is none. */
@@ -193,7 +96,8 @@ export class Combat {
   /** Every Enemy body the Character's attacks can reach. */
   private targets(): Target[] {
     const list: Target[] = [];
-    if (this.actor) list.push(this.actor.target);
+    const brute = this.bruteFight.target;
+    if (brute) list.push(brute);
     const ninja = this.ninjaFight?.target;
     if (ninja) list.push(ninja);
     return list;
@@ -209,16 +113,16 @@ export class Combat {
 
   /** Spec 007a: blows in the current combo (F3 `combo: N`); always 0 for the Test Character. */
   get comboCount(): number {
-    return this.spirit.combo.count;
+    return this.spirit.comboCount;
   }
 
   /** Spec 007b: Spirit Warrior's ki bar; null for the Test Character, which has none. */
   get ki(): KiState | null {
-    return this.moves === "combo-knock" ? this.kiNow : null;
+    return this.moves === "combo-knock" ? this.spirit.ki : null;
   }
 
   get kiBlasts(): readonly KiBlastState[] {
-    return this.kiBlastList;
+    return this.spirit.kiBlasts;
   }
 
   get health(): HealthState {
@@ -249,23 +153,12 @@ export class Combat {
   }
 
   get brute(): BruteView | null {
-    const a = this.actor;
-    if (!a) return null;
-    return {
-      position: a.position,
-      hp: a.hp,
-      maxHp: BRUTE.maxHp,
-      state: a.state,
-      windUp: a.windUp,
-      feetHeight: a.feetHeight,
-      knocked: a.knocked,
-      stunned: a.stunned,
-    };
+    return this.bruteFight.view;
   }
 
   /** Spec 007a-4: the Brute is held by the debug hook (false when there is no Brute). */
   get bruteHeld(): boolean {
-    return this.actor?.held ?? false;
+    return this.bruteFight.held;
   }
 
   get ninjaHeld(): boolean {
@@ -274,7 +167,7 @@ export class Combat {
 
   /** Spec 007a-4 behaviour 2: the Character at x, z with its feet at `feet` (metres), standing still; a pin ends. */
   placeCharacter(x: number, z: number, feet: number): void {
-    if (this.pinLeft > 0) this.endPin();
+    this.bruteFight.releasePin();
     this.sim.place(x, z, feet);
   }
 
@@ -288,30 +181,34 @@ export class Combat {
       this.ninjaFight.place(spot, feet);
       return true;
     }
-    this.removeBrute();
-    this.actor = new BruteActor(this.sim, spot, feet);
+    this.bruteFight.place(spot, feet);
     return true;
   }
 
   /** Spec 007b reading 14 (debug hook): set Spirit Warrior's ki; false for the Test Character, which has none. */
   setKi(value: number): boolean {
     if (this.moves !== "combo-knock") return false;
-    this.kiNow = { ...this.kiNow, ki: value };
+    this.spirit.setKi(value);
     return true;
   }
 
   /** Spec 007a-4 behaviour 3: hold an Enemy calm, or let it go; false when there is no such Enemy. A pin ends quietly. */
   holdEnemy(kind: "brute" | "ninja", on: boolean): boolean {
     if (kind === "ninja") return this.ninjaFight?.hold(on) ?? false;
-    if (!this.actor) return false;
-    if (on && this.pinLeft > 0) this.endPin();
-    this.actor.hold(on);
-    return true;
+    return this.bruteFight.hold(on);
   }
 
   /** Spec 008a behaviour 2: the move Spirit Warrior is playing now and how far along it is, for his figure to show. */
   get move(): CharacterMove {
     return characterMove(this.moveClock, { pinned: this.sim.state.pinned, flying: this.flying });
+  }
+
+  /**
+   * Spec 007c criterion 3 (verify 2, L4): call before the Simulation's step; returns the move keys for it
+   * (SpiritFighter.beforeStep: a feet beam press drops them on the step it starts the beam).
+   */
+  beforeStep(move: SimInput, input: CombatInput): SimInput {
+    return this.spirit.beforeStep(move, input);
   }
 
   step(input: CombatInput, dt: number): CombatEvents {
@@ -337,12 +234,12 @@ export class Combat {
     events = { ...events, ...this.tickSpawns(dt) };
     events = { ...events, ...this.attack(input, dt) };
     events = { ...events, ...this.flySlashes(dt) };
-    events = { ...events, ...this.flyKiBlasts(dt) };
-    events = { ...events, ...this.stepBrute(dt) };
+    events = { ...events, ...this.spirit.flyKiBlasts(dt) };
+    events = { ...events, ...this.bruteFight.step(dt) };
     // A Character the Brute just took to 0 HP takes nothing more from the Ninja this step.
     if (!isDead(this.healthNow)) events = { ...events, ...this.stepNinja(input, dt) };
-    if (this.actor?.defeated) {
-      this.removeBrute();
+    if (this.bruteFight.defeated) {
+      this.bruteFight.remove();
       this.spawner = bruteGone(this.spawner);
       events = { ...events, bruteDefeated: true };
     }
@@ -359,18 +256,18 @@ export class Combat {
   }
 
   private handleTestKeys(input: CombatInput): void {
-    if (input.erase && this.actor) {
-      this.removeBrute();
+    if (input.erase && this.bruteFight.present) {
+      this.bruteFight.remove();
       this.spawner = bruteGone(this.spawner);
     }
-    if (input.togglePause) this.spawner = togglePause(this.spawner, this.actor !== null);
+    if (input.togglePause) this.spawner = togglePause(this.spawner, this.bruteFight.present);
     this.ninjaFight?.handleKeys(input.eraseNinja === true, input.toggleNinjaPause === true);
   }
 
   /** Spec 006: the Ninja's step; its lunge and shurikens land on the Character here. */
   private stepNinja(input: CombatInput, dt: number): Partial<CombatEvents> {
     if (!this.ninjaFight) return {};
-    const out = this.ninjaFight.step(input.view ?? this.viewFromAim(input.aim), dt);
+    const out = this.ninjaFight.step(input.view ?? viewFromAim(input.aim), dt);
     if (out.damage > 0) this.hurt(out.damage);
     // Pinned under the Brute, the Character takes the damage but is not pushed (the pin's own shockwave throws it).
     if (out.push && !this.sim.state.pinned) this.sim.knockback(out.push);
@@ -386,23 +283,18 @@ export class Combat {
     return flags.reduce((acc, [key, on]) => (on ? { ...acc, [key]: true } : acc), events);
   }
 
-  private viewFromAim(aim: Aim): CameraView {
-    return { origin: aim.origin, forward: aim.direction, halfFovY: DEFAULT_HALF_FOV_Y, aspect: DEFAULT_ASPECT };
-  }
-
   private tickSpawns(dt: number): Partial<CombatEvents> {
-    const { state, spawnNow } = tickSpawner(this.spawner, dt, this.actor !== null);
+    const { state, spawnNow } = tickSpawner(this.spawner, dt, this.bruteFight.present);
     this.spawner = state;
     if (!spawnNow) return {};
     const { x, z } = this.sim.state.position;
     const ninja = this.ninjaFight?.target?.position ?? null;
-    this.actor = new BruteActor(this.sim, spawnClearOf(this.pickSpawn, this.random, { x, z }, ninja));
-    this.leapHitDone = false;
+    this.bruteFight.spawn(spawnClearOf(this.pickSpawn, this.random, { x, z }, ninja));
     return { bruteSpawned: true };
   }
 
   private attack(input: CombatInput, dt: number): Partial<CombatEvents> {
-    if (this.moves === "combo-knock") return this.spiritAttack(input, dt);
+    if (this.moves === "combo-knock") return this.spirit.attack(input, dt);
     let events: Partial<CombatEvents> = {};
     if (this.sim.state.pinned) return events;
     // Spec 007a-3 reading 14 (criterion 5): Ctrl + left click does not punch for the Test Character either.
@@ -429,206 +321,36 @@ export class Combat {
     return events;
   }
 
-  /**
-   * Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned.
-   * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
-   * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal knock-away.
-   */
-  private spiritAttack(input: CombatInput, dt: number): Partial<CombatEvents> {
-    const canAct = !this.sim.state.pinned;
-    const still = this.standingStill();
-    // Spec 007b v7 reading 2: while charging, no blow and no knock-away come out (the ki moves are held back in stepKi).
-    const charging = isCharging({ charge: input.charge === true, still, canAct });
-    const melee = { left: input.punch && !charging, right: input.slash && !charging, canAct };
-    const { state, strikes } = stepSpiritMoves(this.spirit, melee, dt);
-    this.spirit = state;
-    this.lastBlowPushed = this.lastBlowPushed.filter((id) => this.isKnocked(id));
-    const struck = strikes.map((strike) => this.spiritStrike(strike, input.yaw));
-    const meleeHits = struck.filter((e) => e.punchHit === true).length;
-    const kiInput = {
-      charge: input.charge === true,
-      still,
-      canAct,
-      blast: input.kiBlast === true,
-      wave: input.ctrlLeft === true,
-      feetBeam: this.decideBeam(input, canAct && !charging),
-      meleeHits,
-    };
-    const ki = stepKi(this.kiNow, kiInput, dt);
-    this.kiNow = ki.state;
-    const blows = struck.reduce<Partial<CombatEvents>>((events, e) => ({ ...events, ...e }), {});
-    const targets = this.targets();
-    for (const id of this.bodyHits.stillMoving(targets, (id) => this.isStunned(id))) this.stunTarget(id, BODY_HIT_STATS.stun);
-    for (const id of this.bodyHits.landed((id) => this.isKnocked(id), targets)) this.stunTarget(id, BODY_HIT_STATS.stun);
-    const beam = this.beamOn ? this.fireFeetBeam(input.aim, input.yaw, dt) : {};
-    // Reading 5: the step that empties the ki still pushes; then the beam stops until a new press.
-    if (this.kiNow.ki <= 0) this.beamOn = false;
-    const broken = this.beamBroken ? { beamBrokenAt: this.sim.state.position } : {};
-    return { ...blows, ...this.fireKi(ki.fired, input.aim), ...beam, ...broken };
-  }
-
-  /**
-   * Spec 007c criterion 3 (verify 2, L4): call before the Simulation's step; returns the move keys for it. On the
-   * step a feet beam press starts the beam, the push takes over the speed at once (the keys are dropped and the run's
-   * speed is stopped), so the run does not carry into the push for that one step.
-   */
-  beforeStep(move: SimInput, input: CombatInput): SimInput {
-    const canAct = !this.sim.state.pinned;
-    const free = canAct && !isCharging({ charge: input.charge === true, still: this.standingStill(), canAct });
-    const thrown = this.sim.throws !== this.throwsSeen;
-    const control = { pressed: input.feetBeamPressed === true, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown };
-    const starts = !this.beamOn && nextBeamOn(false, control);
-    if (!starts) return move;
-    this.sim.thrust({ x: 0, y: this.sim.state.velocity.y, z: 0 });
-    return { ...NO_INPUT, yaw: move.yaw };
-  }
-
-  /** Spec 007c v3 readings 5 and 6: whether the feet beam fires this step. */
-  private decideBeam(input: CombatInput, free: boolean): boolean {
-    const thrown = this.sim.throws !== this.throwsSeen;
-    this.throwsSeen = this.sim.throws;
-    this.beamBroken = this.beamOn && thrown; // v8 (N2 C): an Enemy landed first; the flash shows on Spirit Warrior
-    const pressed = input.feetBeamPressed === true;
-    this.beamOn = nextBeamOn(this.beamOn, { pressed, held: input.feetBeamHeld === true, free, ki: this.kiNow.ki, thrown });
-    if (!this.beamOn) {
-      this.beamTimers = new Map();
-      this.beamHeld = 0;
-      this.bodyHits.endPress(); // spec 007c v6 reading 14: one body hit per Enemy per press
-    }
-    return this.beamOn;
-  }
-
-  /** Spec 007b reading 2: on the ground (or on top of something) and come to a stop. */
-  private standingStill(): boolean {
-    const { grounded, velocity } = this.sim.state;
-    return grounded && Math.hypot(velocity.x, velocity.z) < SPIRIT_STATS.kiStillSpeed;
-  }
-
-  /** Spec 007b: the ki blast leaves the chest toward the aim; the wave hits at once along the same line. */
-  private fireKi(fired: KiFired, aim: Aim): Partial<CombatEvents> {
-    if (!fired.blast && !fired.wave) return {};
-    const from = this.launchPoint();
-    const direction = this.slashDirection(from, aim);
-    let events: Partial<CombatEvents> = {};
-    if (fired.blast) {
-      this.kiBlastList = [...this.kiBlastList, launchKiBlast(this.nextKiBlastId++, from, direction)];
-      events = { kiBlastFired: true };
-    }
-    if (fired.wave) {
-      const beam = fireWave(from, direction, this.targets(), this.obstacleDistance());
-      if (beam.hitId !== null) this.hitTarget(beam.hitId, WAVE_STATS.damage);
-      events = { ...events, wave: { from, to: beam.end, hit: beam.hitId !== null } };
-    }
-    return events;
-  }
-
-  /**
-   * Spec 007c v3 readings 2, 3 and 7: the push along the aim (lifted on the ground) for the next step, and the beam
-   * from the feet the other way, up to its length or the Stage, hurting every Enemy it touches (no push, stun or ki).
-   */
-  private fireFeetBeam(aim: Aim, yaw: number, dt: number): Partial<CombatEvents> {
-    const { position, grounded } = this.sim.state;
-    // W10 and D1: an Enemy nearer the camera than Spirit Warrior's chest does not take the push's aim.
-    const lifted = feetBeamDirection(this.slashDirection(this.launchPoint(), aim, true), grounded, cameraForward(yaw));
-    const direction = pressedAgainstWall(lifted, grounded, (heading, max) => this.sim.freeDistance(position, heading, max));
-    const speed = beamSpeed(this.beamHeld);
-    this.beamHeld += dt;
-    this.sim.thrust({ x: direction.x * speed, y: direction.y * speed, z: direction.z * speed });
-    const feet = { x: position.x, y: position.y - BODY_HEIGHT / 2, z: position.z };
-    const back = { x: -direction.x, y: -direction.y, z: -direction.z };
-    const length = this.sim.freeDistance(feet, back, FEET_BEAM_STATS.length);
-    const { timers, hits } = stepBeamHits(this.beamTimers, beamTouches(feet, back, length, this.targets()), dt);
-    this.beamTimers = timers;
-    for (const id of hits) this.hitTarget(id, FEET_BEAM_STATS.damage);
-    const blows = this.bodyHits.hit(position, direction, speed, this.targets());
-    for (const blow of blows) {
-      this.hitTarget(blow.id, blow.damage);
-      this.knockTarget(blow.id, blow.away, blow.distance, blow.lift);
-    }
-    const to = { x: feet.x + back.x * length, y: feet.y + back.y * length, z: feet.z + back.z * length };
-    const shown = blows.length > 0 ? { bodyHitAt: blows[0].at } : {};
-    return { feetBeam: { from: feet, to, hits: hits.length, direction }, ...shown };
-  }
-
-  private obstacleDistance(): (from: Vec3, direction: Vec3, max: number) => number {
-    return (from, direction, max) => this.sim.freeDistance(from, direction, max);
-  }
-
-  private flyKiBlasts(dt: number): Partial<CombatEvents> {
-    if (this.kiBlastList.length === 0) return {};
-    const targets = this.targets();
-    const obstacle = this.obstacleDistance();
-    let hitAt: Vec3 | null = null;
-    let burstAt: Vec3 | null = null;
-    const flying: KiBlastState[] = [];
-    for (const blast of this.kiBlastList) {
-      const result = stepKiBlast(blast, dt, targets, obstacle);
-      if (result.hitId !== null) {
-        this.hitTarget(result.hitId, KI_BLAST_STATS.damage);
-        hitAt = result.hitAt;
-      }
-      if (result.burstAt) burstAt = result.burstAt;
-      if (result.blast) flying.push(result.blast);
-    }
-    this.kiBlastList = flying;
-    return { ...(hitAt ? { kiBlastHitAt: hitAt } : {}), ...(burstAt ? { kiBlastBurstAt: burstAt } : {}) };
-  }
-
-  /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */
-  private spiritStrike(strike: SpiritStrike, yaw: number): Partial<CombatEvents> {
-    const from = this.sim.state.position;
-    const facing = cameraForward(yaw);
-    // Spec 007a-2 reading 6: an Enemy still flying from blow 5's push is out of reach until it stands again.
-    const ids = punchTargets(from, facing, this.targets()).filter((id) => !this.lastBlowPushed.includes(id));
-    const pushed = ids.map((id) => ({ id, away: flatAwayFrom(from, this.targets().find((t) => t.id === id)?.position, facing) }));
-    for (const id of ids) this.hitTarget(id, strike.damage);
-    const push = pushOf(strike);
-    if (push !== null) {
-      for (const { id, away } of pushed) this.knockTarget(id, away, push);
-      if (strike.kind === "blow") this.lastBlowPushed = [...this.lastBlowPushed, ...ids.filter((id) => this.isKnocked(id))];
-    } else {
-      for (const id of ids) this.stunTarget(id);
-    }
-    const punchHit = ids.length > 0;
-    if (strike.kind === "blow") return { punched: true, punchHit, blow: strike.blow ?? 0 };
-    return strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true };
-  }
-
   private knockTarget(id: number, direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
-    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.knock(direction, distance, lift);
+    if (id === BRUTE_TARGET_ID) this.bruteFight.knock(direction, distance, lift);
     if (id === NINJA_TARGET_ID) this.ninjaFight?.knock(direction, distance, lift);
   }
 
   private isKnocked(id: number): boolean {
-    if (id === BRUTE_TARGET_ID) return this.actor?.knocked === true;
+    if (id === BRUTE_TARGET_ID) return this.bruteFight.knocked;
     if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.knocked === true;
     return false;
   }
 
   private isStunned(id: number): boolean {
-    if (id === BRUTE_TARGET_ID) return this.actor?.stunned === true;
+    if (id === BRUTE_TARGET_ID) return this.bruteFight.stunned;
     if (id === NINJA_TARGET_ID) return this.ninjaFight?.view?.stunned === true;
     return false;
   }
 
   /** Spec 007a-2 criterion 1: a landed blow stuns the Enemy. */
-  private stunTarget(id: number, seconds = BLOW_STATS.stunTime): void {
-    if (id === BRUTE_TARGET_ID && this.actor && !this.actor.defeated) this.actor.stun(seconds);
+  private stunTarget(id: number, seconds: number): void {
+    if (id === BRUTE_TARGET_ID) this.bruteFight.stun(seconds);
     if (id === NINJA_TARGET_ID) this.ninjaFight?.stun(seconds);
   }
 
   private launchPoint(): Vec3 {
-    const p = this.sim.state.position;
-    return { x: p.x, y: p.y + this.figure.handHeight, z: p.z }; // spec 008a behaviour 3: the figure's hand point
+    return launchPoint(this.sim, this.figure);
   }
 
   /** Toward what the crosshair is on (first obstacle or Enemy); `beyondFrom`: only Enemies past `from` (feet beam). */
   private slashDirection(from: Vec3, aim: Aim, beyondFrom = false): Vec3 {
-    const wall = this.sim.freeDistance(aim.origin, aim.direction, AIM_MAX_DISTANCE);
-    const near = beyondFrom ? distanceAlongAim(aim, from) : -Infinity;
-    const hits = this.targets().map((t) => rayHitsTarget(aim.origin, aim.direction, AIM_MAX_DISTANCE, t, 0) ?? Infinity);
-    const enemy = Math.min(...hits.filter((d) => d > near));
-    return towardAimPoint(from, aim, Math.min(wall, enemy), MIN_AIM_LENGTH);
+    return aimDirection(this.sim, () => this.targets(), from, aim, beyondFrom);
   }
 
   private flySlashes(dt: number): Partial<CombatEvents> {
@@ -648,91 +370,9 @@ export class Combat {
     return hitAt ? { slashHitAt: hitAt } : {};
   }
 
-  private stepBrute(dt: number): Partial<CombatEvents> {
-    if (!this.actor) return {};
-    if (this.pinLeft > 0) return this.holdPin(dt);
-    const result = this.actor.step(this.sim.state, dt);
-    if (result.landedOnCharacter) {
-      this.startPin();
-      return { struck: result.struck, strikeHit: false };
-    }
-    let events: Partial<CombatEvents> = {
-      struck: result.struck || result.reachedUp,
-      strikeHit: result.strikeHit || result.reachUpHit,
-      struckUp: result.reachedUp,
-    };
-    if (result.strikeHit || result.reachUpHit) {
-      this.hurt(BRUTE_TUNING.strikeDamage);
-      const push = result.reachUpHit ? reachUpPush : strikePush;
-      this.sim.knockback(push(this.actor.position, this.sim.state.position, this.actor.facing));
-      events = { ...events, knockedBack: true };
-    }
-    // One leap hits at most once (spec 005 v1.4): after a side hit its landing only shows the ring.
-    if (result.sideHit) {
-      events = { ...events, ...this.shockwave(this.actor.position, "side") };
-      this.leapHitDone = true;
-    }
-    if (result.landedAt) {
-      events = { ...events, ...this.shockwave(result.landedAt, this.leapHitDone ? "ringOnly" : "landing") };
-      this.leapHitDone = false;
-    }
-    return events;
-  }
-
-  /** Spec 005 item 9: the leap came down on the Character: it is held under the Brute for a moment. */
-  private startPin(): void {
-    this.leapHitDone = false;
-    this.pinLeft = BRUTE_TUNING.leap.pin;
-    this.sim.pin();
-    this.actor?.setPinning(true);
-  }
-
-  /** The Brute holds still on the pinned Character; when the moment ends, the shockwave throws it clear. */
-  private holdPin(dt: number): Partial<CombatEvents> {
-    this.pinLeft -= dt;
-    if (this.pinLeft > PIN_EPSILON || !this.actor) return {};
-    this.endPin();
-    return this.shockwave(this.actor.position, "pin");
-  }
-
-  private endPin(): void {
-    this.pinLeft = 0;
-    this.sim.unpin();
-    this.actor?.setPinning(false);
-  }
-
-  /**
-   * "pin": the pinned Character is under the Brute, so the shockwave always reaches it, pushed the way the Brute leapt.
-   * "side": the leap touched the Character's side, so it always reaches it, pushed away from the Brute.
-   * "ringOnly": the leap already hit; its landing hits nothing.
-   */
-  private shockwave(landing: Vec3, kind: ShockwaveKind = "landing"): Partial<CombatEvents> {
-    const player = this.sim.state.position;
-    const free = (from: Vec3, direction: Vec3, max: number): number => this.sim.freeDistance(from, direction, max);
-    const reaches = shockwaveHits(landing, player) && !shockwaveBlocked(landing, player, free);
-    const hitCharacter = kind === "pin" || kind === "side" || (kind === "landing" && reaches);
-    if (hitCharacter) {
-      this.hurt(BRUTE_TUNING.shockwaveDamage);
-      const push = kind === "pin" && this.actor ? pinPush(this.actor.facing) : shockwavePush(landing, player);
-      this.sim.knockback(push);
-    }
-    // The side hit happens in the air: the ring shows where the Brute lands, not here.
-    if (kind === "side") return { knockedBack: true };
-    const distance = Math.hypot(player.x - landing.x, player.y - landing.y, player.z - landing.z);
-    const cameraShake = Math.max(0, 1 - distance / BRUTE_TUNING.cameraShakeRadius);
-    return { shockwave: { position: landing, hitCharacter, cameraShake }, knockedBack: hitCharacter };
-  }
-
   private hitBrute(damage: number): void {
-    this.actor?.takeDamage(damage);
+    this.bruteFight.takeDamage(damage);
     this.healthNow = dealtDamage(this.healthNow);
-  }
-
-  private removeBrute(): void {
-    if (this.pinLeft > 0) this.endPin();
-    this.actor?.dispose();
-    this.actor = null;
-    this.leapHitDone = false;
   }
 
   /** After Run over: the Character back at the start with full health; the Brute comes back at a new spot unless paused. */
@@ -742,13 +382,8 @@ export class Combat {
     this.trail = CHARACTER_MAX_HP;
     this.cooldowns = readyCooldowns();
     this.slashList = [];
-    this.spirit = initialSpiritMoves();
-    this.kiNow = initialKi();
-    this.kiBlastList = [];
-    this.beamOn = false;
-    this.beamTimers = new Map();
-    this.bodyHits.reset();
-    this.removeBrute();
+    this.spirit.runOverReset();
+    this.bruteFight.remove();
     this.spawner = runOverRespawn(this.spawner);
     this.ninjaFight?.runOver();
   }
