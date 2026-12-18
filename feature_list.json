@@ -326,7 +326,7 @@
   },
   {
     "id": "011-small-cleanup",
-    "description": "A small cleanup before flight: Spirit Warrior's moves and the feet beam leave Combat, the fight tests share one setup, and two repeated pieces of drawing code are written once. No change in the game.",
+    "description": "A small cleanup before flight: Spirit Warrior's moves and the feet beam leave Combat, each move reads its numbers from a read-only stats record, the fight tests share one setup, and two repeated pieces of drawing code are written once. No change in the game.",
     "spec": "docs/specs/011-small-cleanup.md",
     "steps": [
       "Open the game at the plain link and play Spirit Warrior: blows, ki blast, wave, feet beam and flight, charging ki, the super menu; everything works as before",

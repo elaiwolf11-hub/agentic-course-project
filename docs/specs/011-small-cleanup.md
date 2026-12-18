@@ -1,4 +1,5 @@
-# 011: a small cleanup before flight
+# 011: a small cleanup before flight, and per-move stats
+Version 2 (2026-12-18): adds the per-move stats (behaviour 4, criterion 6) and the user's three rules on move architecture, word for word through the hub: "Add only Step 2 to `011`, and move Step 1 to `012` to keep the `011` diff small." (readings 6 to 8). Still a draft; U1 is still open.
 Version 1 (2026-12-17): first version, a draft for the user's OK. The user picked "small cleanup": only the code that flight (part 5) and melee (part 6) will touch. One line is open for the user (U1).
 
 ## Why
@@ -8,6 +9,7 @@ Flight and melee both add to **Spirit Warrior**'s moves. Today those moves sit i
 1. **Nothing changes in the game.** A playtester opens the game as on `main` (41354d5) and finds every move, Enemy, number, sound and screen the same: **Spirit Warrior**'s punches and blows, ki blast, wave, feet beam and flight, charging ki, the super menu, the stun; the **Brute** and the **Ninja**; the **Test Character** and the **Stickman**.
 2. **Spirit Warrior's moves have their own home.** The fight (`Combat`) keeps what belongs to the whole fight and to the **Enemies**. **Spirit Warrior**'s moves move to a class of their own, and the feet beam gets a class of its own next to the body hits. Flight and melee will then add to those, not to `Combat`.
 3. **Repeated code is written once** where flight and melee would have to change it twice: the fight setup in the tests, the rule that the outline casts no shadow, and how a beam is laid between two points.
+4. **Each move reads its numbers from its own stats.** Today **Spirit Warrior**'s 52 numbers are loose constants in `src/sim/spiritConfig.ts`. Each move gets one stats record (its damage, cost, reach, speed, cooldown and so on), and the code reads it through `getMoveStats(moveId)`. The numbers themselves stay exactly as they are.
 
 ## Acceptance criteria
 1. The game plays exactly as on `main` 41354d5: the old checks pass on the **Test Character**, and **Spirit Warrior**'s moves and the **Enemies** do the same things at both commits.
@@ -15,6 +17,7 @@ Flight and melee both add to **Spirit Warrior**'s moves. Today those moves sit i
 3. The fight tests share one setup that steps the game in the same order as the game itself (`Combat.beforeStep`, then the world step, then `Combat.step`). The six test files that copy it today use it, and each test still checks what it checked before.
 4. One shared function turns on a figure's shadow and leaves out its outline, used by the model and the **Stickman**. One shared function lays a beam between two points, used by both beams.
 5. (If U1 is yes) The README's Controls table lists **Spirit Warrior**'s own keys, next to the **Test Character**'s.
+6. Every one of the 52 numbers in `spiritConfig.ts` lives in a stats record with the same value. The moves' numbers are read only through `getMoveStats(moveId)`, and no code reads a move's number any other way. The records are read-only twice over: the type system refuses a change, and a change at run time throws.
 
 ## Numbers
 | What | Value | Whose |
@@ -29,7 +32,13 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 3. **A test that fails once it steps in the game's own order** has found a hidden bug: four of the six copies skip `Combat.beforeStep` today. The builder stops and asks the user before any game code changes because of it.
 4. **What comes from the reviewer's list:** items 2 (the shadow rule), 3 (the feet beam inside `Combat`, and its size), 6 (the copied fight setup), 14 (the beam laid twice) and, if U1 is yes, the README part of 8. The other items stay for the full sweep.
 5. **One Brute and one Ninja at a time stays.** As far as the plans for flight and melee go, neither needs more **Enemies** at once. If the melee planning talk needs it, it comes back as its own feature.
-6. **How it is checked:** the blind tester plays both commits and runs the old checks; the code parts (criteria 2 to 4) are read in the code and checked by the code reviewer.
+6. **Co-op, the user's direction (2026-12-18):** "Co-op is 1–4 player PvE with host authority (no PvP, no rollback—drop the determinism, math, and Rapier blockers)." So 011 does not touch the random numbers, the maths functions or the physics engine for co-op's sake.
+7. **The stats are read-only and read through one door (the user, 2026-12-18):** "keep per-move stats strictly `readonly` and read them through a `getMoveStats(moveId)` helper so buffs stack cleanly later." Buffs themselves are not built now. The move ids are the moves the player knows: the blows (with the last blow), the knock-away, the finisher, the ki blast, the wave, the feet beam and the body hit.
+8. **The numbers that belong to no move** (his run and jump, his ki bar, and how long the flashes and the ki burst show) go into one read-only record for **Spirit Warrior** himself, read through one function in the same way. (The builder's pick: cheap to change, and the player cannot tell.)
+9. **How it is checked:** the blind tester plays both commits and runs the old checks; the code parts (criteria 2 to 4 and 6) are read in the code and checked by the code reviewer.
+
+## Next: 012 (not this spec)
+- Step 1 of the move architecture: the values `Combat` changes during a fight go into records. The user's rule (2026-12-18): "design it as per-fighter `FighterState` records, not one global singleton."
 
 ## Open for the user (before building)
 - **U1, the README's Controls table.** It lists only the **Test Character**'s punch and slash. **Spirit Warrior**'s own keys (his blows, the ki blast, C to charge, Ctrl+Space for the feet beam, the super menu, and the Ninja's test keys) are missing. The user's list put "README" in the later full sweep.
@@ -38,5 +47,6 @@ Reading: **User** numbers are checked exactly. **Tuning** numbers are only a sta
 
 ## Out of scope
 - Any change a player could see or hear.
+- The fight-state records (012), buffs, frame data, move tags and a skill tree.
 - For the later full sweep: the README's other parts, the tab title and the key hint; the 10 small bugs from the scan; tests for `main()` and for drawing; the reviewer's other list items.
 - More than one **Brute** or **Ninja** at a time (reading 5).
