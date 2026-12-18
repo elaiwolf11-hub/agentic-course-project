@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { FlightAttitude, type Attitude, type Ways } from "./flightAttitude";
 import { AT, flat, mirrored, SHAPE_NAMES, SHAPE_SIZE, SHAPES, type ShapeName } from "./flightPoses";
-import { FlightSenses, rampUp, type FlightNow } from "./flightSenses";
+import { FlightSenses, rampUp, STEEP, turnBetween, type FlightNow } from "./flightSenses";
 import type { LimbPoser } from "./limbPoser";
 import { Spring } from "./spring";
 
@@ -16,8 +16,7 @@ const FEEL = {
   travel: [0.8, 4.5],
   /** Speed up or down, with no level speed, at which the rising or sinking shape starts to show, and shows fully. */
   climb: [0.6, 5],
-  /** The share of his speed that goes up or down, at which the climbing or diving shape starts to show, and shows most. */
-  steep: [0.25, 0.75],
+  /** How much the climbing or diving shape shows at most (from STEEP on). */
   mostSteep: 0.85,
   /** How much his limbs and trunk keep moving, in regular and in fast Flight. */
   loose: { slow: 1.4, fast: 0.55 },
@@ -118,8 +117,8 @@ export class FlightMotion {
   /** The mix of shapes that fits how he flies now. `steep`: the share of his speed that goes up (below 0: down). */
   private mixOfShapes({ travel, rise, sink }: Ways, steep: number): number[] {
     const { fast, fastFor, brake, upperSide } = this.senses;
-    const climb = travel * rampUp(steep, FEEL.steep) * FEEL.mostSteep;
-    const dive = travel * rampUp(-steep, FEEL.steep) * FEEL.mostSteep;
+    const climb = travel * rampUp(steep, STEEP) * FEEL.mostSteep;
+    const dive = travel * rampUp(-steep, STEEP) * FEEL.mostSteep;
     const level = travel - climb - dive;
     const burst = 1 - rampUp(fastFor, FEEL.burst);
     const halting = Math.max(0, 1 - travel - rise - sink) * 0.25; // coming to a halt, it fades with the rest
@@ -180,7 +179,7 @@ const FASTEST_TURN = 7;
 
 /** He swings round to the way he flies, the shorter way, instead of snapping to it. */
 export function turnTowards(heading: number, goal: number, dt: number): number {
-  const left = Math.atan2(Math.sin(goal - heading), Math.cos(goal - heading));
+  const left = turnBetween(heading, goal);
   const step = left * (1 - Math.exp(-TURN_FOLLOW * dt));
   return heading + clamp(step, -FASTEST_TURN * dt, FASTEST_TURN * dt);
 }

@@ -37,6 +37,10 @@ const SENSES = {
 const sizeOf = ({ x, y, z }: Vec3): number => Math.hypot(x, y, z);
 /** 0 at `from` and below, 1 at `to` and above, smooth in between. */
 export const rampUp = (value: number, [from, to]: readonly [number, number]): number => THREE.MathUtils.smoothstep(value, from, to);
+/** The share of his speed that goes up or down, at which his body and limbs start to turn steep, and do so fully (Tuning). */
+export const STEEP = [0.25, 0.75] as const;
+/** Radians from one heading to another, the shorter way round. */
+export const turnBetween = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 export class FlightSenses {
   /** Radians per second he turns to his left. */
@@ -57,7 +61,7 @@ export class FlightSenses {
   feel(now: FlightNow, dt: number): void {
     const last = this.last ?? now;
     const soft = 1 - Math.exp(-SENSES.follow * dt);
-    const turned = Math.atan2(Math.sin(now.heading - last.heading), Math.cos(now.heading - last.heading));
+    const turned = turnBetween(last.heading, now.heading);
     this.turning = THREE.MathUtils.lerp(this.turning, now.busy ? 0 : turned / dt, soft);
     this.feelSpeed(now.velocity, last.velocity, soft, dt);
     this.fast += THREE.MathUtils.clamp((now.fast ? 1 : 0) - this.fast, -dt / SENSES.outOfFast, dt / SENSES.intoFast);

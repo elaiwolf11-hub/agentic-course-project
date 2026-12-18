@@ -5,21 +5,21 @@
  * Directions are [outwards to that limb's own side, up towards his head, to his front], as if he stood upright.
  * Degrees are in his body: spine and head [bend forward, turn to his left, tip to his right].
  */
-export type Triple = readonly [number, number, number];
+type Triple = readonly [number, number, number];
 
-export interface ArmShape {
+interface ArmShape {
   readonly upper: Triple;
   readonly fore: Triple;
 }
 
-export interface LegShape {
+interface LegShape {
   readonly thigh: Triple;
   readonly shin: Triple;
   /** Degrees the toes point down. */
   readonly toes: number;
 }
 
-export interface BodyShape {
+interface BodyShape {
   readonly spine: Triple;
   readonly head: Triple;
   readonly leftArm: ArmShape;

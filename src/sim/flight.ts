@@ -6,7 +6,7 @@
  */
 import type { Vec3 } from "./camera";
 import type { SimInput } from "./input";
-import { cameraForward, cameraRight } from "./movement";
+import { cameraForward, cameraRight, inputAxes } from "./movement";
 
 /** A Character's Flight numbers (all Tuning, spec 014). */
 export interface FlightStats {
@@ -65,8 +65,7 @@ export function flightPitch(look: number): number {
 
 /** Where W/A/S/D fly him: W along the camera's line of sight, S the opposite way, A and D level. A unit direction, or zero. */
 export function flightDirection(input: SimInput): Vec3 {
-  const ahead = (input.forward ? 1 : 0) - (input.back ? 1 : 0);
-  const aside = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  const { ahead, aside } = inputAxes(input);
   if (ahead === 0 && aside === 0) return STILL;
   const pitch = flightPitch(input.pitch);
   const forward = cameraForward(input.yaw);
@@ -77,7 +76,7 @@ export function flightDirection(input: SimInput): Vec3 {
 }
 
 /** The keys Flight reads in one step. */
-export interface FlightKeys {
+interface FlightKeys {
   /** The unit direction W/A/S/D fly him (`flightDirection`), or zero. */
   readonly wanted: Vec3;
   readonly up: boolean;
@@ -90,7 +89,7 @@ export function isFastFlight(keys: FlightKeys): boolean {
   return keys.fast && (lengthOf(keys.wanted) > 0 || keys.up !== keys.down);
 }
 
-export interface FlightMove {
+interface FlightMove {
   readonly velocity: Vec3;
   readonly flight: FlightState;
 }

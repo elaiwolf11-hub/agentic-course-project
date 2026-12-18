@@ -8,7 +8,7 @@ import type { CharacterMove } from "../sim/characterMove";
 import type { FigureSpec } from "../sim/figureSpec";
 
 /** Spec 014: how he flies now, for the looks of Flight. */
-export interface FlyingBody {
+interface FlyingBody {
   /** In m/s. */
   readonly velocity: Vec3;
   /** Fast Flight (Shift). */

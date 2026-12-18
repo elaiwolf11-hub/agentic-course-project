@@ -21,7 +21,7 @@ const FLIGHT_BLEND_SECONDS = 0.3;
 export const FLIGHT_TURN_RATE = Math.PI / 2 / FLIGHT_BLEND_SECONDS;
 
 /** Spec 014 reading 10: how a plain figure shows Flight: not at all, upright, or leaning into it a little or nearly flat. */
-export type FlightLook = "off" | "hover" | "regular" | "fast";
+type FlightLook = "off" | "hover" | "regular" | "fast";
 const FLIGHT_LEANS: Readonly<Record<Exclude<FlightLook, "off">, number>> = { hover: 0, regular: REGULAR_FLIGHT_LEAN, fast: FAST_FLIGHT_LEAN };
 
 /** Radians the figure tilts forward from upright to lie along the unit `direction`: 0 straight up, PI/2 level, PI straight down. */
@@ -37,7 +37,7 @@ export function nextTilt(current: number, target: number, dt: number, rate = TUR
 }
 
 /** The lean the figure turns to, and how fast (undefined: the feet beam's turn rate). */
-export interface PoseTarget {
+interface PoseTarget {
   readonly target: number;
   readonly rate: number | undefined;
 }

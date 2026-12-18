@@ -18,15 +18,19 @@ export function cameraRight(yaw: number): Vec2 {
   return { x: Math.cos(yaw), z: -Math.sin(yaw) };
 }
 
+/** How W and S, and A and D, add up: 1 ahead or to the right, -1 the other way, 0 for both or neither. */
+export function inputAxes(input: SimInput): { readonly ahead: number; readonly aside: number } {
+  return { ahead: (input.forward ? 1 : 0) - (input.back ? 1 : 0), aside: (input.right ? 1 : 0) - (input.left ? 1 : 0) };
+}
+
 /** Direction the keys ask for, relative to the camera. Unit length, or zero when no key is held. */
 export function inputDirection(input: SimInput): Vec2 {
-  const forwardAxis = (input.forward ? 1 : 0) - (input.back ? 1 : 0);
-  const rightAxis = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  if (forwardAxis === 0 && rightAxis === 0) return ZERO_VEC2;
+  const { ahead, aside } = inputAxes(input);
+  if (ahead === 0 && aside === 0) return ZERO_VEC2;
   const f = cameraForward(input.yaw);
   const r = cameraRight(input.yaw);
-  const x = f.x * forwardAxis + r.x * rightAxis;
-  const z = f.z * forwardAxis + r.z * rightAxis;
+  const x = f.x * ahead + r.x * aside;
+  const z = f.z * ahead + r.z * aside;
   const length = Math.hypot(x, z);
   return { x: x / length, z: z / length };
 }

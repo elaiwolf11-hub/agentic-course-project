@@ -1,6 +1,5 @@
 import { NO_INPUT, type SimInput } from "../sim/input";
-
-const CTRL_KEYS = ["ControlLeft", "ControlRight", "MetaLeft", "MetaRight"];
+import { CTRL_CODES } from "./kiKeys";
 
 /**
  * Collects W A S D, Space and Shift, and spec 014's F and X. Jump, dash and F are latched so a quick tap is never missed
@@ -37,7 +36,7 @@ export class KeyboardInput {
 
   /** Ctrl (or the Mac's Cmd) is down: Space then is the feet beam (reading 4) and X is no key of the game. */
   private get ctrlHeld(): boolean {
-    return CTRL_KEYS.some((code) => this.held.has(code));
+    return [...CTRL_CODES].some((code) => this.held.has(code));
   }
 
   /** Input for one simulation step. Presses are consumed: they count for exactly one step. */

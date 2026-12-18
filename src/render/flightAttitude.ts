@@ -3,14 +3,12 @@
  * drift about the spot where the game has him (reading 8: only the drawing moves, never the game's body).
  */
 import * as THREE from "three";
-import { rampUp, type FlightNow, type FlightSenses } from "./flightSenses";
+import { rampUp, STEEP, type FlightNow, type FlightSenses } from "./flightSenses";
 import { Spring } from "./spring";
 
 /** Change how he lies here (all Tuning), in degrees. The slow waves further down keep him moving: rates in Hz. */
 const LIES = {
-  /** The share of his speed that goes up or down, at which he starts to stretch out along his flight, and does so fully. */
-  steep: [0.25, 0.75],
-  /** How far above his line of flight he carries his chest. */
+  /** How far above his line of flight he carries his chest (steep: from STEEP on he stretches out along his flight). */
   chestUp: { slow: 34, fast: 5, steep: 13 },
   /** Roll for each radian per second of turning, and the most of it. */
   bank: { slow: 44, fast: 30 },
@@ -81,7 +79,7 @@ export class FlightAttitude {
     const speed = Math.hypot(velocity.x, velocity.y, velocity.z);
     const moves = speed > 0.01;
     const along = moves ? Math.acos(clamp(velocity.y / speed, -1, 1)) / DEGREES : 0;
-    const steep = moves ? rampUp(Math.abs(velocity.y) / speed, LIES.steep) : 0;
+    const steep = moves ? rampUp(Math.abs(velocity.y) / speed, STEEP) : 0;
     const chestUp = mix(mix(LIES.chestUp.slow, LIES.chestUp.steep, steep), LIES.chestUp.fast, fast);
     const flying = along - chestUp + wave(0.42) * mix(4, 1.6, fast);
     const still = wave(0.21) * 1.6;
