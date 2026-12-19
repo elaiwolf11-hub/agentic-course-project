@@ -12,6 +12,11 @@ export class CameraRig {
 
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
 
+  /** How far the camera looks down, in radians (negative looks up). Flight follows it (spec 014). */
+  get lookPitch(): number {
+    return this.pitch;
+  }
+
   /** Mouse moved right turns the camera right (yaw goes down); mouse moved up looks up (camera goes lower). */
   look(deltaX: number, deltaY: number): void {
     this.yaw -= deltaX * SENSITIVITY;

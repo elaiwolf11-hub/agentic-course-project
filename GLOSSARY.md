@@ -80,6 +80,10 @@ _Avoid_: Button, trigger, checkpoint
 A tall, solid column on the **Stage** whose shadow an **Enemy** can hide in (spec 006).
 _Avoid_: Column, tower, post
 
+**Flight**:
+A **Character** moving through the air at will, with no fall: F starts and stops it (spec 014). Not the feet beam's push, which also carries **Spirit Warrior** through the air.
+_Avoid_: Fly mode, hover mode
+
 **Spirit Warrior**:
 The first real **Character** and the default one: an original shonen martial-artist power fantasy (spec 007).
 _Avoid_: Hero, fighter, main character

@@ -2073,3 +2073,183 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 268: 013 verified (2026-12-18)
 - **Verify round 2** at 311ecd0: **PASS** (0 FAIL, 0 INCOMPLETE), C4-ONE-EDIT included: the round 1 probe now compiles and passes in the Spirit Warrior, punch/slash and beam tables. Code review: CLEAN (round 3).
 - **Evidence:** `docs/evidence/013-fighter-state-fixes-1.md` (round 1, the FAIL) and `013-fighter-state-fixes-2.md` (round 2, PASS), copied from the blind tester's reports.
+
+
+## Run 269: 013 pushed, PR #24 opened (2026-12-18)
+- **Input:** the user, through the hub: "Yes, push it".
+- **Output:** branch refactor/013-fighter-state-fixes pushed (the pre-push hook passed), PR #24 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged it"), merge commit 0923905, 2026-12-18 20:58 UTC.
+
+## Run 270: spec 014 v2, normal flight, approved (2026-12-18)
+- **Input:** the user's decisions through the hub (F, Space, X, Shift; free; every move in the air; a 50 m Stage ceiling; the slow and fast poses from the user's picture and video), the answers U1-U4 (all A) and "Spec 14 is oked". Versions 1 and 2 were kept in the builder's notes until 013 merged.
+- **Output:** `docs/specs/014-normal-flight.md` v2, its `feature_list.json` entry, and the glossary term **Flight**.
+- **Next:** write-checks (the hub starts the tester), and the build test-first.
+
+## Run 271: code map for 014, a read-only subagent (2026-12-18)
+- **Input:** a Sonnet Explore subagent (the Gemini watcher was not open), read-only, asked for file:line answers on the Simulation step, the key input, the `flying` value, the poses, the Character setup, the ki charge rule, Run over, the F3 readout and the test helpers.
+- **Also:** 013's publish run 50387111015 succeeded; the live page answers 200.
+
+## Run 272: 014 Flight in the Simulation, test-first (2026-12-18)
+- **Red:** `tests/flight-sim.test.ts`, 17 tests (criteria 1 to 6, 11, readings 1 to 4, a push and a feet beam that end in Flight). One test of mine started too near the wall for 3 s of flying; it now starts at x = -45 (its own setup, not its check).
+- **Green:** `src/sim/flight.ts` (FlightStats, toggle, one step of Flight), the Simulation reads it only when its options give Flight. `CharacterState` gains `inFlight` and `flightFast`; `SimInput` gains `flight`, `up`, `down`, `fast`. The Stage ceiling (`STAGE_CEILING` 50 m) clamps the top of the body in `keepInsideStage`.
+- **Builder decisions (cheap to undo, logged):** the ceiling stops the top of his head, not his feet; during a hit's push in Flight gravity pulls as today, then he hovers where it ends; Spirit Warrior's Flight numbers sit in their own frozen record in his kit, not in his spec 011 stats, because two spec 011 tests pin that record to its 52 numbers (tests not edited).
+- **Also:** the node_modules junction from main broke: init.ps1's `npm ci` in the 013 copy emptied main's folder. 014 now has its own install, and main's was reinstalled with `npm ci`.
+- **Result:** tsc clean, 93 files / 875 tests pass; the fight trace is unchanged.
+
+## Run 273: 014 Flight keys, ki charge in the air, F3 line (2026-12-18)
+- **Red first:** `tests/flight-keys.test.ts` (F is one press; Space, X and Shift held; Ctrl + Space is not up; Ctrl + F starts nothing); `tests/flight-combat.test.ts` (ki charge while hovering failed; the moves in the air, ki unchanged by Flight and a feet beam ending in Flight already passed with Run 272); the F3 line test.
+- **Green:** KeyboardInput reads F, X, held Space and Shift; Spirit Warrior counts as standing still for the charge while hovering in place (no level, rise or sink speed); main.ts gives the Simulation the kit's Flight; F3 shows `flight: off|slow|fast` after the ki lines, only for a Character that can fly, so the Test Character's panel is unchanged and the ?debug=1 lines stay last.
+- **Result:** tsc clean, 95 files / 885 tests pass.
+
+## Run 274: 014 the hover and the flat pose (2026-12-18)
+- **Red first:** `tests/flight-model.test.ts` (hover and flat pose, a 0.3 s blend both ways, a feet beam that ends in Flight goes back to the hover, the lean and its rate). The stand-in moves of the tests gain a `dive` clip.
+- **Green:** `scripts/still-poses.mjs` makes `dive` (legs as in `fly`, right fist raised past the head, left arm along the body, head back); `ModelMoves.inNormalFlight` blends `fly` and `dive`; the figure leans 0.15 rad in the hover and lies flat in fast Flight, turning at a quarter turn per 0.3 s.
+- **Moves file:** repacked with today's packer from the rigged source (read only). Before the change the packer rebuilt today's moves file byte for byte; after it, all 9 old clips compare equal track by track and only `dive` is new. The body file is not touched.
+- **Screenshots** (builder, headless, fake pointer lock, no sound): the hover from four sides and the flat pose from the side, for the user's OK (criterion 8).
+- **Waits on the user:** `tests/model-files.test.ts` "keep the body and the moves apart" pins the moves file's clip names to spec 008d's nine; with `dive` it fails. Not edited: asked on the question page.
+- **Result:** tsc clean; 896 tests, 895 pass, 1 fails (that test).
+
+## Run 275: 014 wording picks; blows land in the air (2026-12-18)
+- **Input:** the tester's write-checks for 014 (PENDING, 137 checks) and its wording file, 23 two-way lines (via the hub).
+- **Output:** the builder's picks, with plain explanations, sent to the hub for the user (kept in the builder's notes; the rulings go into spec v3).
+- **W7 check:** a new test shows a combo blow while hovering 1 m up takes the same 8 HP from a Brute in front of him as on the ground. My first try put the Brute behind him (yaw 0 faces -z); a throwaway probe with a ground control showed that, and the probe was deleted.
+
+## Run 276: 014 Flight looks, turn 2 of the spec (2026-12-18)
+- **Input:** the user played the build (1debded) and turned down both poses (P1), in their words through the hub: the hover is stiff and should use his idle animations; slow Flight shows no sign of moving; no superman punch, the casual flying pose of a game they like instead. Their two screenshots and their reference video frames were read.
+- **Output:** hovering now plays his own idle moves (standing, then his stance); moving in slow Flight he leans about 37 degrees into a relaxed flying pose; fast Flight is nearly flat with the fists tucked, after the video. The moves file swaps the `dive` clip for `fly-slow` and `fly-fast`; the nine older clips compare equal to main.
+- **Spec:** v3 draft written after the code of this turn (615460d), waiting for the user's OK; criterion 8, behaviour 2 and reading 2 change.
+- **Order, stated plainly:** the code came before the changed tests here. The 014 pose tests were rewritten because the user changed the behaviour, not to make them pass. The spec 008d clip-list test is still untouched and still fails, waiting for the user.
+- **Result:** tsc clean; 898 tests, 897 pass, 1 fails (the 008d clip list).
+- **After a look at the fast pose beside the video:** head and chest raised (neck, head and spine turns, lean 80 to 75 degrees), repacked; the nine older clips still compare equal to main.
+
+## Run 277: 014 Flight draft, a throwaway made in other sessions (2026-12-19)
+- **Input:** the user played the turn 2 build: "Needs changes but improved, 1)I want the character to fly based on the direction of the camera to where I am looking 2)Theres no animation for flying up and flying lower", and the casual flight "currently looks lame"; "make it animated and alive flight rather than a stiff one". They asked for a draft without tests first, "so it doesn't get tests before we have a final version". All work on this branch was held.
+- **Output (not this branch, never merged):** draft sessions made 7 local commits on top of 9f681fb (last e674fb3), with no tests. The user chose the regular look between three in the game ("2 Easy") and called it final: "Yes, final".
+- **Accepted:** the draft's look, feel and steering, as played. **Rejected by the user on the way:** regular Flight flat on his front with arms spread wide, a full roll as he sets off, rolls on a timer, always lying on his side.
+- **Next:** the spec's version 4 is written from the draft's hand-over, then the build is redone here test-first.
+
+## Run 278: 014 spec version 4 approved (2026-12-19)
+- **Input:** spec v4 (621c2c0), explained to the user by the hub.
+- **The user's answers:** on the speeds, "For the speed for now use the ones in the draft it honestly felt good to fly there" (v4 already had them); on the rest, "Yes, all OK". The OK also rules the wording picks in readings 11 to 18.
+- **Still open:** two wording questions on criterion 10 (W1, W11). The tester's fresh checks wait for them; the build does not.
+- **Next:** the rebuild, test-first.
+
+## Run 279: 014 v4 steering and speeds, test-first (2026-12-19)
+- **Input:** spec v4 behaviours 1 and 3, criteria 1 to 7, 9 and 12.
+- **Red first:** the Flight tests rewritten from v4; 15 of 50 failed because he still flew level only.
+- **Built:** W and S along the camera's line of sight, A and D level, speeds that ease in and out (`src/sim/flight.ts`). All 50 pass.
+- **Compared with the approved draft** over 2 minutes of random keys: the same speeds, except the take-off. The draft coasted to 1.8 m; the spec says about 1 m, and the build rises 1.02 m.
+
+## Run 280: 014 v4 the living looks, test-first (2026-12-19)
+- **Input:** spec v4 behaviour 2, criteria 8 and 13.
+- **Red first:** `tests/flight-looks.test.ts` on his real model (all failed: there were no such looks), then the code: shapes, limbs on springs, the lean and roll of his body. Compared with the approved draft: the same numbers.
+- **A bug found by the tests, also in the draft:** after Flight a few degrees of its shape stayed on him in the feet beam's pose, because three.js writes a bone only when its move changes it. Fixed.
+- **Removed:** the two still clips of moving in Flight; the moves file is main's again.
+- **Still red: 12 of 941 tests, all in the new file, not changed.** The builder thinks these tests are wrong, not the game: (1) the 8 degree limit also counts his fists in the fighting stance, which turn up to 24 degrees in one picture on the ground as well, and the 0.2 s passage from the hover into a look (up to 22 degrees); once he flies, no limb turns more than 5.1 degrees, and no knee or elbow ever bent the wrong way; (2) the pin is compared with another moment of his breathing (1.4 degrees, the same without Flight). Asked the user, because the tester reads the same spec line.
+- **Self-check:** type check and build pass; `init.ps1` in a clean clone stops at those 12 tests, so its smoke check was run by itself and passes; pictures of every look in the running game, no page errors.
+- **Enemies while he hovers about 17 m up (criterion 10):** the Ninja keeps throwing and hits him (HP 100 to 28 in about 12 s); the Brute walks under him and stays there, out of reach.
+
+## Run 281: 014 W1 and W11 ruled, spec version 5 (2026-12-19)
+- **The user's answers (through the hub):** W1 "Exactly the same"; W11 "Only when not flying". Written as readings 19 and 20.
+- **Next:** the tester writes fresh checks from version 5. Still open with the user: B1 (does criterion 13's limit count while he sets off from the hover) and B2 (may the builder correct the 12 red tests).
+
+## Run 282: 014 B1 ruled, spec version 6 (2026-12-19)
+- **The user's answer (through the hub):** B1 "A: keep it quick": setting off stays about 0.2 s, and the 8 degree limit counts only once he is already flying. Written as reading 21.
+- **Measured for the line:** every change from one look to another. Setting off goes over 8 degrees per picture, as asked. So do three kinds of change the question did not name: stopping back into the hover (up to 11), between only Space and only X (up to 13), and into or out of only X or a dive (up to 17). All are the draft's quick blend, none is a flip. Sent back to the user as B3, not decided here.
+- **Still open:** B2 (the 12 red tests stay untouched) and B3.
+
+## Run 283: 014 the 12 red tests corrected (2026-12-19)
+- **The user's answer (through the hub):** B2 "Yes, correct them", for these 12 tests only.
+- **Changed:** the 8 degree limit counts from 0.3 s after he sets off, and not while he hovers (reading 21); new: no limb turns 30 degrees in one picture at any moment, so a flip is caught there too. The pin is compared with the same moment of his breathing. The knee and elbow checks are as they were. Stopping is not held to the 8 degrees here: that is B3, still open.
+- **Do they still catch the bugs?** With the leg glitch put back, 9 tests fail; with the stuck pose put back, 1 fails.
+- **Result:** all 941 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 284: 014 B3 ruled, spec version 7 (2026-12-19)
+- **The user's answer (through the hub):** B3 "A: keep them quick": the 8 degree limit counts only while he flies steadily one way. Written as reading 22.
+- **No code or test changes:** the tests already measure it this way. Code review round 1 goes on at 83a3170.
+
+## Run 285: 014 code review round 1, the 8 FIX items fixed (2026-12-19)
+- **The review:** a separate reviewer read 83a3170 and gave FIX with 8 items. All were checked against the code and accepted. The LATER items are left.
+- **Bugs, each with a failing test first:** skimming along the ground no longer stutters to near zero; the rest of the take-off rise no longer comes later by itself (after W looking down, the feet beam or a hit); the look of fast Flight no longer comes back when the next Flight starts. The F3 line now says "flight: off" on the ground (no test covers main.ts, so it was checked in the running game before and after).
+- **One step beyond the review's own fix:** the springs of his limbs also kept the old Flight's shape (up to 10.8 degrees), so they now start every Flight as they start the first one. Measured: the first Flight and the feet beam look exactly as before; a later take-off differs from the last build by up to 6.7 degrees and equals the first one.
+- **Tests:** F ends a Dash, and Space, X, W looking down, a hit and the feet beam end the take-off rise. Each was seen to fail with its rule removed.
+- **Cleaned up:** a dead condition, four copies of the same logic, nine needless exports.
+- **Result:** all 950 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 286: 014 code review round 2, 1 FIX item fixed (2026-12-19)
+- **The review:** all 8 items of round 1 are confirmed fixed. One new item, from round 1's own suggested fix: with W held and the view barely below normal, F no longer lifted him off the ground (0.03 m instead of about 1 m), against criterion 1. Accepted. The LATER item is left.
+- **Fixed, failing test first (4 views, all red):** the take-off ends first, and only then does W fly him down. Letting go later still lifts him no further.
+- **Result:** all 955 tests pass; `init.ps1` passes in a clean clone.
+
+## Run 287: 014 code review round 3 is CLEAN (2026-12-19)
+- **The review:** CLEAN on 33720ca, nothing to fix and nothing new for later.
+- **Next:** the tester's checks for spec version 7 are being written; after their wording questions, a full verify round.
+- **The user played 33720ca (2026-12-19, through the hub):** asked whether the final flight feels right: "Feels right". They knew the two differences from the draft: F always lifts him about 1 m first, and every take-off looks like the first one.
+
+## Run 288: 014 tester's wording questions ruled, spec version 8 (2026-12-19)
+- **The tester (write-checks, spec version 7):** ten lines can be read two ways, V1 to V10. The builder measured what the build does for each and gave a pick.
+- **The user's answers (through the hub), all as picked:** V1 "F doesn't activate mid feet beam for now"; V5 "Upright (keep)"; V7 "Keep"; the other seven "Yes, as it is now". Written as readings 23 to 32.
+- **No game code or test changes:** the build already works this way; the code is still that of 33720ca.
+- **Next:** full verify round 1.
+
+## Run 289: 014 verify round 1 FAIL, one fault found and fixed (2026-12-19)
+- **The verdict (blind tester, 3d05761, spec version 8):** FAIL, 573 checks pass, 2 fail, 0 INCOMPLETE. Both failures are one fault against criterion 3: in Flight with the Brute's body against his, Space or W looking up did not move him at all.
+- **Cause:** where two bodies touch, rounding can tilt the contact a hair against a move that only runs along it. The physics engine then blocks the whole move, in every step, at any speed. Reproduced in the real fight. It was wider than reported: A, D and W with A or D could be held too, also beside the Ninja, and once at a box after a feet beam in Flight.
+- **Fix, failing tests first (9 scenes red):** in Flight such a move is tried again along the body, 1 mm off it. At walls and boxes the retry counts only if it gets him along; a first version without that rule trembled more in the Stage's corners and was dropped.
+- **Unchanged:** without Flight nothing runs differently (the fight replay test is identical); speeds and looks are the same; he still cannot get inside an Enemy (the bodies stay 2 mm or more apart).
+- **Seen, not changed:** if the player presses nothing, the Brute itself can hang in its jump against him while he is in Flight (12 s in one of 4 scenes, none on foot). It is the same engine behaviour on the Enemy's side, and what Enemies do while he flies is out of scope (reading 20).
+- **Result:** all 965 tests pass. Next: code review, then a fresh full verify round.
+- **Correction to "Unchanged" (measured after the entry above):** pressed against walls and corners in Flight he moves a little differently. Old and new build, 384 flights each: steps backwards 12,572 before and 10,735 now; those over 2 mm 59 before and 143 now, of 114,816 steps; the largest is 9.2 mm in both. His look does not flicker between flying and hovering in either build. A narrower retry was measured too and was no better.
+- **Correction (found in Run 291):** "he still cannot get inside an Enemy" was too strong. The Brute's own hop could put its body into his, in this build too.
+
+## Run 290: 014 code review round 4, the 2 FIX items fixed (2026-12-19)
+- **The review:** FIX on 21aad33, two small items. The fault of verify round 1 is confirmed fixed and no bug was found. Both items were checked and accepted; the LATER items are left.
+- **Item 1, missing tests:** the two rules of the retry had no test that could fail. *Corner rule:* four new tests press him into each corner of the Stage for 5 s. With the rule he travels 41 mm at most, without it 503 mm or more. *Enemy exception:* kept, not dropped as the review also offered, because one scene needs it: after a feet beam into the Ninja, W looking up moves him 0.01 m without it. That scene is now a test. Each test was seen to fail with its rule removed.
+- **Item 2, a copied function:** one `lengthOf` in `flight.ts` instead of three copies. The game does the same as before.
+- **Result:** all 970 tests pass. Next: code review round 5.
+
+## Run 291: 014 code review round 5 CLEAN, verify round 2 FAIL, one rule instead of three (2026-12-19)
+- **The review:** round 5 is CLEAN on 4edbe74.
+- **The verdict (blind tester, 4edbe74, spec version 8):** FAIL, 627 checks pass, 1 fails, 0 INCOMPLETE. In Flight, low at the Stage's wall with the Brute against him, Space or W looking up raised him 0.3 m and then he hung there (criterion 3).
+- **Cause, the same as in round 1:** the physics engine keeps a 10 mm gap to every body. Standing right at that gap, a move that only runs along a body can count as running into it, and the whole move is blocked. The first fix stepped 1 mm off *one* body; between two bodies there is no room for that.
+- **Fix, failing tests first (6 wall scenes red):** one rule replaces the old retry and its two special cases (Enemies, corners). In Flight a blocked move is made again without its part into the bodies he touches, with a gap of 5 mm, so bodies he only touches are not in the way.
+- **A second cause found on the way (1 test red first):** the Brute's own hop can put its body into his (0.91 m apart where touching is 1.04 m), and then every move was blocked. A body that is already in his no longer holds him. The hop itself is the Enemy's side and is not changed. From that overlap 16 key combinations were tried: none takes him deeper (3 of them are tests).
+- **Tried and dropped:** the engine's own nudge setting (never freed him, and he trembled 2 to 5 m in corners); leaving out every touching body (freed him, but random flights put him up to 9 cm into a box). A new test with random flights beside every box and Pillar guards the second one.
+- **Measured, old and new build:** Space, Shift and Space, W looking up; held over half a second. Wall and Brute 20 of 432 scenes, now 0; box and Brute 7 of 240, now 0; between both Enemies 4 of 99, now 0. A, D and S at the wall still stop him in some scenes; in all 23 of A and D the Brute stands straight in the way or it is the Stage's corner, and S flies straight into the Brute. That is as specified: the Brute and he are solid for each other (spec 005, criterion 1), and a wall may stop him (reading 9). In 142,950 steps of random flights he is never inside a wall, a box or the Brute.
+- **Changed at walls and corners in Flight:** 384 flights pressed against them, 114,816 steps: tiny steps backwards 13,592 before and 16,746 now, those over 2 mm 208 before and 92 now, the largest 9.2 mm in both. Without Flight the fight replay test is identical.
+- **Not done:** nobody has watched this in the running game.
+- **Result:** all 981 tests pass. Next: code review round 6, then a fresh full verify round.
+
+## Run 292: 014 code review round 6, an exact rule instead of a thinner gap (2026-12-19)
+- **The review:** FIX on 25b55bf, one item: the new 5 mm gap runs out. Once he stands nearer than 5 mm to a wall, he hangs again when a move should take him along it.
+- **The finding is right, the suggested fix is not enough.** The review suggested half of the smallest gap he has, at least 0.5 mm. Measured with 587,000 steps of random flights per build, counting a hang only where the way was provably free: 25b55bf hung 6 times along a wall, the suggested fix once, and its own second try also pushed him into a solid 3 times (up to 12 cm). Any thinner gap keeps the same weakness: the engine still decides, and it may slide him off one body into another.
+- **Fix, failing tests first:** the way is now worked out exactly, in `slideWay.ts`. Every body is a box or a capsule, without hollows, so a move that does not go past the nearest point of a body cannot enter it. In Flight a blocked move is made again along the longest such way (along one body, or along the line where two meet), straight, with the bodies against him left out. This also replaces the special rule for a body that is already in his.
+- **Two faults of my own first version, found by measuring and fixed, red tests first:** held against a wall he flickered between the hover and the fly look, up to 54 times in 5 s (now a move may head at most 30 degrees into the gap that is left); and an older rule for steep contacts pushed him 2 cm off the wall for one step (in Flight only one of the two rules now handles a blocked move).
+- **One of my red tests was wrong and is replaced by two others:** its scene (W, seed 125) points into the narrowing gap between the wall and the Brute, where he does not fit. Stopping there is right. The review's own example steps (seed 656) are no test either: here he is already dead when the keys start, and the frozen run-over screen looks like a hang.
+- **Measured on the final code:** 582,746 steps of random flights: no hang with a free way, and the rule never put him into a solid. The proof that a way is free is the search's own and leaves out the 30 degree limit, so a hold made by that limit would show. It listed 10 scenes; each was checked and is a real block: corners of the Stage, an Enemy in the way, or only the way down left when he is already at his lowest hover. In 1,500 short fights at the walls 25b55bf hung 8 times, now 0. Once he came 4 mm into a box without this rule taking part; that is the engine's own and is in the old build too. Wall, box and two-Enemy scenes with Space, Shift and Space, W looking up: 0 of 867 held. A and D beside the wall stop him in 36 of 288, each with a body in the way. Nothing takes him deeper into the Brute (16 key combinations).
+- **Calm at walls, 114,816 steps, 25b55bf and now:** steps backwards 13,295 and 11,956, over 2 mm 81 and 56, the largest 9.2 and 9.3 mm, changes of look 45 and 53. (Run 291 gave 16,746 and 92 for 25b55bf; measured again on that commit it is 13,295 and 81.)
+- **Also changed:** holding X on top of a Brute's head, he now stands on it up to 0.31 m from its middle; before, up to 0.25 m, and with Shift 0.05 m, because the 2 cm push threw him off. Without Flight the fight replay test is identical.
+- **Checked that the tests can fail:** each part of the rule was taken out in turn, and at least one test went red each time.
+- **Not done:** nobody has watched this in the running game.
+- **Result:** all 1004 tests pass. Next: code review round 7, then a fresh full verify round.
+
+## Run 293: 014 code review round 7, one unused export removed (2026-12-19)
+- **The review:** FIX on f3a3480, one item without effect in the game: `plus` in `slideWay.ts` was exported but used only there. The round 6 item is confirmed fixed. Accepted; the word `export` is removed and nothing else under `src/` changed. The LATER items are left.
+- **The replaced test of Run 292 (W, seed 125):** the reviewer ran the old scene and judges it a correct stop: the opening was never wider than 0.69 m and he is 0.80 m wide. It stays replaced. The builder should have asked before replacing it.
+- **Correction to Run 292, seed 656:** the review's report had rounded start spots, and with those he is dead before the keys start. With the exact spots the reviewer gave in round 7 he is alive and hangs for 90 steps on 25b55bf, so the example was real.
+- **Result:** all 1004 tests pass. Next: code review round 8, then a fresh full verify round.
+
+## Run 294: 014 code review round 8 CLEAN, verify round 3, the user's ruling, spec v9 (2026-12-19)
+- **The review:** round 8 is CLEAN on d91036d.
+- **The verdict (blind tester, d91036d, spec version 8, full round):** 0 FAIL, 853 checks pass, 4 INCOMPLETE that are one question; no old check fails on this commit. The hang of rounds 1 and 2 is gone: 144 scenes between two solid things with Space or W looking up, never held.
+- **The question (C3-S-INTO-THE-BRUTE):** low in Flight at a wall or a box, a Brute exactly behind him hanging still in its jump; S held for 2 s moves him 0 m. With the camera 2 degrees to the side S gets him out, and Space, W up, A and D do too.
+- **The ruling (the user, through the hub):** "A", the Brute stops him. Written into spec v9 as reading 33. No change under `src/` or `tests/`.
+- **Left for the later update of the Enemies:** the Brute that hangs in its jump against him in Flight.
+- **Next:** a short re-check of the ruled checks by the blind tester.
+
+## Run 295: 014 verify round 4 PASS, evidence, the Flight keys in the README (2026-12-19)
+- **The verdict (blind tester, 93f072d, spec version 9, short re-check):** PASS (0 FAIL, 30 checks pass, 0 INCOMPLETE). The 4 ruled scenes pass under reading 33. No full round is owed: the last one (round 3) ran on d91036d, and only this log and the spec changed after it.
+- **Evidence:** `docs/evidence/014-normal-flight-1.md` and `-2.md` (the FAILs), `-3.md` (4 INCOMPLETE, then ruled) and `-4.md` (PASS), copied unchanged from the blind tester's reports.
+- **README:** the key table now has the **Flight** keys (F, W A S D, Space, X, Shift). The user, through the hub: "Add them". Documents only. The game's own screen still has no hint for these keys; that is a later item.
+- **Old commits:** early versions of the 014 spec and log quote the user naming another game and a move from an anime; later versions do not. The builder prepared a script to take both names out of the unpushed commits and tested it on a made-up repo. The user decided against it, through the hub: "Keep them as is". It was never run here, so the commit trail is as it was made.
+- **Next:** the push and the PR wait for the user's OK.

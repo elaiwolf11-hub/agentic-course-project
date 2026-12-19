@@ -11,7 +11,8 @@ import { loadRodinModel, modelInPlaceOf, showsRodinModel } from "./render/modelF
 import { StickmanFigure } from "./render/stickmanFigure";
 import { moveDebugLine } from "./sim/characterMove";
 import { STICKMAN_FIGURE } from "./sim/figureSpec";
-import { flightTilt, nextTilt } from "./render/flightPose";
+import { turnTowards } from "./render/flightMotion";
+import { flightPoseTarget, lookOfFlight, nextTilt } from "./render/flightPose";
 import { FpsCounter } from "./render/fpsCounter";
 import { FullscreenLock, type KeyboardLock } from "./render/fullscreenLock";
 import { KeyboardInput } from "./render/keyboardInput";
@@ -29,7 +30,8 @@ import { FIXED_DT, MOVING_SPEED } from "./sim/config";
 import { advanceCourse, initialCourseProgress } from "./sim/course";
 import { NO_INPUT } from "./sim/input";
 import { createDebugHooks, debugHookLines, debugHooksEnabled, loadingDebugHooks, type DebugHooks } from "./sim/debugHooks";
-import { createSimulation } from "./sim/simulation";
+import { flightDebugLine } from "./sim/flight";
+import { createSimulation, type Vec3 } from "./sim/simulation";
 import type { CameraView } from "./sim/sight";
 
 declare global {
@@ -87,7 +89,8 @@ async function main(): Promise<void> {
   const keyboard = new KeyboardInput(window, () => document.pointerLockElement === canvas);
   const fps = new FpsCounter(requireElement("fps"));
   const debugPanel = new DebugPanel(requireElement("debug"), window);
-  const sim = await createSimulation({ jumpHeight: characterChoice.kit.jumpHeight, runSpeed: characterChoice.kit.runSpeed }); // spec 007a behaviour 3
+  const { jumpHeight, runSpeed, flight } = characterChoice.kit;
+  const sim = await createSimulation({ jumpHeight, runSpeed, flight }); // spec 007a behaviour 3; spec 014: Flight comes with the kit
   const courseHud = new CourseHud(requireElement("timer"), requireElement("best-time"));
   let course = initialCourseProgress(loadBestTime(browserStorage));
   const combat = new Combat(sim, { withNinja: true, moves: characterChoice.kit.moves, figure: figure.spec }); // spec 008a: launches leave from the figure's hand point
@@ -147,7 +150,7 @@ async function main(): Promise<void> {
   let previousNinja = combat.ninja?.position ?? null;
   let heading = 0;
   let tilt = 0; // spec 007d: the flying pose, radians forward from upright
-  let flightTarget = 0;
+  let beamDirection: Vec3 | null = null;
 
   if (debugOn) {
     window.debugHooks = createDebugHooks({
@@ -175,14 +178,14 @@ async function main(): Promise<void> {
       previous = sim.state.position;
       previousBrute = combat.brute?.position ?? null;
       previousNinja = combat.ninja?.position ?? null;
-      const move = keyboard.read(rig.yaw); // always read, so keys pressed during Run over don't fire after it
+      const move = keyboard.read(rig.yaw, rig.lookPitch); // always read, so keys pressed during Run over don't fire after it
       const actions = { ...controls.read(rig.yaw, rig.aimFrom(sim)), ...kiKeys.read(), view: readView(camera) };
       sim.step(combat.runOver ? { ...NO_INPUT, yaw: rig.yaw } : combat.beforeStep(move, actions), FIXED_DT);
       const events = combat.step(actions, FIXED_DT);
       view.onEvents(events, combat.brute?.position ?? null);
       if (events.wave) kiView.showWave(events.wave);
       kiView.showFeetBeam(events.feetBeam ?? null);
-      flightTarget = events.feetBeam ? flightTilt(events.feetBeam.direction) : 0;
+      beamDirection = events.feetBeam?.direction ?? null;
       if (events.kiBlastBurstAt) kiView.showBurst(events.kiBlastBurstAt);
       if (events.bodyHitAt) kiView.showClash(events.bodyHitAt);
       if (events.beamBrokenAt) kiView.showClash(events.beamBrokenAt);
@@ -209,13 +212,19 @@ async function main(): Promise<void> {
     const { x: vx, z: vz } = sim.state.velocity;
     const speed = Math.hypot(vx, vz);
     if (view.facingAim) heading = rig.yaw;
-    else if (speed > MOVING_SPEED) heading = Math.atan2(-vx, -vz); // slower, he keeps his last facing
-    tilt = nextTilt(tilt, flightTarget, frameSeconds);
+    else if (speed > MOVING_SPEED) {
+      // Slower, he keeps his last facing. In Flight he swings round to the way he goes (spec 014).
+      const wayHeGoes = Math.atan2(-vx, -vz);
+      heading = sim.state.inFlight && !beamDirection ? turnTowards(heading, wayHeGoes, frameSeconds) : wayHeGoes;
+    }
+    const lean = flightPoseTarget(beamDirection, figure.leansInFlight ? "off" : lookOfFlight(sim.state, speed));
+    tilt = nextTilt(tilt, lean.target, frameSeconds, lean.rate);
     figure.place(centre, heading, tilt); // spec 007d: the flying pose leans the figure forward along the flight
 
     rig.follow(sim, figure.root.position);
-    const { grounded, velocity, jumps, airJumps } = sim.state;
-    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
+    const { grounded, velocity, jumps, airJumps, inFlight, flightFast } = sim.state;
+    const flying = inFlight ? { velocity, fast: flightFast } : null;
+    figure.show(combat.move, speed, frameSeconds, { grounded, climb: velocity.y, jumps, airJumps, hits: combat.hitsTaken, flight: flying }); // after the camera follows, as in 007d (the pinned squash lowers the figure)
     kiView.drawFeetBeam(figure.feetBeamStart());
     const shake = view.draw(combat, previousBrute, alpha, camera, frameSeconds, sim.state.pinned, previousNinja);
     kiView.draw(combat.ki, combat.kiBlasts, kiKeys.superMenuOpen, frameSeconds);
@@ -233,6 +242,7 @@ async function main(): Promise<void> {
       ...spiritDebugLines(combat.comboCount, combat.brute, combat.ninja), // spec 007a
       ...stunDebugLines(combat.brute, combat.ninja), // spec 007a-2 reading 3
       ...(combat.ki ? kiDebugLines(combat.ki, kiKeys.superMenuOpen) : []), // spec 007b: before the ?debug=1 lines
+      ...(flight ? [flightDebugLine(sim.state)] : []), // spec 014: only a Character that can fly; before the ?debug=1 lines
       ...(debugOn ? [moveDebugLine(combat.move)] : []), // spec 008a reading 3: just above the three ?debug=1 hook lines
       ...(debugOn ? debugHookLines(combat.bruteHeld, combat.ninjaHeld) : []), // spec 007a-4 reading 6: the last three
     ]);

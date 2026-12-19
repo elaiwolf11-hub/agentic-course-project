@@ -4,6 +4,7 @@
  * Spec 007a: each Character has its own kit: how high it jumps and which moves its mouse buttons throw.
  */
 import { JUMP_HEIGHT, RUN_SPEED } from "./config";
+import type { FlightStats } from "./flight";
 import { getSpiritStats } from "./spiritConfig";
 
 /** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo and knock-away. */
@@ -15,6 +16,8 @@ export interface CharacterKit {
   /** Spec 007c: top run speed in m/s; the dash is a multiple of it. */
   readonly runSpeed: number;
   readonly moves: MoveSet;
+  /** Spec 014 criterion 12: a Character flies when its kit has Flight, with these numbers. */
+  readonly flight?: FlightStats;
 }
 
 export interface CharacterChoice {
@@ -24,13 +27,19 @@ export interface CharacterChoice {
   readonly kit: CharacterKit;
 }
 
+/**
+ * Spec 014: Spirit Warrior's Flight (all Tuning). Slow is about his run; fast is above the feet beam's top speed (30).
+ * Read-only, and kept apart from his spec 011 stats: Flight is a piece his kit carries (criterion 12).
+ */
+const SPIRIT_FLIGHT: FlightStats = Object.freeze({ slowSpeed: 15, fastSpeed: 40, slowClimb: 10, fastClimb: 20, takeOffRise: 1 });
+
 /** Today's moves and numbers: what the game does when no Character is named (the old tests and checks). */
 export const TEST_KIT: CharacterKit = { jumpHeight: JUMP_HEIGHT, runSpeed: RUN_SPEED, moves: "punch-slash" };
 
 export const SPIRIT_WARRIOR: CharacterChoice = {
   id: "spirit-warrior",
   name: "Spirit Warrior",
-  kit: { jumpHeight: getSpiritStats().jumpHeight, runSpeed: RUN_SPEED * getSpiritStats().runMultiplier, moves: "combo-knock" },
+  kit: { jumpHeight: getSpiritStats().jumpHeight, runSpeed: RUN_SPEED * getSpiritStats().runMultiplier, moves: "combo-knock", flight: SPIRIT_FLIGHT },
 };
 export const TEST_CHARACTER: CharacterChoice = { id: "test", name: "Test Character", kit: TEST_KIT };
 

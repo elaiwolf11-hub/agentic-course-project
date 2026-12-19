@@ -54,6 +54,10 @@ For developers: add `?character=test` to the address (for example http://localho
 | Ctrl (hold) | **Spirit Warrior:** show the super menu: each super's keys and ki cost |
 | Ctrl + left click | **Spirit Warrior:** energy wave: a beam to the crosshair that hurts the first Enemy in its path (costs a third of the ki bar) |
 | Ctrl + Space (hold) | **Spirit Warrior:** feet beam: a beam from his feet pushes him the way the camera faces, faster the longer it is held, while ki drains. It hurts Enemies the beam touches; flying into one throws it |
+| F | **Spirit Warrior:** start or stop **Flight**, on the ground or in a jump. He hangs in the air, for no ki; stopping lets him fall |
+| W A S D (in **Flight**) | W flies where the camera looks, up and down too; S the opposite way; A and D level to the sides |
+| Space / X (hold, in **Flight**) | Fly up / fly down |
+| Shift (hold, in **Flight**) | Fly fast; there is no Dash while flying |
 | Left click (**Test Character**) | Punch in the direction the camera faces (10 damage, reach about 1.5 m, every 0.35 s at most) |
 | Right click (**Test Character**) | Slash: a crescent flies to the crosshair (15 damage, range 20 m, every 1.5 s at most; stops at obstacles) |
 | Delete | Test key: erase the Brute (a new one comes about 5 s later) |

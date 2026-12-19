@@ -1,10 +1,15 @@
 import { NO_INPUT, type SimInput } from "../sim/input";
+import { CTRL_CODES } from "./kiKeys";
 
-/** Collects W A S D, Space and Shift. Jump and dash are latched so a quick tap is never missed between steps. */
+/**
+ * Collects W A S D, Space and Shift, and spec 014's F and X. Jump, dash and F are latched so a quick tap is never missed
+ * between steps. Space, X and Shift are also read as held keys, which only Flight uses (up, down, fast).
+ */
 export class KeyboardInput {
   private readonly held = new Set<string>();
   private jumpPressed = false;
   private dashPressed = false;
+  private flightPressed = false;
 
   /** `isMouseCaptured` says whether the game holds the mouse; only then are browser shortcuts blocked. */
   constructor(
@@ -26,10 +31,16 @@ export class KeyboardInput {
     this.held.add(event.code);
     if (event.code === "Space" && !isShortcut) this.jumpPressed = true;
     if (event.code === "ShiftLeft" || event.code === "ShiftRight") this.dashPressed = true;
+    if (event.code === "KeyF" && !isShortcut) this.flightPressed = true; // U4 A: Ctrl+F stays free
+  }
+
+  /** Ctrl (or the Mac's Cmd) is down: Space then is the feet beam (reading 4) and X is no key of the game. */
+  private get ctrlHeld(): boolean {
+    return [...CTRL_CODES].some((code) => this.held.has(code));
   }
 
   /** Input for one simulation step. Presses are consumed: they count for exactly one step. */
-  read(yaw: number): SimInput {
+  read(yaw: number, pitch = 0): SimInput {
     const input: SimInput = {
       ...NO_INPUT,
       forward: this.held.has("KeyW"),
@@ -38,10 +49,16 @@ export class KeyboardInput {
       right: this.held.has("KeyD"),
       jump: this.jumpPressed,
       dash: this.dashPressed,
+      flight: this.flightPressed,
+      up: this.held.has("Space") && !this.ctrlHeld,
+      down: this.held.has("KeyX") && !this.ctrlHeld,
+      fast: this.held.has("ShiftLeft") || this.held.has("ShiftRight"),
       yaw,
+      pitch,
     };
     this.jumpPressed = false;
     this.dashPressed = false;
+    this.flightPressed = false;
     return input;
   }
 }

@@ -38,6 +38,8 @@ export const STAGE_SIZE = 100;
 export const STAGE_HALF_SIZE = STAGE_SIZE / 2;
 export const WALL_THICKNESS = 2;
 export const WALL_HEIGHT = 20;
+/** Spec 014 criterion 4: an invisible ceiling this high above the ground (m). Nothing rises past it, in Flight or not. */
+export const STAGE_CEILING = 50;
 
 export interface ObstacleSpec {
   readonly x: number;

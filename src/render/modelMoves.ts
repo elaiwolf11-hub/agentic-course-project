@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { MOVING_SPEED } from "../sim/config";
 
-/** The names of the moves in the file. The last six are still poses. */
+/** The names of the moves in the file. The last eight are still poses. */
 const MOVES = ["stand", "stance", "run", "rise-left", "rise-right", "fall-left", "fall-right", "tuck", "fly"] as const;
 type MoveName = (typeof MOVES)[number];
 
@@ -158,6 +158,17 @@ export class ModelMoves {
     const flying = towards(this.mix.flying, 1, dt, MODEL_MOVES.intoFlightSeconds);
     const next = flying === 1 ? { airborne: 1, falling: 1, rightKnee: this.nextKnee, tuck: 0 } : {};
     this.show({ ...this.mix, ...next, flying }, dt);
+  }
+
+  /**
+   * Spec 014: in Flight (F) he plays his idle moves (standing, then his stance) in the air; the looks of moving come on top
+   * of them (flightMotion). Out of a feet beam he stays in Flight, so no fall follows. `busy`: he strikes or is hit.
+   */
+  inNormalFlight(busy: boolean, dt: number): void {
+    this.leavesBeam = false;
+    this.setPace(1, 0);
+    this.stillFor = busy ? 0 : this.stillFor + dt;
+    this.show({ ...this.backOnGround(0, dt), stance: this.nextStance(dt) }, dt);
   }
 
   private backOnGround(running: 0 | 1, dt: number): Mix {

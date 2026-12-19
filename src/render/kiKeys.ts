@@ -3,7 +3,7 @@
  * opens the super menu while held. Ctrl + click itself is read by CombatControls.
  */
 /** Spec 007a-3 reading 13: Cmd (Meta) counts as Ctrl. */
-const CTRL_CODES: ReadonlySet<string> = new Set(["ControlLeft", "ControlRight", "MetaLeft", "MetaRight"]);
+export const CTRL_CODES: ReadonlySet<string> = new Set(["ControlLeft", "ControlRight", "MetaLeft", "MetaRight"]);
 
 export interface KiKeysInput {
   readonly kiBlast: boolean;
