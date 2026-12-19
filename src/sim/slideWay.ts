@@ -17,7 +17,7 @@ const STAY: Vec3 = { x: 0, y: 0, z: 0 };
 
 export const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
 /** `a`, moved by `by` along `way`. */
-export const plus = (a: Vec3, way: Vec3, by: number): Vec3 => ({ x: a.x + by * way.x, y: a.y + by * way.y, z: a.z + by * way.z });
+const plus = (a: Vec3, way: Vec3, by: number): Vec3 => ({ x: a.x + by * way.x, y: a.y + by * way.y, z: a.z + by * way.z });
 const cross = (a: Vec3, b: Vec3): Vec3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
 
 /**
