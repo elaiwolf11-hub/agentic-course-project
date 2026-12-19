@@ -1,4 +1,5 @@
 # 014: normal flight
+Version 8 (2026-12-19): the user ruled the tester's ten wording questions on version 7, V1 to V10 (through the hub): readings 23 to 32 are new. Each one says how the build already works, so nothing else changes.
 Version 7 (2026-12-19): the user ruled B3, the other quick changes of pose (through the hub): reading 22 is new, and the row of the 8° limit points to it. Nothing else changes.
 Version 6 (2026-12-19): the user ruled B1, where the 8° limit of criterion 13 counts (through the hub): reading 21 is new, and its row in the numbers table points to it. Nothing else changes.
 Version 5 (2026-12-19): the user ruled W1 and W11, the two open wording questions on criterion 10 (through the hub): readings 19 and 20 are new. Nothing else changes; the approval of version 4 stands.
@@ -85,6 +86,18 @@ The user ruled these four (2026-12-19, through the hub, picking the option in qu
 - **Reading 20 (W11):** "Only when not flying": the **Brute** and the **Ninja** must act as on `main` while he is not flying. What they do while he flies is only reported, never a fail; it is changed in the later **Enemy** update.
 - **Reading 21 (B1):** "A: keep it quick". Setting off from the hover into a way of flying stays as quick as it is (about 0.2 s). The 8° limit of criterion 13 counts only once he is already flying: not while he sets off, and not for his fighting stance while he hovers. No knee forward, no elbow backward and no limb that flips or spins holds at every moment.
 - **Reading 22 (B3):** "A: keep them quick". Stopping back into the hover, and passing from one way of flying to another (such as between only Space and only X, or into and out of only X or a steep dive), stay as quick as they are too. The 8° limit counts only while he flies steadily one way. What reading 21 says holds at every moment holds here too.
+
+The user ruled the tester's wording questions on version 7 (2026-12-19, through the hub). V1, V5 and V7 after trying both versions of each in a demo; the other seven as one group, with "Yes, as it is now":
+- **Reading 23 (V1):** "F doesn't activate mid feet beam for now": with Ctrl held F does nothing, so F does nothing while the feet beam fires. This is the one exception to reading 13, and it may change later.
+- **Reading 24 (V2):** the turn of a limb in one picture is its turn against his own body. His whole body turning or leaning does not count.
+- **Reading 25 (V3):** the 30 seconds of each way of flying may be added up over several stretches.
+- **Reading 26 (V4):** criterion 13 also holds during blows and shots in the air: no joint bends the wrong way and no limb flips or spins. A straight limb is not bent the wrong way. The 8° limit still counts only in steady flight (readings 21 and 22).
+- **Reading 27 (V5):** "Upright (keep)": Shift with only Space or only X keeps the upright look of only Space or only X, only faster.
+- **Reading 28 (V6):** steeply up or down is when he climbs or dives more than he goes forward, over about 45°. A shallower climb or dive may look like regular **Flight** or a mix of the two.
+- **Reading 29 (V7):** "Keep": flying level with A, D or S he turns to face the way he goes, in the regular look, or with Shift the fast look.
+- **Reading 30 (V8):** the ceiling stops his head, not his feet, at the **Stage**'s ceiling height.
+- **Reading 31 (V9):** "identical to `main`" is about what happens in the fight. A new line in the F3 panel or a new key hint on the screen is allowed.
+- **Reading 32 (V10):** the test that gives **Flight** to the **Test Character** shows that he flies; the rules need checking only where they could differ for him.
 
 ## Out of scope
 - New camera behaviour, air melee (part 6), forms that drain ki.

@@ -2185,3 +2185,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The review:** CLEAN on 33720ca, nothing to fix and nothing new for later.
 - **Next:** the tester's checks for spec version 7 are being written; after their wording questions, a full verify round.
 - **The user played 33720ca (2026-12-19, through the hub):** asked whether the final flight feels right: "Feels right". They knew the two differences from the draft: F always lifts him about 1 m first, and every take-off looks like the first one.
+
+## Run 288: 014 tester's wording questions ruled, spec version 8 (2026-12-19)
+- **The tester (write-checks, spec version 7):** ten lines can be read two ways, V1 to V10. The builder measured what the build does for each and gave a pick.
+- **The user's answers (through the hub), all as picked:** V1 "F doesn't activate mid feet beam for now"; V5 "Upright (keep)"; V7 "Keep"; the other seven "Yes, as it is now". Written as readings 23 to 32.
+- **No game code or test changes:** the build already works this way; the code is still that of 33720ca.
+- **Next:** full verify round 1.
