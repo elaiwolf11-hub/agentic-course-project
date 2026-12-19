@@ -5,7 +5,6 @@
 import { describe, expect, it } from "vitest";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { NO_ACTION } from "../src/sim/combat";
-import type { Vec3 } from "../src/sim/camera";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
 
 import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
@@ -14,14 +13,8 @@ const AIM = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } }
 const BRUTE_AWAY = 6;
 /** The two bodies touch when their middles are this near on the ground plane, with a hair to spare (metres). */
 const TOUCHING = 1.06;
-
-interface Scene {
-  readonly yaw: number;
-  /** How he comes to be there: X to the ground, or a low hover. */
-  readonly low: "at the ground" | "hovering low";
-  /** What he holds while the Brute comes. */
-  readonly meanwhile?: Partial<SimInput>;
-}
+/** Nearer than this one body would be inside the other (metres). */
+const INSIDE = 1.03;
 
 const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;
 
@@ -29,22 +22,48 @@ function play(f: Fight, yaw: number, steps: number, keys: Partial<SimInput> = {}
   for (let i = 0; i < steps; i++) gameStep(f, { ...NO_ACTION, aim: AIM }, { ...NO_INPUT, ...keys, yaw });
 }
 
-const flatDistance = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
+/** How far the two middles are apart on the ground plane. */
+function flatDistance(f: Fight): number {
+  const a = f.sim.state.position;
+  const b = f.combat.brute!.position;
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
 
-/** In Flight, with the Brute's body against his. */
-async function besideTheBrute({ yaw, low, meanwhile = {} }: Scene): Promise<Fight> {
+async function facingTheBrute(yaw: number): Promise<Fight> {
   const brute = { x: -Math.sin(yaw) * BRUTE_AWAY, z: -Math.cos(yaw) * BRUTE_AWAY };
   const f = await startFight({ random: seeded(3), brute, moves: "combo-knock", body: { jumpHeight, runSpeed, flight } });
-  play(f, yaw, 31);
-  play(f, yaw, 1, { flight: true });
-  if (low === "at the ground") play(f, yaw, 40, { down: true });
-  else {
-    play(f, yaw, 14);
-    play(f, yaw, 1, { down: true });
-  }
-  play(f, yaw, 264, meanwhile);
+  play(f, yaw, 1);
+  return f;
+}
+
+function expectTouching(f: Fight): void {
   expect(f.sim.state.inFlight).toBe(true);
-  expect(flatDistance(f.sim.state.position, f.combat.brute!.position)).toBeLessThan(TOUCHING);
+  expect(flatDistance(f)).toBeLessThan(TOUCHING);
+}
+
+/** He waits in Flight, at the ground or in a low hover, until the Brute has walked up and stands against him. */
+async function bruteWalksUp(yaw: number, at: "ground" | "low hover"): Promise<Fight> {
+  const f = await facingTheBrute(yaw);
+  play(f, yaw, 30);
+  play(f, yaw, 1, { flight: true });
+  if (at === "low hover") play(f, yaw, 14);
+  play(f, yaw, at === "ground" ? 40 : 1, { down: true });
+  play(f, yaw, 264);
+  expectTouching(f);
+  return f;
+}
+
+/** He flies into a Brute that stands still, `rise` steps of Space and X above the ground, and presses on. */
+async function pressesIntoTheBrute(yaw: number, rise = 0): Promise<Fight> {
+  const f = await facingTheBrute(yaw);
+  f.combat.holdEnemy("brute", true);
+  play(f, yaw, 30);
+  play(f, yaw, 1, { flight: true });
+  play(f, yaw, 40, { down: true });
+  play(f, yaw, rise / 2, { up: true });
+  play(f, yaw, rise / 2);
+  play(f, yaw, 60, { forward: true });
+  expectTouching(f);
   return f;
 }
 
@@ -56,33 +75,39 @@ function moved(f: Fight, yaw: number, keys: Partial<SimInput>): number {
   return Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
 }
 
-const LOW: Scene = { yaw: 0, low: "at the ground" };
-const RAMS: Scene = { yaw: 0, low: "at the ground", meanwhile: { forward: true } };
-const HOVERS: Scene = { yaw: 2.1, low: "hovering low" };
+const CLEARLY_AWAY = 2;
 
 describe("spec 014: an Enemy's body against his never holds him in Flight (criterion 3)", () => {
-  it.each<[string, Scene, Partial<SimInput>]>([
-    ["Space, the Brute came to him", LOW, { up: true }],
-    ["Shift and Space", LOW, { up: true, fast: true }],
-    ["Space, he flew into the Brute", RAMS, { up: true }],
-    ["W with the camera 50 degrees up", RAMS, { forward: true, pitch: -0.87 }],
-    ["Space and A", RAMS, { up: true, left: true }],
-    ["A, hovering low", HOVERS, { left: true }],
-  ])("%s: he gets away", async (_what, scene, keys) => {
-    const f = await besideTheBrute(scene);
-    expect(moved(f, scene.yaw, keys)).toBeGreaterThan(2);
+  it.each<[string, Partial<SimInput>]>([
+    ["Space", { up: true }],
+    ["Shift and Space", { up: true, fast: true }],
+  ])("the Brute walked up to him at the ground: %s lifts him", async (_keys, keys) => {
+    const f = await bruteWalksUp(0, "ground");
+    expect(moved(f, 0, keys)).toBeGreaterThan(CLEARLY_AWAY);
+  });
+
+  it("the Brute walked up to him in a low hover: A takes him away", async () => {
+    const f = await bruteWalksUp(2.1, "low hover");
+    expect(moved(f, 2.1, { left: true })).toBeGreaterThan(CLEARLY_AWAY);
+  });
+
+  it.each<[string, number, number, Partial<SimInput>]>([
+    ["Space", 0, 0, { up: true }],
+    ["W with the camera 50 degrees up", 0, 0, { forward: true, pitch: -0.87 }],
+    ["W and Space", 1.3, 0, { forward: true, up: true }],
+    ["W and A", 0.7, 10, { forward: true, left: true }],
+    ["W and D", 0.7, 10, { forward: true, right: true }],
+  ])("he flew into the Brute: %s takes him away", async (_keys, yaw, rise, keys) => {
+    const f = await pressesIntoTheBrute(yaw, rise);
+    expect(moved(f, yaw, keys)).toBeGreaterThan(CLEARLY_AWAY);
   });
 
   it("W level into the Brute still does not take him through it", async () => {
-    const f = await besideTheBrute(RAMS);
-    let beside = 0;
+    const f = await pressesIntoTheBrute(0);
     for (let i = 0; i < 120; i++) {
       play(f, 0, 1, { forward: true });
-      const { position } = f.combat.brute!;
-      if (Math.abs(position.y - f.sim.state.position.y) > 0.7) continue;
-      beside += 1;
-      expect(flatDistance(f.sim.state.position, position)).toBeGreaterThan(1.03);
+      expect(flatDistance(f)).toBeGreaterThan(INSIDE);
     }
-    expect(beside).toBeGreaterThan(60);
+    expect(f.sim.state.position.z).toBeGreaterThan(f.combat.brute!.position.z);
   });
 });
