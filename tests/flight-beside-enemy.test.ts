@@ -133,6 +133,21 @@ async function wedgedAtTheWall(side: "-x" | "-z", along: number, seconds: number
   return f;
 }
 
+const LOOKING_UP = { forward: true, pitch: -0.87 };
+
+/** He flies low at a Pillar between both Enemies; as he starts up, the Brute hops and its body ends up in his. */
+async function hoppedInto(): Promise<Fight> {
+  const body = { start: { x: 10, z: 12 }, jumpHeight, runSpeed, flight };
+  const f = await startFight({ random: seeded(10), brute: { x: 10, z: 18 }, ninja: { x: 10, z: 6 }, moves: "combo-knock", body });
+  play(f, 0, 5);
+  play(f, 0, 1, { flight: true });
+  play(f, 0, 40, { down: true });
+  play(f, 0, 7 * 60);
+  play(f, 0, 2, LOOKING_UP);
+  expect(flatDistance(f)).toBeLessThan(INSIDE);
+  return f;
+}
+
 /** The longest he hangs dead still while he holds the keys for 2 seconds, in steps. */
 function longestStill(f: Fight, yaw: number, keys: Partial<SimInput>): number {
   let longest = 0;
@@ -197,16 +212,21 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
   });
 
   it("the Brute's hop put its body into his, at a Pillar: W with the camera 50 degrees up still moves him", async () => {
-    const body = { start: { x: 10, z: 12 }, jumpHeight, runSpeed, flight };
-    const f = await startFight({ random: seeded(10), brute: { x: 10, z: 18 }, ninja: { x: 10, z: 6 }, moves: "combo-knock", body });
-    play(f, 0, 5);
-    play(f, 0, 1, { flight: true });
-    play(f, 0, 40, { down: true });
-    play(f, 0, 7 * 60);
-    const up = { forward: true, pitch: -0.87 };
-    play(f, 0, 2, up);
-    expect(flatDistance(f)).toBeLessThan(INSIDE); // the scene: they really overlap
-    expect(longestStill(f, 0, up)).toBeLessThan(20);
+    const f = await hoppedInto();
+    expect(longestStill(f, 0, LOOKING_UP)).toBeLessThan(20);
+  });
+
+  it.each<[string, Partial<SimInput>]>([
+    ["S", { back: true }],
+    ["S and X", { back: true, down: true }],
+    ["S with the camera 50 degrees up", { back: true, pitch: -0.87 }],
+  ])("the Brute's hop put its body into his: %s, into the Brute, takes him no deeper", async (_keys, keys) => {
+    const f = await hoppedInto();
+    const start = flatDistance(f);
+    for (let i = 0; i < 20; i++) {
+      play(f, 0, 1, keys);
+      expect(flatDistance(f)).toBeGreaterThan(start - 0.001);
+    }
   });
 
   it("nor does a box his feet beam pushed him against: W with the camera 50 degrees up lifts him", async () => {
