@@ -430,8 +430,11 @@ export class Simulation {
   private moveCharacter(dt: number): void {
     const { controller } = this.stage;
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
-    const free = this.slideAlongTouch(desired, this.computeMove(desired));
-    const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, free));
+    const first = this.computeMove(desired);
+    // One rule for a blocked move, not both: the second would push him 2 cm off the wall the first just took him along.
+    const inFlight = this.flight.on && !this.thrown;
+    const free = inFlight ? this.slideAlongTouch(desired, first) : this.slideOffSteepContact(desired, first);
+    const move = this.knockbackOutFromUnder(desired, free);
 
     const from = this.stage.body.translation();
     const next = keepInsideStage({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z });
@@ -486,7 +489,7 @@ export class Simulation {
    * Without Flight nothing changes.
    */
   private slideAlongTouch(desired: Vec3, move: Vec3): Vec3 {
-    if (!this.flight.on || this.thrown || lengthOf(move) >= lengthOf(desired) * BLOCKED_FRACTION) return move;
+    if (lengthOf(move) >= lengthOf(desired) * BLOCKED_FRACTION) return move;
     const against = this.bodiesAgainstHim();
     const way = longestWayPast(desired, [...against.values()]);
     if (lengthOf(move) >= lengthOf(way) * BLOCKED_FRACTION) return move;
