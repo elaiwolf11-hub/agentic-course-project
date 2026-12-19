@@ -148,6 +148,14 @@ async function hoppedInto(): Promise<Fight> {
   return f;
 }
 
+/** Found by 1,500 random short fights at the walls: the way past was free by more than the gap, and he hung 20 steps or more. */
+const CLOSER_THAN_USUAL = [
+  { name: "W with the camera 50 degrees up", seed: 24, start: { x: -20.370461512356997, z: -49.3 }, brute: { x: -20.548632422462106, z: -45.3 }, ninja: { x: -20.032903434708714, z: -46.5424031116534 }, yaw: 2.381800259789452, wait: 150, keys: { forward: true, pitch: -0.87 } },
+  { name: "W", seed: 125, start: { x: 49.3, z: -17.2390379011631 }, brute: { x: 45.3, z: -16.772887685336173 }, ninja: { x: 46.075796592701224, z: -18.46956208208576 }, yaw: 4.348018236719072, wait: 73, keys: { forward: true } },
+  { name: "A", seed: 356, start: { x: -10.07706904783845, z: -49.3 }, brute: { x: -9.800639821216464, z: -45.3 }, ninja: { x: -8.002910077571869, z: -45.572963861236346 }, yaw: 4.057289055241272, wait: 189, keys: { left: true } },
+  { name: "W with the camera 50 degrees up, another wall", seed: 1139, start: { x: 49.3, z: 14.199214987456799 }, brute: { x: 45.3, z: 14.559836705215275 }, ninja: { x: 45.19323213510215, z: 16.176261002663523 }, yaw: 3.0718304011411965, wait: 102, keys: { forward: true, pitch: -0.87 } },
+];
+
 /** The longest he hangs dead still while he holds the keys for 2 seconds, in steps. */
 function longestStill(f: Fight, yaw: number, keys: Partial<SimInput>): number {
   let longest = 0;
@@ -209,6 +217,18 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
   ])("between the wall and the Brute (verify round 2): %s (wall %s, at %d, after %d s)", async (_keys, side, along, seconds, keys) => {
     const f = await wedgedAtTheWall(side, along, seconds);
     expect(longestStill(f, FACING[side], keys)).toBeLessThan(20);
+  });
+
+  it.each(CLOSER_THAN_USUAL)("already nearer to a wall than the usual gap (review round 6): $name", async ({ seed, start, brute, ninja, yaw, wait, keys }) => {
+    const body = { start, jumpHeight, runSpeed, flight };
+    const f = await startFight({ random: seeded(seed), brute, ninja, moves: "combo-knock", body });
+    play(f, yaw, 3);
+    play(f, yaw, 1, { flight: true });
+    play(f, yaw, 30, { down: true });
+    play(f, yaw, wait);
+    const longest = longestStill(f, yaw, keys);
+    expect(f.combat.runOver).toBe(false); // standing still because the run is over would prove nothing
+    expect(longest).toBeLessThan(20);
   });
 
   it("the Brute's hop put its body into his, at a Pillar: W with the camera 50 degrees up still moves him", async () => {
