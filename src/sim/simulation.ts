@@ -72,6 +72,8 @@ const SETTLE_LIFT = 0.02;
 const BLOCKED_FRACTION = 0.5;
 /** How far off a steep contact a blocked fall is moved, so the slide along it is not blocked too (metres). */
 const SLIDE_CLEARANCE = 0.02;
+/** Spec 014: how far off an Enemy body that touches him a blocked move along it is tried again, in Flight (metres). */
+const TOUCH_CLEARANCE = 0.001;
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
@@ -88,6 +90,11 @@ const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MA
 const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
 /** Spec 014 criterion 4: highest the centre gets, so the top of the body stops at the Stage's ceiling. */
 const CEILING_CENTRE_HEIGHT = STAGE_CEILING - BODY_HEIGHT / 2;
+
+const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const lengthOf = (v: Vec3): number => Math.hypot(v.x, v.y, v.z);
+/** `a`, moved by `by` along `way`. */
+const plus = (a: Vec3, way: Vec3, by: number): Vec3 => ({ x: a.x + by * way.x, y: a.y + by * way.y, z: a.z + by * way.z });
 
 /**
  * Spec 007a reading 12: the walls are solid at any height, also above their drawn top, which a high jump can clear.
@@ -426,7 +433,8 @@ export class Simulation {
   private moveCharacter(dt: number): void {
     const { controller } = this.stage;
     const desired = { x: this.horizontal.x * dt, y: this.verticalSpeed * dt, z: this.horizontal.z * dt };
-    const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, this.computeMove(desired)));
+    const free = this.slideAlongTouch(desired, this.computeMove(desired));
+    const move = this.knockbackOutFromUnder(desired, this.slideOffSteepContact(desired, free));
 
     const from = this.stage.body.translation();
     const next = keepInsideStage({ x: from.x + move.x, y: from.y + move.y, z: from.z + move.z });
@@ -471,6 +479,35 @@ export class Simulation {
   }
 
   /**
+   * Spec 014, verify round 1: where an Enemy's body touches his, rounding can tilt the contact a hair against a move that
+   * only runs along it. Rapier then blocks the whole move, in every step, at any speed. Such a move is tried again along the
+   * body, a hair off it. Only in Flight and only for Enemy bodies: on the ground and at walls all stays as it was.
+   */
+  private slideAlongTouch(desired: Vec3, move: Vec3): Vec3 {
+    if (!this.flight.on || this.thrown) return move;
+    const normal = this.enemyInTheWay(desired);
+    if (!normal) return move;
+    const along = plus(desired, normal, -dot(desired, normal));
+    const wanted = lengthOf(along);
+    // Less than a hair along the body: he flies straight into it, and it stops him.
+    if (wanted < TOUCH_CLEARANCE || lengthOf(move) >= wanted * BLOCKED_FRACTION) return move;
+    return this.computeMove(plus(along, normal, TOUCH_CLEARANCE));
+  }
+
+  /** The normal (pointing at him) of the Enemy body the last move touched and `desired` runs into most, if any. */
+  private enemyInTheWay(desired: Vec3): Vec3 | null {
+    const { controller } = this.stage;
+    let worst: Vec3 | null = null;
+    for (let i = 0; i < controller.numComputedCollisions(); i++) {
+      const hit = controller.computedCollision(i);
+      if (!hit?.collider || !this.isEnemyCollider(hit.collider)) continue;
+      const normal = hit.normal1;
+      if (dot(desired, normal) < (worst ? dot(desired, worst) : 0)) worst = { x: normal.x, y: normal.y, z: normal.z };
+    }
+    return worst;
+  }
+
+  /**
    * Rapier stops, and does not slide, a straight-down move against a contact steeper than the climb
    * angle (the rounded side of a Brute's head). With the middle past the edge the footing check says
    * "in the air", so the Character would hang there for good. When most of a fall is blocked, move
@@ -480,7 +517,7 @@ export class Simulation {
     if (desired.y >= 0 || move.y < desired.y * BLOCKED_FRACTION) return move;
     const normal = this.steepestContactNormal();
     if (!normal) return move;
-    const into = desired.x * normal.x + desired.y * normal.y + desired.z * normal.z;
+    const into = dot(desired, normal);
     if (into >= 0) return move;
     // Along the surface, lifted a hair off it: a move exactly along it still counts as blocked.
     const lift = SLIDE_CLEARANCE - into;
