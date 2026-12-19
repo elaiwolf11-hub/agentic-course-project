@@ -16,6 +16,8 @@ const BRUTE_AWAY = 6;
 const TOUCHING = 1.06;
 /** Nearer than this one body would be inside the other (metres). */
 const INSIDE = 1.03;
+/** The yaw that looks at each wall. */
+const FACING = { "-x": Math.PI / 2, "-z": 0 } as const;
 
 const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;
 
@@ -115,10 +117,37 @@ async function pressesIntoTheBrute(yaw: number, rise = 0): Promise<Fight> {
   return f;
 }
 
-/** How far the keys take him in 40 steps. */
-function moved(f: Fight, yaw: number, keys: Partial<SimInput>): number {
+/** He waits low in Flight near the Stage's wall, until the Brute has walked up and stands against him there. */
+async function wedgedAtTheWall(side: "-x" | "-z", along: number, seconds: number): Promise<Fight> {
+  const spot = (toWall: number) => (side === "-x" ? { x: -toWall, z: along } : { x: along, z: -toWall });
+  const body = { start: spot(48.5), jumpHeight, runSpeed, flight };
+  const f = await startFight({ random: seeded(3 + seconds), brute: spot(43), moves: "combo-knock", body });
+  const yaw = FACING[side];
+  play(f, yaw, 5);
+  play(f, yaw, 1, { flight: true });
+  play(f, yaw, 40, { down: true });
+  play(f, yaw, seconds * 60);
+  expectTouching(f);
+  const { x, z } = f.sim.state.position;
+  expect(Math.min(x, z)).toBeLessThan(-49.5);
+  return f;
+}
+
+/** The longest he hangs dead still while he holds the keys for 2 seconds, in steps. */
+function longestStill(f: Fight, yaw: number, keys: Partial<SimInput>): number {
+  let longest = 0;
+  let still = 0;
+  for (let i = 0; i < 120; i++) {
+    still = moved(f, yaw, keys, 1) < 0.001 ? still + 1 : 0;
+    longest = Math.max(longest, still);
+  }
+  return longest;
+}
+
+/** How far the keys take him in `steps` steps. */
+function moved(f: Fight, yaw: number, keys: Partial<SimInput>, steps = 40): number {
   const from = f.sim.state.position;
-  play(f, yaw, 40, keys);
+  play(f, yaw, steps, keys);
   const to = f.sim.state.position;
   return Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
 }
@@ -153,6 +182,18 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
   it("his feet beam rammed the Ninja: W with the camera 50 degrees up takes him away", async () => {
     const f = await rammedTheNinja(4);
     expect(moved(f, 4, { forward: true, pitch: -0.87 })).toBeGreaterThan(CLEARLY_AWAY);
+  });
+
+  it.each<[string, "-x" | "-z", number, number, Partial<SimInput>]>([
+    ["Space", "-x", 3, 4, { up: true }],
+    ["Space", "-x", -20, 7, { up: true }],
+    ["Space", "-z", -20, 4, { up: true }],
+    ["Shift and Space", "-x", -20, 7, { up: true, fast: true }],
+    ["W with the camera 50 degrees up", "-x", -20, 7, { forward: true, pitch: -0.87 }],
+    ["W with the camera 50 degrees up", "-z", -20, 4, { forward: true, pitch: -0.87 }],
+  ])("between the wall and the Brute (verify round 2): %s (wall %s, at %d, after %d s)", async (_keys, side, along, seconds, keys) => {
+    const f = await wedgedAtTheWall(side, along, seconds);
+    expect(longestStill(f, FACING[side], keys)).toBeLessThan(20);
   });
 
   it("nor does a box his feet beam pushed him against: W with the camera 50 degrees up lifts him", async () => {
