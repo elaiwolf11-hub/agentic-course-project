@@ -35,11 +35,15 @@ describe("spec 014: boxes, Pillars, walls and the ground stay solid in Flight", 
   it("random flights beside them never put him inside one, also with the Brute and the Ninja against him", async () => {
     const sides = [...OBSTACLES, ...PILLARS].map((s) => ({ x: s.x + s.width / 2 + 0.6, z: s.z + s.depth / 2 + 0.6 }));
     const walls = [{ x: 49, z: 10 }, { x: -49, z: 3 }, { x: 5, z: -49 }];
+    const starts = [...sides, ...walls];
+    const flights = starts.map((start, i) => ({ start, seed: i }));
+    // Two found flights: one got into a solid while a blocked move could slide off an Enemy, one in the build of verify round 2's fix.
+    const found = [{ start: starts[6], seed: 3306 }, { start: starts[8], seed: 1008 }];
     let nearest = Infinity;
-    for (const [i, start] of [...sides, ...walls].entries()) {
+    for (const { start, seed } of [...flights, ...found]) {
       const body = { start, jumpHeight, runSpeed, flight };
       const near = (by: number) => ({ x: start.x * by, z: start.z * by });
-      const random = seeded(i);
+      const random = seeded(seed);
       const f = await startFight({ random, brute: near(0.85), ninja: near(0.9), moves: "combo-knock", body });
       let keys = anyKeys(random);
       for (let step = 0; step < STEPS && !f.combat.runOver; step++) {

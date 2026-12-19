@@ -151,7 +151,8 @@ async function hoppedInto(): Promise<Fight> {
 /** Found by 1,500 random short fights at the walls: the way past was free by more than the gap, and he hung 20 steps or more. */
 const CLOSER_THAN_USUAL = [
   { name: "W with the camera 50 degrees up", seed: 24, start: { x: -20.370461512356997, z: -49.3 }, brute: { x: -20.548632422462106, z: -45.3 }, ninja: { x: -20.032903434708714, z: -46.5424031116534 }, yaw: 2.381800259789452, wait: 150, keys: { forward: true, pitch: -0.87 } },
-  { name: "W", seed: 125, start: { x: 49.3, z: -17.2390379011631 }, brute: { x: 45.3, z: -16.772887685336173 }, ninja: { x: 46.075796592701224, z: -18.46956208208576 }, yaw: 4.348018236719072, wait: 73, keys: { forward: true } },
+  { name: "W with the camera 50 degrees up, from the other side", seed: 874, start: { x: 5.983103532344103, z: -49.3 }, brute: { x: 6.197734177112579, z: -45.3 }, ninja: { x: 3.1041277507320046, z: -46.536308645224196 }, yaw: 5.498684224048629, wait: 79, keys: { forward: true, pitch: -0.87 } },
+  { name: "W with the camera 50 degrees up, a third spot", seed: 1084, start: { x: 12.493984308093786, z: -49.3 }, brute: { x: 12.899777689948678, z: -45.3 }, ninja: { x: 14.255629573017359, z: -47.170097071165216 }, yaw: 5.234384968159721, wait: 82, keys: { forward: true, pitch: -0.87 } },
   { name: "A", seed: 356, start: { x: -10.07706904783845, z: -49.3 }, brute: { x: -9.800639821216464, z: -45.3 }, ninja: { x: -8.002910077571869, z: -45.572963861236346 }, yaw: 4.057289055241272, wait: 189, keys: { left: true } },
   { name: "W with the camera 50 degrees up, another wall", seed: 1139, start: { x: 49.3, z: 14.199214987456799 }, brute: { x: 45.3, z: 14.559836705215275 }, ninja: { x: 45.19323213510215, z: 16.176261002663523 }, yaw: 3.0718304011411965, wait: 102, keys: { forward: true, pitch: -0.87 } },
 ];

@@ -18,6 +18,7 @@ import {
 import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
 import { endTakeOff, flightDirection, flightMove, isFastFlight, lengthOf, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
+import { dot, longestWayPast, type BodyAgainstHim } from "./slideWay";
 import type { SimInput } from "./input";
 import {
   approachVelocity,
@@ -72,9 +73,9 @@ const SETTLE_LIFT = 0.02;
 const BLOCKED_FRACTION = 0.5;
 /** How far off a steep contact a blocked fall is moved, so the slide along it is not blocked too (metres). */
 const SLIDE_CLEARANCE = 0.02;
-/** Spec 014: the thinner gap for a blocked move in Flight (metres): half the usual one, so bodies at the usual gap are not in the way. */
-const THIN_OFFSET = CONTROLLER_OFFSET / 2;
-const NO_BODIES: ReadonlySet<number> = new Set();
+/** Spec 014: how near a body counts as being against his (metres): the gap the engine keeps, and a little more. */
+const TOUCH_REACH = CONTROLLER_OFFSET * 1.5;
+const NO_BODIES: ReadonlyMap<number, BodyAgainstHim> = new Map();
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
@@ -91,10 +92,6 @@ const FOOTING_RADIUS = CHARACTER_RADIUS * Math.sin(MIN_SLIDE_ANGLE) + FOOTING_MA
 const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
 /** Spec 014 criterion 4: highest the centre gets, so the top of the body stops at the Stage's ceiling. */
 const CEILING_CENTRE_HEIGHT = STAGE_CEILING - BODY_HEIGHT / 2;
-
-const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-/** `a`, moved by `by` along `way`. */
-const plus = (a: Vec3, way: Vec3, by: number): Vec3 => ({ x: a.x + by * way.x, y: a.y + by * way.y, z: a.z + by * way.z });
 
 /**
  * Spec 007a reading 12: the walls are solid at any height, also above their drawn top, which a high jump can clear.
@@ -472,7 +469,7 @@ export class Simulation {
   }
 
   /** The move the controller allows; the bodies in `passable` do not stop it. */
-  private computeMove(desired: Vec3, passable: ReadonlySet<number> = NO_BODIES): Vec3 {
+  private computeMove(desired: Vec3, passable: ReadonlyMap<number, unknown> = NO_BODIES): Vec3 {
     const { controller, characterCollider } = this.stage;
     const isSolid = passable.size > 0 ? (other: RAPIER.Collider): boolean => !passable.has(other.handle) : undefined;
     controller.computeColliderMovement(characterCollider, desired, undefined, undefined, isSolid);
@@ -481,45 +478,37 @@ export class Simulation {
   }
 
   /**
-   * Spec 014, verify rounds 1 and 2: the engine keeps a gap to every body. Where he stands right at that gap, rounding can make
-   * a move that only runs along the body count as running into it, and the engine then blocks the whole move, in every step.
-   * So in Flight a blocked move is made again without its part into the bodies he touches, and with a thinner gap, so that
-   * bodies he only touches are not in the way, also between two of them. A body that is already in his (the Brute's own hop can
-   * put it there) does not hold him. Without Flight nothing changes.
+   * Spec 014, verify rounds 1 and 2: the engine keeps a gap to every body. Where he stands at that gap or nearer, rounding can
+   * make a move that only runs along the body count as running into it, and the engine then blocks the whole move, in every
+   * step. So in Flight a blocked move is made again the longest way past the bodies against him, with those bodies left out:
+   * that way cannot enter them. It goes straight and stops at any other body; sliding off that one could turn him into a body
+   * that is left out. A body that is already in his (the Brute's own hop can put it there) does not hold him either.
+   * Without Flight nothing changes.
    */
   private slideAlongTouch(desired: Vec3, move: Vec3): Vec3 {
-    if (!this.flight.on || this.thrown) return move;
-    const along = this.clearOfTouching(desired);
-    if (lengthOf(move) >= lengthOf(along) * BLOCKED_FRACTION) return move;
+    if (!this.flight.on || this.thrown || lengthOf(move) >= lengthOf(desired) * BLOCKED_FRACTION) return move;
+    const against = this.bodiesAgainstHim();
+    const way = longestWayPast(desired, [...against.values()]);
+    if (lengthOf(move) >= lengthOf(way) * BLOCKED_FRACTION) return move;
     const { controller } = this.stage;
-    const entered = this.bodiesInHis();
-    controller.setOffset(THIN_OFFSET);
-    const again = this.computeMove(along, entered);
-    controller.setOffset(CONTROLLER_OFFSET);
+    controller.setSlideEnabled(false);
+    const again = this.computeMove(way, against);
+    controller.setSlideEnabled(true);
     return again;
   }
 
-  /** The bodies of the last move's contacts that are really in his, not just against it. */
-  private bodiesInHis(): ReadonlySet<number> {
-    const { controller, characterCollider } = this.stage;
-    const inHis = new Set<number>();
-    for (let i = 0; i < controller.numComputedCollisions(); i++) {
-      const other = controller.computedCollision(i)?.collider;
-      const contact = other && characterCollider.contactCollider(other, 0);
-      if (contact && contact.distance < 0) inHis.add(other.handle);
-    }
-    return inHis;
-  }
-
-  /** `desired` without the part that runs into the bodies the last move touched. */
-  private clearOfTouching(desired: Vec3): Vec3 {
-    const { controller } = this.stage;
-    let clear = desired;
-    for (let i = 0; i < controller.numComputedCollisions(); i++) {
-      const normal = controller.computedCollision(i)?.normal1; // points at him
-      if (normal) clear = plus(clear, normal, -Math.min(0, dot(clear, normal)));
-    }
-    return clear;
+  /** The bodies that touch his or are already in it, by collider handle. */
+  private bodiesAgainstHim(): ReadonlyMap<number, BodyAgainstHim> {
+    const { world, characterCollider } = this.stage;
+    const against = new Map<number, BodyAgainstHim>();
+    world.forEachCollider((other) => {
+      if (other.handle === characterCollider.handle) return;
+      const contact = characterCollider.contactCollider(other, TOUCH_REACH);
+      if (!contact) return;
+      const { x, y, z } = contact.normal2;
+      against.set(other.handle, { normal: { x, y, z }, room: Math.max(0, contact.distance) });
+    });
+    return against;
   }
 
   /**
