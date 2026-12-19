@@ -2238,3 +2238,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The replaced test of Run 292 (W, seed 125):** the reviewer ran the old scene and judges it a correct stop: the opening was never wider than 0.69 m and he is 0.80 m wide. It stays replaced. The builder should have asked before replacing it.
 - **Correction to Run 292, seed 656:** the review's report had rounded start spots, and with those he is dead before the keys start. With the exact spots the reviewer gave in round 7 he is alive and hangs for 90 steps on 25b55bf, so the example was real.
 - **Result:** all 1004 tests pass. Next: code review round 8, then a fresh full verify round.
+
+## Run 294: 014 code review round 8 CLEAN, verify round 3, the user's ruling, spec v9 (2026-12-19)
+- **The review:** round 8 is CLEAN on d91036d.
+- **The verdict (blind tester, d91036d, spec version 8, full round):** 0 FAIL, 853 checks pass, 4 INCOMPLETE that are one question; no old check fails on this commit. The hang of rounds 1 and 2 is gone: 144 scenes between two solid things with Space or W looking up, never held.
+- **The question (C3-S-INTO-THE-BRUTE):** low in Flight at a wall or a box, a Brute exactly behind him hanging still in its jump; S held for 2 s moves him 0 m. With the camera 2 degrees to the side S gets him out, and Space, W up, A and D do too.
+- **The ruling (the user, through the hub):** "A", the Brute stops him. Written into spec v9 as reading 33. No change under `src/` or `tests/`.
+- **Left for the later update of the Enemies:** the Brute that hangs in its jump against him in Flight.
+- **Next:** a short re-check of the ruled checks by the blind tester.

@@ -1,4 +1,5 @@
 # 014: normal flight
+Version 9 (2026-12-19): the user ruled the one open question of verify round 3, C3-S-INTO-THE-BRUTE (through the hub): reading 33 is new. It says how the build already works, so nothing else changes.
 Version 8 (2026-12-19): the user ruled the tester's ten wording questions on version 7, V1 to V10 (through the hub): readings 23 to 32 are new. Each one says how the build already works, so nothing else changes.
 Version 7 (2026-12-19): the user ruled B3, the other quick changes of pose (through the hub): reading 22 is new, and the row of the 8° limit points to it. Nothing else changes.
 Version 6 (2026-12-19): the user ruled B1, where the 8° limit of criterion 13 counts (through the hub): reading 21 is new, and its row in the numbers table points to it. Nothing else changes.
@@ -98,6 +99,9 @@ The user ruled the tester's wording questions on version 7 (2026-12-19, through 
 - **Reading 30 (V8):** the ceiling stops his head, not his feet, at the **Stage**'s ceiling height.
 - **Reading 31 (V9):** "identical to `main`" is about what happens in the fight. A new line in the F3 panel or a new key hint on the screen is allowed.
 - **Reading 32 (V10):** the test that gives **Flight** to the **Test Character** shows that he flies; the rules need checking only where they could differ for him.
+
+**The user's ruling of 2026-12-19 on verify round 3:**
+- **Reading 33 (criterion 3, C3-S-INTO-THE-BRUTE):** asked what should happen when he flies straight back (S) into a **Brute** right behind him, the user chose "A": the **Brute** stops him. So S held straight into a **Brute** may move him 0 m, also when that **Brute** hangs still in its jump. That the **Brute** hangs there is not part of 014; it waits for the later update of the **Enemies**.
 
 ## Out of scope
 - New camera behaviour, air melee (part 6), forms that drain ki.
