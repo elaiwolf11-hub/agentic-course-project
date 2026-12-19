@@ -2191,3 +2191,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The user's answers (through the hub), all as picked:** V1 "F doesn't activate mid feet beam for now"; V5 "Upright (keep)"; V7 "Keep"; the other seven "Yes, as it is now". Written as readings 23 to 32.
 - **No game code or test changes:** the build already works this way; the code is still that of 33720ca.
 - **Next:** full verify round 1.
+
+## Run 289: 014 verify round 1 FAIL, one fault found and fixed (2026-12-19)
+- **The verdict (blind tester, 3d05761, spec version 8):** FAIL, 573 checks pass, 2 fail, 0 INCOMPLETE. Both failures are one fault against criterion 3: in Flight with the Brute's body against his, Space or W looking up did not move him at all.
+- **Cause:** where two bodies touch, rounding can tilt the contact a hair against a move that only runs along it. The physics engine then blocks the whole move, in every step, at any speed. Reproduced in the real fight. It was wider than reported: A, D and W with A or D could be held too, also beside the Ninja, and once at a box after a feet beam in Flight.
+- **Fix, failing tests first (9 scenes red):** in Flight such a move is tried again along the body, 1 mm off it. At walls and boxes the retry counts only if it gets him along; a first version without that rule trembled more in the Stage's corners and was dropped.
+- **Unchanged:** without Flight nothing runs differently (the fight replay test is identical); speeds and looks are the same; he still cannot get inside an Enemy (the bodies stay 2 mm or more apart).
+- **Seen, not changed:** if the player presses nothing, the Brute itself can hang in its jump against him while he is in Flight (12 s in one of 4 scenes, none on foot). It is the same engine behaviour on the Enemy's side, and what Enemies do while he flies is out of scope (reading 20).
+- **Result:** all 965 tests pass. Next: code review, then a fresh full verify round.
