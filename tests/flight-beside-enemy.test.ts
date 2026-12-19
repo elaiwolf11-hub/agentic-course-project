@@ -29,6 +29,20 @@ function flatDistance(f: Fight): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
+/** He hovers at the Stage's middle box, pushed against it by his feet beam; the Enemies stand far away. */
+async function pushedAgainstTheBox(): Promise<Fight> {
+  const f = await startFight({ random: seeded(3), brute: { x: 45, z: 45 }, moves: "combo-knock", body: { jumpHeight, runSpeed, flight } });
+  play(f, 0, 1);
+  f.combat.holdEnemy("brute", true);
+  play(f, 0, 30);
+  play(f, 0, 1, { flight: true });
+  play(f, 0, 14);
+  for (let i = 0; i < 90; i++) gameStep(f, { ...NO_ACTION, aim: AIM, feetBeamPressed: i === 0, feetBeamHeld: true }, NO_INPUT);
+  play(f, 0, 20);
+  expect(f.sim.state.position.z).toBeLessThan(-8.5);
+  return f;
+}
+
 async function facingTheBrute(yaw: number): Promise<Fight> {
   const brute = { x: -Math.sin(yaw) * BRUTE_AWAY, z: -Math.cos(yaw) * BRUTE_AWAY };
   const f = await startFight({ random: seeded(3), brute, moves: "combo-knock", body: { jumpHeight, runSpeed, flight } });
@@ -100,6 +114,11 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
   ])("he flew into the Brute: %s takes him away", async (_keys, yaw, rise, keys) => {
     const f = await pressesIntoTheBrute(yaw, rise);
     expect(moved(f, yaw, keys)).toBeGreaterThan(CLEARLY_AWAY);
+  });
+
+  it("nor does a box his feet beam pushed him against: W with the camera 50 degrees up lifts him", async () => {
+    const f = await pushedAgainstTheBox();
+    expect(moved(f, 0, { forward: true, pitch: -0.87 })).toBeGreaterThan(CLEARLY_AWAY);
   });
 
   it("W level into the Brute still does not take him through it", async () => {
