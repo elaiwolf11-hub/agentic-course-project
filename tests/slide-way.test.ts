@@ -34,4 +34,9 @@ describe("the way past the bodies against him", () => {
     expectWay(longestWayPast(desired, [against(0, 0, 1), { normal: narrowing, room: 0.009 }]), 0.1, 0, 0);
     expectWay(longestWayPast(desired, [against(0, 0, 1), { normal: narrowing, room: 0.001 }]), 0, 0, 0);
   });
+
+  it("uses that room only for a shallow glide, not to head into the body", () => {
+    expectWay(longestWayPast({ x: -0.004, y: 0, z: 0.1 }, [against(1, 0, 0, 0.009)]), -0.004, 0, 0.1);
+    expectWay(longestWayPast({ x: -0.008, y: 0, z: 0.006 }, [against(1, 0, 0, 0.009)]), 0, 0, 0.006);
+  });
 });
