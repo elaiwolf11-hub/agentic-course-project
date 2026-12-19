@@ -2246,3 +2246,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **The ruling (the user, through the hub):** "A", the Brute stops him. Written into spec v9 as reading 33. No change under `src/` or `tests/`.
 - **Left for the later update of the Enemies:** the Brute that hangs in its jump against him in Flight.
 - **Next:** a short re-check of the ruled checks by the blind tester.
+
+## Run 295: 014 verify round 4 PASS, evidence, the Flight keys in the README (2026-12-19)
+- **The verdict (blind tester, 93f072d, spec version 9, short re-check):** PASS (0 FAIL, 30 checks pass, 0 INCOMPLETE). The 4 ruled scenes pass under reading 33. No full round is owed: the last one (round 3) ran on d91036d, and only this log and the spec changed after it.
+- **Evidence:** `docs/evidence/014-normal-flight-1.md` and `-2.md` (the FAILs), `-3.md` (4 INCOMPLETE, then ruled) and `-4.md` (PASS), copied unchanged from the blind tester's reports.
+- **README:** the key table now has the **Flight** keys (F, W A S D, Space, X, Shift). The user, through the hub: "Add them". Documents only. The game's own screen still has no hint for these keys; that is a later item.
+- **Old commits:** early versions of the 014 spec and log quote the user naming another game and a move from an anime; later versions do not. The builder prepared a script to take both names out of the unpushed commits and tested it on a made-up repo. The user decided against it, through the hub: "Keep them as is". It was never run here, so the commit trail is as it was made.
+- **Next:** the push and the PR wait for the user's OK.
