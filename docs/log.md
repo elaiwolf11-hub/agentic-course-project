@@ -2200,3 +2200,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Seen, not changed:** if the player presses nothing, the Brute itself can hang in its jump against him while he is in Flight (12 s in one of 4 scenes, none on foot). It is the same engine behaviour on the Enemy's side, and what Enemies do while he flies is out of scope (reading 20).
 - **Result:** all 965 tests pass. Next: code review, then a fresh full verify round.
 - **Correction to "Unchanged" (measured after the entry above):** pressed against walls and corners in Flight he moves a little differently. Old and new build, 384 flights each: steps backwards 12,572 before and 10,735 now; those over 2 mm 59 before and 143 now, of 114,816 steps; the largest is 9.2 mm in both. His look does not flicker between flying and hovering in either build. A narrower retry was measured too and was no better.
+
+## Run 290: 014 code review round 4, the 2 FIX items fixed (2026-12-19)
+- **The review:** FIX on 21aad33, two small items. The fault of verify round 1 is confirmed fixed and no bug was found. Both items were checked and accepted; the LATER items are left.
+- **Item 1, missing tests:** the two rules of the retry had no test that could fail. *Corner rule:* four new tests press him into each corner of the Stage for 5 s. With the rule he travels 41 mm at most, without it 503 mm or more. *Enemy exception:* kept, not dropped as the review also offered, because one scene needs it: after a feet beam into the Ninja, W looking up moves him 0.01 m without it. That scene is now a test. Each test was seen to fail with its rule removed.
+- **Item 2, a copied function:** one `lengthOf` in `flight.ts` instead of three copies. The game does the same as before.
+- **Result:** all 970 tests pass. Next: code review round 5.
