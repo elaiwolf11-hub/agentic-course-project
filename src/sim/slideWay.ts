@@ -8,6 +8,11 @@ export type BodyAgainstHim = { readonly normal: Vec3; readonly room: number };
 const ROUNDING = 1e-6;
 /** Below this, two bodies face him from the same or opposite sides: they have no line where they meet. */
 const PARALLEL = 1e-6;
+/**
+ * The room is there to glide past a body, not to head into it: at most this share of a move's length may go towards the body (30 degrees).
+ * Without this he creeps into the gap, is blocked, gets pushed back and starts again, and flickers between hover and fly.
+ */
+const STEEPEST_GLIDE = 0.5;
 const STAY: Vec3 = { x: 0, y: 0, z: 0 };
 
 export const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -30,6 +35,6 @@ export function longestWayPast(desired: Vec3, bodies: readonly BodyAgainstHim[])
     }),
   );
   return [desired, ...alongOne, ...alongTwo]
-    .filter((way) => bodies.every(({ normal, room }) => dot(way, normal) >= -room - ROUNDING))
+    .filter((way) => bodies.every(({ normal, room }) => dot(way, normal) >= -Math.min(room, lengthOf(way) * STEEPEST_GLIDE) - ROUNDING))
     .reduce((best, way) => (lengthOf(way) > lengthOf(best) ? way : best), STAY);
 }
