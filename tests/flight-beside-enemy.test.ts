@@ -196,6 +196,19 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
     expect(longestStill(f, FACING[side], keys)).toBeLessThan(20);
   });
 
+  it("the Brute's hop put its body into his, at a Pillar: W with the camera 50 degrees up still moves him", async () => {
+    const body = { start: { x: 10, z: 12 }, jumpHeight, runSpeed, flight };
+    const f = await startFight({ random: seeded(10), brute: { x: 10, z: 18 }, ninja: { x: 10, z: 6 }, moves: "combo-knock", body });
+    play(f, 0, 5);
+    play(f, 0, 1, { flight: true });
+    play(f, 0, 40, { down: true });
+    play(f, 0, 7 * 60);
+    const up = { forward: true, pitch: -0.87 };
+    play(f, 0, 2, up);
+    expect(flatDistance(f)).toBeLessThan(INSIDE); // the scene: they really overlap
+    expect(longestStill(f, 0, up)).toBeLessThan(20);
+  });
+
   it("nor does a box his feet beam pushed him against: W with the camera 50 degrees up lifts him", async () => {
     const f = await pushedAgainstTheBox();
     expect(moved(f, 0, { forward: true, pitch: -0.87 })).toBeGreaterThan(CLEARLY_AWAY);
