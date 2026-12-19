@@ -72,8 +72,8 @@ const SETTLE_LIFT = 0.02;
 const BLOCKED_FRACTION = 0.5;
 /** How far off a steep contact a blocked fall is moved, so the slide along it is not blocked too (metres). */
 const SLIDE_CLEARANCE = 0.02;
-/** Spec 014: how far off a body that touches him a blocked move along it is tried again, in Flight (metres). */
-const TOUCH_CLEARANCE = 0.001;
+/** Spec 014: the thinner gap for a blocked move in Flight (metres): half the usual one, so bodies at the usual gap are not in the way. */
+const THIN_OFFSET = CONTROLLER_OFFSET / 2;
 /** How far below the capsule to look for footing: the controller's gap plus a little slack. */
 const FOOTING_PROBE = CONTROLLER_OFFSET * 5;
 const DOWN = { x: 0, y: -1, z: 0 } as const;
@@ -478,34 +478,31 @@ export class Simulation {
   }
 
   /**
-   * Spec 014, verify round 1: where a body touches his, rounding can tilt the contact a hair against a move that only runs
-   * along it. Rapier then blocks the whole move, in every step, at any speed. Such a move is tried again along the body, a
-   * hair off it. At a wall or box only if that gets him along: in a corner he would tremble. Without Flight nothing changes.
+   * Spec 014, verify rounds 1 and 2: the engine keeps a gap to every body. Where he stands right at that gap, rounding can make
+   * a move that only runs along the body count as running into it, and the engine then blocks the whole move, in every step.
+   * So in Flight a blocked move is made again without its part into the bodies he touches, and with a thinner gap, so that
+   * bodies he only touches are not in the way, also between two of them. Without Flight nothing changes.
    */
   private slideAlongTouch(desired: Vec3, move: Vec3): Vec3 {
     if (!this.flight.on || this.thrown) return move;
-    const touch = this.bodyInTheWay(desired);
-    if (!touch) return move;
-    const { normal, isEnemy } = touch;
-    const along = plus(desired, normal, -dot(desired, normal));
-    const wanted = lengthOf(along);
-    // Less than a hair along the body: he flies straight into it, and it stops him.
-    if (wanted < TOUCH_CLEARANCE || lengthOf(move) >= wanted * BLOCKED_FRACTION) return move;
-    const again = this.computeMove(plus(along, normal, TOUCH_CLEARANCE));
-    return isEnemy || dot(again, along) >= wanted * wanted * BLOCKED_FRACTION ? again : move;
+    const along = this.clearOfTouching(desired);
+    if (lengthOf(move) >= lengthOf(along) * BLOCKED_FRACTION) return move;
+    const { controller } = this.stage;
+    controller.setOffset(THIN_OFFSET);
+    const again = this.computeMove(along);
+    controller.setOffset(CONTROLLER_OFFSET);
+    return again;
   }
 
-  /** Of the bodies the last move touched, the one `desired` runs into most, if any; `normal` points at him. */
-  private bodyInTheWay(desired: Vec3): { readonly normal: Vec3; readonly isEnemy: boolean } | null {
+  /** `desired` without the part that runs into the bodies the last move touched. */
+  private clearOfTouching(desired: Vec3): Vec3 {
     const { controller } = this.stage;
-    let most: { normal: Vec3; isEnemy: boolean } | null = null;
+    let clear = desired;
     for (let i = 0; i < controller.numComputedCollisions(); i++) {
-      const hit = controller.computedCollision(i);
-      if (!hit || dot(desired, hit.normal1) >= (most ? dot(desired, most.normal) : 0)) continue;
-      const { x, y, z } = hit.normal1;
-      most = { normal: { x, y, z }, isEnemy: hit.collider !== null && this.isEnemyCollider(hit.collider) };
+      const normal = controller.computedCollision(i)?.normal1; // points at him
+      if (normal) clear = plus(clear, normal, -Math.min(0, dot(clear, normal)));
     }
-    return most;
+    return clear;
   }
 
   /**
