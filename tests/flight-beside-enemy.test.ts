@@ -5,8 +5,9 @@
 import { describe, expect, it } from "vitest";
 import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { NO_ACTION } from "../src/sim/combat";
+import { FIXED_DT } from "../src/sim/config";
 import { NO_INPUT, type SimInput } from "../src/sim/input";
-
+import { input, makeSim, run } from "./helpers";
 import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
 
 const AIM = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
@@ -18,8 +19,8 @@ const INSIDE = 1.03;
 
 const { jumpHeight, runSpeed, flight } = SPIRIT_WARRIOR.kit;
 
-function play(f: Fight, yaw: number, steps: number, keys: Partial<SimInput> = {}): void {
-  for (let i = 0; i < steps; i++) gameStep(f, { ...NO_ACTION, aim: AIM }, { ...NO_INPUT, ...keys, yaw });
+function play(f: Fight, yaw: number, steps: number, keys: Partial<SimInput> = {}, aim = AIM): void {
+  for (let i = 0; i < steps; i++) gameStep(f, { ...NO_ACTION, aim }, { ...NO_INPUT, ...keys, yaw });
 }
 
 /** How far the two middles are apart on the ground plane. */
@@ -47,6 +48,32 @@ async function pushedAgainstTheBox(): Promise<Fight> {
   for (let i = 0; i < 90; i++) gameStep(f, { ...NO_ACTION, aim: AIM, feetBeamPressed: i === 0, feetBeamHeld: true }, NO_INPUT);
   play(f, 0, 20);
   expect(f.sim.state.position.z).toBeLessThan(-8.5);
+  return f;
+}
+
+/** Low in Flight, his feet beam rammed a Ninja that stands still, 5 m away; he touches it. */
+async function rammedTheNinja(yaw: number): Promise<Fight> {
+  const ahead = { x: -Math.sin(yaw), y: 0, z: -Math.cos(yaw) };
+  const aim = { origin: { x: -ahead.x * 4, y: 2.5, z: -ahead.z * 4 }, direction: ahead };
+  const f = await startFight({
+    random: seeded(3),
+    brute: { x: 45, z: 45 },
+    ninja: { x: ahead.x * 5, z: ahead.z * 5 },
+    moves: "combo-knock",
+    body: { jumpHeight, runSpeed, flight },
+  });
+  play(f, yaw, 1, {}, aim);
+  f.combat.holdEnemy("brute", true);
+  f.combat.holdEnemy("ninja", true);
+  play(f, yaw, 30, {}, aim);
+  play(f, yaw, 1, { flight: true }, aim);
+  play(f, yaw, 14, {}, aim);
+  play(f, yaw, 20, { down: true }, aim);
+  for (let i = 0; i < 90; i++) gameStep(f, { ...NO_ACTION, aim, feetBeamPressed: i === 0, feetBeamHeld: true }, { ...NO_INPUT, yaw });
+  play(f, yaw, 20, {}, aim);
+  const him = f.sim.state.position;
+  const ninja = f.combat.ninja!.position;
+  expect(Math.hypot(him.x - ninja.x, him.z - ninja.z)).toBeLessThan(TOUCHING);
   return f;
 }
 
@@ -123,6 +150,11 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
     expect(moved(f, yaw, keys)).toBeGreaterThan(CLEARLY_AWAY);
   });
 
+  it("his feet beam rammed the Ninja: W with the camera 50 degrees up takes him away", async () => {
+    const f = await rammedTheNinja(4);
+    expect(moved(f, 4, { forward: true, pitch: -0.87 })).toBeGreaterThan(CLEARLY_AWAY);
+  });
+
   it("nor does a box his feet beam pushed him against: W with the camera 50 degrees up lifts him", async () => {
     const f = await pushedAgainstTheBox();
     expect(moved(f, 0, { forward: true, pitch: -0.87 })).toBeGreaterThan(CLEARLY_AWAY);
@@ -135,5 +167,33 @@ describe("spec 014: an Enemy's body against his never holds him in Flight (crite
       expect(flatDistance(f)).toBeGreaterThan(INSIDE);
     }
     expect(f.sim.state.position.z).toBeGreaterThan(f.combat.brute!.position.z);
+  });
+});
+
+describe("spec 014: pressed into a corner of the Stage in Flight, he stands still there", () => {
+  const PRESSED_SECONDS = 5;
+  /** All he may travel in that time (metres). Trembling from wall to wall takes him more than twice as far. */
+  const STANDS_STILL = 0.2;
+
+  it.each([
+    ["-x, -z", -1, -1],
+    ["-x, +z", -1, 1],
+    ["+x, +z", 1, 1],
+    ["+x, -z", 1, -1],
+  ])("the corner at %s", async (_corner, x, z) => {
+    const sim = await makeSim({ start: { x: x * 47, z: z * 47 }, jumpHeight, runSpeed, flight });
+    const into = input({ forward: true, yaw: Math.atan2(-x, -z) + 0.1 });
+    run(sim, 0.5);
+    sim.step(input({ flight: true, yaw: into.yaw }), FIXED_DT);
+    run(sim, 1.5, into);
+    let travelled = 0;
+    for (let i = 0; i < PRESSED_SECONDS / FIXED_DT; i++) {
+      const from = sim.state.position;
+      sim.step(into, FIXED_DT);
+      const to = sim.state.position;
+      travelled += Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+    }
+    expect(Math.min(sim.state.position.x * x, sim.state.position.z * z)).toBeGreaterThan(49.5);
+    expect(travelled).toBeLessThan(STANDS_STILL);
   });
 });
