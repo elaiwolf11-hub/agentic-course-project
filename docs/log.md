@@ -2232,3 +2232,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked that the tests can fail:** each part of the rule was taken out in turn, and at least one test went red each time.
 - **Not done:** nobody has watched this in the running game.
 - **Result:** all 1004 tests pass. Next: code review round 7, then a fresh full verify round.
+
+## Run 293: 014 code review round 7, one unused export removed (2026-12-19)
+- **The review:** FIX on f3a3480, one item without effect in the game: `plus` in `slideWay.ts` was exported but used only there. The round 6 item is confirmed fixed. Accepted; the word `export` is removed and nothing else under `src/` changed. The LATER items are left.
+- **The replaced test of Run 292 (W, seed 125):** the reviewer ran the old scene and judges it a correct stop: the opening was never wider than 0.69 m and he is 0.80 m wide. It stays replaced. The builder should have asked before replacing it.
+- **Correction to Run 292, seed 656:** the review's report had rounded start spots, and with those he is dead before the keys start. With the exact spots the reviewer gave in round 7 he is alive and hangs for 90 steps on 25b55bf, so the example was real.
+- **Result:** all 1004 tests pass. Next: code review round 8, then a fresh full verify round.
