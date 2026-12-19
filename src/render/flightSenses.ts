@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import type { Vec3 } from "../sim/camera";
+import { lengthOf } from "../sim/flight";
 
 /** What the game says about his Flight in this picture. */
 export interface FlightNow {
@@ -34,7 +35,6 @@ const SENSES = {
   changeSide: 5,
 } as const;
 
-const sizeOf = ({ x, y, z }: Vec3): number => Math.hypot(x, y, z);
 /** 0 at `from` and below, 1 at `to` and above, smooth in between. */
 export const rampUp = (value: number, [from, to]: readonly [number, number]): number => THREE.MathUtils.smoothstep(value, from, to);
 /** The share of his speed that goes up or down, at which his body and limbs start to turn steep, and do so fully (Tuning). */
@@ -88,8 +88,8 @@ export class FlightSenses {
   /** A sharp turn costs speed too, but there he banks: he brakes only when he is pulled straight back along his flight. */
   private feelSpeed(now: Vec3, last: Vec3, soft: number, dt: number): void {
     this.gain.lerp(new THREE.Vector3(now.x - last.x, now.y - last.y, now.z - last.z).divideScalar(dt), soft);
-    const before = sizeOf(last);
-    this.slowing = THREE.MathUtils.lerp(this.slowing, (before - sizeOf(now)) / dt, soft);
+    const before = lengthOf(last);
+    this.slowing = THREE.MathUtils.lerp(this.slowing, (before - lengthOf(now)) / dt, soft);
     const pull = this.gain.length() * before;
     const back = pull > 0 ? -(this.gain.x * last.x + this.gain.y * last.y + this.gain.z * last.z) / pull : 0;
     // Coming up or down to a stop he has nothing to sit back against.

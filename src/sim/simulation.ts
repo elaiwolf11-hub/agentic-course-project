@@ -17,7 +17,7 @@ import {
 } from "./config";
 import { KNOCKBACK_DURATION } from "./combatConfig";
 import { INITIAL_DASH, isDashing, tickDash, tryStartDash, type DashState } from "./dash";
-import { endTakeOff, flightDirection, flightMove, isFastFlight, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
+import { endTakeOff, flightDirection, flightMove, isFastFlight, lengthOf, NOT_FLYING, toggleFlight, type FlightState, type FlightStats } from "./flight";
 import type { SimInput } from "./input";
 import {
   approachVelocity,
@@ -92,7 +92,6 @@ const STAGE_EDGE_LIMIT = STAGE_HALF_SIZE - CHARACTER_RADIUS;
 const CEILING_CENTRE_HEIGHT = STAGE_CEILING - BODY_HEIGHT / 2;
 
 const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
-const lengthOf = (v: Vec3): number => Math.hypot(v.x, v.y, v.z);
 /** `a`, moved by `by` along `way`. */
 const plus = (a: Vec3, way: Vec3, by: number): Vec3 => ({ x: a.x + by * way.x, y: a.y + by * way.y, z: a.z + by * way.z });
 
@@ -481,7 +480,7 @@ export class Simulation {
   /**
    * Spec 014, verify round 1: where a body touches his, rounding can tilt the contact a hair against a move that only runs
    * along it. Rapier then blocks the whole move, in every step, at any speed. Such a move is tried again along the body, a
-   * hair off it. At a wall or box only if that gets him along: in a corner he would tremble. On the ground all stays as it was.
+   * hair off it. At a wall or box only if that gets him along: in a corner he would tremble. Without Flight nothing changes.
    */
   private slideAlongTouch(desired: Vec3, move: Vec3): Vec3 {
     if (!this.flight.on || this.thrown) return move;

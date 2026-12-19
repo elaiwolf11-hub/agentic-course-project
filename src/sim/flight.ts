@@ -54,7 +54,8 @@ const STILL_FAST = 1.1;
 const RISE_DONE = 0.01;
 
 const STILL: Vec3 = { x: 0, y: 0, z: 0 };
-const lengthOf = ({ x, y, z }: Vec3): number => Math.hypot(x, y, z);
+/** The size of a vector: metres, or m/s for a speed. */
+export const lengthOf = ({ x, y, z }: Vec3): number => Math.hypot(x, y, z);
 const scaled = ({ x, y, z }: Vec3, by: number): Vec3 => ({ x: x * by, y: y * by, z: z * by });
 
 /** The pitch W flies along for the camera's pitch `look` (radians, both positive downwards; reading 1). */
