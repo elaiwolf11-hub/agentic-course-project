@@ -29,11 +29,18 @@ function flatDistance(f: Fight): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
-/** He hovers at the Stage's middle box, pushed against it by his feet beam; the Enemies stand far away. */
+/** His feet beam carried him over a Ninja that stands still and pushed him against the Stage's middle box. */
 async function pushedAgainstTheBox(): Promise<Fight> {
-  const f = await startFight({ random: seeded(3), brute: { x: 45, z: 45 }, moves: "combo-knock", body: { jumpHeight, runSpeed, flight } });
+  const f = await startFight({
+    random: seeded(3),
+    brute: { x: 45, z: 45 },
+    ninja: { x: 0, z: -8 },
+    moves: "combo-knock",
+    body: { jumpHeight, runSpeed, flight },
+  });
   play(f, 0, 1);
   f.combat.holdEnemy("brute", true);
+  f.combat.holdEnemy("ninja", true);
   play(f, 0, 30);
   play(f, 0, 1, { flight: true });
   play(f, 0, 14);
