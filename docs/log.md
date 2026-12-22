@@ -2432,3 +2432,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Decided:** as built. Reading 7 of 015a could also be read as "F does nothing then"; that reading is out.
 - **Produced:** 015a version 4, reading 7 only. No code changed: the test "F starts Flight at once, also in the middle of a strike" was already there.
 - **Next:** the code review, the tester's wording questions, then the full verify round.
+
+## Run 315: 015a version 5, right click is the kick (2026-12-22)
+- **Input:** the tester's wording questions for 015a. On the first one (the strong or the plain knock-away after a missed strike) the user answered: "Right click is chosing to do the kick earlier". Asked whether that also holds with no combo going: "Always the kick".
+- **Decided:** a right click starts the combo's kick at once, from his guard or from the middle of any strike; the same damage and throw as the 4th click. The knock-away and its stronger form are gone, and with them wording questions 1 and 2. The 1 s wait between two right clicks stays (told to the user before the answer), so right clicks alone do not hurt as much as the full combo. The builder's own readings, in the spec: a right click during its wait or during a kick does nothing and is not remembered; while the feet beam fires it does nothing, as a left click.
+- **Produced:** 015a version 5 (behaviour 4, criteria 6, 8 and 15, readings 5, 6, 16 and 18), 015b version 3 (reading 8, the wording only), the README row, then the code, test-first (21 tests failed before it). The figure needed no change: the motion already goes into the kick from any pose.
+- **Changed tests,** all because the spec now says kick where it said knock-away: `spirit-moves`, `spirit-combat`, `four-hit-combo`, `move-stats` (67 numbers instead of 71), `spirit-stun`, `debug-hooks`, `flight-combat`, `character-move`, `fighter-values` (a renamed value), and Spirit Warrior's recorded fight, which has right clicks in it. In `strike-looks` the check of the joints moved into a helper with the same limits.
+- **New tests:** the kick out of every moment of the first three strikes, in the rules, in the fight and in the look of it.
+- **Checked:** `init.ps1` passes: 1068 tests in 103 files, build, smoke test. The recorded fights with the right clicks taken out are the same before and after the change, for both characters; the Test Character's own recorded fight is unchanged. Filmed in the built game, headless and muted: a right click while standing, in the middle of each of the three strikes, out of a run, and pressed again and again; no page errors.
+- **Open, for the user:** the other 10 wording questions.
+- **Next:** new write-checks for version 5, the code review, then the full verify round.
