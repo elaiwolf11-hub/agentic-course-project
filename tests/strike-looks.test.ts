@@ -161,9 +161,9 @@ describe("spec 015a: each strike lands on the screen when it hurts (criteria 1 a
 
 describe("spec 015a criterion 2: the elbow, the switch and the kick are one spin to his right", () => {
   it("never turns back to the left between the elbow's start and the kick's landing", async () => {
-    // Every moment the 4th click or a right click can start the kick, from the elbow's landing until he is back in his guard.
-    const { lands, guard } = getMoveStats("elbow");
-    for (let start = lands; start < guard; start += 0.05) {
+    // Every moment the 4th click or a right click can start the kick, from the elbow's start until he is back in his guard.
+    const { guard } = getMoveStats("elbow");
+    for (let start = FRAME; start < guard; start += 0.05) {
       const s = await Striker.ready();
       s.strike("swing", getMoveStats("swing").next);
       s.strike("liver", getMoveStats("liver").next);

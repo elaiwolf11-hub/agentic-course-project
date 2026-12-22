@@ -4,6 +4,7 @@ import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
 import { FIXED_DT } from "../src/sim/config";
 import { BRUTE } from "../src/sim/enemies/bruteTuning";
+import type { Vec3 } from "../src/sim/attacks";
 import type { SimInput } from "../src/sim/input";
 import type { Vec2 } from "../src/sim/movement";
 import { getMoveStats, getSpiritStats, STRIKES } from "../src/sim/spiritConfig";
@@ -129,13 +130,32 @@ describe("spec 015a behaviours 1 and 2: the four strikes in the fight", () => {
     expect(f.combat.brute!.hp).toBe(hp - getMoveStats("kick").damage);
   });
 
-  it("Ctrl or not, in the air and in Flight a right click kicks (reading 18)", async () => {
+  it("in the air and in Flight a right click kicks too (reading 18)", async () => {
     for (const key of ["jump", "flight"] as const) {
       const f = await fight(FAR);
       act(f, {}, input({ [key]: true }));
       play(f, 0.1);
       expect(strike(f, input(), RIGHT).blow).toBe(4);
     }
+  });
+
+  it.each([
+    ["left", LEFT],
+    ["right", RIGHT],
+  ])("%s clicks while the feet beam fires change nothing in how it carries him, also along the ground (reading 18)", async (_name, click) => {
+    const path = async (clicks: Partial<CombatInput>): Promise<Vec3[]> => {
+      const f = await fight(FAR);
+      return Array.from({ length: 90 }, (_, i) => {
+        const { x, y, z } = f.sim.state.position;
+        const ahead = { origin: { x, y: y + 1, z: z + 3 }, direction: { x: 0, y: -0.8, z: -0.6 } }; // at the ground: he skims it
+        act(f, { ...(i === 0 ? BEAM : { feetBeamHeld: true, ...clicks }), aim: ahead });
+        return f.sim.state.position;
+      });
+    };
+    const plain = await path({});
+    expect(Math.max(...plain.map(({ y }) => y)) - Math.min(...plain.map(({ y }) => y))).toBeLessThan(0.2);
+    expect(flat(plain.at(-1)!, FAR)).toBeGreaterThan(5);
+    expect(await path(click)).toEqual(plain);
   });
 
   it("while the feet beam fires a right click does nothing (reading 18)", async () => {
