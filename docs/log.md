@@ -2385,3 +2385,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked in the browser:** all four hits land with W, W and Shift, or D held, with the camera turned 70 degrees either way, and on a free Brute and a free Ninja. A Brute 8 m away is out of reach. The ground combo is as before.
 - **Seen:** when the other Enemy attacks him mid combo the combo can still break. That also explains the odd misses in earlier test runs: he had been killed while the test page loaded.
 - **Next:** the user plays it; then the spec.
+
+## Run 311: 015, the spec (2026-12-22)
+- **Input:** the user, after playing the weaker dash and the aim assist: "Yes, write the spec".
+- **Goal:** the spec for the four-hit combo, on the ground and in Flight, from the draft the user played and the decisions in Runs 296 to 310.
