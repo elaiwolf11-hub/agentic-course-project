@@ -2317,3 +2317,6 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 303: 015, the draft combo is too slow (2026-12-22)
 - **Input:** the user, after playing the draft: "It feels too slow".
 - **Goal:** a faster combo, with the opening duck cut the most (its hit took 0.77 s after the click), and four speeds on T, so the user can pick one by feel.
+- **Produced:** four speeds in the draft (commit `3ae880d` on the draft branch): 1.25, 1.6 (the start value), 2 and 2.5 times the clip. The duck runs 1.4 times faster on top, and the wait after the elbow is shorter.
+- **Checked in the browser:** five quick clicks at each speed, twice: all five hits land every time. The first hit now takes about 0.5, 0.4, 0.3 or 0.25 s, and all five about 1.9, 1.5, 1.15 or 1.0 s (before: 0.8 and 2.7 s).
+- **Next:** the user picks a speed by feel.
