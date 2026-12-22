@@ -2479,3 +2479,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Rejected:** the first wording of the held-key rule said a jump takes its direction from the press. Measured, the move keys steer him in the air, as in any jump, so the spec says that. The first test for it could not fail and was made stricter.
 - **Checked:** with each of the four rules broken in the code in turn, its new test fails. 1091 tests in 103 files pass, and the build and the smoke test.
 - **Next:** the full verify round by a new blind tester.
+
+## Run 321: 015a, the blind tester's first full verify round (2026-12-23)
+- **Input:** the verify request for 39111b2, spec version 8, to a new tester session.
+- **Produced:** 467 checks pass, 0 fail, 4 are INCOMPLETE and wait for the user: how far his legs are wound up in the elbow (17 degrees), how different the swing and the liver punch look as they land, whether a foot slides at the landing of strikes 1 to 3, and the plain figure's poses, which the tester's camera could not see.
+- **Measured, for the questions:** the heel of his left foot does not move at all from 2 pictures before each landing to 2 after; the 5 to 8 cm the tester measured lie just outside that. His right foot does move: about 16 cm in the 2 pictures after the elbow lands. From the side, the plain figure punches for strikes 1 to 3 and pushes for the kick, also after a right click.
+- **How:** filmed headless and muted from the side, in a scratch copy with one extra camera; nothing of it is in the repo.
+- **Seen by the tester, outside the checks:** the key hints on the screen still say "Right click slash" for Spirit Warrior.
+- **Next:** the user's rulings go into the spec, then a short re-check.
