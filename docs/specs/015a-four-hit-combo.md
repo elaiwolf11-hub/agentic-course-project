@@ -1,4 +1,5 @@
 # 015a: the four-hit combo
+Version 8 (2026-12-22): the user took the builder's pick on the tester's five new wording questions: "Take the picks" (criterion 2, readings 5, 7 and 18). They say what the game already does.
 Version 7 (2026-12-22): **Dash and jump work at once in the middle of a strike,** as F does. The user: "You can dash mid combo as well as activate fly [...] you can jump mid combo", and, asked whether that holds before a strike has landed too: "Yes, at once" (behaviour 3, criteria 9, 11 and 16, reading 7).
 Version 6 (2026-12-22): the user's rulings on the tester's wording questions: "you can continue your combo if you get hit unless you get stunned" (reading 12), and "picks for the rest for now", the builder's pick on the others (criteria 5 and 12, readings 1, 9, 10, 15, 18 and 19). They say what the game already does.
 Version 5 (2026-12-22): **right click is the kick.** The user: "Right click is chosing to do the kick earlier", and, asked whether that also holds with no combo going: "Always the kick". The knock-away and its stronger form are gone (behaviour 4, criteria 6, 8 and 15, readings 5, 6, 16 and 18, the numbers).
@@ -27,7 +28,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 
 ## Acceptance criteria
 1. Four left clicks at a **Brute** or **Ninja** in reach throw the swing, the liver punch, the spinning elbow and the kick, in this order, each with its own motion on the model as behaviour 1 describes.
-2. The elbow, the switch and the kick are one spin to his right when the 4th click comes before he is back in his guard: he never turns back to the left between the elbow and the kick.
+2. The elbow, the switch and the kick are one spin to his right when the 4th click comes before he is back in his guard: he never turns back to the left between the elbow and the kick. The same holds for a right click in the middle of the elbow.
 3. The **Enemy** loses HP at the moment the strike lands on the screen, clearly after the click. The first strike lands clearly sooner than half a second after the click.
 4. With quick clicks, the time from the liver punch to the elbow and from the elbow to the kick is clearly longer than from the swing to the liver punch.
 5. The first three strikes take the same HP; the kick takes more. Each of the first three stuns the **Enemy** (`stunned: yes`), with no gap until the kick lands when the clicks are quick.
@@ -74,10 +75,11 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 2. **A strike that hits nobody** still counts and still holds him until it would have landed (as 007a reading 1).
 3. **A late 4th click,** when he is already back in his guard: the kick comes from his guard, without the elbow's spin before it. Criterion 2 does not count then.
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
-5. **Right click in the middle of a strike** starts the kick at once: a strike that has not landed yet is dropped, and so are remembered clicks. A left and a right click at the same moment give the kick alone.
+5. **Right click in the middle of a strike** starts the kick at once: a strike that has not landed yet is dropped, and so are remembered clicks. A left and a right click at the same moment give the kick alone. Out of the elbow the kick goes on in the same spin to his right (criterion 2; ruled by the user, 2026-12-22).
 6. **When a right click does nothing:** during its wait, and while he is in a kick already, until the next strike could start. The combo then goes on as if it had not been made, and it is not remembered. The 4th left click's kick does not start the wait.
-7. **Keys pressed while a strike holds him:** jump, **Dash** and F are not held back, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once" for F, the same as 014 reading 13; "Yes, at once" for jump and **Dash**.) They need a press: Space or Shift that is still down from before does nothing. W, A, S and D pressed with them give the direction. A move key that is still held works as soon as the strike has landed.
-   - **A Dash in the middle of the combo runs to its end,** also when the next strike starts meanwhile. If the strike has still not landed then, it holds him again.
+7. **Keys pressed while a strike holds him:** jump, **Dash** and F are not held back, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once" for F, the same as 014 reading 13; "Yes, at once" for jump and **Dash**.) They need a press: Space or Shift that is still down from before does nothing. A move key that is still held works as soon as the strike has landed.
+   - **The direction:** a move key that is down when Space or Shift is pressed counts, also when it was held since before the click. A **Dash** goes that way; with no move key down it goes the way the camera faces, whatever way his body is turned in the strike. In a jump the move keys steer him from the first moment, as in any jump. (Ruled by the user, 2026-12-22.)
+   - **A Dash in the middle of the combo runs to its end,** also when the next strike starts meanwhile, be it a left click's or a right click's (ruled by the user, 2026-12-22). If the strike has still not landed then, it holds him again.
    - **With no Dash charge left,** Shift does nothing and the strike goes on holding him.
    - **A click in a Dash that was under way before the combo** still stops him for the swing.
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.
@@ -90,7 +92,7 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 15. **The strikes show on the model** only. With `?model=stickman` the plain figure keeps its two punch poses and its push, shown as each strike lands; order, timing and hits are the same, and F3 `move:` reads the four strike names there too.
 16. **F3 `move:`** (with `?debug=1`) reads `swing`, `liver`, `elbow` or `kick` from the start of the strike until he is back in his guard, with 0 to 100 percent. That holds for the right click's kick too. `push` is left for the energy wave.
 17. **A full combo defeats a Ninja** (ruled by the user, 2026-12-22): "A full combo should take out ninja he is an assassin that was caught". It holds for a **Ninja** at full HP (60) when all four strikes land (66), so the kick defeats it and it is not thrown. If a number changes later, this rule stays.
-18. **Right click elsewhere:** Ctrl + right click is the same kick. In the air and in **Flight** it kicks too, level, the way the camera faces. While C charges ki it does nothing, as before; while the feet beam fires it does nothing, as a left click. Pinned, it does nothing.
+18. **Right click elsewhere:** Ctrl + right click is the same kick. In the air and in **Flight** it kicks too, level, the way the camera faces. While C charges ki it does nothing, as before; C held in the middle of a strike charges nothing yet (reading 11), so a right click kicks then (ruled by the user, 2026-12-22); while the feet beam fires it does nothing, as a left click. Pinned, it does nothing.
 19. **Criterion 11 in detail:** a foot that turns on its heel or ball without leaving its place does not slide. A very fast swing is not a flip; a limb that ends up the wrong way round is.
 
 ## What this replaces
