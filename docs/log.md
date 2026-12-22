@@ -2500,3 +2500,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Evidence:** `docs/evidence/015a-four-hit-combo-1.md` (467 checks pass, 0 fail, 4 INCOMPLETE, then ruled) and `-2.md` (PASS), copied unchanged from the blind tester's reports.
 - **The user's OK for the push and the pull request,** through the hub: "15a is fine then push and send me the link to merge". 015a gets its own pull request; 015b comes after it, by another builder session.
 - **Next:** push, open the pull request; the user merges.
+
+## Run 324: 015a pushed, PR #26 opened, hand-over of 015b (2026-12-23)
+- **Output:** branch feat/015-punches pushed at 9f72f29 (the pre-push hook passed), PR #26 opened with the pr-evidence text. The user merges.
+- **Hand-over:** another builder session takes 015b (the combo in Flight), on the user's word. It branches from `main` after the merge. This session starts nothing new.
+- **Open, for later:** the four looks of 015a reading 20, the key hints that still say "Right click slash", and the review's items left for later (Run 318). For 015b: its spec is older than the user's rulings on 015a, so its line that Space does nothing until a strike lands needs the user's word.
