@@ -21,13 +21,13 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 ## Acceptance criteria
 1. Four left clicks at a **Brute** or **Ninja** in reach throw the swing, the liver punch, the spinning elbow and the kick, in this order, each with its own motion on the model as behaviour 1 describes.
 2. The elbow, the switch and the kick are one spin to his right when the 4th click comes before he is back in his guard: he never turns back to the left between the elbow and the kick.
-3. The **Enemy** loses HP at the moment the strike lands on the screen, clearly after the click. The first strike lands within about 0.3 s of the click.
+3. The **Enemy** loses HP at the moment the strike lands on the screen, clearly after the click. The first strike lands clearly sooner than half a second after the click.
 4. With quick clicks, the time from the liver punch to the elbow and from the elbow to the kick is clearly longer than from the swing to the liver punch.
 5. The first three strikes take the same HP; the kick takes more. Each of the first three stuns the **Enemy** (`stunned: yes`), with no gap up to the kick when the clicks are quick.
-6. The kick throws the **Enemy** about as far as a knock-away straight after a strike, clearly further than a knock-away alone. `knocked: yes` shows while it flies.
+6. The kick throws the **Enemy** about as far as a knock-away straight after a strike, clearly further than a knock-away alone. `knocked: yes` shows while it flies. This is checked on a **Brute**, or on another **Enemy** that survives the kick (reading 17).
 7. F3 `combo:` counts `1` to `4`. The click after the kick shows `combo: 1`. After a pause in clicking it reads `combo: 0`, and the next click is the swing.
 8. A right click still throws the knock-away. After a strike of the combo has landed it is the stronger one and ends the combo (`combo: 0`).
-9. On the ground, from the click until the strike lands, W, A, S, D, jump and **Dash** do not move him, apart from a small step into the strike. From then on they work again, also before his arms are back.
+9. On the ground, from the click until the strike lands, W, A, S, D, jump and **Dash** do not move him, apart from a small step into the strike. From then on they work again, also before his arms are back, unless a remembered click has already started the next strike.
 10. Ctrl + Space in the middle of any of the four strikes starts the feet beam with the same look as a feet beam without a combo. `combo: 0` shows, no further strike comes out, and the next click after the beam is the swing.
 11. No strike makes a joint bend the wrong way, a limb flip, or a hand or foot pass through his own body in plain sight. On the ground his standing foot does not slide while a strike lands.
 12. With `?character=test` nothing changes.
@@ -63,7 +63,7 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 2. **A strike that hits nobody** still counts and still holds him until it would have landed (as 007a reading 1).
 3. **A late 4th click,** when he is already back in his guard: the kick comes from his guard, without the elbow's spin before it. Criterion 2 does not count then.
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
-5. **Right click before the first strike has landed:** that strike is dropped and the knock-away is the plain one (12 damage, 6 m). In the draft it was the stronger one, which made click and right click at once too good.
+5. **Right click before the first strike has landed:** that strike is dropped and the knock-away is the plain one (12 damage, 6 m). In the draft it was the stronger one, which made click and right click at once too good. (This narrows 007a reading 6, which the user ruled; asked on the spec page.)
 6. **Right click later in a combo** drops a strike that has not landed yet. The kick does not use up the knock-away's cooldown.
 7. **Keys pressed while a strike holds him** are not remembered: a jump, a **Dash** or F (**Flight**) pressed then does not come later. A move key that is still held works as soon as the strike has landed.
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.
@@ -75,6 +75,7 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 14. **Where the strikes go:** the way the camera faces, as today. He turns to that way for each strike.
 15. **The strikes show on the model** only. With `?model=stickman` the plain figure keeps its two punch poses and its push, shown as each strike lands; order, timing and hits are the same.
 16. **F3 `move:`** (with `?debug=1`) reads `swing`, `liver`, `elbow` or `kick` from the start of the strike until he is back in his guard, with 0 to 100 percent. The knock-away stays `push`.
+17. **A Ninja at full HP** (60) does not survive a whole combo (66): the kick defeats it. The old chain of 5 blows did 48. (Asked on the spec page.)
 
 ## What this replaces
 - **007a:** the chain of 5 blows and its times and damage (behaviour 1, criteria 1 and 2, readings 2 and 6, W2, W12). The rest of 007a holds.

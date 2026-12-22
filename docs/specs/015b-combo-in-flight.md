@@ -13,8 +13,8 @@ In **Flight** he is rarely at arm's length and at the right height, so strikes p
 
 ## Acceptance criteria
 1. In **Flight**, with an **Enemy** a few metres away and the aim on it, one left click brings him to arm's length and the swing hits. This holds from the same height, from above, and from right over its head.
-2. Four clicks after that start land all four strikes on a **Brute** and on a **Ninja**, standing or moving.
-3. All four strikes land with W, A, S or D held, with Shift and W held, and with the camera turned up to about 70 degrees to either side during the combo.
+2. Four clicks after that start at a steady pace (reading 13) land all four strikes on a **Brute** and on a **Ninja**, standing or moving.
+3. At that pace all four strikes land with W, A, S or D held, with Shift and W held, and with the camera turned up to about 70 degrees to either side during the combo.
 4. The dash does not reach an **Enemy** clearly further away than its reach, or clearly beside his aim. He then dashes a short way along his aim, up or down too, and hits nothing.
 5. Straight after the kick has thrown an **Enemy** across open ground, a click does not bring him to it, neither while it flies nor where it lands.
 6. From the click until the strike lands the move keys, Space and X do not move him. After a strike that hit nobody they work at once; after one that hit, when he is back in his guard.
@@ -56,6 +56,9 @@ The first dash (10 m reach, 30 degrees) was "a bit too OP" (the user); these are
 10. **Something in the way** (a box, a **Pillar**, a wall): he stops at it or slides along it; the swing can then miss.
 11. **Early clicks** are remembered as in 015a.
 12. **F while a strike holds him** ends **Flight** as today; the strike goes on as in a jump.
+13. **The steady pace** is about 3 clicks a second, or faster. With slower clicks and a move key held he can fly out of the assist's reach before the next click; that strike then misses. That is not a fail: the player flew away.
+14. **This dash is not Dash.** It is part of the swing and uses no **Dash** charge. 014 reading 4 still holds: in **Flight** Shift means fast.
+15. **The camera** never turns by itself: the aim assist turns only **Spirit Warrior**. (Asked on the spec page.)
 
 ## What this replaces
 - **015a reading 9,** the half about **Flight**.
