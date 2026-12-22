@@ -2389,3 +2389,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 311: 015, the spec (2026-12-22)
 - **Input:** the user, after playing the weaker dash and the aim assist: "Yes, write the spec".
 - **Goal:** the spec for the four-hit combo, on the ground and in Flight, from the draft the user played and the decisions in Runs 296 to 310.
+- **Produced:** two specs, version 1, from the draft: 015a, the four-hit combo, and 015b, the combo in Flight, built after it. Split because together they hold five behaviours.
+- **Checked in the draft for the readings:** a jump or a Dash during a strike does nothing; Q and the energy wave fire mid combo and the combo goes on; in a plain jump the strikes come out and he goes on through the air.
+- **Closed in the spec, wrong in the draft:** a right click before any strike has landed gave the strong knock-away; holding C charged ki while he was still striking; the dash could take an Enemy still flying from the kick.
+- **Changed after a review by a second model:** a click pace for the checks in Flight, no band around a Tuning time, and the kick's throw checked on the Brute, since a whole combo (66) defeats a Ninja (60 HP).
+- **Asked on the spec page:** early clicks, the damage, the right click, the camera with the aim assist, and the OK for each spec.
+- **Next:** the user's answers. No write-checks and no game code before the OK.
