@@ -109,6 +109,10 @@ export class ModelFigure implements CharacterFigure {
       case "push":
       case "punch-left":
       case "punch-right":
+      case "swing":
+      case "liver":
+      case "elbow":
+      case "kick":
         if (body.flight) this.moves?.inNormalFlight(busy, dt); // spec 014
         else if (body.grounded) this.moves?.onGround(groundSpeed, busy, dt);
         else this.moves?.inAir(body.climb, this.flip.tuck, dt);

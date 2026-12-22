@@ -28,6 +28,7 @@ import type { FightHost } from "./fightHost";
 import { afterRunOver, initialFighterState, type FighterState } from "./fighterState";
 import { PunchSlashMoves } from "./punchSlashMoves";
 import { SpiritFighter } from "./spiritFighter";
+import { endCombo, shownStrike } from "./spiritMoves";
 
 import { NO_EVENTS, type Aim, type BruteView, type CombatEvents, type CombatInput, type CombatOptions } from "./combatTypes";
 import type { SimInput } from "./input";
@@ -121,7 +122,7 @@ export class Combat {
     this.fighterNow = { ...this.fighterNow, ...change };
   }
 
-  /** Spec 007a: blows in the current combo (F3 `combo: N`); always 0 for the Test Character. */
+  /** Spec 015a: the strike of the current combo, 1 to 4 (F3 `combo: N`); always 0 for the Test Character. */
   get comboCount(): number {
     return this.fighterNow.combo.combo.count;
   }
@@ -210,7 +211,12 @@ export class Combat {
 
   /** Spec 008a behaviour 2: the move Spirit Warrior is playing now and how far along it is, for his figure to show. */
   get move(): CharacterMove {
-    return characterMove(this.fighterNow.moveClock, { pinned: this.sim.state.pinned, flying: this.fighterNow.flying });
+    return characterMove(this.fighterNow.moveClock, { pinned: this.sim.state.pinned, flying: this.fighterNow.flying }, shownStrike(this.fighterNow.combo));
+  }
+
+  /** Spec 015a reading 14: from the start of a strike until it lands, he faces the way the camera looks. */
+  get strikeAims(): boolean {
+    return shownStrike(this.fighterNow.combo)?.landed === false;
   }
 
   /**
@@ -253,7 +259,7 @@ export class Combat {
       events = { ...events, bruteDefeated: true };
     }
     if (isDead(this.fighterNow.health)) {
-      this.update({ runOverLeft: RUN_OVER_SECONDS });
+      this.update({ runOverLeft: RUN_OVER_SECONDS, combo: endCombo(this.fighterNow.combo) }); // spec 015a reading 12
       events = { ...events, runOverStarted: true };
     }
     return events;

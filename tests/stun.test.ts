@@ -15,7 +15,7 @@ import { getMoveStats } from "../src/sim/spiritConfig";
 import { stunDebugLines } from "../src/sim/stunReadout";
 import { makeSim } from "./helpers";
 
-const BLOW_STATS = getMoveStats("blow");
+const BLOW_STATS = getMoveStats("combo");
 
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 const steps = (seconds: number): number => Math.round(seconds / FIXED_DT);

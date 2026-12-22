@@ -220,6 +220,15 @@ export class Simulation {
     this.publishState();
   }
 
+  /** Spec 015a behaviour 3: a strike plants his feet, out of a run or a dash too. A hit or a push that throws him goes on. */
+  standStill(): void {
+    if (this.thrown) return;
+    this.horizontal = { x: 0, z: 0 };
+    this.coasting = false;
+    this.dash = { ...this.dash, remaining: 0 };
+    this.publishState();
+  }
+
   /** A knockback or the feet beam's push sets the speed: the keys, jump and dash wait. */
   private get thrown(): boolean {
     return this.knockbackLeft > 0 || this.thrustNow;

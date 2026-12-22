@@ -12,6 +12,8 @@ import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
 const WAVE_STATS = getMoveStats("wave");
 const SPIRIT_STATS = getSpiritStats();
 const KI_BLAST_STATS = getMoveStats("kiBlast");
+/** Spec 015a: by now, in seconds after the click, the first strike has landed. */
+const STRIKE_LANDS = 0.3;
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 
@@ -63,11 +65,13 @@ describe("ki bar in the fight (spec 007b behaviour 1)", () => {
     drainKi(f);
     const before = f.combat.ki?.ki ?? 0;
     act(f, { punch: true });
+    actFor(f, STRIKE_LANDS);
     expect((f.combat.ki?.ki ?? 0) - before).toBeGreaterThanOrEqual(SPIRIT_STATS.kiPerMeleeHit);
     const far = await fight({ x: 0, z: 20 }, "combo-knock");
     drainKi(far);
     const farBefore = far.combat.ki?.ki ?? 0;
     act(far, { punch: true });
+    actFor(far, STRIKE_LANDS);
     expect((far.combat.ki?.ki ?? 0) - farBefore).toBeLessThan(1);
   });
 });
@@ -92,6 +96,7 @@ describe("charging blocks attacks in the fight (spec 007b v7 reading 2)", () => 
     expect(f.combat.comboCount).toBe(0);
     expect(f.combat.brute?.hp).toBe(BRUTE.maxHp);
     act(f, { punch: true });
+    actFor(f, STRIKE_LANDS);
     expect(f.combat.brute?.hp).toBeLessThan(BRUTE.maxHp);
   });
 });

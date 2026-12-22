@@ -2,10 +2,12 @@
  * Spec 011 behaviour 2: Spirit Warrior's moves, out of the fight as a whole. Spec 007a: his combo and knock-away;
  * spec 007b: his ki, the ki blast and the wave; spec 007c: the feet beam (FeetBeamMove). Combat owns the Enemies and
  * calls in here at the same points of its step as before; the moves reach the Enemies through the FightHost.
+ * Spec 015a: his combo is four strikes, and each holds him on the ground until it lands.
  * Spec 012: his combo, ki, blasts and beam live in the fighter's record; each move reads it and gives back a new part.
  */
 import { flatAwayFrom, punchTargets, type Vec3 } from "./attacks";
 import type { Aim, CombatEvents, CombatInput } from "./combatTypes";
+import { FIXED_DT } from "./config";
 import { BEAM_VALUES, FeetBeamMove } from "./feetBeamMove";
 import type { FightHost } from "./fightHost";
 import type { FighterState, MoveResult } from "./fighterState";
@@ -15,7 +17,7 @@ import { fireWave, launchKiBlast, stepKiBlast, type KiBlastState } from "./kiSho
 import { cameraForward } from "./movement";
 import { getMoveStats, getSpiritStats } from "./spiritConfig";
 import { initialKi, isCharging, stepKi, type KiFired } from "./spiritKi";
-import { initialSpiritMoves, stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
+import { endCombo, initialSpiritMoves, shownStrike, stepSpiritMoves, type SpiritStrike } from "./spiritMoves";
 
 /**
  * Spec 012: the part of a fighter's record Spirit Warrior's moves change. Combat merges it into its record as it is
@@ -29,8 +31,8 @@ type ShotsPart = ValuesOf<typeof KI_SHOT_VALUES>;
 const FIRST_KI_BLAST_ID = 1;
 
 /**
- * Spec 013: Spirit Warrior's values in the fighter's record. Run over starts the combo and the ki afresh; blow 5's
- * pushed list is kept (spec 012 reading 1).
+ * Spec 013: Spirit Warrior's values in the fighter's record. Run over starts the combo and the ki afresh; the kick's
+ * pushed list (the Enemies still flying from it) is kept (spec 012 reading 1).
  */
 export const SPIRIT_VALUES = {
   combo: startsAfresh(initialSpiritMoves),
@@ -44,20 +46,10 @@ export const KI_SHOT_VALUES = {
   nextKiBlastId: keptOverRunOver(() => FIRST_KI_BLAST_ID),
 } satisfies FighterValues;
 
-/** The strikes of one step: blow 5's pushed list after them, and what each one did. */
+/** The strikes of one step: the kick's pushed list after them, and what each one did. */
 interface Struck {
   readonly pushed: readonly number[];
   readonly struck: readonly Partial<CombatEvents>[];
-}
-
-/**
- * Spec 007a-2 behaviour 2 (reading 5): how far a Spirit Warrior strike pushes each Enemy it hits, or null when it
- * stuns instead. The knock-away and the finisher keep their push; the last blow of a combo pushes a short way.
- */
-function pushOf(strike: SpiritStrike): number | null {
-  if (strike.pushDistance !== null) return strike.pushDistance;
-  const stats = getMoveStats("blow");
-  return strike.kind === "blow" && strike.blow === stats.blows ? stats.lastBlowPush : null;
 }
 
 export class SpiritFighter {
@@ -68,28 +60,29 @@ export class SpiritFighter {
   }
 
   /**
-   * Spec 007a: Spirit Warrior's blows (LMB) and knock-away (RMB, no crescent); nothing while pinned.
+   * Spec 007a and 015a: Spirit Warrior's strikes (LMB) and knock-away (RMB, no crescent); nothing while pinned.
    * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
    * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal knock-away.
    */
   attack(fighter: FighterState, input: CombatInput, dt: number): MoveResult<SpiritPart> {
     const canAct = !this.host.sim.state.pinned;
-    const still = this.standingStill();
-    // Spec 007b v7 reading 2: while charging, no blow and no knock-away come out (the ki moves are held back in stepKi).
-    const charging = isCharging({ charge: input.charge === true, still, canAct });
-    const melee = { left: input.punch && !charging, right: input.slash && !charging, canAct };
-    const { state: combo, strikes } = stepSpiritMoves(fighter.combo, melee, dt);
+    const charging = this.charging(fighter, input);
+    const decided = this.beam.decide(partOf(BEAM_VALUES, fighter), input, canAct && !charging, fighter.ki.ki);
+    // Spec 015a criterion 10: the feet beam breaks the combo off, and no strike starts while it fires.
+    const beamOn = decided.beam.on;
+    // Spec 007b v7 reading 2: while charging, no strike and no knock-away come out (the ki moves are held back in stepKi).
+    const melee = { left: input.punch && !charging && !beamOn, right: input.slash && !charging, canAct };
+    const { state: combo, strikes } = stepSpiritMoves(beamOn ? endCombo(fighter.combo) : fighter.combo, melee, dt);
     const knocked = fighter.lastBlowPushed.filter((id) => this.host.isKnocked(id));
     const { pushed, struck } = this.strikeAll(strikes, input.yaw, knocked);
     const meleeHits = struck.filter((e) => e.punchHit === true).length;
-    const decided = this.beam.decide(partOf(BEAM_VALUES, fighter), input, canAct && !charging, fighter.ki.ki);
     const kiInput = {
-      charge: input.charge === true,
-      still,
+      charge: charging,
+      still: this.standingStill(),
       canAct,
       blast: input.kiBlast === true,
       wave: input.ctrlLeft === true,
-      feetBeam: decided.beam.on,
+      feetBeam: beamOn,
       meleeHits,
     };
     const ki = stepKi(fighter.ki, kiInput, dt);
@@ -108,14 +101,41 @@ export class SpiritFighter {
    * Spec 007c criterion 3 (verify 2, L4): call before the Simulation's step; returns the move keys for it. On the
    * step a feet beam press starts the beam, the push takes over the speed at once (the keys are dropped and the run's
    * speed is stopped), so the run does not carry into the push for that one step.
+   * Spec 015a behaviour 3: on the ground a strike holds him until it lands.
    */
   beforeStep(fighter: FighterState, move: SimInput, input: CombatInput): SimInput {
     const { sim } = this.host;
-    const canAct = !sim.state.pinned;
-    const free = canAct && !isCharging({ charge: input.charge === true, still: this.standingStill(), canAct });
-    if (!this.beam.starts(fighter, input, free, fighter.ki.ki)) return move;
+    const free = !sim.state.pinned && !this.charging(fighter, input);
+    if (!this.beam.starts(fighter, input, free, fighter.ki.ki)) return this.holdForStrike(fighter, move, input);
     sim.thrust({ x: 0, y: sim.state.velocity.y, z: 0 });
     return { ...NO_INPUT, yaw: move.yaw };
+  }
+
+  /**
+   * Spec 015a behaviour 3: the move keys while a strike holds him, from the step of the click to the step it lands. His feet
+   * stay where they are but for the step into the strike. In the air nothing holds him, and F still takes him into Flight.
+   */
+  private holdForStrike(fighter: FighterState, move: SimInput, input: CombatInput): SimInput {
+    const { sim } = this.host;
+    const { grounded, inFlight, pinned } = sim.state;
+    if (!grounded || inFlight || pinned || move.flight) return move;
+    const now = shownStrike(fighter.combo);
+    const free = !this.charging(fighter, input);
+    const clicks = { left: input.punch && free, right: input.slash && free, canAct: true };
+    const next = shownStrike(stepSpiritMoves(fighter.combo, clicks, FIXED_DT).state);
+    const holds = [now, next].some((strike) => strike !== null && !strike.landed);
+    if (!holds) return move;
+    const stepping = next?.stepping === true;
+    // C held in a run charges once he stands still, which would swallow this very click: then he stops one step later.
+    const clickedWithCharge = now === null && input.charge === true;
+    if (!stepping && !clickedWithCharge) sim.standStill();
+    return { ...NO_INPUT, yaw: move.yaw, pitch: move.pitch, forward: stepping };
+  }
+
+  /** Spec 007b: C charges ki while he stands still; spec 015a reading 11: not before he is back in his guard. */
+  private charging(fighter: FighterState, input: CombatInput): boolean {
+    if (shownStrike(fighter.combo) !== null) return false;
+    return isCharging({ charge: input.charge === true, still: this.standingStill(), canAct: !this.host.sim.state.pinned });
   }
 
   /**
@@ -174,7 +194,7 @@ export class SpiritFighter {
     return { state: { kiBlasts: flying }, events };
   }
 
-  /** The strikes of this step one after another; each sees the Enemies blow 5 pushed before it (reading 6). */
+  /** The strikes of this step one after another; each sees the Enemies the kick pushed before it. */
   private strikeAll(strikes: readonly SpiritStrike[], yaw: number, pushed: readonly number[]): Struck {
     return strikes.reduce<Struck>((acc, strike) => {
       const result = this.strike(strike, yaw, acc.pushed);
@@ -182,23 +202,23 @@ export class SpiritFighter {
     }, { pushed, struck: [] });
   }
 
-  /** One blow or knock-away: it hits every Enemy in the punch's reach; the knock-away also pushes each one away. */
+  /** One strike or knock-away: it hits every Enemy in the punch's reach. The kick and the knock-away push each one away. */
   private strike(strike: SpiritStrike, yaw: number, lastBlowPushed: readonly number[]): MoveResult<readonly number[]> {
     const host = this.host;
     const from = host.sim.state.position;
     const facing = cameraForward(yaw);
-    // Spec 007a-2 reading 6: an Enemy still flying from blow 5's push is out of reach until it stands again.
+    // An Enemy still flying from the kick is out of reach until it stands again.
     const ids = punchTargets(from, facing, host.targets()).filter((id) => !lastBlowPushed.includes(id));
     const pushed = ids.map((id) => ({ id, away: flatAwayFrom(from, host.targets().find((t) => t.id === id)?.position, facing) }));
     for (const id of ids) host.hitTarget(id, strike.damage);
-    const push = pushOf(strike);
+    const push = strike.pushDistance;
     let state = lastBlowPushed;
     if (push !== null) {
       for (const { id, away } of pushed) host.knockTarget(id, away, push);
       if (strike.kind === "blow") state = [...lastBlowPushed, ...ids.filter((id) => host.isKnocked(id))];
     } else {
-      // Spec 007a-2 criterion 1: a landed blow stuns the Enemy.
-      for (const id of ids) host.stunTarget(id, getMoveStats("blow").stunTime);
+      // Spec 007a-2 criterion 1: a landed strike stuns the Enemy.
+      for (const id of ids) host.stunTarget(id, getMoveStats("combo").stunTime);
     }
     const punchHit = ids.length > 0;
     if (strike.kind === "blow") return { state, events: { punched: true, punchHit, blow: strike.blow ?? 0 } };

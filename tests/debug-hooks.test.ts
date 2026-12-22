@@ -109,7 +109,8 @@ describe("placeCharacter (behaviour 2, criterion 3)", () => {
     const g = await game("combo-knock");
     expect(g.hooks.placeEnemy("brute", 1).ok).toBe(true);
     expect(g.hooks.holdEnemy("brute", true).ok).toBe(true);
-    play(g, 0.1, { punch: true }); // blow 1 lands: combo 1
+    play(g, FIXED_DT, { punch: true });
+    play(g, 0.3); // strike 1 has landed: combo 1
     g.sim.step({ ...NO_INPUT, yaw: g.camera.yaw, dash: true, forward: true }, FIXED_DT);
     expect(g.combat.comboCount).toBe(1);
     const before = { hp: g.combat.health.hp, dash: g.sim.state.dashCharges };
@@ -264,7 +265,8 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     const g = await game("combo-knock");
     g.hooks.placeEnemy("brute", 1);
     g.hooks.holdEnemy("brute", true);
-    play(g, 0.1, { punch: true });
+    play(g, FIXED_DT, { punch: true });
+    play(g, 0.3); // spec 015a: the strike lands a moment after the click
     expect(g.combat.brute!.hp).toBeLessThan(BRUTE.maxHp);
     expect(g.combat.brute!.stunned).toBe(true);
     play(g, 1.5); // the stun wears off

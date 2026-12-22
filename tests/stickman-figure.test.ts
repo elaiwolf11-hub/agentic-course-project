@@ -4,6 +4,7 @@ import { createStickman, PRESSED_SQUASH } from "../src/render/stickman";
 import type { CharacterMove } from "../src/sim/characterMove";
 import { STICKMAN_FIGURE } from "../src/sim/figureSpec";
 import { RUN_SPEED } from "../src/sim/config";
+import { getMoveStats } from "../src/sim/spiritConfig";
 
 const NONE: CharacterMove = { name: "none", progress: null };
 const FRAME = 1 / 60;
@@ -36,6 +37,12 @@ describe("spec 008a behaviour 1: the stickman behind the figure interface", () =
     expect(st.leftArm.rotation.x).toBeCloseTo(0);
     show({ name: "punch-left", progress: 0.2 });
     expect(st.leftArm.rotation.x).toBeCloseTo(Math.PI / 2);
+    expect(st.rightArm.rotation.x).toBeCloseTo(0);
+    const { lands, guard } = getMoveStats("elbow"); // spec 015a reading 15: a strike shows as it lands
+    show({ name: "elbow", progress: (lands + 0.05) / guard });
+    expect(st.rightArm.rotation.x).toBeCloseTo(Math.PI / 2);
+    expect(st.leftArm.rotation.x).toBeCloseTo(0);
+    show({ name: "elbow", progress: 0 });
     expect(st.rightArm.rotation.x).toBeCloseTo(0);
     show({ name: "push", progress: 0.5 });
     expect([st.leftArm.rotation.x, st.rightArm.rotation.x]).toEqual([Math.PI / 2, Math.PI / 2]);

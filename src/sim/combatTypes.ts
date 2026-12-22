@@ -86,7 +86,7 @@ export interface CombatEvents {
   readonly assassinationHit?: boolean;
   readonly shurikenThrown?: boolean;
   readonly shurikenHit?: boolean;
-  /** Spec 007a (present only when they happen): Spirit Warrior's blow number (1 to 5), knock-away, and finisher. */
+  /** Spec 007a (present only when they happen): Spirit Warrior's strike that lands (1 to 4, spec 015a), knock-away, and finisher. */
   readonly blow?: number;
   readonly knockAway?: boolean;
   readonly finisher?: boolean;

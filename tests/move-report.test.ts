@@ -4,10 +4,9 @@ import { SPIRIT_WARRIOR } from "../src/sim/characters";
 import { NO_ACTION, type CombatInput } from "../src/sim/combat";
 import { FIXED_DT } from "../src/sim/config";
 import type { Vec2 } from "../src/sim/movement";
-import { getMoveStats } from "../src/sim/spiritConfig";
+import { getMoveStats, STRIKES } from "../src/sim/spiritConfig";
 import { gameStep, startFight, type Fight } from "./fightSetup";
 
-const BLOW_STATS = getMoveStats("blow");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 const LONGEST_WAIT_SECONDS = 10;
@@ -36,18 +35,29 @@ describe("spec 008d reading 12: the move comes from the fight itself", () => {
     expect(f.combat.move).toEqual({ name: "none", progress: null });
   });
 
-  it("five combo blows read right, left, right, left, right, and end by themselves", async () => {
+  it("the four strikes read swing, liver, elbow, kick from the click on, and end by themselves (spec 015a reading 16)", async () => {
     const f = await fight({ x: 0, z: 20 });
     act(f);
-    const blows = Array.from({ length: 5 }, () => {
+    const strikes = STRIKES.map((strike) => {
       const name = act(f, { punch: true });
       expect(f.combat.move.progress).toBe(0);
-      wait(f, BLOW_STATS.blowTime);
+      wait(f, getMoveStats(strike).next);
       return name;
     });
-    expect(blows).toEqual(["punch-right", "punch-left", "punch-right", "punch-left", "punch-right"]);
-    wait(f, 0.2);
+    expect(strikes).toEqual([...STRIKES]);
+    wait(f, getMoveStats("kick").guard);
     expect(f.combat.move.name).toBe("none");
+  });
+
+  it("he turns to the way the camera looks from the start of a strike until it lands (spec 015a reading 14)", async () => {
+    const f = await fight({ x: 0, z: 20 });
+    act(f);
+    expect(f.combat.strikeAims).toBe(false);
+    act(f, { punch: true });
+    expect(f.combat.strikeAims).toBe(true);
+    wait(f, getMoveStats("swing").lands);
+    expect(f.combat.strikeAims).toBe(false);
+    expect(f.combat.move.name).toBe("swing");
   });
 
   it("the feet beam reads superman from its first step until it stops", async () => {

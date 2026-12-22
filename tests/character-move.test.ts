@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { characterMove, moveDebugLine, nextMoveClock, MOVE_SHOW_SECONDS, NO_MOVE_CLOCK, type MoveEvents } from "../src/sim/characterMove";
+import { characterMove, landingPose, moveDebugLine, nextMoveClock, MOVE_SHOW_SECONDS, NO_MOVE_CLOCK, type MoveEvents } from "../src/sim/characterMove";
+import { getMoveStats, STRIKES } from "../src/sim/spiritConfig";
 
 const STEP = 1 / 60;
 const NOTHING: MoveEvents = {};
@@ -17,15 +18,30 @@ describe("spec 008a behaviour 2: the game reports Spirit Warrior's move and its 
     expect(characterMove(NO_MOVE_CLOCK, GROUND)).toEqual({ name: "none", progress: null });
   });
 
-  it("a punch on an odd blow is the right arm, on an even blow the left (007a)", () => {
-    const odd = nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 1 }, STEP);
-    const even = nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 2 }, STEP);
-    expect(characterMove(odd, GROUND).name).toBe("punch-right");
-    expect(characterMove(even, GROUND).name).toBe("punch-left");
+  it("a strike of the combo shows by its name, over the push and the punch (spec 015a reading 16)", () => {
+    const wave = nextMoveClock(NO_MOVE_CLOCK, { wave: true }, STEP);
+    const elbow = { name: "elbow", progress: 0.4, landed: true, stepping: false } as const;
+    expect(characterMove(wave, GROUND, elbow)).toEqual({ name: "elbow", progress: 0.4 });
+    expect(characterMove(wave, { pinned: false, flying: true }, elbow).name).toBe("superman");
+    expect(characterMove(wave, { pinned: true, flying: false }, elbow).name).toBe("pinned");
+  });
+
+  it("a strike that landed leaves no punch behind once the combo has broken off (spec 015a criterion 10)", () => {
+    const landed = nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 3 }, STEP);
+    expect(characterMove(landed, GROUND).name).toBe("none");
+  });
+
+  it("a plain figure shows each strike as it lands: left, left, right, push (spec 015a reading 15)", () => {
+    const { lands, guard } = getMoveStats("elbow");
+    expect(landingPose({ name: "elbow", progress: (lands - 0.02) / guard })).toBeNull();
+    expect(landingPose({ name: "elbow", progress: (lands + 0.02) / guard })).toBe("punch-right");
+    expect(landingPose({ name: "elbow", progress: (lands + MOVE_SHOW_SECONDS + 0.02) / guard })).toBeNull();
+    const poses = STRIKES.map((name) => landingPose({ name, progress: (getMoveStats(name).lands + 0.02) / getMoveStats(name).guard }));
+    expect(poses).toEqual(["punch-left", "punch-left", "punch-right", "push"]);
   });
 
   it("a punch's progress starts at 0, rises, and the move ends after 0.15 s", () => {
-    let clock = nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 1 }, STEP);
+    let clock = nextMoveClock(NO_MOVE_CLOCK, { punched: true }, STEP);
     expect(characterMove(clock, GROUND).progress).toBe(0);
     let last = 0;
     const steps = Math.round(MOVE_SHOW_SECONDS / STEP);
@@ -47,7 +63,7 @@ describe("spec 008a behaviour 2: the game reports Spirit Warrior's move and its 
   });
 
   it("overlaps keep today's order: pinned, then superman, then push, then the punch", () => {
-    const both = nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 1, knockAway: true }, STEP);
+    const both = nextMoveClock(NO_MOVE_CLOCK, { punched: true, knockAway: true }, STEP);
     expect(characterMove(both, GROUND).name).toBe("push");
     expect(characterMove(both, { pinned: false, flying: true })).toEqual({ name: "superman", progress: null });
     expect(characterMove(both, { pinned: true, flying: true })).toEqual({ name: "pinned", progress: null });
