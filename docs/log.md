@@ -2443,3 +2443,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **After a review from a second model:** three doubts checked, none was a bug: he turns to the camera's way from the start of the right click's kick; clicks do not disturb a feet beam that skims the ground (new test); the kick never turns him back to the left, from the elbow's very start (the old test now begins there).
 - **Open, for the user:** the other 10 wording questions, and the right click while the feet beam fires: it threw the knock-away before, now it does nothing.
 - **Next:** new write-checks for version 5, the code review, then the full verify round.
+
+## Run 316: 015a version 6, the rest of the wording questions (2026-12-22)
+- **Input:** the user on the tester's wording questions: "You can dash mid combo as well as activate fly, you can continue your combo if you get hit unless you get stunned, you can jump mid combo", then "picks for the rest for now".
+- **Decided:** the builder's picks for questions 4 to 6 and 8 to 12, and for the right click while the feet beam fires (it does nothing). A hit does not end the combo; a pin does, the only stun an Enemy has for him.
+- **Produced:** 015a version 6. No code changed.
+- **Open, for the user:** Dash and jump in the middle of a strike. Today they work between two strikes and the combo goes on after them, but before a strike lands they do nothing, while F works at once.

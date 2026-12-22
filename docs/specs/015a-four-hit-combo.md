@@ -1,4 +1,5 @@
 # 015a: the four-hit combo
+Version 6 (2026-12-22): the user's rulings on the tester's wording questions: "you can continue your combo if you get hit unless you get stunned" (reading 12), and "picks for the rest for now", the builder's pick on the others (criteria 5 and 12, readings 1, 9, 10, 15, 18 and 19). They say what the game already does.
 Version 5 (2026-12-22): **right click is the kick.** The user: "Right click is chosing to do the kick earlier", and, asked whether that also holds with no combo going: "Always the kick". The knock-away and its stronger form are gone (behaviour 4, criteria 6, 8 and 15, readings 5, 6, 16 and 18, the numbers).
 Version 4 (2026-12-22): the user ruled that F in the middle of a strike starts **Flight** at once (reading 7). Nothing else changes.
 Version 3 (2026-12-22): **approved by the user for building**: "Yes, take them", the builder's pick on every open card of the spec page. That rules readings 1 and 5 as written; nothing else changes.
@@ -28,14 +29,14 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 2. The elbow, the switch and the kick are one spin to his right when the 4th click comes before he is back in his guard: he never turns back to the left between the elbow and the kick.
 3. The **Enemy** loses HP at the moment the strike lands on the screen, clearly after the click. The first strike lands clearly sooner than half a second after the click.
 4. With quick clicks, the time from the liver punch to the elbow and from the elbow to the kick is clearly longer than from the swing to the liver punch.
-5. The first three strikes take the same HP; the kick takes more. Each of the first three stuns the **Enemy** (`stunned: yes`), with no gap up to the kick when the clicks are quick.
+5. The first three strikes take the same HP; the kick takes more. Each of the first three stuns the **Enemy** (`stunned: yes`), with no gap until the kick lands when the clicks are quick.
 6. The kick throws the **Enemy** far across open ground, about as far after a right click as after the 4th left click. `knocked: yes` shows while it flies. This is checked on a **Brute**, or on another **Enemy** that survives the kick (reading 17).
 7. F3 `combo:` counts `1` to `4`. The click after the kick shows `combo: 1`. After a pause in clicking it reads `combo: 0`, and the next click is the swing.
 8. A right click throws the kick, with the kick's own motion, damage and throw: with no combo going, and in the middle of each of the first three strikes. `combo: 4` shows at once, no other strike comes after it, and the next left click is the swing.
 9. On the ground, from the click until the strike lands, W, A, S, D, jump and **Dash** do not move him, apart from a small step into the strike. From then on they work again, also before his arms are back, unless a remembered click has already started the next strike.
 10. Ctrl + Space in the middle of any of the four strikes starts the feet beam with the same look as a feet beam without a combo. `combo: 0` shows, no further strike comes out, and the next click after the beam is the swing.
 11. No strike makes a joint bend the wrong way, a limb flip, or a hand or foot pass through his own body in plain sight. On the ground his standing foot does not slide while a strike lands.
-12. With `?character=test` nothing changes.
+12. With `?character=test` nothing changes: not the fight, and nothing on the screen, the F3 panel and the key hints included.
 13. The order, the timing and the hits of the combo are plain logic with automated tests that run without a browser.
 14. All four strikes of one combo landing on a **Ninja** at full HP defeat it, with the kick and not before.
 15. Right clicks one after another do not throw one kick after another without a pause: a right click too soon after the last one that worked does nothing.
@@ -67,7 +68,7 @@ running"), never a band around the number.
 The user chose the speeds by feel in the draft: the punches at 2 times the speed of the clips they follow, the elbow and the kick at 1.6 times.
 
 ## Readings (settled now, so the checks and the build agree)
-1. **Early clicks are remembered** up to the end of the combo: four fast clicks give all four strikes, one after the other. Clicks beyond the kick are dropped. (Ruled by the user, 2026-12-22. Replaces 007a reading 2.)
+1. **Early clicks are remembered** up to the end of the combo: four fast clicks give all four strikes, one after the other. Clicks beyond the kick are dropped: also a click while the kick plays, until the next strike could start (0.56 s after the kick starts). From then on a click is the swing of a new combo. (Ruled by the user, 2026-12-22. Replaces 007a reading 2.)
 2. **A strike that hits nobody** still counts and still holds him until it would have landed (as 007a reading 1).
 3. **A late 4th click,** when he is already back in his guard: the kick comes from his guard, without the elbow's spin before it. Criterion 2 does not count then.
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
@@ -75,16 +76,17 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 6. **When a right click does nothing:** during its wait, and while he is in a kick already, until the next strike could start. The combo then goes on as if it had not been made, and it is not remembered. The 4th left click's kick does not start the wait.
 7. **Keys pressed while a strike holds him** are not remembered: a jump or a **Dash** pressed then does not come later. A move key that is still held works as soon as the strike has landed. F is not held back: pressed in the middle of a strike it starts **Flight** at once, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once"; the same as 014 reading 13.)
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.
-9. **In a jump** he is not held: he goes on through the air while he strikes. In **Flight**, until 015b, he is not held either, and the strikes go level as today.
-10. **Q and the energy wave** in the middle of a combo fire as today, and the combo goes on. So does a Ctrl + Space with too little ki for the feet beam: no beam, and the combo goes on.
+9. **In a jump** he is not held: he goes on through the air while he strikes. If he touches down before that strike lands, the rest of it holds him as on the ground. In **Flight**, until 015b, he is not held either, and the strikes go level as today.
+10. **Q and the energy wave** in the middle of a combo fire as today, and the combo goes on. So does a Ctrl + Space with too little ki for the feet beam: no beam, and the combo goes on. When the beam does fire (criterion 10), it has its usual look at once, from the press.
 11. **C in the middle of a combo:** no ki is charged until he is back in his guard. In the draft it charged while he was striking.
-12. **Hit by an Enemy** in the middle of a strike, he is hurt or thrown as today; the combo itself goes on. Pinned, or at **Run over**, the combo ends.
+12. **Hit by an Enemy** in the middle of a strike, he is hurt or thrown as today; the strike he is in still lands, and the combo goes on. Only what takes all control from him ends it: pinned (the one stun an **Enemy** has for him today), or **Run over**.
 13. **Every strike hits every Enemy in reach** (as 007a reading 3), and gives ki when it hits (as 007b).
 14. **Where the strikes go:** the way the camera faces, as today. He turns to that way for each strike.
-15. **The strikes show on the model** only. With `?model=stickman` the plain figure keeps its two punch poses and its push, shown as each strike lands; order, timing and hits are the same.
+15. **The strikes show on the model** only. With `?model=stickman` the plain figure keeps its two punch poses and its push, shown as each strike lands; order, timing and hits are the same, and F3 `move:` reads the four strike names there too.
 16. **F3 `move:`** (with `?debug=1`) reads `swing`, `liver`, `elbow` or `kick` from the start of the strike until he is back in his guard, with 0 to 100 percent. That holds for the right click's kick too. `push` is left for the energy wave.
 17. **A full combo defeats a Ninja** (ruled by the user, 2026-12-22): "A full combo should take out ninja he is an assassin that was caught". It holds for a **Ninja** at full HP (60) when all four strikes land (66), so the kick defeats it and it is not thrown. If a number changes later, this rule stays.
 18. **Right click elsewhere:** Ctrl + right click is the same kick. In the air and in **Flight** it kicks too, level, the way the camera faces. While C charges ki it does nothing, as before; while the feet beam fires it does nothing, as a left click. Pinned, it does nothing.
+19. **Criterion 11 in detail:** a foot that turns on its heel or ball without leaving its place does not slide. A very fast swing is not a flip; a limb that ends up the wrong way round is.
 
 ## What this replaces
 - **007a:** the chain of 5 blows and its times and damage (behaviour 1, criteria 1 and 2, readings 2 and 6, W2, W12), and the knock-away with its finisher (behaviour 2, criteria 3 and 5, readings 6 and 9, W3, W6): a right click is the kick. The rest of 007a holds, also the flight of a thrown **Enemy** (`knocked`).
