@@ -2353,3 +2353,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, after playing: "Keep it but I found a visual bug, feet beam gets weird now if done mid combo have it reset the combo animation when I press it".
 - **Decided:** the speed mix stays (punches 2 times the clip, elbow and kick 1.6 times). Pressing the feet beam ends the combo and its animation at once. Both go into the spec.
 - **Goal:** the same in the draft.
+- **Cause:** the feet beam did not stop the combo, so the strikes went on playing on top of the beam's pose, and remembered clicks went on throwing the next ones.
+- **Produced:** the press clears the combo and the remembered clicks and drops the strike's pose at once (commit `03a75b8` on the draft branch).
+- **Checked in the browser:** the bug shown first in all four strikes; after the fix the beam pressed in the middle of each strike looks the same as a beam without a combo, nothing is thrown after it, and a full combo right after still lands four hits.
+- **Next:** the two open questions for the spec: blows while running, and where they go in Flight.
