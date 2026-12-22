@@ -2348,3 +2348,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked in the browser:** the hits land at about 0.35, 0.5, 0.9 and 1.27 s after the first click, the same in 3 runs. Right click after two punches still works.
 - **Seen once:** in one run at speed 1 a fresh Brute stood at a far, random spot, so no strike hit; 7 more runs at speed 1 all hit four times. Probably a respawn in the test scene; the cause was not confirmed.
 - **Next:** the user confirms the mix; then the open points for the spec (blows while running, where they go in Flight).
+
+## Run 307: 015, the feet beam mid combo (2026-12-22)
+- **Input:** the user, after playing: "Keep it but I found a visual bug, feet beam gets weird now if done mid combo have it reset the combo animation when I press it".
+- **Decided:** the speed mix stays (punches 2 times the clip, elbow and kick 1.6 times). Pressing the feet beam ends the combo and its animation at once. Both go into the spec.
+- **Goal:** the same in the draft.
