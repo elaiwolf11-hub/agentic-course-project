@@ -2320,3 +2320,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** four speeds in the draft (commit `3ae880d` on the draft branch): 1.25, 1.6 (the start value), 2 and 2.5 times the clip. The duck runs 1.4 times faster on top, and the wait after the elbow is shorter.
 - **Checked in the browser:** five quick clicks at each speed, twice: all five hits land every time. The first hit now takes about 0.5, 0.4, 0.3 or 0.25 s, and all five about 1.9, 1.5, 1.15 or 1.0 s (before: 0.8 and 2.7 s).
 - **Next:** the user picks a speed by feel.
+
+## Run 304: 015, a kick ends the combo on the 4th hit (2026-12-22)
+- **Input:** the user: "I want this kick to be the forth hit and to end the combo in a forth hit instead of fifth", with a new clip of the kick.
+- **Decided:** the combo has 4 hits. The 4th is the kick from the clip and it ends the combo; the 5th hit is gone.
+- **Goal:** the kick in the draft, with hand-made poses that follow the clip.
