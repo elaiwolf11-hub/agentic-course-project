@@ -2297,3 +2297,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user's answer to question 3, through the hub: "I want to see 3 in the game before deciding further".
 - **Read as:** question 3 (the combo's length) and the wind-up stay open until the user has played the three strikes in the game.
 - **Goal:** a draft to play: the duck into a left swing to the head, the liver punch, the spinning elbow. As with the flight draft of 014: no spec, no tests, on a local branch of its own (`trial/015-three-strikes`) that is never merged or pushed.
+- **Produced:** the draft plays in the game (commit `7f8fc8f` on the draft branch). Hand-made poses, no new animation files.
+- **Checked in the browser:** three clicks take the Brute from 300 to 286, 272 and 248 HP, each at the moment the fist or elbow lands; a pause starts over at strike 1; right click, running and Flight still work; no console errors. In one run, the first after a page load, no hit counted; it did not come back in 3 more tries, one of them after a fresh load. No unit tests were run on the draft.
+- **Changed while checking:** the draft remembered only one click, so 3 quick clicks gave 2 strikes. It now remembers clicks up to the end of the combo.
+- **Draft choices, not decided:** his feet stay planted until the hit lands; T switches between the clip's speed and 1.5 times faster; strikes go level in Flight.
+- **Next:** the user plays it, then decides the combo's length and the wind-up.
