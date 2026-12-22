@@ -2292,3 +2292,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Decided:** strike 3 is the spinning elbow: he spins round, the same way the liver punch ends, and hits with the elbow.
 - **Produced:** question 3: does the combo end there (3 strikes, the builder's pick), or does a 4th strike follow.
 - **Next:** question 3 waits for the user. No game code is written.
+
+## Run 301: 015, a throwaway draft of the three strikes (2026-12-22)
+- **Input:** the user's answer to question 3, through the hub: "I want to see 3 in the game before deciding further".
+- **Read as:** question 3 (the combo's length) and the wind-up stay open until the user has played the three strikes in the game.
+- **Goal:** a draft to play: the duck into a left swing to the head, the liver punch, the spinning elbow. As with the flight draft of 014: no spec, no tests, on a local branch of its own (`trial/015-three-strikes`) that is never merged or pushed.
