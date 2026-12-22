@@ -1,5 +1,6 @@
 # 015b: the combo in Flight
-Version 1 (2026-12-22): first version, waiting for the user's OK. It follows the draft the user played (log Runs 309 and 310). Built after [015a](015a-four-hit-combo.md) has passed.
+Version 2 (2026-12-22): **approved by the user for building** after 015a: "Yes, take them", the builder's pick on every open card of the spec page. That rules reading 15 as written; nothing else changes.
+Version 1 (2026-12-22): first version. It follows the draft the user played (log Runs 309 and 310). Built after [015a](015a-four-hit-combo.md) has passed.
 
 Builds on [014](014-normal-flight.md) and 015a.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -58,7 +59,7 @@ The first dash (10 m reach, 30 degrees) was "a bit too OP" (the user); these are
 12. **F while a strike holds him** ends **Flight** as today; the strike goes on as in a jump.
 13. **The steady pace** is about 3 clicks a second, or faster. With slower clicks and a move key held he can fly out of the assist's reach before the next click; that strike then misses. That is not a fail: the player flew away.
 14. **This dash is not Dash.** It is part of the swing and uses no **Dash** charge. 014 reading 4 still holds: in **Flight** Shift means fast.
-15. **The camera** never turns by itself: the aim assist turns only **Spirit Warrior**. (Asked on the spec page.)
+15. **The camera** never turns by itself: the aim assist turns only **Spirit Warrior**. (Ruled by the user, 2026-12-22; the camera update keeps to it.)
 
 ## What this replaces
 - **015a reading 9,** the half about **Flight**.

@@ -1,5 +1,6 @@
 # 015a: the four-hit combo
-Version 2 (2026-12-22): the user ruled that a full combo defeats a **Ninja** (behaviour 2, criterion 14 and reading 17). Waiting for the user's OK.
+Version 3 (2026-12-22): **approved by the user for building**: "Yes, take them", the builder's pick on every open card of the spec page. That rules readings 1 and 5 as written; nothing else changes.
+Version 2 (2026-12-22): the user ruled that a full combo defeats a **Ninja** (behaviour 2, criterion 14 and reading 17).
 Version 1 (2026-12-22): first version. It follows the draft the user played and shaped (log Runs 297 to 310). Part 6 of the model split. The combo in **Flight** is [015b](015b-combo-in-flight.md), built after this one.
 
 Builds on [007a](007a-spirit-warrior-moves.md) and [007a-2](007a-2-hit-stun.md); the section "What this replaces" says which of their lines no longer hold.
@@ -62,11 +63,11 @@ running"), never a band around the number.
 The user chose the speeds by feel in the draft: the punches at 2 times the speed of the clips they follow, the elbow and the kick at 1.6 times.
 
 ## Readings (settled now, so the checks and the build agree)
-1. **Early clicks are remembered** up to the end of the combo: four fast clicks give all four strikes, one after the other. Clicks beyond the kick are dropped. (Replaces 007a reading 2; asked on the spec page.)
+1. **Early clicks are remembered** up to the end of the combo: four fast clicks give all four strikes, one after the other. Clicks beyond the kick are dropped. (Ruled by the user, 2026-12-22. Replaces 007a reading 2.)
 2. **A strike that hits nobody** still counts and still holds him until it would have landed (as 007a reading 1).
 3. **A late 4th click,** when he is already back in his guard: the kick comes from his guard, without the elbow's spin before it. Criterion 2 does not count then.
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
-5. **Right click before the first strike has landed:** that strike is dropped and the knock-away is the plain one (12 damage, 6 m). In the draft it was the stronger one, which made click and right click at once too good. (This narrows 007a reading 6, which the user ruled; asked on the spec page.)
+5. **Right click before the first strike has landed:** that strike is dropped and the knock-away is the plain one (12 damage, 6 m). In the draft it was the stronger one, which made click and right click at once too good. (Ruled by the user, 2026-12-22; it narrows 007a reading 6.)
 6. **Right click later in a combo** drops a strike that has not landed yet. The kick does not use up the knock-away's cooldown.
 7. **Keys pressed while a strike holds him** are not remembered: a jump, a **Dash** or F (**Flight**) pressed then does not come later. A move key that is still held works as soon as the strike has landed.
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.

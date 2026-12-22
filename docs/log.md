@@ -2401,3 +2401,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Decided:** the damage stays as in the draft (14, 14, 14, 24), and a full combo on a Ninja at full HP defeats it. The builder's pick, weaker hits so that it survives, is rejected.
 - **Produced:** 015a version 2: the rule is a User line, with a criterion of its own.
 - **Next:** the user's answers on the other cards, and the OK for 015a and 015b.
+
+## Run 313: 015a and 015b approved, 015a is built (2026-12-22)
+- **Input:** the user, asked to take the builder's picks on the open cards of the spec page: "Yes, take them".
+- **Decided:** early clicks are remembered; the strong knock-away only after a strike has landed; the camera never turns by itself; 015a and 015b are OK to build, 015a first.
+- **Goal:** 015a on `feat/015-punches`, built anew and test-first. The draft branch is the picture to match; it is not merged.
