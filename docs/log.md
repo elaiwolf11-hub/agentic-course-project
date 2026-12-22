@@ -2308,3 +2308,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Read as:** today's knock-away stays as it is on right click, and it is also what the 5th click of the combo throws.
 - **Open:** what the 4th click is. The draft gets the simplest stand-in, so the user can judge it while playing.
 - **Goal:** the draft plays five clicks: strikes 1 to 3, a stand-in 4th, the knock-away 5th.
+- **Produced:** five clicks in the draft (commit `bf830a4` on the draft branch): the three strikes, the liver punch again as a stand-in, then the knock-away. Right click is unchanged.
+- **Checked in the browser:** 300 to 286, 272, 248, 234 and 214 HP, and the Brute thrown about 12 m, the same in 8 runs out of 8; 5 quick clicks, the faster pace, and right click alone or after a strike also work.
+- **Solved:** the missed hits noted in Run 301. In a missed run the camera had turned away from the Brute, so he struck past it. Most likely real mouse movement over the test page; not a fault in the combo.
+- **Draft choices, not decided:** click 4; the elbow no longer pushes (else clicks 4 and 5 miss); the knock-away on click 5 is the stronger one that already ends a combo today (20 damage, 12 m).
+- **Next:** the user plays it, then decides click 4 and the wind-up.
