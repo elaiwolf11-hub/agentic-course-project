@@ -1,5 +1,6 @@
 # 015a: the four-hit combo
-Version 1 (2026-12-22): first version, waiting for the user's OK. It follows the draft the user played and shaped (log Runs 297 to 310). Part 6 of the model split. The combo in **Flight** is [015b](015b-combo-in-flight.md), built after this one.
+Version 2 (2026-12-22): the user ruled that a full combo defeats a **Ninja** (behaviour 2, criterion 14 and reading 17). Waiting for the user's OK.
+Version 1 (2026-12-22): first version. It follows the draft the user played and shaped (log Runs 297 to 310). Part 6 of the model split. The combo in **Flight** is [015b](015b-combo-in-flight.md), built after this one.
 
 Builds on [007a](007a-spirit-warrior-moves.md) and [007a-2](007a-2-hit-stun.md); the section "What this replaces" says which of their lines no longer hold.
 Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md](../../GLOSSARY.md).
@@ -15,7 +16,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
    - **Strike 4, the kick:** the same spin goes on. His weight goes onto the left foot (the switch), the right knee comes up and across, and the foot drives out in a high side kick while he leans away.
 
    The swing and the liver punch are quick; the elbow and the kick are slower, so the player sees the spin.
-2. **The kick ends the combo.** It is the hardest strike and sends the **Enemy** flying. The next click starts again at the swing. The knock-away stays on right click, also in the middle of a combo.
+2. **The kick ends the combo.** It is the hardest strike and sends the **Enemy** flying. A **Ninja** that takes the full combo is defeated: he is an assassin that was caught. The next click starts again at the swing. The knock-away stays on right click, also in the middle of a combo.
 3. **A strike holds him until it lands.** The **Enemy** is hurt when the fist, elbow or foot lands, not at the click. On the ground his feet stay planted until then; after that the player can run off at once. The feet beam breaks off the combo: he goes straight into the beam, and nothing of the combo comes after it.
 
 ## Acceptance criteria
@@ -32,6 +33,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 11. No strike makes a joint bend the wrong way, a limb flip, or a hand or foot pass through his own body in plain sight. On the ground his standing foot does not slide while a strike lands.
 12. With `?character=test` nothing changes.
 13. The order, the timing and the hits of the combo are plain logic with automated tests that run without a browser.
+14. All four strikes of one combo landing on a **Ninja** at full HP defeat it, with the kick and not before.
 
 ## Numbers
 | What | Value | Whose |
@@ -45,6 +47,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 | Earliest next strike, after a strike starts | 0.33, 0.20, 0.39 and 0.56 s | Tuning |
 | Back in his guard, after a strike starts | 0.45, 0.38, 0.81 and 0.66 s | Tuning |
 | Pause that ends the combo | 0.5 s after he is back in his guard | Tuning |
+| A full combo on a **Ninja** at full HP | defeats it | User |
 | Damage of strikes 1 to 3 | 14 each | Tuning |
 | Damage of the kick | 24 | Tuning |
 | Throw of the kick | about 12 m | Tuning |
@@ -75,7 +78,7 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 14. **Where the strikes go:** the way the camera faces, as today. He turns to that way for each strike.
 15. **The strikes show on the model** only. With `?model=stickman` the plain figure keeps its two punch poses and its push, shown as each strike lands; order, timing and hits are the same.
 16. **F3 `move:`** (with `?debug=1`) reads `swing`, `liver`, `elbow` or `kick` from the start of the strike until he is back in his guard, with 0 to 100 percent. The knock-away stays `push`.
-17. **A Ninja at full HP** (60) does not survive a whole combo (66): the kick defeats it. The old chain of 5 blows did 48. (Asked on the spec page.)
+17. **A full combo defeats a Ninja** (ruled by the user, 2026-12-22): "A full combo should take out ninja he is an assassin that was caught". It holds for a **Ninja** at full HP (60) when all four strikes land (66), so the kick defeats it and it is not thrown. If a number changes later, this rule stays.
 
 ## What this replaces
 - **007a:** the chain of 5 blows and its times and damage (behaviour 1, criteria 1 and 2, readings 2 and 6, W2, W12). The rest of 007a holds.

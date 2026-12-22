@@ -2395,3 +2395,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Changed after a review by a second model:** a click pace for the checks in Flight, no band around a Tuning time, and the kick's throw checked on the Brute, since a whole combo (66) defeats a Ninja (60 HP).
 - **Asked on the spec page:** early clicks, the damage, the right click, the camera with the aim assist, and the OK for each spec.
 - **Next:** the user's answers. No write-checks and no game code before the OK.
+
+## Run 312: 015a, a full combo defeats a Ninja (2026-12-22)
+- **Input:** the user, on the spec page's damage question: "A full combo should take out ninja he is an assassin that was caught".
+- **Decided:** the damage stays as in the draft (14, 14, 14, 24), and a full combo on a Ninja at full HP defeats it. The builder's pick, weaker hits so that it survives, is rejected.
+- **Produced:** 015a version 2: the rule is a User line, with a criterion of its own.
+- **Next:** the user's answers on the other cards, and the OK for 015a and 015b.
