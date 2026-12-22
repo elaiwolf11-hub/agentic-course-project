@@ -2258,3 +2258,14 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, through the hub: "Push it".
 - **Output:** branch feat/014-normal-flight pushed at b92eb48 (the pre-push hook passed), PR #25 opened with the pr-evidence text. The user merges.
 - **Merged** by the user ("Merged it"), merge commit 788f7d9, 2026-12-19 21:25 UTC. The publish run passed, and the files online match a build of b92eb48.
+
+## Run 297: 015 punches and wind-up, planning starts (2026-12-22)
+- **Input:** the user picked part 6 of the model split, punches and wind-up, also in **Flight**, as the next feature, and wants it planned together before any building ("for the melee animations I want us to plan before we add", Run 217). A fresh builder on a newer model, as a trial the user asked for.
+- **Read, no game code written:** branch `feat/015-punches` from `main` (788f7d9); `init.ps1` passed, 1004/1004 tests.
+- **Found:**
+  - **Spirit Warrior** never had a wind-up. In the code only the **Brute** winds up; for him the word stands only in the lists of poses of 008b and 008d. So the first question is what it means;
+  - his blows hurt on the click's own step, and the model's arms do not move. A wind-up the player can see makes the strike land later than the click;
+  - in **Flight** a blow goes level, the way the camera faces: an **Enemy** clearly below or above him is out of reach, also when he looks straight at it;
+  - the model service's list (a free read) has boxing, several kicks, a leg sweep and an uppercut into a flying kick. No separate left and right punches.
+- **Plan:** one question at a time: the wind-up; what the blows look like; blows while running; where blows go in **Flight**; a playable draft first, or not. Then the spec, split if it holds more than 3 behaviours.
+- **Next:** question 1 waits for the user.
