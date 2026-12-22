@@ -2357,3 +2357,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** the press clears the combo and the remembered clicks and drops the strike's pose at once (commit `03a75b8` on the draft branch).
 - **Checked in the browser:** the bug shown first in all four strikes; after the fix the beam pressed in the middle of each strike looks the same as a beam without a combo, nothing is thrown after it, and a full combo right after still lands four hits.
 - **Next:** the two open questions for the spec: blows while running, and where they go in Flight.
+
+## Run 308: 015, punching while running (2026-12-22)
+- **Input:** the user, asked whether he stops for each hit or keeps running: "Yes so people don't just mesh punch button".
+- **Decided:** he stops for each hit, as in the draft: his feet stay planted until the hit lands, then he can run again. The reason goes into the spec: punching has to cost something, so mashing the button is not the best way to play.
+- **Next:** the last question before the spec: where the hits go in Flight.
