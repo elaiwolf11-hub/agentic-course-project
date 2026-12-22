@@ -2457,3 +2457,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Changed tests,** in `four-hit-combo` only, because the rule turned round: Dash and jump left the list of keys that do not move him, and "a jump pressed while a strike holds him does not come later" is replaced by the new tests.
 - **Checked:** `init.ps1` passes: 1080 tests in 103 files, build, smoke test. Filmed in the built game, headless and muted: a jump in the swing and in the elbow with the kick after it, a Dash in the swing into a Brute out of reach (the swing hits it), in the elbow and in the kick; no page errors.
 - **Next:** write-checks for version 7, the code review, then the full verify round.
+
+## Run 318: 015a, the code review's first round (2026-12-22)
+- **Input:** the review of 064fdca: FIX, one item. Three rules of the combo had no test that could fail: a click with C held in a run, a right click while the feet beam fires, and Run over in the middle of a strike.
+- **Produced:** tests only, in `four-hit-combo`; no file under `src/` changed. A click with C held in a run starts the swing and the kick; right clicks during the beam do not make the first kick after it wait; the Ninja takes him to 0 HP three steps into a swing, and `combo:` and `move:` are clear through the whole Run over.
+- **Changed test:** "Run over ends the combo at once" is replaced by the last of these. In the old one the combo was already over when he died, so it could not fail.
+- **Checked:** with each rule taken out of the code in turn, its new test fails. 1083 tests in 103 files pass, and the build and the smoke test.
+- **Left for later,** as the review marks them: a test for a flat hit along the ground, one place for a strike's landing moment, one shared test helper, and the old names in some tests.
+- **Next:** the review of the new commit, write-checks for version 7, then the full verify round.

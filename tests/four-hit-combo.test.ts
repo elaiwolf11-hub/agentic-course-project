@@ -165,6 +165,15 @@ describe("spec 015a behaviours 1 and 2: the four strikes in the fight", () => {
     expect(f.combat.comboCount).toBe(0);
     expect(blowsOf([...events, ...play(f, 1)])).toEqual([]);
   });
+
+  it("right clicks while the feet beam fires do not make the first kick after it wait (reading 18)", async () => {
+    const f = await fight(FAR);
+    act(f, BEAM);
+    play(f, 0.5, { feetBeamHeld: true, ...RIGHT });
+    const after = play(f, 0.2);
+    expect(after.at(-1)!.feetBeam).toBeUndefined();
+    expect(strike(f, input(), RIGHT).blow).toBe(4);
+  });
 });
 
 describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)", () => {
@@ -404,12 +413,43 @@ describe("spec 015a: what breaks the combo off, and what does not", () => {
     expect(f.combat.ki!.ki).toBeGreaterThan(20 + getSpiritStats().kiChargeRate);
   });
 
-  it("Run over ends the combo at once (reading 12)", async () => {
-    const f = await fight(IN_REACH);
-    f.combat.holdEnemy("brute", false);
-    let over = false;
-    for (let i = 0; i < 90 / FIXED_DT && !over; i++) over = act(f, i % 40 === 0 && f.combat.health.hp < 30 ? LEFT : {}).runOverStarted;
-    expect(over).toBe(true);
-    expect(f.combat.comboCount).toBe(0);
+  it.each([
+    ["the swing", LEFT],
+    ["the kick", RIGHT],
+  ])("a click with C held in a run counts: %s starts, and he charges only after it (reading 11)", async (_name, click) => {
+    const f = await fight(FAR);
+    play(f, 0.5, { charge: true }, W);
+    expect(Math.hypot(f.sim.state.velocity.x, f.sim.state.velocity.z)).toBeGreaterThan(runSpeed / 2);
+    const events = [act(f, { charge: true, ...click }, W)];
+    expect(f.combat.comboCount).toBe(click === LEFT ? 1 : 4);
+    expect(f.combat.ki!.charging).toBe(false);
+    events.push(...play(f, 0.3, { charge: true }, W));
+    expect(blowsOf(events)).toEqual([click === LEFT ? 1 : 4]);
+  });
+
+  it("Run over in the middle of a strike ends the combo at once, and nothing of it is left on him (reading 12)", async () => {
+    /** The Ninja alone fights him, so nothing pins him. He clicks once, on step `clickAt`; returns the step he dies on. */
+    const untilRunOver = async (clickAt: number): Promise<{ f: Fight; step: number }> => {
+      const f = await fight(FAR, { x: 0, z: -6 });
+      f.combat.holdEnemy("ninja", false);
+      for (let step = 0; step < 120 / FIXED_DT; step++) {
+        if (step === clickAt + 1) expect(f.combat.comboCount).toBe(1);
+        const events = act(f, step === clickAt ? LEFT : {});
+        expect(f.sim.state.pinned).toBe(false);
+        expect(events.blow).toBeUndefined();
+        if (events.runOverStarted) return { f, step };
+      }
+      throw new Error("he never died");
+    };
+    const { step } = await untilRunOver(-2);
+    const { f, step: again } = await untilRunOver(step - 3);
+    expect(again).toBe(step); // the same fight, now with a swing three steps old
+    while (f.combat.runOver) {
+      expect(f.combat.comboCount).toBe(0);
+      expect(f.combat.move.name).toBe("none");
+      expect(f.combat.strikeAims).toBe(false);
+      act(f);
+    }
+    expect(blowsOf(play(f, 1))).toEqual([]);
   });
 });
