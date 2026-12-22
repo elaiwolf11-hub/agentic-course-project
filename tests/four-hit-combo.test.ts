@@ -17,6 +17,7 @@ const FAR: Vec2 = { x: 45, z: 45 };
 const OPEN_LANE: Vec2 = { x: -10, z: 10 };
 const W = input({ forward: true });
 const LEFT = { punch: true };
+const RIGHT = { slash: true };
 const BEAM = { feetBeamPressed: true, feetBeamHeld: true };
 const { jumpHeight, runSpeed, moves, flight } = SPIRIT_WARRIOR.kit;
 /** Longest step into a strike (reading 8), in metres. */
@@ -49,8 +50,8 @@ function play(f: Fight, seconds: number, action: Partial<CombatInput> = {}, move
 }
 
 /** Clicks once, then plays until that strike lands; `move` is held all the while. Returns the events of the landing step. */
-function strike(f: Fight, move: SimInput = input()): CombatEvents {
-  act(f, LEFT, move);
+function strike(f: Fight, move: SimInput = input(), click: Partial<CombatInput> = LEFT): CombatEvents {
+  act(f, click, move);
   for (let i = 0; i < 1 / FIXED_DT; i++) {
     const events = act(f, {}, move);
     if (events.blow !== undefined) return events;
@@ -80,7 +81,7 @@ describe("spec 015a behaviours 1 and 2: the four strikes in the fight", () => {
     expect(gap).toBe(false);
   });
 
-  it("the kick throws the Brute about as far as a knock-away straight after a strike, clearly further than one alone (criterion 6)", async () => {
+  it("the kick throws the Brute far, about as far after a right click as after the 4th left click (criterion 6)", async () => {
     const thrown = async (throwIt: (f: Fight) => void): Promise<number> => {
       const f = await fight(FAR);
       f.combat.placeCharacter(OPEN_LANE.x, OPEN_LANE.z, 0);
@@ -95,14 +96,10 @@ describe("spec 015a behaviours 1 and 2: the four strikes in the fight", () => {
       return flat(f.combat.brute!.position, from);
     };
     const kick = await thrown((f) => STRIKES.forEach(() => strike(f)));
-    const after = await thrown((f) => {
-      strike(f);
-      act(f, { slash: true });
-    });
-    const alone = await thrown((f) => act(f, { slash: true }));
-    expect(kick / after).toBeGreaterThan(0.8);
-    expect(kick / after).toBeLessThan(1.2);
-    expect(kick).toBeGreaterThan(1.5 * alone);
+    const right = await thrown((f) => strike(f, input(), RIGHT));
+    expect(kick).toBeGreaterThan(8);
+    expect(right / kick).toBeGreaterThan(0.8);
+    expect(right / kick).toBeLessThan(1.2);
   });
 
   it("a full combo defeats a Ninja at full HP, with the kick and not before (criterion 14, the user's rule)", async () => {
@@ -115,18 +112,38 @@ describe("spec 015a behaviours 1 and 2: the four strikes in the fight", () => {
     const f = await fight(IN_REACH);
     STRIKES.forEach(() => strike(f));
     const { hp } = f.combat.brute!;
-    act(f, { slash: true });
+    play(f, 0.3); // until he can strike again
+    expect(strike(f, input(), RIGHT).punchHit).toBe(false);
     expect(f.combat.brute!.hp).toBe(hp);
   });
 
-  it("click and right click at once is the plain knock-away (reading 5)", async () => {
+  it.each([0, 1, 2, 3])("a right click is the kick at once, %i strikes in; the strike under way hurts nobody (behaviour 4, criterion 8)", async (landed) => {
     const f = await fight(IN_REACH);
-    act(f, LEFT);
-    const events = act(f, { slash: true });
-    expect(events).toMatchObject({ knockAway: true, punchHit: true });
-    expect(events.finisher).toBeUndefined();
-    expect(f.combat.brute!.hp).toBe(BRUTE.maxHp - getMoveStats("knockAway").damage);
-    expect(blowsOf(play(f, 1))).toEqual([]);
+    for (let i = 0; i < landed; i++) strike(f);
+    if (landed < 3) play(f, 0.1, LEFT); // the next strike is under way, with more clicks remembered
+    const { hp } = f.combat.brute!;
+    const events = [act(f, RIGHT)];
+    expect(f.combat.comboCount).toBe(4);
+    events.push(...play(f, 1));
+    expect(blowsOf(events)).toEqual([4]);
+    expect(f.combat.brute!.hp).toBe(hp - getMoveStats("kick").damage);
+  });
+
+  it("Ctrl or not, in the air and in Flight a right click kicks (reading 18)", async () => {
+    for (const key of ["jump", "flight"] as const) {
+      const f = await fight(FAR);
+      act(f, {}, input({ [key]: true }));
+      play(f, 0.1);
+      expect(strike(f, input(), RIGHT).blow).toBe(4);
+    }
+  });
+
+  it("while the feet beam fires a right click does nothing (reading 18)", async () => {
+    const f = await fight(FAR);
+    const events = [act(f, BEAM), ...play(f, 0.5, { feetBeamHeld: true, ...RIGHT })];
+    expect(events.every((e) => e.feetBeam !== undefined)).toBe(true);
+    expect(f.combat.comboCount).toBe(0);
+    expect(blowsOf([...events, ...play(f, 1)])).toEqual([]);
   });
 });
 
@@ -150,14 +167,17 @@ describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)
     }
   });
 
-  it("stops him out of a full run and out of a Dash", async () => {
+  it.each([
+    ["the swing", LEFT],
+    ["the right click's kick", RIGHT],
+  ])("%s stops him out of a full run and out of a Dash", async (_name, click) => {
     for (const dash of [false, true]) {
       const f = await fight(FAR);
       play(f, 0.5, {}, W);
       if (dash) act(f, {}, { ...W, dash: true });
       expect(f.sim.state.dashing).toBe(dash);
       const from = f.sim.state.position;
-      strike(f, W);
+      strike(f, W, click);
       expect(flat(f.sim.state.position, from)).toBeLessThan(LONGEST_STEP);
     }
   });

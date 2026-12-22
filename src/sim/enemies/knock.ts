@@ -1,5 +1,5 @@
 /**
- * Spec 007a criteria 3 and 4, readings 5 and 7: the knock-away push an Enemy takes from Spirit Warrior. Plain
+ * Spec 007a criteria 3 and 4, readings 5 and 7: the push an Enemy takes from the kick of Spirit Warrior. Plain
  * logic shared by the Brute's and the Ninja's bodies: the push runs along the ground at a constant speed for
  * KNOCK_TIME seconds with a small upward start; each body moves itself through its own character controller and
  * its own gravity, so walls, boxes, Pillars and platforms stop it.

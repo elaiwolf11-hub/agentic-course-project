@@ -25,7 +25,6 @@ export interface CharacterMove {
 export interface MoveEvents {
   readonly punched?: boolean;
   readonly blow?: number;
-  readonly knockAway?: boolean;
   readonly kiBlastFired?: boolean;
   readonly wave?: unknown;
 }
@@ -55,7 +54,7 @@ export function nextMoveClock(clock: MoveClock, events: MoveEvents, dt: number):
     leftArm = false;
   }
   if (events.kiBlastFired) punchLeft = MOVE_SHOW_SECONDS; // 007b: the ki blast leaves one hand, the last punch's
-  if (events.knockAway || events.wave) pushLeft = MOVE_SHOW_SECONDS; // 007b: the wave leaves both hands
+  if (events.wave) pushLeft = MOVE_SHOW_SECONDS; // 007b: the wave leaves both hands
   return { punchLeft, pushLeft, leftArm };
 }
 

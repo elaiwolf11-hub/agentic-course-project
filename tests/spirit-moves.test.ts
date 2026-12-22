@@ -1,13 +1,12 @@
-/** Spec 015a as plain logic: the four-hit combo, and spec 007a's knock-away with its stronger one after a landed strike. */
+/** Spec 015a as plain logic: the four-hit combo, and the right click that throws its kick at once. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
 import { getMoveStats, STRIKES } from "../src/sim/spiritConfig";
 import { endCombo, initialSpiritMoves, shownStrike, stepSpiritMoves, type SpiritMovesState, type SpiritStrike } from "../src/sim/spiritMoves";
 
 const COMBO_STATS = getMoveStats("combo");
-const KNOCK_AWAY_STATS = getMoveStats("knockAway");
-const FINISHER_STATS = getMoveStats("finisher");
-const [SWING, LIVER, ELBOW, KICK] = STRIKES.map((name) => getMoveStats(name));
+const [SWING, LIVER, ELBOW] = STRIKES.map((name) => getMoveStats(name));
+const KICK = getMoveStats("kick");
 
 interface Clicks {
   readonly left?: boolean;
@@ -58,7 +57,6 @@ describe("spec 015a behaviour 1: four strikes that flow into each other", () => 
     expect(new Set(landed.slice(0, 3).map((s) => s.damage)).size).toBe(1);
     expect(landed[3].damage).toBeGreaterThan(landed[0].damage);
     expect(landed.map((s) => s.pushDistance !== null)).toEqual([false, false, false, true]);
-    expect(landed.every((s) => s.kind === "blow" && !s.finisher)).toBe(true);
   });
 
   it("a strike lands clearly after its click, the first one sooner than half a second (criterion 3)", () => {
@@ -116,11 +114,12 @@ describe("spec 015a behaviour 1: four strikes that flow into each other", () => 
     expect(run(pinned.state, 2).landed).toEqual([]);
   });
 
-  it("an ended combo leaves nothing behind but the knock-away's wait (criterion 10)", () => {
+  it("an ended combo leaves nothing behind but the right click's wait (criterion 10)", () => {
     const busy = step(run(initialSpiritMoves(), 0.1, once(0, { right: true })).state, { left: true }).state;
+    expect(busy.kickWait).toBeGreaterThan(0);
     const ended = endCombo(busy);
     expect(ended.combo).toEqual(initialSpiritMoves().combo);
-    expect(ended.knockCooldown).toBe(busy.knockCooldown);
+    expect(ended.kickWait).toBe(busy.kickWait);
     expect(run(ended, 2).landed).toEqual([]);
   });
 });
@@ -158,60 +157,56 @@ describe("spec 015a reading 16: the strike the game shows", () => {
   });
 });
 
-describe("the knock-away (spec 007a criteria 3 and 5, spec 015a criterion 8)", () => {
-  it("alone: 12 damage and a 6 m push", () => {
-    const { strikes } = step(initialSpiritMoves(), { right: true });
-    expect(strikes).toHaveLength(1);
-    expect(strikes[0]).toMatchObject({ kind: "knock", damage: KNOCK_AWAY_STATS.damage, pushDistance: KNOCK_AWAY_STATS.distance, finisher: false });
+describe("right click is the kick (spec 015a version 5, behaviour 4)", () => {
+  /** What one right click on `state` lands, and when. */
+  const rightClick = (state: SpiritMovesState) => run(state, 2, once(0, { right: true })).landed;
+
+  it("with no combo: the kick itself, a moment after the click (criterion 8)", () => {
+    const { state, strikes } = step(initialSpiritMoves(), { right: true });
+    expect(strikes).toEqual([]);
+    expect(state.combo.count).toBe(4);
+    expect(shownStrike(state)).toMatchObject({ name: "kick", progress: 0 });
+    const landed = rightClick(initialSpiritMoves());
+    expect(landed).toEqual([expect.objectContaining({ blow: 4, damage: KICK.damage, pushDistance: KICK.distance })]);
+    expect(landed[0].at).toBeGreaterThanOrEqual(KICK.lands - 1e-9);
+    expect(landed[0].at).toBeLessThan(KICK.lands + 2 * FIXED_DT);
   });
 
-  it("after a landed strike it is the stronger one: twice as far, 20 damage, and it ends the combo", () => {
-    const { state, strikes } = step(afterSwing(), { right: true });
-    expect(strikes[0]).toMatchObject({ kind: "knock", damage: FINISHER_STATS.damage, pushDistance: FINISHER_STATS.distance, finisher: true });
-    expect(FINISHER_STATS.distance).toBeCloseTo(2 * KNOCK_AWAY_STATS.distance, 5);
-    expect(state.combo.count).toBe(0);
-    expect(step(state, { left: true }).state.combo.count).toBe(1);
+  it.each([1, 2, 3])("in the middle of strike %i it kicks at once: that strike and the remembered clicks are dropped (reading 5)", (count) => {
+    let s = initialSpiritMoves();
+    for (let i = 0; s.combo.count < count; i++) s = step(s, quick(4)(i)).state;
+    s = step(s).state;
+    expect(rightClick(s).map((strike) => strike.blow)).toEqual([4]);
   });
 
-  it("before the first strike has landed it is the plain one, and that strike is dropped (reading 5)", () => {
-    const swinging = step(initialSpiritMoves(), { left: true }).state;
-    const { state, strikes } = step(swinging, { right: true });
-    expect(strikes).toHaveLength(1);
-    expect(strikes[0]).toMatchObject({ kind: "knock", damage: KNOCK_AWAY_STATS.damage, finisher: false });
-    expect(run(state, 2).landed).toEqual([]);
+  it("after a strike has landed it comes at once too, without waiting for the next strike's turn", () => {
+    expect(rightClick(afterSwing())[0].at).toBeLessThan(KICK.lands + 2 * FIXED_DT);
   });
 
-  it("later in the combo it drops the strike that has not landed, with its remembered clicks (reading 6)", () => {
-    const punching = run(initialSpiritMoves(), SWING.next + 3 * FIXED_DT, quick(4)).state;
-    expect(punching.combo.count).toBe(2);
-    const { state, strikes } = step(punching, { right: true });
-    expect(strikes.map((s) => s.finisher)).toEqual([true]);
-    expect(run(state, 2).landed).toEqual([]);
+  it("ends the combo: the next left click is the swing", () => {
+    const kicked = run(step(initialSpiritMoves(), { right: true }).state, KICK.next).state;
+    expect(step(kicked, { left: true }).state.combo.count).toBe(1);
   });
 
-  it("a left and a right click in the same step throw the plain knock-away alone", () => {
-    const { strikes, state } = step(initialSpiritMoves(), { left: true, right: true });
-    expect(strikes.map((s) => [s.kind, s.finisher])).toEqual([["knock", false]]);
-    expect(state.combo.count).toBe(0);
+  it("a left and a right click in the same step give the kick alone (reading 5)", () => {
+    expect(run(initialSpiritMoves(), 2, once(0, { left: true, right: true })).landed.map((s) => s.blow)).toEqual([4]);
   });
 
-  it("after the combo has ended by itself it is a knock-away alone again", () => {
-    const paused = run(afterSwing(), SWING.guard + COMBO_STATS.pause).state;
-    expect(step(paused, { right: true }).strikes[0].finisher).toBe(false);
-  });
-
-  it("has a 1 s cooldown; a right click during it does nothing and the combo goes on", () => {
-    const knocked = step(initialSpiritMoves(), { right: true }).state;
-    const during = run(knocked, 0.6, (i) => ({ left: i === 0, right: i === 5 }));
+  it("too soon after the last one it does nothing, and the combo goes on (criterion 15, reading 6)", () => {
+    const kicked = run(initialSpiritMoves(), KICK.next + FIXED_DT, once(0, { right: true })).state;
+    const during = run(kicked, 0.8, (i) => ({ left: i === 0, right: i === 5 }));
     expect(during.landed.map((s) => s.blow)).toEqual([1]);
     expect(during.state.combo.count).toBe(1);
-    const ready = run(knocked, KNOCK_AWAY_STATS.cooldown).state;
-    expect(step(ready, { right: true }).strikes).toHaveLength(1);
+    const mashed = run(initialSpiritMoves(), 3, () => ({ right: true })).landed;
+    expect(mashed).toHaveLength(3);
+    expect(mashed[1].at - mashed[0].at).toBeCloseTo(KICK.rightClickWait, 1);
   });
 
-  it("the kick does not use up its cooldown (reading 6)", () => {
-    const kicked = run(initialSpiritMoves(), 1.25, quick(4));
-    expect(kicked.landed).toHaveLength(4);
-    expect(step(kicked.state, { right: true }).strikes).toHaveLength(1);
+  it("does nothing while he is in the 4th click's kick; that kick does not start the wait (reading 6)", () => {
+    const kicking = run(initialSpiritMoves(), 1.1, quick(4)).state;
+    expect(kicking.combo.count).toBe(4);
+    expect(rightClick(kicking).map((s) => s.blow)).toEqual([4]);
+    const done = run(kicking, KICK.next).state;
+    expect(rightClick(done).map((s) => s.blow)).toEqual([4]);
   });
 });

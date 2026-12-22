@@ -261,7 +261,7 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     expect(g.combat.brute!.state).not.toBe("held");
   });
 
-  it("a held Brute still takes blows and the knock-away, flies, lands and is held where it landed", async () => {
+  it("a held Brute still takes blows and the kick, flies, lands and is held where it landed", async () => {
     const g = await game("combo-knock");
     g.hooks.placeEnemy("brute", 1);
     g.hooks.holdEnemy("brute", true);
@@ -271,7 +271,8 @@ describe("holdEnemy (behaviour 3, criterion 6)", () => {
     expect(g.combat.brute!.stunned).toBe(true);
     play(g, 1.5); // the stun wears off
     const before = g.combat.brute!.position;
-    play(g, 0.1, { slash: true }); // RMB: the knock-away
+    play(g, 0.1, { slash: true }); // RMB: the kick (spec 015a version 5)
+    play(g, 0.25); // it lands a moment after the click
     expect(g.combat.brute!.knocked).toBe(true);
     play(g, 2.5);
     expect(g.combat.brute!.knocked).toBe(false);

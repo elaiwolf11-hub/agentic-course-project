@@ -206,7 +206,7 @@ function startThrowing(state: NinjaBrainState): NinjaBrainState {
   return { ...state, mode: "throwing", unseenFor: 0, throwSpot: null, throwSpotSearchIn: 0, failedThrowSpots: [], throwIn: Math.max(state.throwIn, T.firstThrowAfter) };
 }
 
-/** Item 12: after a lunge (or when spec 007a's knock-away cuts it short) it goes back to hiding. */
+/** Item 12: after a lunge (or when spec 007a's push cuts it short) it goes back to hiding. */
 export function endLunge(state: NinjaBrainState): NinjaBrainState {
   return state.mode === "assassinating" ? { ...state, mode: "hiding", lungeLeft: 0, hideSpot: null } : state;
 }

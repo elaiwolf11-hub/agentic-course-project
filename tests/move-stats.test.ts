@@ -4,16 +4,14 @@ import { getMoveStats, getSpiritStats, MOVE_IDS, type MoveId } from "../src/sim/
 /**
  * Spec 011 criterion 6: every one of Spirit Warrior's numbers keeps its value (spec 007a to 007d, all Tuning), in a
  * read-only stats record per move, or in his own record for the numbers that belong to no move (reading 8).
- * Spec 015a: the numbers of the 5-blow chain are replaced by those of the four strikes and their combo.
+ * Spec 015a: the numbers of the 5-blow chain and of the knock-away are replaced by those of the four strikes and their combo.
  */
 const MOVES: Record<MoveId, Record<string, number>> = {
   combo: { pause: 0.5, stunTime: 0.9 },
   swing: { lands: 0.275, next: 0.332, guard: 0.446, stepFrom: 0.214, stepTo: 0.25, damage: 14 },
   liver: { lands: 0.125, next: 0.2, guard: 0.375, stepFrom: 0.07, stepTo: 0.09, damage: 14 },
   elbow: { lands: 0.3125, next: 0.3875, guard: 0.8125, stepFrom: 0.0625, stepTo: 0.1, damage: 14 },
-  kick: { lands: 0.2625, next: 0.5625, guard: 0.6625, stepFrom: 0.0625, stepTo: 0.1, damage: 24, distance: 12 },
-  knockAway: { damage: 12, cooldown: 1, distance: 6 },
-  finisher: { damage: 20, distance: 12 },
+  kick: { lands: 0.2625, next: 0.5625, guard: 0.6625, stepFrom: 0.0625, stepTo: 0.1, damage: 24, distance: 12, rightClickWait: 1 },
   kiBlast: { cost: 0, damage: 6, speed: 30, cooldown: 0.35, range: 40, radius: 0.25 },
   wave: { cost: 33, damage: 40, range: 60, cooldown: 0.6, radius: 0.4, showTime: 0.4 },
   feetBeam: {
@@ -58,9 +56,9 @@ describe("spec 011: each move reads its numbers from its own stats", () => {
     expect({ ...getSpiritStats() }).toEqual(SPIRIT);
   });
 
-  it("holds all 71 numbers, none twice", () => {
+  it("holds all 67 numbers, none twice", () => {
     const count = MOVE_IDS.reduce((sum, id) => sum + Object.keys(getMoveStats(id)).length, 0) + Object.keys(getSpiritStats()).length;
-    expect(count).toBe(71);
+    expect(count).toBe(67);
   });
 
   it("refuses a change at run time, so a buff can never change the base numbers by accident (reading 7)", () => {

@@ -163,7 +163,7 @@ export function poseReachUpWindUp(figure: Stickman, amount: number, height: numb
 export function posePunchLeft(figure: Stickman, amount: number): void {
   figure.leftArm.rotation.x = (Math.PI / 2) * amount;
 }
-/** Spec 007a: the knock-away, both arms thrust forward. */
+/** Spec 007a: the push, both arms thrust forward: the energy wave, and the kick on this plain figure (spec 015a). */
 export function posePush(figure: Stickman): void {
   figure.leftArm.rotation.x = Math.PI / 2;
   figure.rightArm.rotation.x = Math.PI / 2;

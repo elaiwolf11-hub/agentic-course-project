@@ -55,15 +55,14 @@ describe("spec 008a behaviour 2: the game reports Spirit Warrior's move and its 
     expect(characterMove(idle(clock), GROUND).name).toBe("none");
   });
 
-  it("the knock-away and the wave show the push; a ki blast keeps the last punch's arm (007b)", () => {
-    expect(characterMove(nextMoveClock(NO_MOVE_CLOCK, { knockAway: true }, STEP), GROUND).name).toBe("push");
+  it("the wave shows the push; a ki blast keeps the last punch's arm (007b)", () => {
     expect(characterMove(nextMoveClock(NO_MOVE_CLOCK, { wave: true }, STEP), GROUND).name).toBe("push");
     const afterLeft = idle(nextMoveClock(NO_MOVE_CLOCK, { punched: true, blow: 2 }, STEP), 20);
     expect(characterMove(nextMoveClock(afterLeft, { kiBlastFired: true }, STEP), GROUND).name).toBe("punch-left");
   });
 
   it("overlaps keep today's order: pinned, then superman, then push, then the punch", () => {
-    const both = nextMoveClock(NO_MOVE_CLOCK, { punched: true, knockAway: true }, STEP);
+    const both = nextMoveClock(NO_MOVE_CLOCK, { punched: true, wave: true }, STEP);
     expect(characterMove(both, GROUND).name).toBe("push");
     expect(characterMove(both, { pinned: false, flying: true })).toEqual({ name: "superman", progress: null });
     expect(characterMove(both, { pinned: true, flying: true })).toEqual({ name: "pinned", progress: null });

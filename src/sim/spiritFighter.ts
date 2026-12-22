@@ -1,8 +1,8 @@
 /**
- * Spec 011 behaviour 2: Spirit Warrior's moves, out of the fight as a whole. Spec 007a: his combo and knock-away;
+ * Spec 011 behaviour 2: Spirit Warrior's moves, out of the fight as a whole. Spec 007a: his combo;
  * spec 007b: his ki, the ki blast and the wave; spec 007c: the feet beam (FeetBeamMove). Combat owns the Enemies and
  * calls in here at the same points of its step as before; the moves reach the Enemies through the FightHost.
- * Spec 015a: his combo is four strikes, and each holds him on the ground until it lands.
+ * Spec 015a: his combo is four strikes, and each holds him on the ground until it lands; a right click is the last one, the kick.
  * Spec 012: his combo, ki, blasts and beam live in the fighter's record; each move reads it and gives back a new part.
  */
 import { flatAwayFrom, punchTargets, type Vec3 } from "./attacks";
@@ -60,9 +60,9 @@ export class SpiritFighter {
   }
 
   /**
-   * Spec 007a and 015a: Spirit Warrior's strikes (LMB) and knock-away (RMB, no crescent); nothing while pinned.
+   * Spec 007a and 015a: Spirit Warrior's strikes (LMB) and the kick at once (RMB, no crescent); nothing while pinned.
    * Spec 007b: then ki fills (strikes that hit give some), and Q's ki blast and Ctrl + LMB's wave fire if they can.
-   * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal knock-away.
+   * Spec 007b v4 reading 6: Ctrl + RMB has no super in its slot yet, so it is the normal kick.
    */
   attack(fighter: FighterState, input: CombatInput, dt: number): MoveResult<SpiritPart> {
     const canAct = !this.host.sim.state.pinned;
@@ -70,8 +70,8 @@ export class SpiritFighter {
     const decided = this.beam.decide(partOf(BEAM_VALUES, fighter), input, canAct && !charging, fighter.ki.ki);
     // Spec 015a criterion 10: the feet beam breaks the combo off, and no strike starts while it fires.
     const beamOn = decided.beam.on;
-    // Spec 007b v7 reading 2: while charging, no strike and no knock-away come out (the ki moves are held back in stepKi).
-    const melee = { left: input.punch && !charging && !beamOn, right: input.slash && !charging, canAct };
+    // Spec 007b v7 reading 2: while charging, no strike comes out (the ki moves are held back in stepKi).
+    const melee = { left: input.punch && !charging && !beamOn, right: input.slash && !charging && !beamOn, canAct };
     const { state: combo, strikes } = stepSpiritMoves(beamOn ? endCombo(fighter.combo) : fighter.combo, melee, dt);
     const knocked = fighter.lastBlowPushed.filter((id) => this.host.isKnocked(id));
     const { pushed, struck } = this.strikeAll(strikes, input.yaw, knocked);
@@ -202,7 +202,7 @@ export class SpiritFighter {
     }, { pushed, struck: [] });
   }
 
-  /** One strike or knock-away: it hits every Enemy in the punch's reach. The kick and the knock-away push each one away. */
+  /** One strike: it hits every Enemy in the punch's reach. The kick pushes each one away, the others stun. */
   private strike(strike: SpiritStrike, yaw: number, lastBlowPushed: readonly number[]): MoveResult<readonly number[]> {
     const host = this.host;
     const from = host.sim.state.position;
@@ -215,13 +215,11 @@ export class SpiritFighter {
     let state = lastBlowPushed;
     if (push !== null) {
       for (const { id, away } of pushed) host.knockTarget(id, away, push);
-      if (strike.kind === "blow") state = [...lastBlowPushed, ...ids.filter((id) => host.isKnocked(id))];
+      state = [...lastBlowPushed, ...ids.filter((id) => host.isKnocked(id))];
     } else {
       // Spec 007a-2 criterion 1: a landed strike stuns the Enemy.
       for (const id of ids) host.stunTarget(id, getMoveStats("combo").stunTime);
     }
-    const punchHit = ids.length > 0;
-    if (strike.kind === "blow") return { state, events: { punched: true, punchHit, blow: strike.blow ?? 0 } };
-    return { state, events: strike.finisher ? { punchHit, knockAway: true, finisher: true } : { punchHit, knockAway: true } };
+    return { state, events: { punched: true, punchHit: ids.length > 0, blow: strike.blow } };
   }
 }

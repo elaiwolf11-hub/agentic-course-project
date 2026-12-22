@@ -161,9 +161,9 @@ describe("spec 015a: each strike lands on the screen when it hurts (criteria 1 a
 
 describe("spec 015a criterion 2: the elbow, the switch and the kick are one spin to his right", () => {
   it("never turns back to the left between the elbow's start and the kick's landing", async () => {
-    // Every moment a 4th click can start the kick, from the earliest until he is back in his guard.
-    const { next, guard } = getMoveStats("elbow");
-    for (let start = next; start < guard; start += 0.05) {
+    // Every moment the 4th click or a right click can start the kick, from the elbow's landing until he is back in his guard.
+    const { lands, guard } = getMoveStats("elbow");
+    for (let start = lands; start < guard; start += 0.05) {
       const s = await Striker.ready();
       s.strike("swing", getMoveStats("swing").next);
       s.strike("liver", getMoveStats("liver").next);
@@ -202,41 +202,62 @@ describe("spec 015a criterion 11: his joints, his limbs and his standing foot", 
   /** Degrees a limb bone turns about itself in one picture, beyond the way it swings; more would be a flip. */
   const FLIP = 60;
 
-  it("no knee bends forward, no elbow bends backward and no limb flips, through the whole combo", async () => {
-    const s = await Striker.ready();
+  /** Looks at every picture it is called on; lists the flipped limbs, the joints bent the wrong way and the hands inside him. */
+  function watch(s: Striker): { look: (when: string) => void; flips: string[]; wrong: string[]; through: string[] } {
     let before = { turns: s.limbTurns(), ways: s.limbWays() };
-    const flips: string[] = [];
-    const wrong: string[] = [];
-    s.combo("kick", (name, t) => {
+    const [flips, wrong, through]: string[][] = [[], [], []];
+    const look = (when: string): void => {
       const now = { turns: s.limbTurns(), ways: s.limbWays() };
       now.turns.forEach((turn, i) => {
         const by = (turn.angleTo(before.turns[i]!) - now.ways[i]!.angleTo(before.ways[i]!)) * DEGREES;
-        if (by > FLIP) flips.push(`${name} ${t.toFixed(2)} ${LIMB_BONES[i]} ${by.toFixed(0)}`);
+        if (by > FLIP) flips!.push(`${when} ${LIMB_BONES[i]} ${by.toFixed(0)}`);
       });
       before = now;
+      const trunk = new THREE.Line3(s.at("Hips"), s.at("Neck"));
       for (const side of ["Left", "Right"]) {
         const knee = s.bend(`${side}UpperLeg`, `${side}LowerLeg`, `${side}Foot`);
         const elbow = s.bend(`${side}UpperArm`, `${side}LowerArm`, `${side}Hand`);
-        if (knee > 0.02) wrong.push(`${name} ${t.toFixed(2)} ${side} knee ${knee.toFixed(2)}`);
-        if (elbow < -0.02) wrong.push(`${name} ${t.toFixed(2)} ${side} elbow ${elbow.toFixed(2)}`);
+        if (knee > 0.02) wrong!.push(`${when} ${side} knee ${knee.toFixed(2)}`);
+        if (elbow < -0.02) wrong!.push(`${when} ${side} elbow ${elbow.toFixed(2)}`);
+        const hand = s.at(`${side}Hand`);
+        const near = trunk.closestPointToPoint(hand, true, new THREE.Vector3()).distanceTo(hand);
+        const head = s.at("Head").distanceTo(hand);
+        if (near < 0.13 || head < 0.1) through!.push(`${when} ${side} hand trunk ${near.toFixed(2)} head ${head.toFixed(2)}`);
       }
-    });
+    };
+    return { look, flips: flips!, wrong: wrong!, through: through! };
+  }
+
+  it("no knee bends forward, no elbow bends backward and no limb flips, through the whole combo", async () => {
+    const s = await Striker.ready();
+    const { look, flips, wrong } = watch(s);
+    s.combo("kick", (name, t) => look(`${name} ${t.toFixed(2)}`));
     expect(flips).toEqual([]);
     expect(wrong).toEqual([]);
   });
 
   it("no hand passes through his own trunk or head", async () => {
     const s = await Striker.ready();
-    const through: string[] = [];
-    s.combo("kick", (name, t) => {
-      const trunk = new THREE.Line3(s.at("Hips"), s.at("Neck"));
-      for (const hand of ["LeftHand", "RightHand"]) {
-        const near = trunk.closestPointToPoint(s.at(hand), true, new THREE.Vector3()).distanceTo(s.at(hand));
-        const head = s.at("Head").distanceTo(s.at(hand));
-        if (near < 0.13 || head < 0.1) through.push(`${name} ${t.toFixed(2)} ${hand} trunk ${near.toFixed(2)} head ${head.toFixed(2)}`);
-      }
-    });
+    const { look, through } = watch(s);
+    s.combo("kick", (name, t) => look(`${name} ${t.toFixed(2)}`));
     expect(through).toEqual([]);
+  });
+
+  it.each(["swing", "liver", "elbow"] as const)("a right click's kick at any moment of the %s looks as clean (behaviour 4)", async (name) => {
+    const kick = getMoveStats("kick");
+    for (let start = FRAME; start < getMoveStats(name).guard; start += 0.05) {
+      const s = await Striker.ready();
+      for (const before of STRIKES.slice(0, STRIKES.indexOf(name))) s.strike(before, getMoveStats(before).next);
+      s.strike(name, start);
+      const { look, flips, wrong, through } = watch(s);
+      const spots: THREE.Vector3[] = [];
+      s.strike("kick", kick.guard, (t) => {
+        look(`${start.toFixed(2)} s in, kick ${t.toFixed(2)}`);
+        if (Math.abs(t - kick.lands) < 2 * FRAME) spots.push(s.at("LeftFoot").setY(0));
+      });
+      expect([...flips, ...wrong, ...through]).toEqual([]);
+      expect(Math.max(...spots.map((spot) => spot.distanceTo(spots[0]!))), `${start.toFixed(2)} s in`).toBeLessThan(0.01);
+    }
   });
 
   it("his lowest foot stays on the ground", async () => {

@@ -128,13 +128,14 @@ describe("the kick throws instead (015a criterion 6)", () => {
 });
 
 describe("only Spirit Warrior's blows stun (behaviour 3, criteria 6 and 7)", () => {
-  it("a knock-away on a stunned Brute ends the stun and pushes it as in 007a", async () => {
+  it("a right click's kick on a stunned Brute ends the stun and pushes it as in 007a", async () => {
     const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
     act(f);
     land(f);
     expect(f.combat.brute?.stunned).toBe(true);
     const at = f.combat.brute!.position;
     act(f, { slash: true });
+    for (let i = 0; i < 1 / FIXED_DT && act(f).blow === undefined; i++); // spec 015a: the kick lands a moment after the click
     expect(f.combat.brute?.stunned).toBe(false);
     expect(f.combat.brute?.knocked).toBe(true);
     let farthest = 0;

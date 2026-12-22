@@ -90,7 +90,7 @@ function midFight(): MainRecord {
     moveClock: { punchLeft: 0.3, pushLeft: 0.2, leftArm: true },
     flying: true,
     runOverLeft: 1.5,
-    combo: { ...start.combo, knockCooldown: 0.75 },
+    combo: { ...start.combo, kickWait: 0.75 },
     lastBlowPushed: [4, 5],
     ki: { ki: 12, charging: true, blastCooldown: 0.2, waveCooldown: 0.4 },
     kiBlasts: [{ ...SHOT, id: 6 }],

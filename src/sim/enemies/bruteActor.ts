@@ -232,13 +232,13 @@ export class BruteActor {
     return this.hpNow <= 0;
   }
 
-  /** Spec 007a reading 5: pushed by the knock-away; it cannot move on its own, strike or leap meanwhile. */
+  /** Spec 007a reading 5: pushed by the kick; it cannot move on its own, strike or leap meanwhile. */
   get knocked(): boolean {
     return this.body.knocked;
   }
 
   /**
-   * Spec 007a criteria 3 and 4: the knock-away pushes it `distance` m along `direction` (flat unit vector, away from
+   * Spec 007a criteria 3 and 4: the kick pushes it `distance` m along `direction` (flat unit vector, away from
    * the Character). A wind-up, crouch or leap is cancelled; when the push is over it chases again. HP is untouched.
    */
   knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {

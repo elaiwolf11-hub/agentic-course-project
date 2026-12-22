@@ -12,7 +12,7 @@ export const STRIKES = ["swing", "liver", "elbow", "kick"] as const;
 export type StrikeName = (typeof STRIKES)[number];
 
 /** The moves the player knows, and `combo` for what the strikes share. */
-export const MOVE_IDS = ["combo", ...STRIKES, "knockAway", "finisher", "kiBlast", "wave", "feetBeam", "bodyHit"] as const;
+export const MOVE_IDS = ["combo", ...STRIKES, "kiBlast", "wave", "feetBeam", "bodyHit"] as const;
 export type MoveId = (typeof MOVE_IDS)[number];
 
 /** Read-only: the type system refuses a change, and the frozen object throws at run time. */
@@ -36,16 +36,8 @@ const MOVE_STATS = frozen({
   swing: frozen({ lands: 0.275, next: 0.332, guard: 0.446, stepFrom: 0.214, stepTo: 0.25, damage: 14 }),
   liver: frozen({ lands: 0.125, next: 0.2, guard: 0.375, stepFrom: 0.07, stepTo: 0.09, damage: 14 }),
   elbow: frozen({ lands: 0.3125, next: 0.3875, guard: 0.8125, stepFrom: 0.0625, stepTo: 0.1, damage: 14 }),
-  /** The kick ends the combo and throws the Enemy `distance` metres. */
-  kick: frozen({ lands: 0.2625, next: 0.5625, guard: 0.6625, stepFrom: 0.0625, stepTo: 0.1, damage: 24, distance: 12 }),
-  knockAway: frozen({
-    damage: 12,
-    cooldown: 1,
-    /** How far a knock-away alone pushes an Enemy, in metres (Brute and Ninja alike). */
-    distance: 6,
-  }),
-  /** The knock-away that ends a combo: about twice as far and harder (the user's ruling, 2026-12-07). */
-  finisher: frozen({ damage: 20, distance: 12 }),
+  /** The kick ends the combo and throws the Enemy `distance` metres. A right click throws it at once, every `rightClickWait` seconds at most. */
+  kick: frozen({ lands: 0.2625, next: 0.5625, guard: 0.6625, stepFrom: 0.0625, stepTo: 0.1, damage: 24, distance: 12, rightClickWait: 1 }),
   /** Spec 007b: the ki blast. */
   kiBlast: frozen({
     cost: 0,
@@ -125,7 +117,7 @@ const SPIRIT_STATS = frozen({
   kiMax: 100,
   /** Ki per second while charging (C held, standing still on the ground). */
   kiChargeRate: 35,
-  /** Ki per strike or knock-away that hits at least one Enemy. */
+  /** Ki per strike that hits at least one Enemy. */
   kiPerMeleeHit: 5,
   /** Ki per second that comes back by itself. */
   kiPassiveRate: 2,
