@@ -2340,3 +2340,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** the elbow and the kick as that one spin (commit `6f39619` on the draft branch). The elbow no longer steps round with the feet; it holds the wound-up stance for a moment, so the 4th click still flows out of it.
 - **Checked in the browser:** the four hits land at all four speeds, with 12 fast clicks, and with a late 4th click. After a late 4th click he is already back in his stance, so he goes into the kick without the spin.
 - **Next:** the user plays it, judges the flow and picks a speed.
+
+## Run 306: 015, a speed for each half of the combo (2026-12-22)
+- **Input:** the user, after playing: "I am thinking first 2 punches are in speed 3, then the elbow and kick in speed 2".
+- **Goal:** that mix as the draft's start setting: strikes 1 and 2 at 2 times the clip, the elbow and the kick at 1.6 times.
