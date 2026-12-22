@@ -2426,3 +2426,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Seen once:** the test of random flights went over its 20 s limit while the build ran beside both halves of the suite; alone it passes.
 - **Open, for the user:** F in the middle of a strike starts Flight at once, as 014 reading 13 has it; reading 7 of 015a can also be read as "F does nothing then".
 - **Next:** the code review, then a full verify round by the blind tester.
+
+## Run 314: 015a, F in the middle of a strike (2026-12-22)
+- **Input:** the user, asked whether F in the middle of a strike should start Flight at once: "Take off at once".
+- **Decided:** as built. Reading 7 of 015a could also be read as "F does nothing then"; that reading is out.
+- **Produced:** 015a version 4, reading 7 only. No code changed: the test "F starts Flight at once, also in the middle of a strike" was already there.
+- **Next:** the code review, the tester's wording questions, then the full verify round.

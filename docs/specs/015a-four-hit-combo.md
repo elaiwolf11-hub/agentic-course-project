@@ -1,4 +1,5 @@
 # 015a: the four-hit combo
+Version 4 (2026-12-22): the user ruled that F in the middle of a strike starts **Flight** at once (reading 7). Nothing else changes.
 Version 3 (2026-12-22): **approved by the user for building**: "Yes, take them", the builder's pick on every open card of the spec page. That rules readings 1 and 5 as written; nothing else changes.
 Version 2 (2026-12-22): the user ruled that a full combo defeats a **Ninja** (behaviour 2, criterion 14 and reading 17).
 Version 1 (2026-12-22): first version. It follows the draft the user played and shaped (log Runs 297 to 310). Part 6 of the model split. The combo in **Flight** is [015b](015b-combo-in-flight.md), built after this one.
@@ -69,7 +70,7 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
 5. **Right click before the first strike has landed:** that strike is dropped and the knock-away is the plain one (12 damage, 6 m). In the draft it was the stronger one, which made click and right click at once too good. (Ruled by the user, 2026-12-22; it narrows 007a reading 6.)
 6. **Right click later in a combo** drops a strike that has not landed yet. The kick does not use up the knock-away's cooldown.
-7. **Keys pressed while a strike holds him** are not remembered: a jump, a **Dash** or F (**Flight**) pressed then does not come later. A move key that is still held works as soon as the strike has landed.
+7. **Keys pressed while a strike holds him** are not remembered: a jump or a **Dash** pressed then does not come later. A move key that is still held works as soon as the strike has landed. F is not held back: pressed in the middle of a strike it starts **Flight** at once, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once"; the same as 014 reading 13.)
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.
 9. **In a jump** he is not held: he goes on through the air while he strikes. In **Flight**, until 015b, he is not held either, and the strikes go level as today.
 10. **Q and the energy wave** in the middle of a combo fire as today, and the combo goes on. So does a Ctrl + Space with too little ki for the feet beam: no beam, and the combo goes on.
