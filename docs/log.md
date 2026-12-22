@@ -2372,3 +2372,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked in the browser:** all four hits land from 5 and 8 m, level, from above, from straight overhead, 20 degrees off the aim and out of fast Flight. Aimed 60 degrees off, he misses. The feet beam breaks off the dash. On the ground there is no dash.
 - **Not checked:** the Ninja, and an Enemy that moves during the dash (the Brute was held still).
 - **Next:** the user plays it; then the spec.
+
+## Run 310: 015, a weaker dash and aim assist mid combo in Flight (2026-12-22)
+- **Input:** the user, after playing the dash punch: "Its a bit too OP and the combo mid flight drops would like if there was aim assist mid combo".
+- **Goal:** the dash reaches less far and needs a better aim; in Flight, strikes 2 to 4 keep to the Enemy he is hitting.
+- **First:** make the combo drop in the test scene, to fix the cause and not a guess.
