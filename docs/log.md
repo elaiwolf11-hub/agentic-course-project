@@ -2449,3 +2449,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Decided:** the builder's picks for questions 4 to 6 and 8 to 12, and for the right click while the feet beam fires (it does nothing). A hit does not end the combo; a pin does, the only stun an Enemy has for him.
 - **Produced:** 015a version 6. No code changed.
 - **Open, for the user:** Dash and jump in the middle of a strike. Today they work between two strikes and the combo goes on after them, but before a strike lands they do nothing, while F works at once.
+
+## Run 317: 015a version 7, jump and Dash in the middle of a strike (2026-12-22)
+- **Input:** the user, asked whether Dash and jump should work at once in the middle of a strike, as F does: "Yes, at once".
+- **Decided:** the strike under way still lands and the combo goes on; W, A, S and D still do not move him before it lands. The builder's own readings, in the spec: a Dash pressed in the middle of the combo runs to its end, also when a remembered click starts the next strike in it; a click in a Dash from before the combo still stops him; with no charge left Shift does nothing.
+- **Produced:** 015a version 7 (behaviour 3, criteria 9, 11 and 16, reading 7), the README row, and the code in `spiritFighter`, test-first (10 tests failed before it). His record has one new value: whether the Dash he is in began in the combo.
+- **Changed tests,** in `four-hit-combo` only, because the rule turned round: Dash and jump left the list of keys that do not move him, and "a jump pressed while a strike holds him does not come later" is replaced by the new tests.
+- **Checked:** `init.ps1` passes: 1080 tests in 103 files, build, smoke test. Filmed in the built game, headless and muted: a jump in the swing and in the elbow with the kick after it, a Dash in the swing into a Brute out of reach (the swing hits it), in the elbow and in the kick; no page errors.
+- **Next:** write-checks for version 7, the code review, then the full verify round.
