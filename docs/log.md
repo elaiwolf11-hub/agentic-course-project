@@ -2377,3 +2377,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, after playing the dash punch: "Its a bit too OP and the combo mid flight drops would like if there was aim assist mid combo".
 - **Goal:** the dash reaches less far and needs a better aim; in Flight, strikes 2 to 4 keep to the Enemy he is hitting.
 - **First:** make the combo drop in the test scene, to fix the cause and not a guess.
+- **Cause of the drop:** a held move key flew him off between hits, the hits followed the camera and not the Enemy, and an Enemy that moved was left behind. With D held, the camera turned or a free Brute, 1 or 2 of the 4 hits landed.
+- **Produced (commit `e6cc1cf` on the draft branch):**
+  - A weaker dash: 6 m (was 10), at most 15 degrees off his aim (was 30), 3 m with nobody there (was 4). The kick throws an Enemy about 12 m, so he can no longer dash straight back to it.
+  - Aim assist for strikes 2 to 4 in Flight: he turns to the Enemy he is hitting and closes up to 4 m to it. Looking more than 100 degrees away turns it off.
+  - After a hit he stays by the Enemy until he is back in his guard, so the keys do not fly him past it.
+- **Checked in the browser:** all four hits land with W, W and Shift, or D held, with the camera turned 70 degrees either way, and on a free Brute and a free Ninja. A Brute 8 m away is out of reach. The ground combo is as before.
+- **Seen:** when the other Enemy attacks him mid combo the combo can still break. That also explains the odd misses in earlier test runs: he had been killed while the test page loaded.
+- **Next:** the user plays it; then the spec.
