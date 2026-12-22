@@ -2336,3 +2336,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user: "The idea in the kick is to use the movement from the spinning elbow into the switch he showcases in the video and the kick".
 - **Missed in Run 304:** the clip shows a switch of stance before the kick; the draft went straight from the elbow into the kick.
 - **Goal:** one flow in the draft: the elbow's spin, the switch, the kick.
+- **The switch in the clip:** one spin to his right. His feet stay down while his body turns past them and the right arm lands, so his legs end up crossed, the right foot still behind him. His weight goes onto the left foot and the spin pulls the right leg round: knee up, across, out into the kick, about 0.2 s after the arm lands.
+- **Produced:** the elbow and the kick as that one spin (commit `6f39619` on the draft branch). The elbow no longer steps round with the feet; it holds the wound-up stance for a moment, so the 4th click still flows out of it.
+- **Checked in the browser:** the four hits land at all four speeds, with 12 fast clicks, and with a late 4th click. After a late 4th click he is already back in his stance, so he goes into the kick without the spin.
+- **Next:** the user plays it, judges the flow and picks a speed.
