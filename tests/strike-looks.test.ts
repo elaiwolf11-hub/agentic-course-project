@@ -290,6 +290,47 @@ describe("spec 015a: what takes him out of a strike", () => {
     striking.limbTurns().forEach((turn, i) => expect(turn.angleTo(other[i]!) * DEGREES, LIMB_BONES[i]).toBeLessThan(3));
   });
 
+  it.each([
+    ["then jumps", { ...ON_GROUND, grounded: false }, RUNNING],
+    ["then stops", ON_GROUND, 0],
+  ] as const)("once he has run off he %s, and the strike's pose does not come back", async (_then, body, speed) => {
+    for (const name of ["elbow", "kick"] as const) {
+      const [striking, plain] = [await Striker.ready(), await Striker.ready()];
+      const { lands, guard } = getMoveStats(name);
+      const ranOffAt = lands + 0.12;
+      for (let t = 0; t < guard; t += FRAME) {
+        const [now, pace] = t > ranOffAt + 0.05 ? [body, speed] : [ON_GROUND, t > lands ? RUNNING : 0];
+        striking.draw({ name, progress: t / guard }, pace, now);
+        plain.draw(BUSY, pace, now);
+      }
+      const other = plain.limbSpots();
+      striking.limbSpots().forEach((spot, i) => expect(spot.distanceTo(other[i]!), `${name}: ${LIMB_BONES[i]}`).toBeLessThan(0.05));
+    }
+  });
+
+  it("a short run late in the elbow does not make the kick turn him back to the left (criterion 2)", async () => {
+    const { lands, guard } = getMoveStats("elbow");
+    const kick = getMoveStats("kick");
+    const back: string[] = [];
+    for (let runs = lands + 0.13; runs < guard - 0.05; runs += 0.05) {
+      for (let kicks = runs + 2 * FRAME; kicks < guard; kicks += 0.05) {
+        const s = await Striker.ready();
+        const turn = (): number => s.figure.root.children[0]!.rotation.y * DEGREES;
+        for (let t = 0; t < kicks; t += FRAME) s.draw({ name: "elbow", progress: t / guard }, t > runs ? RUNNING : 0);
+        let [before, turned, furthest, worst] = [turn(), 0, 0, 0];
+        for (let t = 0; t < kick.lands + FRAME; t += FRAME) {
+          s.draw({ name: "kick", progress: t / kick.guard });
+          turned += ((((turn() - before + 180) % 360) + 360) % 360) - 180;
+          before = turn();
+          furthest = Math.min(furthest, turned);
+          worst = Math.max(worst, turned - furthest);
+        }
+        if (worst > 4) back.push(`runs ${runs.toFixed(2)} kicks ${kicks.toFixed(2)}: ${worst.toFixed(0)}`);
+      }
+    }
+    expect(back).toEqual([]);
+  });
+
   it("half a second after the combo he stands exactly as if there had been none", async () => {
     const [striking, plain] = [await Striker.ready(), await Striker.ready()];
     striking.combo("kick", (name, t) => plain.draw(t < getMoveStats(name).guard ? BUSY : NO_MOVE));

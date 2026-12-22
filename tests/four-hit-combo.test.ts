@@ -172,6 +172,18 @@ describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)
     }
   });
 
+  it("his step is over before a strike lands, also with W held (criterion 11)", async () => {
+    const f = await fight(FAR);
+    for (const name of STRIKES) {
+      act(f, LEFT, W);
+      const places = [f.sim.state.position];
+      while (act(f, {}, W).blow === undefined) places.push(f.sim.state.position);
+      places.push(f.sim.state.position);
+      expect(flat(places.at(-1)!, places.at(-2)!), name).toBeLessThan(0.01);
+      play(f, 0.4, {}, W);
+    }
+  });
+
   it("he takes a small step into a strike, and never past the Enemy (reading 8)", async () => {
     const f = await fight(FAR);
     const from = f.sim.state.position;

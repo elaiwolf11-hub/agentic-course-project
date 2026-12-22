@@ -20,7 +20,7 @@ import { LimbPoser } from "./limbPoser";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
-import { StrikeMotion, type PlayedStrike } from "./strikeMotion";
+import { StrikeMotion } from "./strikeMotion";
 
 const OPTION = "model";
 const STICKMAN_VALUE = "stickman";
@@ -137,8 +137,8 @@ export class ModelFigure implements CharacterFigure {
   private showStrike(move: CharacterMove, groundSpeed: number, { grounded }: BodyState, dt: number): void {
     if (move.name === "superman" || move.name === "pinned") this.strikes?.drop();
     const strike = strikeOf(move);
-    const runsOff = (thrown: PlayedStrike): boolean => grounded && groundSpeed > RUNS_OFF_SPEED && sinceLanding(thrown) > RUNS_OFF_AFTER;
-    this.strikes?.show(strike && !runsOff(strike) ? strike : null, grounded, dt);
+    const runsOff = strike !== null && grounded && groundSpeed > RUNS_OFF_SPEED && sinceLanding(strike) > RUNS_OFF_AFTER;
+    this.strikes?.show(strike, grounded, runsOff, dt);
   }
 
   /** The flip of a jump, and in Flight how his body lies along it and his limbs trail, over the moves played above (spec 014). */

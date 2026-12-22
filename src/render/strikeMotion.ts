@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { sinceLanding } from "../sim/characterMove";
-import type { StrikeName } from "../sim/spiritConfig";
+import { getMoveStats, type StrikeName } from "../sim/spiritConfig";
 import type { LimbPoser } from "./limbPoser";
 import { EASE, GUARD_MOMENT, GUARD_YAW, mixMoments, momentOf, motionSeconds, partsOf, type Moment } from "./strikePoses";
 
@@ -44,18 +44,28 @@ type Leg = ReturnType<typeof partsOf>["left"];
 /** The same pose, `turns` whole turns to his right taken off. */
 const unwound = ([yaw, legs, ...rest]: Moment, turns: number): Moment => [yaw - turns * FULL_TURN, legs - turns * FULL_TURN, ...rest];
 
+/** The same pose with his body turned this far instead; his legs come along. */
+const turnedTo = ([yaw, legs, ...rest]: Moment, to: number): Moment => [to, legs + to - yaw, ...rest];
+/** In his guard, but still facing straight ahead: where a first strike starts from. */
+const AT_REST = turnedTo(GUARD_MOMENT, 0);
+
 /** The pose, turned no further to his left than `before`. */
 const noFurtherLeft = ([yaw, legs, ...rest]: Moment, before: Moment): Moment => [Math.min(yaw, before[0]), Math.min(legs, before[1]), ...rest];
 
 export class StrikeMotion {
   /** How much of the strike shows over his other moves, 0 to 1. */
   private share = 0;
-  private now: Moment = GUARD_MOMENT;
-  private from: Moment = GUARD_MOMENT;
+  /** The pose, and how far his body really is turned, also while the pose shows only partly. */
+  private now: Moment = AT_REST;
+  private from: Moment = AT_REST;
   private chain = CHAIN_SECONDS;
+  /** The strike the game reported last, also while its pose is broken off. */
   private last: PlayedStrike | null = null;
-  /** Criterion 2: out of the elbow the kick only ever turns on to his right. */
+  /** He ran off out of this strike: its pose does not come back, whatever he does next. */
+  private brokenOff = false;
+  /** Criterion 2: out of the elbow the kick only ever turns on to his right, this many whole turns round. */
   private spinsOn = false;
+  private turnsRound = 0;
 
   /** Where his standing foot is held, and how far his body has moved over for it; on the ground, in the figure's own frame. */
   private heldAt: THREE.Vector3 | null = null;
@@ -85,29 +95,36 @@ export class StrikeMotion {
 
   /** The strike's pose is gone at once: the feet beam or a pin has him. */
   drop(): void {
-    this.share = 0;
     this.last = null;
-    this.now = GUARD_MOMENT;
+    this.brokenOff = false;
+    this.clear();
+  }
+
+  private clear(): void {
+    this.share = 0;
+    this.now = AT_REST;
     this.heldAt = null;
     this.shift = new THREE.Vector3();
   }
 
-  /** Call after everything else has posed and turned him. `strike` is null when he throws none. */
-  show(strike: PlayedStrike | null, grounded: boolean, dt: number): void {
-    if (strike) this.play(strike, dt);
+  /** Call after everything else has posed and turned him. `strike` is null when he throws none; `runsOff` breaks it off. */
+  show(strike: PlayedStrike | null, grounded: boolean, runsOff: boolean, dt: number): void {
+    const starts = strike !== null && (strike.name !== this.last?.name || strike.progress < this.last.progress);
+    if (starts) this.chainInto(strike.name);
+    this.brokenOff = runsOff || (this.brokenOff && !starts && strike !== null);
+    this.last = strike;
+    const played = this.brokenOff ? null : strike;
+    if (played) this.play(played, dt);
     else this.fade(dt);
     if (this.share === 0) return;
     this.pose(EASE(this.share));
     if (grounded) this.standOnLowestFoot(EASE(this.share));
-    this.holdStandingFoot(grounded ? strike : null, dt);
+    this.holdStandingFoot(grounded ? played : null, dt);
   }
 
-  private play(strike: PlayedStrike, dt: number): void {
-    const starts = strike.name !== this.last?.name || strike.progress < this.last.progress;
-    if (starts) this.chainInto(strike.name);
-    this.last = strike;
-    const t = strike.progress * motionSeconds(strike.name);
-    const wanted = momentOf(strike.name, t);
+  private play({ name, progress }: PlayedStrike, dt: number): void {
+    const t = progress * motionSeconds(name);
+    const wanted = unwound(momentOf(name, t), -this.turnsRound);
     const next = t < this.chain ? mixMoments(this.from, wanted, EASE(t / this.chain)) : wanted;
     this.now = this.spinsOn ? noFurtherLeft(next, this.now) : next;
     this.share = Math.min(1, this.share + dt / IN_SECONDS);
@@ -117,25 +134,27 @@ export class StrikeMotion {
   private chainInto(name: StrikeName): void {
     const [yaw] = this.now;
     this.spinsOn = name === "kick" && this.last?.name === "elbow";
-    const turns = this.spinsOn ? Math.floor((yaw - KICK_START_YAW + YAW_SLACK) / FULL_TURN) : Math.round((yaw - GUARD_YAW) / FULL_TURN);
-    this.from = unwound(this.now, turns);
-    this.now = this.from;
-    const far = name === "kick" && Math.abs(this.from[0] - KICK_START_YAW) > 45;
-    this.chain = far ? LONG_CHAIN_SECONDS : CHAIN_SECONDS;
+    this.turnsRound = this.spinsOn ? Math.floor((yaw - KICK_START_YAW + YAW_SLACK) / FULL_TURN) : 0;
+    if (!this.spinsOn) this.now = unwound(this.now, Math.round((yaw - GUARD_YAW) / FULL_TURN));
+    this.from = this.now;
+    const far = name === "kick" && Math.abs(this.from[0] - KICK_START_YAW - this.turnsRound * FULL_TURN) > 45;
+    const comesIn = this.share < 1 ? (IN_SECONDS * motionSeconds(name)) / getMoveStats(name).guard : 0; // he turns as the pose comes in
+    this.chain = Math.max(comesIn, far ? LONG_CHAIN_SECONDS : CHAIN_SECONDS);
   }
 
   private fade(dt: number): void {
-    this.last = null;
-    this.share = Math.max(0, this.share - dt / OUT_SECONDS);
-    if (this.share === 0) this.drop();
-    else this.now = unwound(this.now, Math.round(this.now[0] / FULL_TURN)); // the way back to the front is the short one
+    const before = this.share;
+    this.share = Math.max(0, before - dt / OUT_SECONDS);
+    if (this.share === 0) return this.clear();
+    const [yaw] = unwound(this.now, Math.round(this.now[0] / FULL_TURN)); // the way back to the front is the short one
+    this.now = turnedTo(this.now, (yaw * EASE(this.share)) / EASE(before));
   }
 
   private pose(share: number): void {
     const { yaw, legs, upper, left, right } = partsOf(this.now);
     const turn = THREE.MathUtils.degToRad(legs - yaw);
     this.limbs.pose([...upper, ...this.legShape(left, 1, turn), ...this.legShape(right, -1, turn)], share);
-    this.body.rotation.y += THREE.MathUtils.degToRad(yaw) * share;
+    this.body.rotation.y += THREE.MathUtils.degToRad(yaw);
   }
 
   /** A leg as LimbPoser wants it: in the frame of his body, while its own directions are in the frame his legs face. */
