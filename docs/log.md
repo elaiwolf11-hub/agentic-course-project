@@ -2313,3 +2313,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Solved:** the missed hits noted in Run 301. In a missed run the camera had turned away from the Brute, so he struck past it. Most likely real mouse movement over the test page; not a fault in the combo.
 - **Draft choices, not decided:** click 4; the elbow no longer pushes (else clicks 4 and 5 miss); the knock-away on click 5 is the stronger one that already ends a combo today (20 damage, 12 m).
 - **Next:** the user plays it, then decides click 4 and the wind-up.
+
+## Run 303: 015, the draft combo is too slow (2026-12-22)
+- **Input:** the user, after playing the draft: "It feels too slow".
+- **Goal:** a faster combo, with the opening duck cut the most (its hit took 0.77 s after the click), and four speeds on T, so the user can pick one by feel.
