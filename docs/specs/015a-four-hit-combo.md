@@ -1,4 +1,5 @@
 # 015a: the four-hit combo
+Version 7 (2026-12-22): **Dash and jump work at once in the middle of a strike,** as F does. The user: "You can dash mid combo as well as activate fly [...] you can jump mid combo", and, asked whether that holds before a strike has landed too: "Yes, at once" (behaviour 3, criteria 9, 11 and 16, reading 7).
 Version 6 (2026-12-22): the user's rulings on the tester's wording questions: "you can continue your combo if you get hit unless you get stunned" (reading 12), and "picks for the rest for now", the builder's pick on the others (criteria 5 and 12, readings 1, 9, 10, 15, 18 and 19). They say what the game already does.
 Version 5 (2026-12-22): **right click is the kick.** The user: "Right click is chosing to do the kick earlier", and, asked whether that also holds with no combo going: "Always the kick". The knock-away and its stronger form are gone (behaviour 4, criteria 6, 8 and 15, readings 5, 6, 16 and 18, the numbers).
 Version 4 (2026-12-22): the user ruled that F in the middle of a strike starts **Flight** at once (reading 7). Nothing else changes.
@@ -21,7 +22,7 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 
    The swing and the liver punch are quick; the elbow and the kick are slower, so the player sees the spin.
 2. **The kick ends the combo.** It is the hardest strike and sends the **Enemy** flying. A **Ninja** that takes the full combo is defeated: he is an assassin that was caught. The next left click starts again at the swing.
-3. **A strike holds him until it lands.** The **Enemy** is hurt when the fist, elbow or foot lands, not at the click. On the ground his feet stay planted until then; after that the player can run off at once. The feet beam breaks off the combo: he goes straight into the beam, and nothing of the combo comes after it.
+3. **A strike holds him until it lands.** The **Enemy** is hurt when the fist, elbow or foot lands, not at the click. On the ground his feet stay planted until then; after that the player can run off at once. A jump, a **Dash** and F are the ways out before that: they work the moment they are pressed, and the combo goes on. The feet beam breaks off the combo: he goes straight into the beam, and nothing of the combo comes after it.
 4. **Right click is the kick, now.** The player need not go through the whole combo: a right click throws the kick at once, whether **Spirit Warrior** stands in his guard, is in the middle of a punch, or has only hit air. It is the same kick as the 4th click: it holds him until it lands, hits as hard, throws as far and ends the combo. There is a short wait before the next right click works.
 
 ## Acceptance criteria
@@ -33,13 +34,14 @@ Framing: [docs/framing.md](../framing.md). Terms in **bold** are in [GLOSSARY.md
 6. The kick throws the **Enemy** far across open ground, about as far after a right click as after the 4th left click. `knocked: yes` shows while it flies. This is checked on a **Brute**, or on another **Enemy** that survives the kick (reading 17).
 7. F3 `combo:` counts `1` to `4`. The click after the kick shows `combo: 1`. After a pause in clicking it reads `combo: 0`, and the next click is the swing.
 8. A right click throws the kick, with the kick's own motion, damage and throw: with no combo going, and in the middle of each of the first three strikes. `combo: 4` shows at once, no other strike comes after it, and the next left click is the swing.
-9. On the ground, from the click until the strike lands, W, A, S, D, jump and **Dash** do not move him, apart from a small step into the strike. From then on they work again, also before his arms are back, unless a remembered click has already started the next strike.
+9. On the ground, from the click until the strike lands, W, A, S and D do not move him, apart from a small step into the strike. From then on they work again, also before his arms are back, unless a remembered click has already started the next strike.
 10. Ctrl + Space in the middle of any of the four strikes starts the feet beam with the same look as a feet beam without a combo. `combo: 0` shows, no further strike comes out, and the next click after the beam is the swing.
-11. No strike makes a joint bend the wrong way, a limb flip, or a hand or foot pass through his own body in plain sight. On the ground his standing foot does not slide while a strike lands.
+11. No strike makes a joint bend the wrong way, a limb flip, or a hand or foot pass through his own body in plain sight. On the ground his standing foot does not slide while a strike lands, unless he is in a **Dash**.
 12. With `?character=test` nothing changes: not the fight, and nothing on the screen, the F3 panel and the key hints included.
 13. The order, the timing and the hits of the combo are plain logic with automated tests that run without a browser.
 14. All four strikes of one combo landing on a **Ninja** at full HP defeat it, with the kick and not before.
 15. Right clicks one after another do not throw one kick after another without a pause: a right click too soon after the last one that worked does nothing.
+16. Space or Shift pressed before a strike has landed, in any of the four strikes, makes him jump or **Dash** at once. That strike still lands, where he is by then, and the next left click is the next strike of the combo.
 
 ## Numbers
 | What | Value | Whose |
@@ -74,7 +76,10 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 4. **`combo: N`** changes when a strike starts, not when it lands. After the kick it reads `4` until the next click or the pause.
 5. **Right click in the middle of a strike** starts the kick at once: a strike that has not landed yet is dropped, and so are remembered clicks. A left and a right click at the same moment give the kick alone.
 6. **When a right click does nothing:** during its wait, and while he is in a kick already, until the next strike could start. The combo then goes on as if it had not been made, and it is not remembered. The 4th left click's kick does not start the wait.
-7. **Keys pressed while a strike holds him** are not remembered: a jump or a **Dash** pressed then does not come later. A move key that is still held works as soon as the strike has landed. F is not held back: pressed in the middle of a strike it starts **Flight** at once, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once"; the same as 014 reading 13.)
+7. **Keys pressed while a strike holds him:** jump, **Dash** and F are not held back, and the combo goes on. (Ruled by the user, 2026-12-22: "Take off at once" for F, the same as 014 reading 13; "Yes, at once" for jump and **Dash**.) They need a press: Space or Shift that is still down from before does nothing. W, A, S and D pressed with them give the direction. A move key that is still held works as soon as the strike has landed.
+   - **A Dash in the middle of the combo runs to its end,** also when the next strike starts meanwhile. If the strike has still not landed then, it holds him again.
+   - **With no Dash charge left,** Shift does nothing and the strike goes on holding him.
+   - **A click in a Dash that was under way before the combo** still stops him for the swing.
 8. **The step into a strike** is shorter than half a metre and does not carry him past the **Enemy**.
 9. **In a jump** he is not held: he goes on through the air while he strikes. If he touches down before that strike lands, the rest of it holds him as on the ground. In **Flight**, until 015b, he is not held either, and the strikes go level as today.
 10. **Q and the energy wave** in the middle of a combo fire as today, and the combo goes on. So does a Ctrl + Space with too little ki for the feet beam: no beam, and the combo goes on. When the beam does fire (criterion 10), it has its usual look at once, from the press.
