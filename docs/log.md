@@ -2367,3 +2367,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, asked where the hits go in Flight: "In flight the first punch should be a dash so that it lands more cleanly".
 - **Goal:** the draft gets it, so the user can feel it: in Flight strike 1 carries him to the Enemy he aims at.
 - **Read as (the user can overrule):** the dash goes where he aims, up or down too, and so do the hits in Flight; level ones would miss at the end of a dash from above.
+- **Produced:** in Flight, strike 1 takes him to the Enemy nearest his aim (up to 10 m away and 30 degrees off), to arm's length and to its height; the later hits then land level. He hangs still for each hit, as on the ground. With nobody there he dashes 4 m along his aim (commit `aeb8a71` on the draft branch).
+- **Rejected on the way:** a reach of 8 m; from above, a Brute 8 m away was just out of reach and all four hits missed.
+- **Checked in the browser:** all four hits land from 5 and 8 m, level, from above, from straight overhead, 20 degrees off the aim and out of fast Flight. Aimed 60 degrees off, he misses. The feet beam breaks off the dash. On the ground there is no dash.
+- **Not checked:** the Ninja, and an Enemy that moves during the dash (the Brute was held still).
+- **Next:** the user plays it; then the spec.
