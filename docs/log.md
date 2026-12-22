@@ -2276,3 +2276,13 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** a new question 1: what happens when the player keeps clicking (one set combo, two buttons mixed, no combo, or the user's own idea). Today's blows count only as a stand-in: nothing of them stays unless the user says so.
 - **Then, one at a time:** how many strikes, which ones and in what order, how the wind-up works, and after that the blows while running and in **Flight**.
 - **Next:** the new question 1 waits for the user. No game code is written.
+
+## Run 299: 015, strikes 1 and 2 of the combo (2026-12-22)
+- **Input:** the user's answer to question 1, through the hub, with a link to a short clip (left out here): "I would like the first punch to be what he does at the start of the video, and the second one to be his liver punch from 0:05".
+- **Read as:** one set combo in a fixed order (option A). The number of strikes is still open.
+- **Seen in the clip, picture by picture:**
+  - strike 1: he ducks low, springs up out of it and swings the left fist round to the head. About 0.75 s from the start of the duck to the hit;
+  - strike 2: the left arm drops back and swings in under the guard to the side of the body. About 0.25 s from the start to the hit, and his body ends turned to his right.
+- **To settle later, with the wind-up:** the duck of strike 1 is a wind-up of its own. Today a blow lands on the click's own step.
+- **Produced:** question 2: what strike 3 is. The builder's pick is a spinning elbow, because it turns the same way round as the liver punch ends.
+- **Next:** question 2 waits for the user. No game code is written.
