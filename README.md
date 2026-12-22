@@ -48,7 +48,7 @@ For developers: add `?character=test` to the address (for example http://localho
 | Space | Jump; press again in the air for one double jump. **Spirit Warrior** jumps about 4 m, the **Test Character** about 2.5 m |
 | Shift | Dash (2 charges, each refills after about 2 seconds) |
 | Left click | **Spirit Warrior:** a strike. Four clicks make the combo: a swing, a liver punch, a spinning elbow and a high kick that sends the Enemy flying. On the ground each strike holds him until it lands; the first three stun the Enemy for a moment |
-| Right click | **Spirit Warrior:** knock-away: hits and throws the Enemy away. After a landed strike it ends the combo, hits harder and throws about twice as far |
+| Right click | **Spirit Warrior:** the high side kick at once, also in the middle of the combo: it hits hardest, throws the Enemy far and ends the combo (every 1 s at most) |
 | Q | **Spirit Warrior:** ki blast: a small ball of ki that flies to the crosshair and bursts at a wall or the ground |
 | C (hold) | **Spirit Warrior:** charge ki while standing still on the ground (the blue bar under the health bar) |
 | Ctrl (hold) | **Spirit Warrior:** show the super menu: each super's keys and ki cost |

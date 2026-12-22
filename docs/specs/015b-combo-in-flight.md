@@ -1,4 +1,5 @@
 # 015b: the combo in Flight
+Version 3 (2026-12-22): a right click is the kick (015a version 5), so reading 8 and "Out of scope" say kick instead of knock-away; nothing else changes.
 Version 2 (2026-12-22): **approved by the user for building** after 015a: "Yes, take them", the builder's pick on every open card of the spec page. That rules reading 15 as written; nothing else changes.
 Version 1 (2026-12-22): first version. It follows the draft the user played (log Runs 309 and 310). Built after [015a](015a-four-hit-combo.md) has passed.
 
@@ -52,7 +53,7 @@ The first dash (10 m reach, 30 degrees) was "a bit too OP" (the user); these are
 5. **The Enemy he is hitting** is the one the dash took. If the dash took nobody, it is the first one a strike of this combo hits. It stays the same until the combo ends.
 6. **The assist lets go** when that **Enemy** is gone, is flying from a push, is further than the longest gap, or he looks too far away. A strike then goes the way the camera faces, level, and he hangs still until it would have landed.
 7. **Two Enemies:** a strike still hits every **Enemy** in its reach, but he turns and moves only to the one of reading 5.
-8. **Right click in the middle of a combo** goes to the **Enemy** he is hitting, while the assist holds. A right click with no combo goes level, the way the camera faces, as today.
+8. **Right click in the middle of a combo:** the kick goes to the **Enemy** he is hitting, while the assist holds. A right click with no combo goes level, the way the camera faces, as today.
 9. **A hit that throws him** ends the dash: he is thrown as today.
 10. **Something in the way** (a box, a **Pillar**, a wall): he stops at it or slides along it; the swing can then miss.
 11. **Early clicks** are remembered as in 015a.
@@ -66,6 +67,6 @@ The first dash (10 m reach, 30 degrees) was "a bit too OP" (the user); these are
 - **014 criterion 9:** still holds; the strikes now also move him.
 
 ## Out of scope
-- Aim assist on the ground, for the knock-away alone, or for shots.
+- Aim assist on the ground, for a right click with no combo, or for shots.
 - A waiting time or a ki cost for the dash.
 - What the **Enemies** do about a flying fighter.

@@ -377,7 +377,7 @@
       "Watch its HP: it drops as each strike lands, the kick takes the most",
       "Hold W and click: he stops for each strike and runs on once it has landed",
       "Press Ctrl + Space in the middle of a strike: the feet beam starts with its usual look and no strike follows",
-      "Right click alone and after a strike: the knock-away works, further after a strike that landed",
+      "Right click with no combo and in the middle of a punch: the high kick comes at once and sends the Brute flying; a second right click straight after it does nothing",
       "Open ?character=test: the punch and the slash are as before"
     ]
   },
