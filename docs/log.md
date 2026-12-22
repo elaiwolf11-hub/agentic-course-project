@@ -2331,3 +2331,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Changed while checking:** his back hid the leg from the game camera, so the kick now goes about 30 degrees to the right.
 - **Read as (the user can overrule):** the kick takes over what the 5th hit did, so it sends the Enemy flying; the knock-away itself stays on right click. The kick is the hardest hit (24), the first three do 14 each.
 - **Next:** the user plays it and picks a speed.
+
+## Run 305: 015, the elbow's spin goes through a switch into the kick (2026-12-22)
+- **Input:** the user: "The idea in the kick is to use the movement from the spinning elbow into the switch he showcases in the video and the kick".
+- **Missed in Run 304:** the clip shows a switch of stance before the kick; the draft went straight from the elbow into the kick.
+- **Goal:** one flow in the draft: the elbow's spin, the switch, the kick.
