@@ -2494,3 +2494,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Open, for later:** the user may come back to these looks: the wind-up of the legs in the elbow, how alike the swing and the liver punch are as they land, the feet around the landing of strikes 1 to 3 (his right foot moves about 16 cm just after the elbow), and the plain figure's poses. Also open: the key hints still say "Right click slash".
 - **Produced:** 015a version 9 (reading 20). No code and no test changed.
 - **Next:** a short re-check of the four checks, then the pull request.
+
+## Run 323: 015a verify round 2 PASS, evidence (2026-12-23)
+- **The verdict (blind tester, 3b54176, spec version 9, short re-check):** PASS. The four ruled checks measure as in round 1 and pass under reading 20; install, 1091 tests, build and smoke test pass. No full round is owed: the last one ran on 39111b2, and only this log and the spec changed after it.
+- **Evidence:** `docs/evidence/015a-four-hit-combo-1.md` (467 checks pass, 0 fail, 4 INCOMPLETE, then ruled) and `-2.md` (PASS), copied unchanged from the blind tester's reports.
+- **The user's OK for the push and the pull request,** through the hub: "15a is fine then push and send me the link to merge". 015a gets its own pull request; 015b comes after it, by another builder session.
+- **Next:** push, open the pull request; the user merges.
