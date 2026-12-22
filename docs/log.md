@@ -2362,3 +2362,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, asked whether he stops for each hit or keeps running: "Yes so people don't just mesh punch button".
 - **Decided:** he stops for each hit, as in the draft: his feet stay planted until the hit lands, then he can run again. The reason goes into the spec: punching has to cost something, so mashing the button is not the best way to play.
 - **Next:** the last question before the spec: where the hits go in Flight.
+
+## Run 309: 015, the first punch in Flight is a dash (2026-12-22)
+- **Input:** the user, asked where the hits go in Flight: "In flight the first punch should be a dash so that it lands more cleanly".
+- **Goal:** the draft gets it, so the user can feel it: in Flight strike 1 carries him to the Enemy he aims at.
+- **Read as (the user can overrule):** the dash goes where he aims, up or down too, and so do the hits in Flight; level ones would miss at the end of a dash from above.
