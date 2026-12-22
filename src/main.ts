@@ -211,7 +211,7 @@ async function main(): Promise<void> {
     };
     const { x: vx, z: vz } = sim.state.velocity;
     const speed = Math.hypot(vx, vz);
-    if (view.facingAim) heading = rig.yaw;
+    if (view.facingAim || combat.strikeAims) heading = rig.yaw;
     else if (speed > MOVING_SPEED) {
       // Slower, he keeps his last facing. In Flight he swings round to the way he goes (spec 014).
       const wayHeGoes = Math.atan2(-vx, -vz);

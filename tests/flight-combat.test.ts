@@ -66,7 +66,7 @@ describe("spec 014: Flight and ki (criteria 7 and 9)", () => {
 });
 
 describe("spec 014: every move works in Flight (criterion 9)", () => {
-  it("the combo blows, the knock-away, the ki blast and the wave all go off in the air", async () => {
+  it("the combo blows, the right click's kick, the ki blast and the wave all go off in the air", async () => {
     const f = await spiritFight();
     takeOff(f);
     const events = [
@@ -79,7 +79,7 @@ describe("spec 014: every move works in Flight (criterion 9)", () => {
       ...actFor(f, 0.05, { ctrlLeft: true }),
     ];
     expect(events.some((e) => (e.blow ?? 0) >= 1)).toBe(true);
-    expect(events.some((e) => e.knockAway === true || e.finisher === true)).toBe(true);
+    expect(events.some((e) => e.blow === 4)).toBe(true);
     expect(events.some((e) => e.kiBlastFired === true)).toBe(true);
     expect(events.some((e) => e.wave !== undefined)).toBe(true);
     expect(f.sim.state.inFlight).toBe(true);

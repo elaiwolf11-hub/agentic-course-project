@@ -1,5 +1,5 @@
 /**
- * Spirit Warrior's own numbers (spec 007a to 007d). All are Tuning: the user tunes them by playing.
+ * Spirit Warrior's own numbers (spec 007a to 007d and 015a). All are Tuning: the user tunes them by playing.
  * The Test Character keeps the numbers in config.ts and combatConfig.ts.
  *
  * Spec 011 (the user, 2026-12-18): each move reads its numbers from one read-only stats record through getMoveStats(moveId),
@@ -7,8 +7,12 @@
  * (spec 011 reading 8). Nothing else is exported, so there is no other way to read them.
  */
 
-/** The moves the player knows. */
-export const MOVE_IDS = ["blow", "knockAway", "finisher", "kiBlast", "wave", "feetBeam", "bodyHit"] as const;
+/** Spec 015a: the strikes of the combo, in their order. */
+export const STRIKES = ["swing", "liver", "elbow", "kick"] as const;
+export type StrikeName = (typeof STRIKES)[number];
+
+/** The moves the player knows, and `combo` for what the strikes share. */
+export const MOVE_IDS = ["combo", ...STRIKES, "kiBlast", "wave", "feetBeam", "bodyHit"] as const;
 export type MoveId = (typeof MOVE_IDS)[number];
 
 /** Read-only: the type system refuses a change, and the frozen object throws at run time. */
@@ -17,33 +21,23 @@ function frozen<T extends object>(record: T): Readonly<T> {
 }
 
 const MOVE_STATS = frozen({
-  /** The combo blows (spec 007a, 007a-2). */
-  blow: frozen({
-    /** Blows in one combo chain. */
-    blows: 5,
-    /** Shortest time between two blows, in seconds. */
-    blowTime: 0.25,
-    /** A pause in clicking this long (seconds since the last blow) resets the chain. */
-    resetTime: 0.8,
-    /** After the last blow of a chain, seconds before blow 1 can be thrown. */
-    endWait: 0.5,
-    /** Damage of blows 1 to blows - 1. */
-    damage: 8,
-    /** Damage of the last blow. */
-    lastBlowDamage: 16,
-    /** Spec 007a-2: how long a landed blow stuns an Enemy, in seconds; each blow restarts it. */
-    stunTime: 0.5,
-    /** Spec 007a-2: how far the last blow pushes an Enemy, in metres: just out of punch reach. */
-    lastBlowPush: 2,
+  /** Spec 015a: what the four strikes of the combo share. */
+  combo: frozen({
+    /** Seconds without a click, once he is back in his guard, that end the combo. */
+    pause: 0.5,
+    /** Spec 007a-2: how long strikes 1 to 3 stun an Enemy, in seconds from the landing; each one restarts it. */
+    stunTime: 0.9,
   }),
-  knockAway: frozen({
-    damage: 12,
-    cooldown: 1,
-    /** How far a knock-away alone pushes an Enemy, in metres (Brute and Ninja alike). */
-    distance: 6,
-  }),
-  /** The knock-away that ends a combo: about twice as far and harder (the user's ruling, 2026-12-07). */
-  finisher: frozen({ damage: 20, distance: 12 }),
+  /**
+   * The four strikes. Seconds after a strike starts: it `lands`, the `next` one can start, he is back in his `guard`; between
+   * `stepFrom` and `stepTo` he steps into it. The punches run at 2 times the pace of the motion, the elbow and the kick at
+   * 1.6 times (the user's pick by feel); the swing's long duck makes it run faster again.
+   */
+  swing: frozen({ lands: 0.275, next: 0.332, guard: 0.446, stepFrom: 0.214, stepTo: 0.25, damage: 14 }),
+  liver: frozen({ lands: 0.125, next: 0.2, guard: 0.375, stepFrom: 0.07, stepTo: 0.09, damage: 14 }),
+  elbow: frozen({ lands: 0.3125, next: 0.3875, guard: 0.8125, stepFrom: 0.0625, stepTo: 0.1, damage: 14 }),
+  /** The kick ends the combo and throws the Enemy `distance` metres. A right click throws it at once, every `rightClickWait` seconds at most. */
+  kick: frozen({ lands: 0.2625, next: 0.5625, guard: 0.6625, stepFrom: 0.0625, stepTo: 0.1, damage: 24, distance: 12, rightClickWait: 1 }),
   /** Spec 007b: the ki blast. */
   kiBlast: frozen({
     cost: 0,
@@ -123,7 +117,7 @@ const SPIRIT_STATS = frozen({
   kiMax: 100,
   /** Ki per second while charging (C held, standing still on the ground). */
   kiChargeRate: 35,
-  /** Ki per combo blow or knock-away that hits at least one Enemy. */
+  /** Ki per strike that hits at least one Enemy. */
   kiPerMeleeHit: 5,
   /** Ki per second that comes back by itself. */
   kiPassiveRate: 2,

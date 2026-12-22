@@ -367,5 +367,31 @@
       "Press F again: he falls and lands; die and come back after Run over: he is on the ground, not flying",
       "Open ?character=test: F, X and Shift do what they did before"
     ]
+  },
+  {
+    "id": "015a-four-hit-combo",
+    "description": "Spirit Warrior's left click is a combo of four strikes the player sees: a swing out of a duck, a liver punch, a spinning elbow and a high side kick that ends the combo and sends the Enemy flying. Strikes hurt when they land, his feet stay planted until then, and the feet beam breaks the combo off.",
+    "spec": "docs/specs/015a-four-hit-combo.md",
+    "steps": [
+      "Stand at arm's length from a Brute and click four times: swing, liver punch, spinning elbow, side kick; the elbow, the switch and the kick are one spin; the kick sends the Brute flying",
+      "Watch its HP: it drops as each strike lands, the kick takes the most",
+      "Hold W and click: he stops for each strike and runs on once it has landed",
+      "Press Ctrl + Space in the middle of a strike: the feet beam starts with its usual look and no strike follows",
+      "Right click with no combo and in the middle of a punch: the high kick comes at once and sends the Brute flying; a second right click straight after it does nothing",
+      "Open ?character=test: the punch and the slash are as before"
+    ]
+  },
+  {
+    "id": "015b-combo-in-flight",
+    "description": "In Flight the first strike is a short dash to the Enemy he aims at, and the other three keep to that Enemy while it moves, a move key is held or the camera turns.",
+    "spec": "docs/specs/015b-combo-in-flight.md",
+    "steps": [
+      "Press F, hover a few metres from a Brute, aim at it and click: he dashes to it and the swing lands; try it from above and from right over its head",
+      "Go on clicking with a move key held and the camera turning: all four strikes land",
+      "Click at a Brute far away, or beside the aim: a short dash along the aim, no hit",
+      "After the kick, click at once: he does not reach the Brute he sent flying",
+      "Look the other way and click: he is not pulled back to the Enemy",
+      "Press Ctrl + Space during the dash: the feet beam starts"
+    ]
   }
 ]

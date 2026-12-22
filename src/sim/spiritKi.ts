@@ -26,7 +26,7 @@ export interface KiInput {
   readonly wave: boolean;
   /** Spec 007c v3: the feet beam fires this step (Combat decides that, with feetBeam.ts). */
   readonly feetBeam?: boolean;
-  /** Combo blows or knock-aways that hit at least one Enemy this step (reading 3). */
+  /** Combo strikes that hit at least one Enemy this step (reading 3). */
   readonly meleeHits: number;
 }
 

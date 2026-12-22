@@ -1,4 +1,4 @@
-/** Spec 007a in the fight: Spirit Warrior's blows and knock-away hit real Enemies; the Test Character is unchanged. */
+/** Spec 007a and 015a in the fight: Spirit Warrior's strikes and right click kick hit real Enemies; the Test Character is unchanged. */
 import { describe, expect, it } from "vitest";
 import { FIXED_DT } from "../src/sim/config";
 import { NO_ACTION, type CombatEvents, type CombatInput } from "../src/sim/combat";
@@ -8,9 +8,9 @@ import type { Vec2 } from "../src/sim/movement";
 import { getMoveStats } from "../src/sim/spiritConfig";
 import { gameStep, seeded, startFight, type Fight } from "./fightSetup";
 
-const BLOW_STATS = getMoveStats("blow");
-const KNOCK_AWAY_STATS = getMoveStats("knockAway");
-const FINISHER_STATS = getMoveStats("finisher");
+const SWING = getMoveStats("swing");
+const COMBO_STATS = getMoveStats("combo");
+const KICK = getMoveStats("kick");
 
 const AIM_AHEAD = { origin: { x: 0, y: 2.5, z: 4 }, direction: { x: 0, y: 0, z: -1 } };
 
@@ -27,23 +27,32 @@ function wait(f: Fight, seconds: number): void {
   for (let i = 0; i < Math.round(seconds / FIXED_DT); i++) act(f);
 }
 
-describe("Spirit Warrior's blows (criteria 1 and 2)", () => {
-  it("a left click takes a blow's damage from a Brute in reach and counts the combo", async () => {
+/** A click, then the steps until its strike lands (spec 015a); returns the events of the landing step. */
+function landStrike(f: Fight, click: Partial<CombatInput> = { punch: true }): CombatEvents {
+  act(f, click);
+  for (let i = 0; i < Math.round(1 / FIXED_DT); i++) {
+    const events = act(f);
+    if (events.blow !== undefined) return events;
+  }
+  throw new Error("the strike never landed");
+}
+
+describe("Spirit Warrior's strikes (spec 015a)", () => {
+  it("a left click takes the strike's damage from a Brute in reach when it lands, and counts the combo at once", async () => {
     const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
-    const events = act(f, { punch: true });
+    const events = landStrike(f);
     expect(events.blow).toBe(1);
     expect(events.punchHit).toBe(true);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - BLOW_STATS.damage);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - SWING.damage);
     expect(f.combat.comboCount).toBe(1);
-    wait(f, BLOW_STATS.blowTime);
-    act(f, { punch: true });
+    expect(landStrike(f).blow).toBe(2);
     expect(f.combat.comboCount).toBe(2);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - 2 * BLOW_STATS.damage);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - SWING.damage - getMoveStats("liver").damage);
   });
 
-  it("a blow with nobody in reach still counts", async () => {
+  it("a strike with nobody in reach still counts", async () => {
     const f = await fight({ x: 0, z: 20 }, "combo-knock");
-    const events = act(f, { punch: true });
+    const events = landStrike(f);
     expect(events.blow).toBe(1);
     expect(events.punchHit).toBe(false);
     expect(f.combat.comboCount).toBe(1);
@@ -52,21 +61,20 @@ describe("Spirit Warrior's blows (criteria 1 and 2)", () => {
   it("the combo count goes back to 0 after a pause", async () => {
     const f = await fight({ x: 0, z: 20 }, "combo-knock");
     act(f, { punch: true });
-    wait(f, 1);
+    wait(f, SWING.guard + COMBO_STATS.pause + 0.1);
     expect(f.combat.comboCount).toBe(0);
   });
 });
 
-describe("Spirit Warrior's knock-away (criteria 3, 5 and 6)", () => {
+describe("Spirit Warrior's right click is the kick (spec 007a criteria 3, 5 and 6, spec 015a version 5)", () => {
   it("a right click damages the Brute, knocks it away several metres, and launches no crescent", async () => {
     const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
     act(f); // the Brute spawns
     const before = f.combat.brute?.position;
-    const events = act(f, { slash: true });
-    expect(events.knockAway).toBe(true);
-    expect(events.slashLaunched).toBe(false);
+    const events = landStrike(f, { slash: true });
+    expect(events).toMatchObject({ blow: 4, punchHit: true, slashLaunched: false });
     expect(f.combat.slashes).toHaveLength(0);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - KNOCK_AWAY_STATS.damage);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - KICK.damage);
     expect(f.combat.brute?.knocked).toBe(true);
     if (!before) throw new Error("no Brute");
     let farthest = 0; // the Brute chases back once the push is over, so take the farthest point
@@ -78,13 +86,13 @@ describe("Spirit Warrior's knock-away (criteria 3, 5 and 6)", () => {
     expect(farthest).toBeGreaterThan(4); // pushed along -z, away from the Character at the origin
   });
 
-  it("straight after a blow it is the finisher: 20 damage, and the combo count goes to 0", async () => {
+  it("after a landed strike it is the same kick, and it ends the combo", async () => {
     const f = await fight({ x: 0, z: -1.5 }, "combo-knock");
-    act(f, { punch: true });
-    const events = act(f, { slash: true });
-    expect(events.finisher).toBe(true);
-    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - BLOW_STATS.damage - FINISHER_STATS.damage);
-    expect(f.combat.comboCount).toBe(0);
+    landStrike(f);
+    expect(landStrike(f, { slash: true }).blow).toBe(4);
+    expect(f.combat.brute?.hp).toBe(BRUTE.maxHp - SWING.damage - KICK.damage);
+    wait(f, KICK.next);
+    expect(landStrike(f).blow).toBe(1);
   });
 });
 

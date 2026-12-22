@@ -86,10 +86,8 @@ export interface CombatEvents {
   readonly assassinationHit?: boolean;
   readonly shurikenThrown?: boolean;
   readonly shurikenHit?: boolean;
-  /** Spec 007a (present only when they happen): Spirit Warrior's blow number (1 to 5), knock-away, and finisher. */
+  /** Spec 007a (present only when it happens): Spirit Warrior's strike that lands (1 to 4, spec 015a). */
   readonly blow?: number;
-  readonly knockAway?: boolean;
-  readonly finisher?: boolean;
   /** Spec 007b (present only when they happen): a ki blast left the hand, a ki blast hit an Enemy there, a wave fired. */
   readonly kiBlastFired?: boolean;
   readonly kiBlastHitAt?: Vec3;
@@ -146,7 +144,7 @@ export interface BruteView {
   readonly windUp: number;
   /** Feet height above the ground plane, in metres (spec 005 item 16). */
   readonly feetHeight: number;
-  /** Spec 007a reading 5: pushed by the knock-away (F3 `Brute knocked: yes|no`). */
+  /** Spec 007a reading 5: pushed by the kick (F3 `Brute knocked: yes|no`). */
   readonly knocked?: boolean;
   /** Spec 007a-2: stunned by a Spirit Warrior blow (F3 `Brute stunned: yes|no`). */
   readonly stunned?: boolean;

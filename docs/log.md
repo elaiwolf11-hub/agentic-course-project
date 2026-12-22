@@ -2253,3 +2253,255 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **README:** the key table now has the **Flight** keys (F, W A S D, Space, X, Shift). The user, through the hub: "Add them". Documents only. The game's own screen still has no hint for these keys; that is a later item.
 - **Old commits:** early versions of the 014 spec and log quote the user naming another game and a move from an anime; later versions do not. The builder prepared a script to take both names out of the unpushed commits and tested it on a made-up repo. The user decided against it, through the hub: "Keep them as is". It was never run here, so the commit trail is as it was made.
 - **Next:** the push and the PR wait for the user's OK.
+
+## Run 296: 014 pushed, PR #25 opened (2026-12-19)
+- **Input:** the user, through the hub: "Push it".
+- **Output:** branch feat/014-normal-flight pushed at b92eb48 (the pre-push hook passed), PR #25 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged it"), merge commit 788f7d9, 2026-12-19 21:25 UTC. The publish run passed, and the files online match a build of b92eb48.
+
+## Run 297: 015 punches and wind-up, planning starts (2026-12-22)
+- **Input:** the user picked part 6 of the model split, punches and wind-up, also in **Flight**, as the next feature, and wants it planned together before any building ("for the melee animations I want us to plan before we add", Run 217). A fresh builder on a newer model, as a trial the user asked for.
+- **Read, no game code written:** branch `feat/015-punches` from `main` (788f7d9); `init.ps1` passed, 1004/1004 tests.
+- **Found:**
+  - **Spirit Warrior** never had a wind-up. In the code only the **Brute** winds up; for him the word stands only in the lists of poses of 008b and 008d. So the first question is what it means;
+  - his blows hurt on the click's own step, and the model's arms do not move. A wind-up the player can see makes the strike land later than the click;
+  - in **Flight** a blow goes level, the way the camera faces: an **Enemy** clearly below or above him is out of reach, also when he looks straight at it;
+  - the model service's list (a free read) has boxing, several kicks, a leg sweep and an uppercut into a flying kick. No separate left and right punches.
+- **Plan:** one question at a time: the wind-up; what the blows look like; blows while running; where blows go in **Flight**; a playable draft first, or not. Then the spec, split if it holds more than 3 behaviours.
+- **Next:** question 1 waits for the user.
+
+## Run 298: 015, the combo starts from zero (2026-12-22)
+- **Input:** the user, through the hub: "I am confused how does he know what to build in the punches and windup if we didn't decide on a combo yet".
+- **Rejected:** question 1 of Run 297 (what the wind-up is). It took today's chain of 5 blows and the right click for granted. It is withdrawn, and its plan of questions with it.
+- **Produced:** a new question 1: what happens when the player keeps clicking (one set combo, two buttons mixed, no combo, or the user's own idea). Today's blows count only as a stand-in: nothing of them stays unless the user says so.
+- **Then, one at a time:** how many strikes, which ones and in what order, how the wind-up works, and after that the blows while running and in **Flight**.
+- **Next:** the new question 1 waits for the user. No game code is written.
+
+## Run 299: 015, strikes 1 and 2 of the combo (2026-12-22)
+- **Input:** the user's answer to question 1, through the hub, with a link to a short clip (left out here): "I would like the first punch to be what he does at the start of the video, and the second one to be his liver punch from 0:05".
+- **Read as:** one set combo in a fixed order (option A). The number of strikes is still open.
+- **Seen in the clip, picture by picture:**
+  - strike 1: he ducks low, springs up out of it and swings the left fist round to the head. About 0.75 s from the start of the duck to the hit;
+  - strike 2: the left arm drops back and swings in under the guard to the side of the body. About 0.25 s from the start to the hit, and his body ends turned to his right.
+- **To settle later, with the wind-up:** the duck of strike 1 is a wind-up of its own. Today a blow lands on the click's own step.
+- **Produced:** question 2: what strike 3 is. The builder's pick is a spinning elbow, because it turns the same way round as the liver punch ends.
+- **Next:** question 2 waits for the user. No game code is written.
+
+## Run 300: 015, strike 3 of the combo (2026-12-22)
+- **Input:** the user's answer to question 2, through the hub: "For strike 3 do A".
+- **Decided:** strike 3 is the spinning elbow: he spins round, the same way the liver punch ends, and hits with the elbow.
+- **Produced:** question 3: does the combo end there (3 strikes, the builder's pick), or does a 4th strike follow.
+- **Next:** question 3 waits for the user. No game code is written.
+
+## Run 301: 015, a throwaway draft of the three strikes (2026-12-22)
+- **Input:** the user's answer to question 3, through the hub: "I want to see 3 in the game before deciding further".
+- **Read as:** question 3 (the combo's length) and the wind-up stay open until the user has played the three strikes in the game.
+- **Goal:** a draft to play: the duck into a left swing to the head, the liver punch, the spinning elbow. As with the flight draft of 014: no spec, no tests, on a local branch of its own (`trial/015-three-strikes`) that is never merged or pushed.
+- **Produced:** the draft plays in the game (commit `7f8fc8f` on the draft branch). Hand-made poses, no new animation files.
+- **Checked in the browser:** three clicks take the Brute from 300 to 286, 272 and 248 HP, each at the moment the fist or elbow lands; a pause starts over at strike 1; right click, running and Flight still work; no console errors. In one run, the first after a page load, no hit counted; it did not come back in 3 more tries, one of them after a fresh load. No unit tests were run on the draft.
+- **Changed while checking:** the draft remembered only one click, so 3 quick clicks gave 2 strikes. It now remembers clicks up to the end of the combo.
+- **Draft choices, not decided:** his feet stay planted until the hit lands; T switches between the clip's speed and 1.5 times faster; strikes go level in Flight.
+- **Next:** the user plays it, then decides the combo's length and the wind-up.
+
+## Run 302: 015, the knockaway stays in the combo (2026-12-22)
+- **Input:** the user's added rule, through the hub: "But the knockaway should exist still and be activated in 5th hit or right click".
+- **Read as:** today's knock-away stays as it is on right click, and it is also what the 5th click of the combo throws.
+- **Open:** what the 4th click is. The draft gets the simplest stand-in, so the user can judge it while playing.
+- **Goal:** the draft plays five clicks: strikes 1 to 3, a stand-in 4th, the knock-away 5th.
+- **Produced:** five clicks in the draft (commit `bf830a4` on the draft branch): the three strikes, the liver punch again as a stand-in, then the knock-away. Right click is unchanged.
+- **Checked in the browser:** 300 to 286, 272, 248, 234 and 214 HP, and the Brute thrown about 12 m, the same in 8 runs out of 8; 5 quick clicks, the faster pace, and right click alone or after a strike also work.
+- **Solved:** the missed hits noted in Run 301. In a missed run the camera had turned away from the Brute, so he struck past it. Most likely real mouse movement over the test page; not a fault in the combo.
+- **Draft choices, not decided:** click 4; the elbow no longer pushes (else clicks 4 and 5 miss); the knock-away on click 5 is the stronger one that already ends a combo today (20 damage, 12 m).
+- **Next:** the user plays it, then decides click 4 and the wind-up.
+
+## Run 303: 015, the draft combo is too slow (2026-12-22)
+- **Input:** the user, after playing the draft: "It feels too slow".
+- **Goal:** a faster combo, with the opening duck cut the most (its hit took 0.77 s after the click), and four speeds on T, so the user can pick one by feel.
+- **Produced:** four speeds in the draft (commit `3ae880d` on the draft branch): 1.25, 1.6 (the start value), 2 and 2.5 times the clip. The duck runs 1.4 times faster on top, and the wait after the elbow is shorter.
+- **Checked in the browser:** five quick clicks at each speed, twice: all five hits land every time. The first hit now takes about 0.5, 0.4, 0.3 or 0.25 s, and all five about 1.9, 1.5, 1.15 or 1.0 s (before: 0.8 and 2.7 s).
+- **Next:** the user picks a speed by feel.
+
+## Run 304: 015, a kick ends the combo on the 4th hit (2026-12-22)
+- **Input:** the user: "I want this kick to be the forth hit and to end the combo in a forth hit instead of fifth", with a new clip of the kick.
+- **Decided:** the combo has 4 hits. The 4th is the kick from the clip and it ends the combo; the 5th hit is gone.
+- **Goal:** the kick in the draft, with hand-made poses that follow the clip.
+- **The kick in the clip:** a high side kick. From left foot forward he turns to his left until his right side faces the enemy, the right knee comes up, and the foot drives out to head height while his body leans away; about 0.3 s to the hit.
+- **Produced:** the kick as the 4th hit in the draft (commit `b2b211e` on the draft branch). It can start right out of the elbow, which already leaves his right side to the Enemy.
+- **Checked in the browser:** 300 to 286, 272, 258 and 234 HP, and the Brute thrown about 12 m, at all four speeds, with quick clicks, 12 fast clicks and one click at a time. Right click alone and after a strike is unchanged. In Flight the strikes pass over a Brute on the ground, as before.
+- **Changed while checking:** his back hid the leg from the game camera, so the kick now goes about 30 degrees to the right.
+- **Read as (the user can overrule):** the kick takes over what the 5th hit did, so it sends the Enemy flying; the knock-away itself stays on right click. The kick is the hardest hit (24), the first three do 14 each.
+- **Next:** the user plays it and picks a speed.
+
+## Run 305: 015, the elbow's spin goes through a switch into the kick (2026-12-22)
+- **Input:** the user: "The idea in the kick is to use the movement from the spinning elbow into the switch he showcases in the video and the kick".
+- **Missed in Run 304:** the clip shows a switch of stance before the kick; the draft went straight from the elbow into the kick.
+- **Goal:** one flow in the draft: the elbow's spin, the switch, the kick.
+- **The switch in the clip:** one spin to his right. His feet stay down while his body turns past them and the right arm lands, so his legs end up crossed, the right foot still behind him. His weight goes onto the left foot and the spin pulls the right leg round: knee up, across, out into the kick, about 0.2 s after the arm lands.
+- **Produced:** the elbow and the kick as that one spin (commit `6f39619` on the draft branch). The elbow no longer steps round with the feet; it holds the wound-up stance for a moment, so the 4th click still flows out of it.
+- **Checked in the browser:** the four hits land at all four speeds, with 12 fast clicks, and with a late 4th click. After a late 4th click he is already back in his stance, so he goes into the kick without the spin.
+- **Next:** the user plays it, judges the flow and picks a speed.
+
+## Run 306: 015, a speed for each half of the combo (2026-12-22)
+- **Input:** the user, after playing: "I am thinking first 2 punches are in speed 3, then the elbow and kick in speed 2".
+- **Goal:** that mix as the draft's start setting: strikes 1 and 2 at 2 times the clip, the elbow and the kick at 1.6 times.
+- **Produced:** the mix is the draft's start setting (commit `f970e29` on the draft branch); T still goes through the four plain speeds to compare.
+- **Checked in the browser:** the hits land at about 0.35, 0.5, 0.9 and 1.27 s after the first click, the same in 3 runs. Right click after two punches still works.
+- **Seen once:** in one run at speed 1 a fresh Brute stood at a far, random spot, so no strike hit; 7 more runs at speed 1 all hit four times. Probably a respawn in the test scene; the cause was not confirmed.
+- **Next:** the user confirms the mix; then the open points for the spec (blows while running, where they go in Flight).
+
+## Run 307: 015, the feet beam mid combo (2026-12-22)
+- **Input:** the user, after playing: "Keep it but I found a visual bug, feet beam gets weird now if done mid combo have it reset the combo animation when I press it".
+- **Decided:** the speed mix stays (punches 2 times the clip, elbow and kick 1.6 times). Pressing the feet beam ends the combo and its animation at once. Both go into the spec.
+- **Goal:** the same in the draft.
+- **Cause:** the feet beam did not stop the combo, so the strikes went on playing on top of the beam's pose, and remembered clicks went on throwing the next ones.
+- **Produced:** the press clears the combo and the remembered clicks and drops the strike's pose at once (commit `03a75b8` on the draft branch).
+- **Checked in the browser:** the bug shown first in all four strikes; after the fix the beam pressed in the middle of each strike looks the same as a beam without a combo, nothing is thrown after it, and a full combo right after still lands four hits.
+- **Next:** the two open questions for the spec: blows while running, and where they go in Flight.
+
+## Run 308: 015, punching while running (2026-12-22)
+- **Input:** the user, asked whether he stops for each hit or keeps running: "Yes so people don't just mesh punch button".
+- **Decided:** he stops for each hit, as in the draft: his feet stay planted until the hit lands, then he can run again. The reason goes into the spec: punching has to cost something, so mashing the button is not the best way to play.
+- **Next:** the last question before the spec: where the hits go in Flight.
+
+## Run 309: 015, the first punch in Flight is a dash (2026-12-22)
+- **Input:** the user, asked where the hits go in Flight: "In flight the first punch should be a dash so that it lands more cleanly".
+- **Goal:** the draft gets it, so the user can feel it: in Flight strike 1 carries him to the Enemy he aims at.
+- **Read as (the user can overrule):** the dash goes where he aims, up or down too, and so do the hits in Flight; level ones would miss at the end of a dash from above.
+- **Produced:** in Flight, strike 1 takes him to the Enemy nearest his aim (up to 10 m away and 30 degrees off), to arm's length and to its height; the later hits then land level. He hangs still for each hit, as on the ground. With nobody there he dashes 4 m along his aim (commit `aeb8a71` on the draft branch).
+- **Rejected on the way:** a reach of 8 m; from above, a Brute 8 m away was just out of reach and all four hits missed.
+- **Checked in the browser:** all four hits land from 5 and 8 m, level, from above, from straight overhead, 20 degrees off the aim and out of fast Flight. Aimed 60 degrees off, he misses. The feet beam breaks off the dash. On the ground there is no dash.
+- **Not checked:** the Ninja, and an Enemy that moves during the dash (the Brute was held still).
+- **Next:** the user plays it; then the spec.
+
+## Run 310: 015, a weaker dash and aim assist mid combo in Flight (2026-12-22)
+- **Input:** the user, after playing the dash punch: "Its a bit too OP and the combo mid flight drops would like if there was aim assist mid combo".
+- **Goal:** the dash reaches less far and needs a better aim; in Flight, strikes 2 to 4 keep to the Enemy he is hitting.
+- **First:** make the combo drop in the test scene, to fix the cause and not a guess.
+- **Cause of the drop:** a held move key flew him off between hits, the hits followed the camera and not the Enemy, and an Enemy that moved was left behind. With D held, the camera turned or a free Brute, 1 or 2 of the 4 hits landed.
+- **Produced (commit `e6cc1cf` on the draft branch):**
+  - A weaker dash: 6 m (was 10), at most 15 degrees off his aim (was 30), 3 m with nobody there (was 4). The kick throws an Enemy about 12 m, so he can no longer dash straight back to it.
+  - Aim assist for strikes 2 to 4 in Flight: he turns to the Enemy he is hitting and closes up to 4 m to it. Looking more than 100 degrees away turns it off.
+  - After a hit he stays by the Enemy until he is back in his guard, so the keys do not fly him past it.
+- **Checked in the browser:** all four hits land with W, W and Shift, or D held, with the camera turned 70 degrees either way, and on a free Brute and a free Ninja. A Brute 8 m away is out of reach. The ground combo is as before.
+- **Seen:** when the other Enemy attacks him mid combo the combo can still break. That also explains the odd misses in earlier test runs: he had been killed while the test page loaded.
+- **Next:** the user plays it; then the spec.
+
+## Run 311: 015, the spec (2026-12-22)
+- **Input:** the user, after playing the weaker dash and the aim assist: "Yes, write the spec".
+- **Goal:** the spec for the four-hit combo, on the ground and in Flight, from the draft the user played and the decisions in Runs 296 to 310.
+- **Produced:** two specs, version 1, from the draft: 015a, the four-hit combo, and 015b, the combo in Flight, built after it. Split because together they hold five behaviours.
+- **Checked in the draft for the readings:** a jump or a Dash during a strike does nothing; Q and the energy wave fire mid combo and the combo goes on; in a plain jump the strikes come out and he goes on through the air.
+- **Closed in the spec, wrong in the draft:** a right click before any strike has landed gave the strong knock-away; holding C charged ki while he was still striking; the dash could take an Enemy still flying from the kick.
+- **Changed after a review by a second model:** a click pace for the checks in Flight, no band around a Tuning time, and the kick's throw checked on the Brute, since a whole combo (66) defeats a Ninja (60 HP).
+- **Asked on the spec page:** early clicks, the damage, the right click, the camera with the aim assist, and the OK for each spec.
+- **Next:** the user's answers. No write-checks and no game code before the OK.
+
+## Run 312: 015a, a full combo defeats a Ninja (2026-12-22)
+- **Input:** the user, on the spec page's damage question: "A full combo should take out ninja he is an assassin that was caught".
+- **Decided:** the damage stays as in the draft (14, 14, 14, 24), and a full combo on a Ninja at full HP defeats it. The builder's pick, weaker hits so that it survives, is rejected.
+- **Produced:** 015a version 2: the rule is a User line, with a criterion of its own.
+- **Next:** the user's answers on the other cards, and the OK for 015a and 015b.
+
+## Run 313: 015a and 015b approved, 015a is built (2026-12-22)
+- **Input:** the user, asked to take the builder's picks on the open cards of the spec page: "Yes, take them".
+- **Decided:** early clicks are remembered; the strong knock-away only after a strike has landed; the camera never turns by itself; 015a and 015b are OK to build, 015a first.
+- **Goal:** 015a on `feat/015-punches`, built anew and test-first. The draft branch is the picture to match; it is not merged.
+- **Produced:**
+  - The combo as plain logic (`spiritMoves.ts`, numbers in `spiritConfig.ts`): four strikes that hurt when they land, early clicks remembered, the kick ends it.
+  - The fight (`spiritFighter.ts`, `simulation.ts`): a strike plants him on the ground until it lands; the feet beam, a pin and Run over end the combo; C charges only once he is back in his guard.
+  - The motion (`strikePoses.ts`, `strikeMotion.ts`): the four strikes over his other moves, driven by the progress the game reports, so sight and damage cannot drift apart.
+  - F3 `move:` reads the strike's name; the plain figure shows each strike as it lands; README.
+- **Better than the draft:** out of a run or a Dash he stops at once (the draft slid on about 1 m); his feet no longer turn under him while the swing and the liver punch land; a late 4th click never turns him back to the left.
+- **Tests that counted 5 blows or hits at the click, changed to the spec and to nothing else:**
+  - `spirit-moves` (rewritten) and `move-stats` (the numbers).
+  - `spirit-combat`: the blows part, and "straight after a landed strike it is the finisher".
+  - `spirit-stun`: every blow now waits for its landing; blow 5's small push is replaced by the kick's throw. `stun`: only the name of the stun number.
+  - `spirit-ki-combat`: "a blow that hits a Brute gives ki" and "while charging, clicks do nothing" wait for the landing.
+  - `debug-hooks`: "stops all motion but keeps the combo count" and "a held Brute still takes blows" wait for the landing.
+  - `character-move`, `move-report`, `stickman-figure`: strike names instead of alternating punches.
+  - The recorded Spirit Warrior fight. The Test Character's recording is unchanged.
+- **New tests:** `four-hit-combo` (the fight) and `strike-looks` (the motion on the real skeleton: what leads at each hit, one spin, joints, the standing foot, the ways out).
+- **Checked:** `init.ps1` passes: 1058 tests in 103 files, build, smoke test. A recorded fight without left clicks is the same on every step as before the change, so the knock-away, ki, beam and wave are untouched. In the built game, headless and muted: the combo picture by picture, in a jump, in Flight, running off, the feet beam in the middle of each strike, `?model=stickman` and `?character=test`; no page errors.
+- **Found by a review from a second model, after the first commit of the motion, and fixed test-first:** a strike he had run off from came back into his pose when he then jumped or stopped; and a short run late in the elbow made the kick turn him up to 91 degrees back to the left. The builder's own tests and films had missed both, because they held his speed the same until the end.
+- **Seen once:** the test of random flights went over its 20 s limit while the build ran beside both halves of the suite; alone it passes.
+- **Open, for the user:** F in the middle of a strike starts Flight at once, as 014 reading 13 has it; reading 7 of 015a can also be read as "F does nothing then".
+- **Next:** the code review, then a full verify round by the blind tester.
+
+## Run 314: 015a, F in the middle of a strike (2026-12-22)
+- **Input:** the user, asked whether F in the middle of a strike should start Flight at once: "Take off at once".
+- **Decided:** as built. Reading 7 of 015a could also be read as "F does nothing then"; that reading is out.
+- **Produced:** 015a version 4, reading 7 only. No code changed: the test "F starts Flight at once, also in the middle of a strike" was already there.
+- **Next:** the code review, the tester's wording questions, then the full verify round.
+
+## Run 315: 015a version 5, right click is the kick (2026-12-22)
+- **Input:** the tester's wording questions for 015a. On the first one (the strong or the plain knock-away after a missed strike) the user answered: "Right click is chosing to do the kick earlier". Asked whether that also holds with no combo going: "Always the kick".
+- **Decided:** a right click starts the combo's kick at once, from his guard or from the middle of any strike; the same damage and throw as the 4th click. The knock-away and its stronger form are gone, and with them wording questions 1 and 2. The 1 s wait between two right clicks stays (told to the user before the answer), so right clicks alone do not hurt as much as the full combo. The builder's own readings, in the spec: a right click during its wait or during a kick does nothing and is not remembered; while the feet beam fires it does nothing, as a left click.
+- **Produced:** 015a version 5 (behaviour 4, criteria 6, 8 and 15, readings 5, 6, 16 and 18), 015b version 3 (reading 8, the wording only), the README row, then the code, test-first (21 tests failed before it). The figure needed no change: the motion already goes into the kick from any pose.
+- **Changed tests,** all because the spec now says kick where it said knock-away: `spirit-moves`, `spirit-combat`, `four-hit-combo`, `move-stats` (67 numbers instead of 71), `spirit-stun`, `debug-hooks`, `flight-combat`, `character-move`, `fighter-values` (a renamed value), and Spirit Warrior's recorded fight, which has right clicks in it. In `strike-looks` the check of the joints moved into a helper with the same limits.
+- **New tests:** the kick out of every moment of the first three strikes, in the rules, in the fight and in the look of it.
+- **Checked:** `init.ps1` passes: 1068 tests in 103 files, build, smoke test; then two more tests, 1070, with no change to the game. The recorded fights with the right clicks taken out are the same before and after the change, for both characters; the Test Character's own recorded fight is unchanged. Filmed in the built game, headless and muted: a right click while standing, in the middle of each of the three strikes, out of a run, and pressed again and again; no page errors.
+- **After a review from a second model:** three doubts checked, none was a bug: he turns to the camera's way from the start of the right click's kick; clicks do not disturb a feet beam that skims the ground (new test); the kick never turns him back to the left, from the elbow's very start (the old test now begins there).
+- **Open, for the user:** the other 10 wording questions, and the right click while the feet beam fires: it threw the knock-away before, now it does nothing.
+- **Next:** new write-checks for version 5, the code review, then the full verify round.
+
+## Run 316: 015a version 6, the rest of the wording questions (2026-12-22)
+- **Input:** the user on the tester's wording questions: "You can dash mid combo as well as activate fly, you can continue your combo if you get hit unless you get stunned, you can jump mid combo", then "picks for the rest for now".
+- **Decided:** the builder's picks for questions 4 to 6 and 8 to 12, and for the right click while the feet beam fires (it does nothing). A hit does not end the combo; a pin does, the only stun an Enemy has for him.
+- **Produced:** 015a version 6. No code changed.
+- **Open, for the user:** Dash and jump in the middle of a strike. Today they work between two strikes and the combo goes on after them, but before a strike lands they do nothing, while F works at once.
+
+## Run 317: 015a version 7, jump and Dash in the middle of a strike (2026-12-22)
+- **Input:** the user, asked whether Dash and jump should work at once in the middle of a strike, as F does: "Yes, at once".
+- **Decided:** the strike under way still lands and the combo goes on; W, A, S and D still do not move him before it lands. The builder's own readings, in the spec: a Dash pressed in the middle of the combo runs to its end, also when a remembered click starts the next strike in it; a click in a Dash from before the combo still stops him; with no charge left Shift does nothing.
+- **Produced:** 015a version 7 (behaviour 3, criteria 9, 11 and 16, reading 7), the README row, and the code in `spiritFighter`, test-first (10 tests failed before it). His record has one new value: whether the Dash he is in began in the combo.
+- **Changed tests,** in `four-hit-combo` only, because the rule turned round: Dash and jump left the list of keys that do not move him, and "a jump pressed while a strike holds him does not come later" is replaced by the new tests.
+- **Checked:** `init.ps1` passes: 1080 tests in 103 files, build, smoke test. Filmed in the built game, headless and muted: a jump in the swing and in the elbow with the kick after it, a Dash in the swing into a Brute out of reach (the swing hits it), in the elbow and in the kick; no page errors.
+- **Next:** write-checks for version 7, the code review, then the full verify round.
+
+## Run 318: 015a, the code review's first round (2026-12-22)
+- **Input:** the review of 064fdca: FIX, one item. Three rules of the combo had no test that could fail: a click with C held in a run, a right click while the feet beam fires, and Run over in the middle of a strike.
+- **Produced:** tests only, in `four-hit-combo`; no file under `src/` changed. A click with C held in a run starts the swing and the kick; right clicks during the beam do not make the first kick after it wait; the Ninja takes him to 0 HP three steps into a swing, and `combo:` and `move:` are clear through the whole Run over.
+- **Changed test:** "Run over ends the combo at once" is replaced by the last of these. In the old one the combo was already over when he died, so it could not fail.
+- **Checked:** with each rule taken out of the code in turn, its new test fails. 1083 tests in 103 files pass, and the build and the smoke test.
+- **Left for later,** as the review marks them: a test for a flat hit along the ground, one place for a strike's landing moment, one shared test helper, and the old names in some tests.
+- **Next:** the review of the new commit, write-checks for version 7, then the full verify round.
+
+## Run 319: 015a, the blind tester's checks for version 7 (2026-12-22)
+- **Input:** the write-checks request for 015a version 7, to a new tester session.
+- **Produced:** 114 checks, kept out of the builder's sight, and five new lines that can be read two ways (W13 to W17): a right click in a Dash pressed in the combo, a right click in the middle of the elbow, a right click with C held in the middle of a strike, the way a Dash goes with no move key, and a move key held since before the click.
+- **Measured, for the questions:** what the game does today. The Dash runs to its end; the kick goes on to his right out of the elbow; C held in a strike does not stop the right click; with no move key the Dash goes the way the camera faces; a held move key gives the direction.
+- **Next:** the user rules the five lines; they go into the spec as version 8.
+
+## Run 320: 015a version 8, the tester's five new wording questions (2026-12-22)
+- **Input:** the user on W13 to W17: "Take the picks". The code review's second round on c61fb74: clean.
+- **Decided:** a Dash pressed in the combo also runs to its end under a right click; a right click in the middle of the elbow kicks in the same spin to his right; C held in the middle of a strike does not stop a right click; a Dash with no move key goes the way the camera faces; a move key held since before the click counts.
+- **Produced:** 015a version 8 (criterion 2, readings 5, 7 and 18) and 8 new test cases in `four-hit-combo` for four of the five rules; the spin out of the elbow had its test already. No file under `src/` changed, and no old test.
+- **Rejected:** the first wording of the held-key rule said a jump takes its direction from the press. Measured, the move keys steer him in the air, as in any jump, so the spec says that. The first test for it could not fail and was made stricter.
+- **Checked:** with each of the four rules broken in the code in turn, its new test fails. 1091 tests in 103 files pass, and the build and the smoke test.
+- **Next:** the full verify round by a new blind tester.
+
+## Run 321: 015a, the blind tester's first full verify round (2026-12-23)
+- **Input:** the verify request for 39111b2, spec version 8, to a new tester session.
+- **Produced:** 467 checks pass, 0 fail, 4 are INCOMPLETE and wait for the user: how far his legs are wound up in the elbow (17 degrees), how different the swing and the liver punch look as they land, whether a foot slides at the landing of strikes 1 to 3, and the plain figure's poses, which the tester's camera could not see.
+- **Measured, for the questions:** the heel of his left foot does not move at all from 2 pictures before each landing to 2 after; the 5 to 8 cm the tester measured lie just outside that. His right foot does move: about 16 cm in the 2 pictures after the elbow lands. From the side, the plain figure punches for strikes 1 to 3 and pushes for the kick, also after a right click.
+- **How:** filmed headless and muted from the side, in a scratch copy with one extra camera; nothing of it is in the repo.
+- **Seen by the tester, outside the checks:** the key hints on the screen still say "Right click slash" for Spirit Warrior.
+- **Next:** the user's rulings go into the spec, then a short re-check.
+
+## Run 322: 015a version 9, the user's ruling on the four open checks (2026-12-23)
+- **Input:** the user on W18 to W21, the four INCOMPLETE checks of the first full round: "for now let it pass its not real issues and I want to focus on more urgent stuff".
+- **Decided:** all four pass for 015a (C1-ELBOW-FEET-DOWN, C1-OWN-MOTION, C11-FOOT-STAYS and R15-STICK-POSES).
+- **Open, for later:** the user may come back to these looks: the wind-up of the legs in the elbow, how alike the swing and the liver punch are as they land, the feet around the landing of strikes 1 to 3 (his right foot moves about 16 cm just after the elbow), and the plain figure's poses. Also open: the key hints still say "Right click slash".
+- **Produced:** 015a version 9 (reading 20). No code and no test changed.
+- **Next:** a short re-check of the four checks, then the pull request.
+
+## Run 323: 015a verify round 2 PASS, evidence (2026-12-23)
+- **The verdict (blind tester, 3b54176, spec version 9, short re-check):** PASS. The four ruled checks measure as in round 1 and pass under reading 20; install, 1091 tests, build and smoke test pass. No full round is owed: the last one ran on 39111b2, and only this log and the spec changed after it.
+- **Evidence:** `docs/evidence/015a-four-hit-combo-1.md` (467 checks pass, 0 fail, 4 INCOMPLETE, then ruled) and `-2.md` (PASS), copied unchanged from the blind tester's reports.
+- **The user's OK for the push and the pull request,** through the hub: "15a is fine then push and send me the link to merge". 015a gets its own pull request; 015b comes after it, by another builder session.
+- **Next:** push, open the pull request; the user merges.
+
+## Run 324: 015a pushed, PR #26 opened, hand-over of 015b (2026-12-23)
+- **Output:** branch feat/015-punches pushed at 9f72f29 (the pre-push hook passed), PR #26 opened with the pr-evidence text. The user merges.
+- **Hand-over:** another builder session takes 015b (the combo in Flight), on the user's word. It branches from `main` after the merge. This session starts nothing new.
+- **Open, for later:** the four looks of 015a reading 20, the key hints that still say "Right click slash", and the review's items left for later (Run 318). For 015b: its spec is older than the user's rulings on 015a, so its line that Space does nothing until a strike lands needs the user's word.

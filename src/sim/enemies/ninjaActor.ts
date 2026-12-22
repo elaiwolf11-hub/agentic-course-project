@@ -111,7 +111,7 @@ export class NinjaActor {
     this.hitSinceLastStep = true;
   }
 
-  /** Spec 007a reading 5: pushed by the knock-away; it cannot move on its own, throw or lunge meanwhile. */
+  /** Spec 007a reading 5: pushed by the kick; it cannot move on its own, throw or lunge meanwhile. */
   get knocked(): boolean {
     return this.body.knocked;
   }

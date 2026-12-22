@@ -159,11 +159,11 @@ export function poseReachUpWindUp(figure: Stickman, amount: number, height: numb
 }
 
 /** Spec 005 item 11: the reach-up punch, the right arm straight up. */
-/** Spec 007a: a combo blow with the left arm (even blows alternate with the right-arm punch). */
+/** A strike with the left arm: the swing and the liver punch of the combo (spec 015a reading 15). */
 export function posePunchLeft(figure: Stickman, amount: number): void {
   figure.leftArm.rotation.x = (Math.PI / 2) * amount;
 }
-/** Spec 007a: the knock-away, both arms thrust forward. */
+/** Spec 007a: the push, both arms thrust forward: the energy wave, and the kick on this plain figure (spec 015a). */
 export function posePush(figure: Stickman): void {
   figure.leftArm.rotation.x = Math.PI / 2;
   figure.rightArm.rotation.x = Math.PI / 2;

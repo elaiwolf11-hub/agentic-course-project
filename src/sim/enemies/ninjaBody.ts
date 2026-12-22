@@ -168,7 +168,7 @@ export class NinjaBody {
   private hook: { anchor: Vec3; end: Vec3; time: number } | null = null;
   private hookCooldown = 0;
   private lungeLeft = 0;
-  /** Spec 007a: the knock-away push while it lasts, or null. */
+  /** Spec 007a: the push of the kick while it lasts, or null. */
   private knockNow: KnockState | null = null;
   /** Spec 007a-2: seconds of stun left (0 when not stunned). */
   private stunLeft = 0;
@@ -209,7 +209,7 @@ export class NinjaBody {
     return this.motionNow === "running" && this.groundedNow && this.verticalSpeed <= 0 && this.mantleLeft <= 0 && !this.knockNow && !this.stunned;
   }
 
-  /** Spec 007a reading 5: pushed by the knock-away, from the knock until it stands again after the push. */
+  /** Spec 007a reading 5: pushed by the kick, from the knock until it stands again after the push. */
   get knocked(): boolean {
     return this.knockNow !== null;
   }

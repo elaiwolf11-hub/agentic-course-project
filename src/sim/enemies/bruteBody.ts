@@ -86,7 +86,7 @@ export class BruteBody {
   private pinDropLeft = 0;
   /** This leap already touched the Character while it was in the air: it can no longer pin it (spec 005 notes: Pin). */
   private pinMissed = false;
-  /** Spec 007a: the knock-away push while it lasts, or null. */
+  /** Spec 007a: the push of the kick while it lasts, or null. */
   private knockNow: KnockState | null = null;
   private readonly pathShape = new RAPIER.Capsule(BRUTE.height / 2 - BRUTE.radius, BRUTE.radius * PATH_RADIUS_SHARE);
 
@@ -226,12 +226,12 @@ export class BruteBody {
     return this.leapFlight !== null;
   }
 
-  /** Spec 007a reading 5: pushed by the knock-away, from the knock until it stands again after the push. */
+  /** Spec 007a reading 5: pushed by the kick, from the knock until it stands again after the push. */
   get knocked(): boolean {
     return this.knockNow !== null;
   }
 
-  /** Spec 007a: the knock-away pushes it along `direction` (flat) for `distance` m; a leap, step-off or pin drop ends. */
+  /** Spec 007a: the kick pushes it along `direction` (flat) for `distance` m; a leap, step-off or pin drop ends. */
   knock(direction: Vec2, distance: number, lift = KNOCK_LIFT): void {
     this.knockNow = startKnock(direction, distance);
     this.leapFlight = null;

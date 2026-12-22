@@ -47,7 +47,7 @@ export class CombatView {
 
   /** Reacts to one step's events (several steps can run per frame). */
   onEvents(events: CombatEvents, bruteAt: Vec3 | null): void {
-    if (events.punched || events.slashLaunched || events.knockAway || events.kiBlastFired || events.wave) this.faceAimLeft = FACE_AIM_SECONDS;
+    if (events.punched || events.slashLaunched || events.kiBlastFired || events.wave) this.faceAimLeft = FACE_AIM_SECONDS;
     if (events.kiBlastHitAt) this.effects.flash(events.kiBlastHitAt);
     if (events.wave?.hit) this.effects.flash(events.wave.to);
     if (events.punchHit && bruteAt) this.effects.flash(bruteAt);

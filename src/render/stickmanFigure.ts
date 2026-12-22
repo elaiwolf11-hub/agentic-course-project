@@ -3,7 +3,7 @@
  * of its own, in the same poses as 007d.
  */
 import type { Vec3 } from "../sim/attacks";
-import type { CharacterMove } from "../sim/characterMove";
+import { landingPose, type CharacterMove, type CharacterMoveName } from "../sim/characterMove";
 import { RUN_SPEED } from "../sim/config";
 import type { FigureSpec } from "../sim/figureSpec";
 import type { CharacterFigure } from "./figure";
@@ -42,7 +42,18 @@ export class StickmanFigure implements CharacterFigure {
     const st = this.stickman;
     if (move.name !== "superman") this.walkPhase += groundSpeed * dt * WALK_PHASE_PER_METRE; // 007d v6, ruling L1
     poseWalk(st, this.walkPhase, Math.min(1, groundSpeed / RUN_SPEED));
-    switch (move.name) {
+    this.pose(move.name, move.progress);
+  }
+
+  private pose(name: CharacterMoveName, progress: number | null): void {
+    const st = this.stickman;
+    switch (name) {
+      case "swing":
+      case "liver":
+      case "elbow":
+      case "kick":
+        this.pose(landingPose({ name, progress: progress ?? 0 }) ?? "none", null);
+        break;
       case "pinned":
         posePressed(st, this.spec.height);
         break;
@@ -61,7 +72,7 @@ export class StickmanFigure implements CharacterFigure {
       case "none":
         break;
       default:
-        move.name satisfies never; // a move name this figure forgets does not compile
+        name satisfies never; // a move name this figure forgets does not compile
     }
   }
 }

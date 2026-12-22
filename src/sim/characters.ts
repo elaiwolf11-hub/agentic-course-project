@@ -7,7 +7,7 @@ import { JUMP_HEIGHT, RUN_SPEED } from "./config";
 import type { FlightStats } from "./flight";
 import { getSpiritStats } from "./spiritConfig";
 
-/** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo and knock-away. */
+/** "punch-slash": left click punches, right click slashes (spec 004). "combo-knock": spec 007a's combo, and since spec 015a the kick on right click. */
 export type MoveSet = "punch-slash" | "combo-knock";
 
 export interface CharacterKit {
