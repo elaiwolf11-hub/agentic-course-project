@@ -2325,3 +2325,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user: "I want this kick to be the forth hit and to end the combo in a forth hit instead of fifth", with a new clip of the kick.
 - **Decided:** the combo has 4 hits. The 4th is the kick from the clip and it ends the combo; the 5th hit is gone.
 - **Goal:** the kick in the draft, with hand-made poses that follow the clip.
+- **The kick in the clip:** a high side kick. From left foot forward he turns to his left until his right side faces the enemy, the right knee comes up, and the foot drives out to head height while his body leans away; about 0.3 s to the hit.
+- **Produced:** the kick as the 4th hit in the draft (commit `b2b211e` on the draft branch). It can start right out of the elbow, which already leaves his right side to the Enemy.
+- **Checked in the browser:** 300 to 286, 272, 258 and 234 HP, and the Brute thrown about 12 m, at all four speeds, with quick clicks, 12 fast clicks and one click at a time. Right click alone and after a strike is unchanged. In Flight the strikes pass over a Brute on the ground, as before.
+- **Changed while checking:** his back hid the leg from the game camera, so the kick now goes about 30 degrees to the right.
+- **Read as (the user can overrule):** the kick takes over what the 5th hit did, so it sends the Enemy flying; the knock-away itself stays on right click. The kick is the hardest hit (24), the first three do 14 each.
+- **Next:** the user plays it and picks a speed.
