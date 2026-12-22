@@ -303,6 +303,50 @@ describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)
       expect(blowsOf([...seen, ...play(f, 0.5)])).toEqual([1, 2]);
     });
 
+    it("runs to its end, also when a right click starts the kick in it; the kick lands", async () => {
+      const [f, plain] = [await during(1), await during(1)];
+      const [from, start] = [f.sim.state.position, plain.sim.state.position];
+      act(f, {}, DASH_LEFT);
+      act(plain, {}, DASH_LEFT);
+      const seen = [act(f, RIGHT)];
+      act(plain);
+      expect(f.combat.comboCount).toBe(4);
+      while (plain.sim.state.dashing) {
+        seen.push(act(f));
+        act(plain);
+      }
+      expect(flat(f.sim.state.position, from)).toBeCloseTo(flat(plain.sim.state.position, start), 0);
+      expect(blowsOf([...seen, ...play(f, 0.5)])).toEqual([4]);
+    });
+
+    it.each([1, 2, 3, 4])("Shift with no move key in strike %i goes the way the camera faces", async (n) => {
+      for (const yaw of [0, 1.5]) {
+        const f = await during(n);
+        const from = f.sim.state.position;
+        act(f, {}, input({ dash: true, yaw }));
+        while (f.sim.state.dashing) act(f, {}, input({ yaw }));
+        const { x, z } = f.sim.state.position;
+        const went = flat(f.sim.state.position, from);
+        expect(went).toBeGreaterThan(4);
+        expect((x - from.x) / went).toBeCloseTo(-Math.sin(yaw), 1);
+        expect((z - from.z) / went).toBeCloseTo(-Math.cos(yaw), 1);
+      }
+    });
+
+    it.each(["dash", "jump"] as const)("A held since before the click gives the direction of a %s", async (key) => {
+      const f = await fight(FAR);
+      const held = input({ left: true });
+      play(f, 0.2, {}, held);
+      act(f, LEFT, held);
+      play(f, 0.05, {}, held);
+      const from = f.sim.state.position;
+      act(f, {}, input({ left: true, [key]: true }));
+      expect(f.sim.state.velocity.x).toBeLessThan(-1); // from the very press, not only later in the air
+      play(f, 0.2, {}, held);
+      expect(f.sim.state.position.x - from.x).toBeLessThan(-0.8);
+      expect(Math.abs(f.sim.state.position.z - from.z)).toBeLessThan(LONGEST_STEP);
+    });
+
     it("a strike that has not landed when the Dash ends holds him again", async () => {
       const f = await during(3, 0.02);
       act(f, {}, DASH_LEFT);
@@ -411,6 +455,16 @@ describe("spec 015a: what breaks the combo off, and what does not", () => {
     play(f, 3, { charge: true });
     expect(f.combat.ki!.charging).toBe(true);
     expect(f.combat.ki!.ki).toBeGreaterThan(20 + getSpiritStats().kiChargeRate);
+  });
+
+  it("C held in the middle of a strike does not stop a right click: he kicks (reading 18)", async () => {
+    const f = await fight(FAR);
+    act(f, LEFT);
+    play(f, 0.1, { charge: true });
+    const events = [act(f, { charge: true, ...RIGHT })];
+    expect(f.combat.comboCount).toBe(4);
+    events.push(...play(f, 0.5, { charge: true }));
+    expect(blowsOf(events)).toEqual([4]);
   });
 
   it.each([

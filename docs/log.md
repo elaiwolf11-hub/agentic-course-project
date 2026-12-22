@@ -2471,3 +2471,11 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Produced:** 114 checks, kept out of the builder's sight, and five new lines that can be read two ways (W13 to W17): a right click in a Dash pressed in the combo, a right click in the middle of the elbow, a right click with C held in the middle of a strike, the way a Dash goes with no move key, and a move key held since before the click.
 - **Measured, for the questions:** what the game does today. The Dash runs to its end; the kick goes on to his right out of the elbow; C held in a strike does not stop the right click; with no move key the Dash goes the way the camera faces; a held move key gives the direction.
 - **Next:** the user rules the five lines; they go into the spec as version 8.
+
+## Run 320: 015a version 8, the tester's five new wording questions (2026-12-22)
+- **Input:** the user on W13 to W17: "Take the picks". The code review's second round on c61fb74: clean.
+- **Decided:** a Dash pressed in the combo also runs to its end under a right click; a right click in the middle of the elbow kicks in the same spin to his right; C held in the middle of a strike does not stop a right click; a Dash with no move key goes the way the camera faces; a move key held since before the click counts.
+- **Produced:** 015a version 8 (criterion 2, readings 5, 7 and 18) and 8 new test cases in `four-hit-combo` for four of the five rules; the spin out of the elbow had its test already. No file under `src/` changed, and no old test.
+- **Rejected:** the first wording of the held-key rule said a jump takes its direction from the press. Measured, the move keys steer him in the air, as in any jump, so the spec says that. The first test for it could not fail and was made stricter.
+- **Checked:** with each of the four rules broken in the code in turn, its new test fails. 1091 tests in 103 files pass, and the build and the smoke test.
+- **Next:** the full verify round by a new blind tester.
