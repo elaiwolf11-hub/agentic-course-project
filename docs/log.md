@@ -2344,3 +2344,7 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 ## Run 306: 015, a speed for each half of the combo (2026-12-22)
 - **Input:** the user, after playing: "I am thinking first 2 punches are in speed 3, then the elbow and kick in speed 2".
 - **Goal:** that mix as the draft's start setting: strikes 1 and 2 at 2 times the clip, the elbow and the kick at 1.6 times.
+- **Produced:** the mix is the draft's start setting (commit `f970e29` on the draft branch); T still goes through the four plain speeds to compare.
+- **Checked in the browser:** the hits land at about 0.35, 0.5, 0.9 and 1.27 s after the first click, the same in 3 runs. Right click after two punches still works.
+- **Seen once:** in one run at speed 1 a fresh Brute stood at a far, random spot, so no strike hit; 7 more runs at speed 1 all hit four times. Probably a respawn in the test scene; the cause was not confirmed.
+- **Next:** the user confirms the mix; then the open points for the spec (blows while running, where they go in Flight).
