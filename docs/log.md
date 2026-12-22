@@ -2269,3 +2269,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
   - the model service's list (a free read) has boxing, several kicks, a leg sweep and an uppercut into a flying kick. No separate left and right punches.
 - **Plan:** one question at a time: the wind-up; what the blows look like; blows while running; where blows go in **Flight**; a playable draft first, or not. Then the spec, split if it holds more than 3 behaviours.
 - **Next:** question 1 waits for the user.
+
+## Run 298: 015, the combo starts from zero (2026-12-22)
+- **Input:** the user, through the hub: "I am confused how does he know what to build in the punches and windup if we didn't decide on a combo yet".
+- **Rejected:** question 1 of Run 297 (what the wind-up is). It took today's chain of 5 blows and the right click for granted. It is withdrawn, and its plan of questions with it.
+- **Produced:** a new question 1: what happens when the player keeps clicking (one set combo, two buttons mixed, no combo, or the user's own idea). Today's blows count only as a stand-in: nothing of them stays unless the user says so.
+- **Then, one at a time:** how many strikes, which ones and in what order, how the wind-up works, and after that the blows while running and in **Flight**.
+- **Next:** the new question 1 waits for the user. No game code is written.
