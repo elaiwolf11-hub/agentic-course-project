@@ -2253,3 +2253,8 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **README:** the key table now has the **Flight** keys (F, W A S D, Space, X, Shift). The user, through the hub: "Add them". Documents only. The game's own screen still has no hint for these keys; that is a later item.
 - **Old commits:** early versions of the 014 spec and log quote the user naming another game and a move from an anime; later versions do not. The builder prepared a script to take both names out of the unpushed commits and tested it on a made-up repo. The user decided against it, through the hub: "Keep them as is". It was never run here, so the commit trail is as it was made.
 - **Next:** the push and the PR wait for the user's OK.
+
+## Run 296: 014 pushed, PR #25 opened (2026-12-19)
+- **Input:** the user, through the hub: "Push it".
+- **Output:** branch feat/014-normal-flight pushed at b92eb48 (the pre-push hook passed), PR #25 opened with the pr-evidence text. The user merges.
+- **Merged** by the user ("Merged it"), merge commit 788f7d9, 2026-12-19 21:25 UTC. The publish run passed, and the files online match a build of b92eb48.
