@@ -1,4 +1,5 @@
 # 015a: the four-hit combo
+Version 9 (2026-12-23): the user's ruling on the four checks the blind tester could not decide: they pass, "for now let it pass its not real issues" (reading 20). Nothing else changes.
 Version 8 (2026-12-22): the user took the builder's pick on the tester's five new wording questions: "Take the picks" (criterion 2, readings 5, 7 and 18). They say what the game already does.
 Version 7 (2026-12-22): **Dash and jump work at once in the middle of a strike,** as F does. The user: "You can dash mid combo as well as activate fly [...] you can jump mid combo", and, asked whether that holds before a strike has landed too: "Yes, at once" (behaviour 3, criteria 9, 11 and 16, reading 7).
 Version 6 (2026-12-22): the user's rulings on the tester's wording questions: "you can continue your combo if you get hit unless you get stunned" (reading 12), and "picks for the rest for now", the builder's pick on the others (criteria 5 and 12, readings 1, 9, 10, 15, 18 and 19). They say what the game already does.
@@ -94,6 +95,11 @@ The user chose the speeds by feel in the draft: the punches at 2 times the speed
 17. **A full combo defeats a Ninja** (ruled by the user, 2026-12-22): "A full combo should take out ninja he is an assassin that was caught". It holds for a **Ninja** at full HP (60) when all four strikes land (66), so the kick defeats it and it is not thrown. If a number changes later, this rule stays.
 18. **Right click elsewhere:** Ctrl + right click is the same kick. In the air and in **Flight** it kicks too, level, the way the camera faces. While C charges ki it does nothing, as before; C held in the middle of a strike charges nothing yet (reading 11), so a right click kicks then (ruled by the user, 2026-12-22); while the feet beam fires it does nothing, as a left click. Pinned, it does nothing.
 19. **Criterion 11 in detail:** a foot that turns on its heel or ball without leaving its place does not slide. A very fast swing is not a flip; a limb that ends up the wrong way round is.
+20. **Four looks that pass for now** (ruled by the user, 2026-12-23, on the tester's first full round): "for now let it pass its not real issues and I want to focus on more urgent stuff". They pass as they are at 39111b2, and the user may come back to them:
+   - how far his body turns past his feet as the elbow lands (behaviour 1);
+   - how much the swing and the liver punch differ at the moment they land (criterion 1);
+   - how his feet move around the landing of strikes 1 to 3 (criterion 11);
+   - the plain figure's two punch poses and its push (reading 15).
 
 ## What this replaces
 - **007a:** the chain of 5 blows and its times and damage (behaviour 1, criteria 1 and 2, readings 2 and 6, W2, W12), and the knock-away with its finisher (behaviour 2, criteria 3 and 5, readings 6 and 9, W3, W6): a right click is the kick. The rest of 007a holds, also the flight of a thrown **Enemy** (`knocked`).

@@ -2487,3 +2487,10 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **How:** filmed headless and muted from the side, in a scratch copy with one extra camera; nothing of it is in the repo.
 - **Seen by the tester, outside the checks:** the key hints on the screen still say "Right click slash" for Spirit Warrior.
 - **Next:** the user's rulings go into the spec, then a short re-check.
+
+## Run 322: 015a version 9, the user's ruling on the four open checks (2026-12-23)
+- **Input:** the user on W18 to W21, the four INCOMPLETE checks of the first full round: "for now let it pass its not real issues and I want to focus on more urgent stuff".
+- **Decided:** all four pass for 015a (C1-ELBOW-FEET-DOWN, C1-OWN-MOTION, C11-FOOT-STAYS and R15-STICK-POSES).
+- **Open, for later:** the user may come back to these looks: the wind-up of the legs in the elbow, how alike the swing and the liver punch are as they land, the feet around the landing of strikes 1 to 3 (his right foot moves about 16 cm just after the elbow), and the plain figure's poses. Also open: the key hints still say "Right click slash".
+- **Produced:** 015a version 9 (reading 20). No code and no test changed.
+- **Next:** a short re-check of the four checks, then the pull request.
