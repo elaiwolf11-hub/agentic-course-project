@@ -2406,3 +2406,21 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Input:** the user, asked to take the builder's picks on the open cards of the spec page: "Yes, take them".
 - **Decided:** early clicks are remembered; the strong knock-away only after a strike has landed; the camera never turns by itself; 015a and 015b are OK to build, 015a first.
 - **Goal:** 015a on `feat/015-punches`, built anew and test-first. The draft branch is the picture to match; it is not merged.
+- **Produced:**
+  - The combo as plain logic (`spiritMoves.ts`, numbers in `spiritConfig.ts`): four strikes that hurt when they land, early clicks remembered, the kick ends it.
+  - The fight (`spiritFighter.ts`, `simulation.ts`): a strike plants him on the ground until it lands; the feet beam, a pin and Run over end the combo; C charges only once he is back in his guard.
+  - The motion (`strikePoses.ts`, `strikeMotion.ts`): the four strikes over his other moves, driven by the progress the game reports, so sight and damage cannot drift apart.
+  - F3 `move:` reads the strike's name; the plain figure shows each strike as it lands; README.
+- **Better than the draft:** out of a run or a Dash he stops at once (the draft slid on about 1 m); his feet no longer turn under him while the swing and the liver punch land; a late 4th click never turns him back to the left.
+- **Tests that counted 5 blows or hits at the click, changed to the spec and to nothing else:**
+  - `spirit-moves` (rewritten) and `move-stats` (the numbers).
+  - `spirit-combat`: the blows part, and "straight after a landed strike it is the finisher".
+  - `spirit-stun`: every blow now waits for its landing; blow 5's small push is replaced by the kick's throw. `stun`: only the name of the stun number.
+  - `spirit-ki-combat`: "a blow that hits a Brute gives ki" and "while charging, clicks do nothing" wait for the landing.
+  - `debug-hooks`: "stops all motion but keeps the combo count" and "a held Brute still takes blows" wait for the landing.
+  - `character-move`, `move-report`, `stickman-figure`: strike names instead of alternating punches.
+  - The recorded Spirit Warrior fight. The Test Character's recording is unchanged.
+- **New tests:** `four-hit-combo` (the fight) and `strike-looks` (the motion on the real skeleton: what leads at each hit, one spin, joints, the standing foot, the ways out).
+- **Checked:** `init.ps1` passes: 1054 tests in 103 files, build, smoke test. A recorded fight without left clicks is the same on every step as before the change, so the knock-away, ki, beam and wave are untouched. In the built game, headless and muted: the combo picture by picture, in a jump, in Flight, running off, the feet beam in the middle of each strike, `?model=stickman` and `?character=test`; no page errors.
+- **Open, for the user:** F in the middle of a strike starts Flight at once, as 014 reading 13 has it; reading 7 of 015a can also be read as "F does nothing then".
+- **Next:** the code review, then a full verify round by the blind tester.
