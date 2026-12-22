@@ -2286,3 +2286,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **To settle later, with the wind-up:** the duck of strike 1 is a wind-up of its own. Today a blow lands on the click's own step.
 - **Produced:** question 2: what strike 3 is. The builder's pick is a spinning elbow, because it turns the same way round as the liver punch ends.
 - **Next:** question 2 waits for the user. No game code is written.
+
+## Run 300: 015, strike 3 of the combo (2026-12-22)
+- **Input:** the user's answer to question 2, through the hub: "For strike 3 do A".
+- **Decided:** strike 3 is the spinning elbow: he spins round, the same way the liver punch ends, and hits with the elbow.
+- **Produced:** question 3: does the combo end there (3 strikes, the builder's pick), or does a 4th strike follow.
+- **Next:** question 3 waits for the user. No game code is written.
