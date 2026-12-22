@@ -2465,3 +2465,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Checked:** with each rule taken out of the code in turn, its new test fails. 1083 tests in 103 files pass, and the build and the smoke test.
 - **Left for later,** as the review marks them: a test for a flat hit along the ground, one place for a strike's landing moment, one shared test helper, and the old names in some tests.
 - **Next:** the review of the new commit, write-checks for version 7, then the full verify round.
+
+## Run 319: 015a, the blind tester's checks for version 7 (2026-12-22)
+- **Input:** the write-checks request for 015a version 7, to a new tester session.
+- **Produced:** 114 checks, kept out of the builder's sight, and five new lines that can be read two ways (W13 to W17): a right click in a Dash pressed in the combo, a right click in the middle of the elbow, a right click with C held in the middle of a strike, the way a Dash goes with no move key, and a move key held since before the click.
+- **Measured, for the questions:** what the game does today. The Dash runs to its end; the kick goes on to his right out of the elbow; C held in a strike does not stop the right click; with no move key the Dash goes the way the camera faces; a held move key gives the direction.
+- **Next:** the user rules the five lines; they go into the spec as version 8.
