@@ -172,17 +172,14 @@ describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)
     ["W", W],
     ["S", input({ back: true })],
     ["A", input({ left: true })],
-    ["D and Dash", input({ right: true, dash: true })],
-    ["the jump", input({ jump: true })],
+    ["D", input({ right: true })],
   ])("%s does not move him, in any of the four strikes", async (_keys, move) => {
     const f = await fight(FAR);
-    const charges = f.sim.state.dashCharges;
     for (const _ of STRIKES) {
       const from = f.sim.state.position;
       strike(f, move);
       expect(flat(f.sim.state.position, from)).toBeLessThan(LONGEST_STEP);
       expect(f.sim.state.grounded).toBe(true);
-      expect(f.sim.state.dashCharges).toBe(charges);
       play(f, 0.3); // until the next strike can start: between two strikes he is free
     }
   });
@@ -242,12 +239,95 @@ describe("spec 015a behaviour 3: a strike holds him until it lands (criterion 9)
     expect(flat(f.sim.state.position, from)).toBeGreaterThan(0.3);
   });
 
-  it("a jump pressed while a strike holds him does not come later (reading 7)", async () => {
-    const f = await fight(FAR);
-    act(f, LEFT);
-    act(f, {}, input({ jump: true }));
-    play(f, 1);
-    expect(f.sim.state.jumps).toBe(0);
+  describe("a jump and a Dash work at once in the middle of a strike, and the combo goes on (criterion 16, reading 7)", () => {
+    const DASH_LEFT = input({ left: true, dash: true });
+    /** The fight with strike `n` (1 to 4) under way, `seconds` in. */
+    async function during(n: number, seconds = 0.05): Promise<Fight> {
+      const f = await fight(FAR);
+      for (let i = 1; i < n; i++) strike(f);
+      act(f, LEFT);
+      while (f.combat.comboCount !== n) act(f); // the click waits until this strike can start
+      play(f, seconds);
+      return f;
+    }
+    const nextOf = (n: number): number => (n % STRIKES.length) + 1;
+
+    it.each([1, 2, 3, 4])("Space in strike %i", async (n) => {
+      const f = await during(n);
+      const { y } = f.sim.state.position;
+      act(f, {}, input({ jump: true }));
+      expect(f.sim.state.grounded).toBe(false);
+      expect(f.sim.state.velocity.y).toBeGreaterThan(1);
+      const seen = play(f, 0.55); // until the next strike can start
+      expect(f.sim.state.position.y - y).toBeGreaterThan(1);
+      expect(blowsOf(seen)).toEqual([n]);
+      expect(strike(f).blow).toBe(nextOf(n));
+    });
+
+    it.each([1, 2, 3, 4])("Shift in strike %i goes as far as a Dash without a combo", async (n) => {
+      const [f, plain] = [await during(n), await fight(FAR)];
+      const [from, start] = [f.sim.state.position, plain.sim.state.position];
+      const seen = [act(f, {}, DASH_LEFT)];
+      act(plain, {}, DASH_LEFT);
+      expect(f.sim.state).toMatchObject({ dashing: true, dashCharges: plain.sim.state.dashCharges });
+      while (plain.sim.state.dashing) {
+        seen.push(act(f));
+        act(plain);
+      }
+      expect(flat(f.sim.state.position, from)).toBeCloseTo(flat(plain.sim.state.position, start), 0);
+      seen.push(...play(f, 0.35));
+      expect(blowsOf(seen)).toEqual([n]);
+      expect(strike(f).blow).toBe(nextOf(n));
+    });
+
+    it("runs to its end, also when a remembered click starts the next strike in it", async () => {
+      const f = await fight(FAR);
+      act(f, LEFT);
+      act(f, LEFT);
+      play(f, getMoveStats("swing").next - 0.1);
+      expect(f.combat.comboCount).toBe(1);
+      const from = f.sim.state.position;
+      const seen = [act(f, {}, DASH_LEFT)];
+      while (f.sim.state.dashing) seen.push(act(f));
+      expect(f.combat.comboCount).toBe(2);
+      expect(flat(f.sim.state.position, from)).toBeGreaterThan(4);
+      expect(blowsOf([...seen, ...play(f, 0.5)])).toEqual([1, 2]);
+    });
+
+    it("a strike that has not landed when the Dash ends holds him again", async () => {
+      const f = await during(3, 0.02);
+      act(f, {}, DASH_LEFT);
+      while (f.sim.state.dashing) act(f, {}, W);
+      act(f, {}, W);
+      const from = f.sim.state.position;
+      while (act(f, {}, W).blow === undefined) expect(flat(f.sim.state.position, from)).toBeLessThan(0.1);
+      play(f, 0.2, {}, W);
+      expect(flat(f.sim.state.position, from)).toBeGreaterThan(0.3);
+    });
+
+    it("with no Dash charge left Shift does nothing, and the strike still holds him", async () => {
+      const f = await fight(FAR);
+      while (f.sim.state.dashCharges > 0) {
+        act(f, {}, DASH_LEFT);
+        play(f, 0.3);
+      }
+      act(f, LEFT);
+      const from = f.sim.state.position;
+      act(f, {}, DASH_LEFT);
+      expect(blowsOf(play(f, 0.3, {}, input({ left: true })))).toEqual([1]);
+      expect(flat(f.sim.state.position, from)).toBeLessThan(LONGEST_STEP + 0.2);
+    });
+
+    it("a Dash or a jump at the very moment of the click works too", async () => {
+      const f = await fight(FAR);
+      act(f, LEFT, DASH_LEFT);
+      expect(f.sim.state.dashing).toBe(true);
+      act(f);
+      expect(f.sim.state.dashing).toBe(true);
+      const g = await fight(FAR);
+      act(g, LEFT, input({ jump: true }));
+      expect(g.sim.state.grounded).toBe(false);
+    });
   });
 
   it("in a jump he is not held (reading 9)", async () => {

@@ -27,6 +27,9 @@ type SpiritPart = ValuesOf<typeof SPIRIT_VALUES & typeof KI_SHOT_VALUES & typeof
 
 type ShotsPart = ValuesOf<typeof KI_SHOT_VALUES>;
 
+/** Spec 015a reading 7: the Dash he is in, if any; one that began in the combo runs to its end, whatever strike is under way. */
+export type DashUnderWay = "none" | "before the combo" | "in the combo";
+
 /** The first ki blast's id. */
 const FIRST_KI_BLAST_ID = 1;
 
@@ -36,6 +39,7 @@ const FIRST_KI_BLAST_ID = 1;
  */
 export const SPIRIT_VALUES = {
   combo: startsAfresh(initialSpiritMoves),
+  dash: startsAfresh((): DashUnderWay => "none"),
   lastBlowPushed: keptOverRunOver((): readonly number[] => []),
   ki: startsAfresh(initialKi),
 } satisfies FighterValues;
@@ -93,7 +97,8 @@ export class SpiritFighter {
     const broken = beam.beam.broken ? { beamBrokenAt: this.host.sim.state.position } : {};
     const shots = this.fireKi(fighter, ki.fired, input.aim);
     const own = partOf(SPIRIT_VALUES, fighter);
-    const state: SpiritPart = { ...own, combo, lastBlowPushed: pushed, ki: ki.state, ...shots.state, ...beam };
+    const dash = this.dashAfter(fighter.dash, combo.combo.count > 0);
+    const state: SpiritPart = { ...own, combo, dash, lastBlowPushed: pushed, ki: ki.state, ...shots.state, ...beam };
     return { state, events: { ...blows, ...shots.events, ...fired.events, ...broken } };
   }
 
@@ -113,12 +118,14 @@ export class SpiritFighter {
 
   /**
    * Spec 015a behaviour 3: the move keys while a strike holds him, from the step of the click to the step it lands. His feet
-   * stay where they are but for the step into the strike. In the air nothing holds him, and F still takes him into Flight.
+   * stay where they are but for the step into the strike. In the air nothing holds him, and the ways out always work: F, a
+   * jump and a Dash (reading 7).
    */
   private holdForStrike(fighter: FighterState, move: SimInput, input: CombatInput): SimInput {
     const { sim } = this.host;
-    const { grounded, inFlight, pinned } = sim.state;
-    if (!grounded || inFlight || pinned || move.flight) return move;
+    const { grounded, inFlight, pinned, dashing, dashCharges } = sim.state;
+    if (!grounded || inFlight || pinned || move.flight || move.jump) return move;
+    if ((move.dash && dashCharges > 0) || (dashing && fighter.dash === "in the combo")) return move;
     const now = shownStrike(fighter.combo);
     const free = !this.charging(fighter, input);
     const clicks = { left: input.punch && free, right: input.slash && free, canAct: true };
@@ -130,6 +137,13 @@ export class SpiritFighter {
     const clickedWithCharge = now === null && input.charge === true;
     if (!stepping && !clickedWithCharge) sim.standStill();
     return { ...NO_INPUT, yaw: move.yaw, pitch: move.pitch, forward: stepping };
+  }
+
+  /** The Dash he is in after this step; it keeps the name it began with. */
+  private dashAfter(before: DashUnderWay, inCombo: boolean): DashUnderWay {
+    if (!this.host.sim.state.dashing) return "none";
+    if (before !== "none") return before;
+    return inCombo ? "in the combo" : "before the combo";
   }
 
   /** Spec 007b: C charges ki while he stands still; spec 015a reading 11: not before he is back in his guard. */
