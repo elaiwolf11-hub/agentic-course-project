@@ -2302,3 +2302,9 @@ Also found (2026-12-06, builder helper): the round 1 old-004 failures (regen 3.0
 - **Changed while checking:** the draft remembered only one click, so 3 quick clicks gave 2 strikes. It now remembers clicks up to the end of the combo.
 - **Draft choices, not decided:** his feet stay planted until the hit lands; T switches between the clip's speed and 1.5 times faster; strikes go level in Flight.
 - **Next:** the user plays it, then decides the combo's length and the wind-up.
+
+## Run 302: 015, the knockaway stays in the combo (2026-12-22)
+- **Input:** the user's added rule, through the hub: "But the knockaway should exist still and be activated in 5th hit or right click".
+- **Read as:** today's knock-away stays as it is on right click, and it is also what the 5th click of the combo throws.
+- **Open:** what the 4th click is. The draft gets the simplest stand-in, so the user can judge it while playing.
+- **Goal:** the draft plays five clicks: strikes 1 to 3, a stand-in 4th, the knock-away 5th.
