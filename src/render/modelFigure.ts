@@ -9,7 +9,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import decoderScriptUrl from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
 import decoderBinaryUrl from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import type { Vec3 } from "../sim/attacks";
-import type { CharacterMove } from "../sim/characterMove";
+import { sinceLanding, strikeOf, type CharacterMove } from "../sim/characterMove";
 import type { CharacterChoice } from "../sim/characters";
 import type { FigureSpec } from "../sim/figureSpec";
 import { castFigureShadow, wearCharacterLook } from "./characterLook";
@@ -20,6 +20,7 @@ import { LimbPoser } from "./limbPoser";
 import { download, loadWithRetries, type LoadTry } from "./modelLoad";
 import { ModelMoves, requireMoves } from "./modelMoves";
 import { squashPressed } from "./stickman";
+import { StrikeMotion, type PlayedStrike } from "./strikeMotion";
 
 const OPTION = "model";
 const STICKMAN_VALUE = "stickman";
@@ -31,6 +32,9 @@ const MOVES_URL = "models/spirit-warrior-moves.glb";
 const MODEL_TURN = Math.PI;
 /** The bones at the tips of his feet. */
 const TOE_TIPS = ["LeftToesEnd", "RightToesEnd"];
+/** Spec 015a: running off faster than this (m/s) breaks off a strike's way back to his guard, this long after it landed. */
+const RUNS_OFF_SPEED = 2;
+const RUNS_OFF_AFTER = 0.12;
 
 /** Spec 008d criterion 20: read once at load; the Test Character always stays the stickman. */
 export function showsRodinModel(search: string, character: CharacterChoice): boolean {
@@ -47,6 +51,8 @@ export class ModelFigure implements CharacterFigure {
   private readonly flip = new Flip();
   /** The looks of Flight (spec 014). Null for a model without the bones they need. */
   private readonly flightMotion: FlightMotion | null;
+  /** The strikes of his combo (spec 015a). Null for a model without the bones they need. */
+  private readonly strikes: StrikeMotion | null;
   /** Empty when the model lacks one of them. */
   private readonly toeTips: readonly THREE.Object3D[];
   /** What the game said for the picture before. */
@@ -72,6 +78,8 @@ export class ModelFigure implements CharacterFigure {
     fit.rotation.y = MODEL_TURN;
     this.flipping.add(fit);
     this.root.add(this.flipping);
+    const strikeLimbs = limbs && LimbPoser.for(model); // its own, for a strike lies over the pose of Flight
+    this.strikes = strikeLimbs && StrikeMotion.for(strikeLimbs, model, this.flipping, spec.height);
     const tips = TOE_TIPS.map((name) => model.getObjectByName(name));
     this.toeTips = tips.every((tip) => tip !== undefined) ? tips : [];
     this.moves = model.animations.length > 0 ? new ModelMoves(model, model.animations) : null;
@@ -96,6 +104,7 @@ export class ModelFigure implements CharacterFigure {
     this.root.scale.set(1, 1, 1);
     const busy = move.name !== "none" || body.hits > this.last.hits;
     this.followJumps(body, move, dt);
+    this.strikes?.letGo(); // the other way round from how they were put on
     this.flightMotion?.letGo();
     switch (move.name) {
       case "pinned":
@@ -121,6 +130,15 @@ export class ModelFigure implements CharacterFigure {
         move.name satisfies never;
     }
     this.turnWholeBody(move, busy, body, dt);
+    this.showStrike(move, groundSpeed, body, dt);
+  }
+
+  /** Spec 015a: the strike of his combo, over everything else. The feet beam and a pin take him out of it at once. */
+  private showStrike(move: CharacterMove, groundSpeed: number, { grounded }: BodyState, dt: number): void {
+    if (move.name === "superman" || move.name === "pinned") this.strikes?.drop();
+    const strike = strikeOf(move);
+    const runsOff = (thrown: PlayedStrike): boolean => grounded && groundSpeed > RUNS_OFF_SPEED && sinceLanding(thrown) > RUNS_OFF_AFTER;
+    this.strikes?.show(strike && !runsOff(strike) ? strike : null, grounded, dt);
   }
 
   /** The flip of a jump, and in Flight how his body lies along it and his limbs trail, over the moves played above (spec 014). */

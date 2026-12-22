@@ -3,7 +3,7 @@
  * shows what the game reports instead of keeping its own timers. Counted in game steps (reading 1).
  * Spec 015a: a strike of his combo shows by its name, from its start until he is back in his guard.
  */
-import { getMoveStats, type StrikeName } from "./spiritConfig";
+import { getMoveStats, STRIKES, type StrikeName } from "./spiritConfig";
 import type { ShownStrike } from "./spiritMoves";
 
 /** How long the punch and push poses show, in seconds (Tuning, as in 007d). */
@@ -77,13 +77,24 @@ export function characterMove(
   return { name: "none", progress: null };
 }
 
+/** The strike a move is, or null when it is another move. */
+export function strikeOf({ name, progress }: CharacterMove): { readonly name: StrikeName; readonly progress: number } | null {
+  const strike = STRIKES.find((other) => other === name);
+  return strike ? { name: strike, progress: progress ?? 0 } : null;
+}
+
+/** Seconds since the strike landed; below 0 before that. */
+export function sinceLanding({ name, progress }: { readonly name: StrikeName; readonly progress: number }): number {
+  const { lands, guard } = getMoveStats(name);
+  return progress * guard - lands;
+}
+
 const LANDING_POSES = { swing: "punch-left", liver: "punch-left", elbow: "punch-right", kick: "push" } as const;
 
 /** Spec 015a reading 15: a figure with no strikes of its own shows a punch or the push for a moment, as the strike lands. */
-export function landingPose({ name, progress }: { readonly name: StrikeName; readonly progress: number | null }): "punch-left" | "punch-right" | "push" | null {
-  const { lands, guard } = getMoveStats(name);
-  const sinceLanding = (progress ?? 0) * guard - lands;
-  return sinceLanding >= -DONE_EPSILON && sinceLanding < MOVE_SHOW_SECONDS ? LANDING_POSES[name] : null;
+export function landingPose(strike: { readonly name: StrikeName; readonly progress: number }): "punch-left" | "punch-right" | "push" | null {
+  const since = sinceLanding(strike);
+  return since >= -DONE_EPSILON && since < MOVE_SHOW_SECONDS ? LANDING_POSES[strike.name] : null;
 }
 
 /** The F3 `move:` line, shown only with `?debug=1` (reading 3). */

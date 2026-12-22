@@ -52,7 +52,7 @@ export class StickmanFigure implements CharacterFigure {
       case "liver":
       case "elbow":
       case "kick":
-        this.pose(landingPose({ name, progress }) ?? "none", null);
+        this.pose(landingPose({ name, progress: progress ?? 0 }) ?? "none", null);
         break;
       case "pinned":
         posePressed(st, this.spec.height);
